@@ -1,0 +1,17 @@
+---
+import Base from '@/layouts/Base.astro';
+import { Simulator } from '@/components/sim/Simulator';
+---
+<Base title="Simulator" description="Make seven decisions about facial recognition on campus and watch six ethical indicators respond.">
+  <div class="pb-6 pt-10">
+    <h1 class="text-3xl font-bold md:text-4xl">You are on the committee</h1>
+    <p class="mt-3 max-w-2xl text-lg text-muted-foreground">
+      The university wants facial recognition for attendance and security. Choose how it would work, and see who gains and who pays.
+    </p>
+  </div>
+  <Simulator client:only="react">
+    <p slot="fallback" class="rounded-lg border border-border bg-card px-5 py-4">
+      The simulator needs JavaScript. Every rule is also listed on the <a class="underline" href={`${import.meta.env.BASE_URL}model/`}>How the model works</a> page.
+    </p>
+  </Simulator>
+</Base>
