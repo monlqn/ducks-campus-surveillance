@@ -1,0 +1,76 @@
+# Evidence bank: Campus facial recognition (IS 201 Final Project, group DUCKS)
+
+Collected 2026-11-23. VERIFIED = primary source opened. (secondary) = confirmed via reputable secondary source. UNVERIFIED = do not use as a model rule without re-checking.
+
+## Course requirements (from https://reinald-dp.github.io/is201/final-project)
+- Interactive rule-based simulator website; 5+ decision variables (2+ options each); 5+ distinct indicators covering Equity, Governance, Sustainability + others; 4+ interactions (different variable pairs, justified).
+- Apply at least two of: ethical frameworks & professional responsibility; privacy/data/digital rights; cybersecurity; AI; software development (must shape the model).
+- Site must include: scenario overview + stakeholders; decision interface + dashboard; ethical explanations of trade-offs; model transparency (rules, assumptions, limitations, hypothetical values labeled); references (APA).
+- 10–12 min YouTube video; every member appears and speaks. Due Dec 19, 2026 (course guide says Dec 12 — confirm with instructor).
+- Grading: Ethical reasoning 30%, Model justification 30%, Functionality/usability 25%, Presentation 15%.
+- AI policy: allowed if transparent and verified; document tools used, how, why.
+
+## Course concepts to reuse (lessons Topics 1–6)
+- T1: Moor's policy vacuum; "privacy in public"; ACM/IEEE codes; Ten Commandments of Computer Ethics.
+- T2: Four lenses — Consequences, Duties & Rights, Virtue & Character, Justice & Fairness. "Legal is not the same as ethical."
+- T3: DPA principles Transparency, Legitimate Purpose, Proportionality; data minimization; meaningful consent and power imbalance; monitoring checklist (Purpose, Necessity, Proportionality, Transparency, Access, Retention, Secondary use); profiling. Closest case: university LMS at-risk analytics.
+- T4: CIA triad; duty of care; security by design; RA 10175 Cybercrime Prevention Act; incident response.
+- T5: UNESCO 8 principles (Accountability, Human Oversight/"rubber-stamp problem", Literacy, Fairness, Transparency/Explainability, Privacy, Safety & Security, Sustainability); risks: bias, privacy, overreliance; NIST AI RMF 1.0.
+- T6: Eight dimensions (quality, secure dev, privacy by design, inclusive design/dark patterns, testing & staged deployment, maintenance/sustainability, reuse, documentation); NIST SSDF SP 800-218; OWASP.
+- Topics 7–9 (Equity; Governance & Responsible Innovation; Sustainability) not yet published as of 2026-11-23.
+
+## 1. Accuracy and bias
+- False positives vary by 10x–100x+ across demographics; false negatives usually <3x. FP 2–5x higher for women; elevated for elderly and children. Fixed thresholds not tailored to cameras/conditions/demographics. Image quality reduces FN. 1:1 differentials usually also present in 1:N. For candidate lists "what matters then is the human response." — Grother, P., Ngan, M., & Hanaoka, K. (2019). *Face recognition vendor test (FRVT) Part 3: Demographic effects* (NISTIR 8280). NIST. https://doi.org/10.6028/NIST.IR.8280 — VERIFIED
+- Passport officers accepted 14% of fraudulent photos. — White, D., Kemp, R. I., Jenkins, R., Matheson, M., & Burton, A. M. (2014). Passport officers' errors in face matching. *PLoS ONE, 9*(8), e103510. https://doi.org/10.1371/journal.pone.0103510 — VERIFIED
+- Gender classification error up to 34.7% (darker-skinned females) vs 0.8% (lighter-skinned males). NOTE: classification, not identity matching. — Buolamwini, J., & Gebru, T. (2018). Gender shades. *PMLR, 81*, 77–91. https://proceedings.mlr.press/v81/buolamwini18a.html — VERIFIED
+- Masks: best algorithms 5%–50% error masked vs ~0.3% unmasked. — Ngan, M., Grother, P., & Hanaoka, K. (2020). NISTIR 8311. https://www.nist.gov/news-events/news/2020/07/nist-launches-studies-masks-effect-face-recognition-software — VERIFIED (news release)
+
+## 2. Schools and universities
+- Skellefteå, Sweden: SEK 200,000 fine (2019) for 3-week FRT attendance trial, 22 students; breached GDPR Art. 5, 9, 35–36; consent invalid due to "clear imbalance"; attendance can be done less intrusively. — Swedish DPA (2019), DI-2019-2221. https://imy.se/en/about-us/arkiv/nyhetsarkiv/facial-recognition-in-school-renders-swedens-first-gdpr-fine — VERIFIED
+- CNIL (29 Oct 2019): FRT gates at Nice/Marseille lycées "neither necessary nor proportionate"; badges are less intrusive. — https://cnil.fr/fr/node/918 — VERIFIED
+- Marseille administrative tribunal annulled the PACA region's deliberation (2020): consent not free given authority relationship. — Le Monde Informatique (2020-03-03). https://www.lemondeinformatique.fr/actualites/lire-reconnaissance-faciale-la-justice-invalide-l-experience-marseillaise-et-nicoise-78311.html — VERIFIED (secondary)
+- Lockport, NY: $1.4M AEGIS system; NYCLU suit (2020); "Hot List", 60-day retention, students as young as 5. — https://www.nyclu.org/press-release/nyclu-sues-new-york-state-education-department-over-approval-facial-recognition — VERIFIED
+- NY ITS (2023): risks "may outweigh the benefits"; 70% of school shooters 1980–2019 were current students; 1:1 reduces privacy concerns, 1:N more error-prone; children's faces change; erodes anonymity and changes behaviour; compromised face data cannot be replaced. — New York State Office of Information Technology Services. (2023). *Use of biometric identifying technology in schools.* https://its.ny.gov/system/files/documents/2023/08/biometrics-report-final-2023.pdf — VERIFIED
+- NYSED determination (27 Sep 2023) bans school purchase/use of FRT. — via https://www.bsk.com/news-events-videos/update-on-the-commissioner-of-education-rsquo-s-determination-of-the-use-of-biometric-technology-in-schools — VERIFIED (secondary)
+- UCLA dropped campus FRT plan (2020): benefits "vastly outweighed by the concerns of the campus community." — Hatmaker, T. (2020). TechCrunch. https://techcrunch.com/2020/02/19/ucla-facial-recognition-tech — VERIFIED (secondary)
+- Bunnings (OAIC, 2024) found breach; Administrative Review Tribunal later allowed limited use for serious retail crime but upheld notice/governance failures. — https://www.oaic.gov.au/news/media-centre/bunnings-breached-australians-privacy-with-facial-recognition-tool ; https://www.oaic.gov.au/news/media-centre/privacy-commissioner-statement-on-administrative-review-tribunals-bunnings-decision — VERIFIED
+- No verified institutional FRT attendance rollout at a Philippine university (only theses/prototypes).
+
+## 3. Philippine law
+- RA 10173 (DPA 2012): Sec. 3(l) sensitive personal info does NOT explicitly name biometrics. Sec. 3(b) consent "freely given, specific, informed". Sec. 11 transparency, legitimate purpose, proportionality; "adequate and not excessive"; retain only as long as necessary. Sec. 20 security measures. Sec. 25(b) penalties 3–6 yrs, ₱500k–₱4M. — https://lawphil.net/statutes/repacts/ra2012/ra_10173_2012.html — VERIFIED
+- NPC Circular 2024-02 (CCTV Systems, 9 Aug 2024): video analytics includes facial recognition; less-intrusive-means test; fairness (not discriminatory); PIAs required, esp. for video analytics; footage encrypted; retention not based on storage capacity. — https://privacy.gov.ph/wp-content/uploads/2024/08/NPC-Circular-No.-2024-02-CCTV-Systems.pdf — VERIFIED
+- NPC Advisory 2017-03 (PIA): PIA for every processing system; flags biometrics/facial recognition as privacy-intrusive. — VERIFIED (NPC Data Privacy Toolkit 3rd ed.)
+- NPC Circular 16-03: breach notification to NPC within 72 hours. — VERIFIED
+- NPC Advisory 2017-01: DPO designation. — VERIFIED
+- RA 10175 Cybercrime Prevention Act (course Topic 4). https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/2/50264
+
+## 4. International governance
+- EU AI Act (Reg. 2024/1689): Art. 5(1)(e) bans untargeted scraping incl. CCTV for FR databases; 5(1)(f) bans emotion recognition in education; Annex III(1) remote biometric ID high-risk but excludes 1:1 verification; Annex III(3) education uses high-risk. — https://artificialintelligenceact.eu/article/5/ — VERIFIED
+- GDPR Art. 9 biometric data for unique identification is special category. — https://gdpr-info.eu/art-9-gdpr/ — VERIFIED
+- Illinois BIPA: biometrics cannot be changed; destroy within 3 years of last interaction; written release; $1,000/$5,000 per violation. — VERIFIED
+- ISO/IEC 30107-1:2023 presentation attack detection. — VERIFIED (secondary)
+
+## 5. Security
+- Suprema BioStar 2 (2019): ~27.8M records, faces/fingerprints of 1M+ exposed. — O'Neill, P. H. (2019). MIT Technology Review. https://www.technologyreview.com/2019/08/14/133723/data-leak-exposes-unchangeable-biometric-data-of-over-1-million-people/ — VERIFIED (secondary)
+- Clearview AI client list breach (2020). — VERIFIED (secondary)
+- NIST PAD test: 82 algorithms, none caught all 9 attack types. — NISTIR 8491 (2023). https://doi.org/10.6028/NIST.IR.8491 — VERIFIED
+
+## 6. Sustainability
+- Data centres ~415 TWh in 2024 (~1.5% of global electricity), ~945 TWh projected by 2030. — IEA. (2025). *Energy and AI.* https://www.iea.org/reports/energy-and-ai/executive-summary — VERIFIED
+- 62 Mt e-waste in 2022, 22.3% formally recycled; 82 Mt by 2030. — ITU & UNITAR. (2024). *Global E-waste Monitor 2024.* — VERIFIED
+- Edge vs cloud energy for continuous video analytics: NO credible figure. Keep this rule qualitative and labeled hypothetical.
+
+## 7. Social effects
+- Wikipedia terrorism-article views fell ~20–30% after 2013 NSA revelations. — Penney, J. W. (2016). Chilling effects. *Berkeley Technology Law Journal, 31*(1), 117–182. — VERIFIED
+- CDT (2023): 38% of teachers know a student contacted by law enforcement due to monitoring; 29% of LGBTQ+ students outed; 33% report FRT entry cameras. — Center for Democracy & Technology. (2023). *Off task.* https://cdt.org/wp-content/uploads/2023/09/091923-CDT-Off-Task-web.pdf — VERIFIED
+
+## 8. Codes
+- ACM Code (2018): 1.2 avoid harm; 1.4 fair, avenue for redress; 1.6 minimum data, defined retention; 2.5 risk evaluation, extra care for ML; 3.1 public good. — https://www.acm.org/code-of-ethics — VERIFIED
+- UNESCO (2021). Recommendation on the Ethics of AI. https://unesdoc.unesco.org/ark:/48223/pf0000381137 — VERIFIED
+
+## Implications for model rules
+1. Do not claim the DPA lists biometrics as sensitive; anchor on NPC Circular 2024-02 and DPA Sec. 11 proportionality.
+2. Consent in schools is weak because of the power imbalance (Sweden, CNIL, Marseille) → "consent-based" option should not score high on rights by itself.
+3. 1:1 verification is lower risk than 1:N identification (NY ITS, AI Act Annex III).
+4. Human review is not a reliable safety net (NIST 8280, White et al. 2014).
+5. Sustainability rules must be qualitative/hypothetical where no figure exists.
