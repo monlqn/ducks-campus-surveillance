@@ -1,0 +1,34 @@
+---
+import { href, nav } from '@/lib/paths';
+const current = Astro.url.pathname.replace(/\/?$/, '/');
+---
+<header class="border-b border-border bg-card">
+  <div class="mx-auto flex max-w-6xl flex-col gap-3 px-5 py-4 md:flex-row md:items-center md:justify-between md:gap-8">
+    <a href={href()} class="group flex items-baseline gap-2 no-underline">
+      <span class="text-lg font-bold tracking-tight text-foreground group-hover:text-primary">Faces on Campus</span>
+      <span class="text-sm text-muted-foreground">an ethics simulator</span>
+    </a>
+    <nav aria-label="Site">
+      <ul class="-mx-1 flex gap-1 overflow-x-auto whitespace-nowrap pb-1 md:pb-0">
+        {nav.map((item) => {
+          const target = href(item.path);
+          const active = current === target;
+          return (
+            <li>
+              <a
+                href={target}
+                aria-current={active ? 'page' : undefined}
+                class:list={[
+                  'block rounded-md px-2.5 py-1.5 text-sm transition-colors',
+                  active ? 'bg-accent font-bold text-accent-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+                ]}
+              >
+                {item.label}
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  </div>
+</header>

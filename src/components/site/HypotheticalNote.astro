@@ -1,0 +1,10 @@
+---
+import { href } from '@/lib/paths';
+interface Props { compact?: boolean }
+const { compact = false } = Astro.props;
+---
+<aside class:list={['rounded-lg border border-score-mid/40 bg-score-mid-soft text-foreground', compact ? 'px-4 py-3 text-sm' : 'px-5 py-4']} role="note">
+  <strong>Hypothetical values.</strong>{" "}
+  Scores are reasoned judgments on a fixed scale, grounded in the cited evidence, not measurements or predictions.
+  {!compact && <> See <a class="underline underline-offset-4" href={href('model/')}>how the model works</a> for every rule and its limits.</>}
+</aside>

@@ -1,13 +1,11 @@
 ---
-import '@/styles/global.css';
+import Base from '@/layouts/Base.astro';
+import HypotheticalNote from '@/components/site/HypotheticalNote.astro';
 ---
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width" />
-    <title>Campus Surveillance Ethics Simulator</title>
-  </head>
-  <body>
-    <main><h1>Campus Surveillance Ethics Simulator</h1></main>
-  </body>
-</html>
+<Base title="Faces on Campus" description="An ethics simulator for facial recognition at a Philippine university.">
+  <section class="py-16">
+    <h1 class="max-w-3xl text-4xl font-bold md:text-5xl">A university wants to take attendance with your face. Decide how.</h1>
+    <p class="mt-5 max-w-2xl text-lg text-muted-foreground">Placeholder shell for Task 5. The overview content arrives in Task 8.</p>
+    <div class="mt-8 max-w-2xl"><HypotheticalNote /></div>
+  </section>
+</Base>

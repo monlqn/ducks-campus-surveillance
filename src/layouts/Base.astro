@@ -1,0 +1,31 @@
+---
+import '@/styles/global.css';
+import SiteHeader from '@/components/site/SiteHeader.astro';
+import SiteFooter from '@/components/site/SiteFooter.astro';
+import { href } from '@/lib/paths';
+
+interface Props {
+  title: string;
+  description: string;
+}
+const { title, description } = Astro.props;
+const fullTitle = title === 'Faces on Campus' ? 'Faces on Campus: an ethics simulator' : `${title} | Faces on Campus`;
+---
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" type="image/svg+xml" href={href('favicon.svg')} />
+    <title>{fullTitle}</title>
+  </head>
+  <body class="min-h-screen">
+    <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:text-primary-foreground">Skip to content</a>
+    <SiteHeader />
+    <main id="main" class="mx-auto max-w-6xl px-5">
+      <slot />
+    </main>
+    <SiteFooter />
+  </body>
+</html>
