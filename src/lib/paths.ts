@@ -6,8 +6,8 @@ export function href(path = ''): string {
 }
 
 export const nav = [
-  { path: '', label: 'Overview' },
-  { path: 'simulator/', label: 'Simulator' },
+  { path: '', label: 'Simulator' },
+  { path: 'overview/', label: 'Overview' },
   { path: 'ethics/', label: 'Ethics' },
   { path: 'model/', label: 'How the model works' },
   { path: 'references/', label: 'References' },

@@ -1,0 +1,55 @@
+---
+import DocPage from '@/layouts/DocPage.astro';
+import HypotheticalNote from '@/components/site/HypotheticalNote.astro';
+import { href } from '@/lib/paths';
+import { evaluate } from '@/model/engine';
+import { model } from '@/model/model';
+
+// Two contrasting presets, scored by the real model, open the page.
+const pair = ['lockport', 'privacy-first'].map((id) => {
+  const p = model.presets.find((x) => x.id === id)!;
+  return { preset: p, result: evaluate(model, p.config) };
+});
+---
+<DocPage id="overview">
+  <section slot="hero" class="grid gap-10 py-12 lg:grid-cols-[minmax(0,1fr)_26rem] lg:items-center lg:py-16">
+    <div>
+      <h1 class="max-w-2xl text-4xl font-bold md:text-5xl">Facial recognition is coming to campuses. Who decides how?</h1>
+      <p class="mt-5 max-w-xl text-lg text-muted-foreground">
+        The situation behind the simulator: what has happened at other schools, what Philippine law says, how the technology fails, and who is affected.
+      </p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a href={href()} class="inline-flex h-11 items-center rounded-md bg-primary px-5 font-bold text-primary-foreground hover:bg-primary/90">Open the simulator</a>
+        <a href={href('model/')} class="inline-flex h-11 items-center rounded-md border border-border bg-card px-5 font-bold hover:bg-muted">Read the rules</a>
+      </div>
+    </div>
+
+    <figure class="rounded-xl border border-border bg-card px-5 py-5">
+      <figcaption class="font-bold">Same technology, two committees</figcaption>
+      <p class="mt-1 text-sm text-muted-foreground">Scores from the model, 0 to 100. Hypothetical values.</p>
+      <table class="mt-4 w-full text-sm">
+        <thead>
+          <tr class="text-left">
+            <th class="pb-2 font-normal text-muted-foreground"><span class="sr-only">Indicator</span></th>
+            {pair.map(({ preset }) => <th class="pb-2 text-right font-bold">{preset.label}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {model.indicators.map((i) => (
+            <tr class="border-t border-border">
+              <th scope="row" class="py-1.5 text-left font-normal">{i.short}</th>
+              {pair.map(({ result }) => {
+                const s = result.scores[i.key];
+                const tone = s < 35 ? 'text-score-low' : s < 65 ? 'text-score-mid' : 'text-score-high';
+                return <td class:list={['py-1.5 text-right text-lg font-bold tabular-nums', tone]}>{s}</td>;
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p class="mt-4 text-sm">
+        Neither wins everything. <a class="text-primary underline underline-offset-4" href={href('?purpose=watchlist&matching=one-to-many&participation=mandatory&review=none&processing=cloud&governance=black-box&cmp=attendance.one-to-one.opt-out.all-appeal.on-device.delete.audit')}>Compare them yourself</a>
+      </p>
+    </figure>
+  </section>
+</DocPage>

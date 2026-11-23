@@ -30,7 +30,7 @@ describe.skipIf(!hasDist)('built site links', () => {
   });
 
   test('the six pages were built', () => {
-    for (const p of ['', 'simulator/', 'ethics/', 'model/', 'references/', 'team/']) {
+    for (const p of ['', 'overview/', 'ethics/', 'model/', 'references/', 'team/']) {
       expect(existsSync(fileFor(`${BASE}/${p}`)), p || 'home').toBe(true);
     }
   });

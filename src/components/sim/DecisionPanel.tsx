@@ -1,7 +1,31 @@
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { cn } from '@/lib/utils';
 import type { Config, Variable } from '@/model/types';
-import { describeEffects } from './format';
+import { model } from '@/model/model';
+import { signed } from './format';
+
+function EffectChips({ effects }: { effects: Variable['options'][number]['effects'] }) {
+  const items = model.indicators.filter((i) => effects[i.key]);
+  if (items.length === 0) return <span className="text-xs text-muted-foreground">No direct effect</span>;
+  return (
+    <>
+      {items.map((i) => {
+        const n = effects[i.key] as number;
+        return (
+          <span
+            key={i.key}
+            className={cn(
+              'rounded-sm px-1.5 py-px text-xs font-bold tabular-nums text-foreground',
+              n > 0 ? 'bg-score-high-soft' : 'bg-score-low-soft',
+            )}
+          >
+            {i.short} {signed(n)}
+          </span>
+        );
+      })}
+    </>
+  );
+}
 
 interface Props {
   variables: Variable[];
@@ -43,10 +67,10 @@ export function DecisionPanel({ variables, config, onChange }: Props) {
                         {o.label}
                       </label>
                       <p id={`${id}-detail`} className="mt-0.5 text-sm text-muted-foreground">
-                        {o.detail}{' '}
-                        <span className={cn('whitespace-nowrap', selected ? 'text-accent-foreground' : '')}>
-                          ({describeEffects(o.effects)})
-                        </span>
+                        {o.detail}
+                      </p>
+                      <p className="mt-2 flex flex-wrap gap-1" aria-label="Direct effect">
+                        <EffectChips effects={o.effects} />
                       </p>
                     </div>
                   </div>

@@ -176,3 +176,5 @@ Revised model, verified by script over all 1,458 configurations (2026-11-23): no
 - Member names and roles for the Team page.
 - Group review of the rule table: the group must be able to defend every rule on video.
 - Revisit EQ/GV/SU explanations when Topics 7–9 are published.
+
+- 2026-11-24, owner feedback ("where's the simulator? why am i just seeing almost words?"): the simulator is now the home page; the written overview moved to /overview/; option effects shown as chips instead of text.

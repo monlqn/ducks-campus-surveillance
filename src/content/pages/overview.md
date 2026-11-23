@@ -54,4 +54,4 @@ The systems can also be attacked or leaked. In a NIST test, no presentation-atta
 
 How can technological decisions be modeled to show their consequences for equity, governance and sustainability? Here, that means: **if a university uses facial recognition, which design choices change who bears the costs, and by how much?**
 
-The [simulator](/simulator/) lets you make the committee's seven decisions and watch six indicators respond. [How the model works](/model/) lists every rule with its evidence and limits, and [Ethics](/ethics/) explains the main trade-offs through the course's four ethical lenses.
+The [simulator](/) lets you make the committee's seven decisions and watch six indicators respond. [How the model works](/model/) lists every rule with its evidence and limits, and [Ethics](/ethics/) explains the main trade-offs through the course's four ethical lenses.

@@ -1,55 +1,18 @@
 ---
-import DocPage from '@/layouts/DocPage.astro';
-import HypotheticalNote from '@/components/site/HypotheticalNote.astro';
+import Base from '@/layouts/Base.astro';
+import { Simulator } from '@/components/sim/Simulator';
 import { href } from '@/lib/paths';
-import { evaluate } from '@/model/engine';
-import { model } from '@/model/model';
-
-// Two contrasting presets, scored by the real model, open the page.
-const pair = ['lockport', 'privacy-first'].map((id) => {
-  const p = model.presets.find((x) => x.id === id)!;
-  return { preset: p, result: evaluate(model, p.config) };
-});
 ---
-<DocPage id="overview">
-  <section slot="hero" class="grid gap-10 py-12 lg:grid-cols-[minmax(0,1fr)_26rem] lg:items-center lg:py-16">
-    <div>
-      <h1 class="max-w-2xl text-4xl font-bold md:text-5xl">A university wants to take attendance with your face. Decide how.</h1>
-      <p class="mt-5 max-w-xl text-lg text-muted-foreground">
-        Make the seven decisions a campus committee would face, and watch what they do to equity, governance, sustainability, privacy, security and effectiveness. Every rule is written down and sourced.
-      </p>
-      <div class="mt-8 flex flex-wrap gap-3">
-        <a href={href('simulator/')} class="inline-flex h-11 items-center rounded-md bg-primary px-5 font-bold text-primary-foreground hover:bg-primary/90">Open the simulator</a>
-        <a href={href('model/')} class="inline-flex h-11 items-center rounded-md border border-border bg-card px-5 font-bold hover:bg-muted">Read the rules</a>
-      </div>
-    </div>
-
-    <figure class="rounded-xl border border-border bg-card px-5 py-5">
-      <figcaption class="font-bold">Same technology, two committees</figcaption>
-      <p class="mt-1 text-sm text-muted-foreground">Scores from the model, 0 to 100. Hypothetical values.</p>
-      <table class="mt-4 w-full text-sm">
-        <thead>
-          <tr class="text-left">
-            <th class="pb-2 font-normal text-muted-foreground"><span class="sr-only">Indicator</span></th>
-            {pair.map(({ preset }) => <th class="pb-2 text-right font-bold">{preset.label}</th>)}
-          </tr>
-        </thead>
-        <tbody>
-          {model.indicators.map((i) => (
-            <tr class="border-t border-border">
-              <th scope="row" class="py-1.5 text-left font-normal">{i.short}</th>
-              {pair.map(({ result }) => {
-                const s = result.scores[i.key];
-                const tone = s < 35 ? 'text-score-low' : s < 65 ? 'text-score-mid' : 'text-score-high';
-                return <td class:list={['py-1.5 text-right text-lg font-bold tabular-nums', tone]}>{s}</td>;
-              })}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <p class="mt-4 text-sm">
-        Neither wins everything. <a class="text-primary underline underline-offset-4" href={href('simulator/?purpose=watchlist&matching=one-to-many&participation=mandatory&review=none&processing=cloud&governance=black-box&cmp=attendance.one-to-one.opt-out.all-appeal.on-device.delete.audit')}>Compare them yourself</a>
-      </p>
-    </figure>
-  </section>
-</DocPage>
+<Base title="Faces on Campus" description="An ethics simulator: make seven decisions about facial recognition at a Philippine university and watch six ethical indicators respond.">
+  <div class="pb-6 pt-8">
+    <h1 class="max-w-3xl text-3xl font-bold md:text-4xl">A university wants to take attendance with your face. Decide how.</h1>
+    <p class="mt-3 max-w-2xl text-lg text-muted-foreground">
+      You are on the committee. Make the seven decisions below and watch who gains and who pays. New here? <a class="text-primary underline underline-offset-4" href={href('overview/')}>Read the situation first</a>.
+    </p>
+  </div>
+  <Simulator client:only="react">
+    <p slot="fallback" class="rounded-lg border border-border bg-card px-5 py-4">
+      The simulator needs JavaScript. Every rule is also listed on the <a class="underline" href={`${import.meta.env.BASE_URL}model/`}>How the model works</a> page.
+    </p>
+  </Simulator>
+</Base>

@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { Simulator } from './Simulator';
 
 beforeEach(() => {
-  window.history.replaceState(null, '', '/ducks-campus-surveillance/simulator/');
+  window.history.replaceState(null, '', '/ducks-campus-surveillance/');
 });
 afterEach(cleanup);
 
@@ -76,7 +76,7 @@ describe('Simulator', () => {
   });
 
   test('a shared link restores its decisions on load', () => {
-    window.history.replaceState(null, '', '/ducks-campus-surveillance/simulator/?retention=indefinite&purpose=bogus');
+    window.history.replaceState(null, '', '/ducks-campus-surveillance/?retention=indefinite&purpose=bogus');
     render(<Simulator />);
     expect(radio('Retention', 'Indefinitely')).toBeChecked();
     expect(radio('Purpose', 'Attendance only')).toBeChecked();
