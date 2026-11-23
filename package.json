@@ -11,7 +11,8 @@
     "preview": "astro preview",
     "astro": "astro",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "check": "astro check"
   },
   "dependencies": {
     "@astrojs/mdx": "^8.1.6",
@@ -34,10 +35,12 @@
   },
   "private": true,
   "devDependencies": {
+    "@astrojs/check": "^0.9.12",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.13",
     "jsdom": "^31.0.1",
+    "typescript": "^6.0.3",
     "vitest": "^5.1.1"
   }
 }
