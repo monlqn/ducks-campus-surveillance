@@ -1,0 +1,141 @@
+---
+import Base from '@/layouts/Base.astro';
+import HypotheticalNote from '@/components/site/HypotheticalNote.astro';
+import RuleCard from '@/components/site/RuleCard.astro';
+import { href } from '@/lib/paths';
+import { model } from '@/model/model';
+import { references } from '@/model/references';
+
+const variableLabel = Object.fromEntries(model.variables.map((v) => [v.id, v.label]));
+const ruleCount = model.variables.reduce((n, v) => n + v.options.length, 0);
+---
+<Base title="How the model works" description="Every rule in the simulator, why it exists, the evidence behind it, and its limits.">
+  <div class="grid gap-12 py-10 lg:grid-cols-[14rem_minmax(0,1fr)]">
+    <nav aria-label="On this page" class="hidden lg:block">
+      <ul class="sticky top-6 space-y-1.5 text-sm">
+        <li><a class="text-muted-foreground hover:text-foreground" href="#method">How scores are calculated</a></li>
+        <li><a class="text-muted-foreground hover:text-foreground" href="#indicators">The six indicators</a></li>
+        <li><a class="text-muted-foreground hover:text-foreground" href="#decisions">Decision rules</a></li>
+        {model.variables.map((v) => <li class="pl-3"><a class="text-muted-foreground hover:text-foreground" href={`#var-${v.id}`}>{v.label}</a></li>)}
+        <li><a class="text-muted-foreground hover:text-foreground" href="#interactions">Interactions</a></li>
+        <li><a class="text-muted-foreground hover:text-foreground" href="#notes">Legal and policy notes</a></li>
+        <li><a class="text-muted-foreground hover:text-foreground" href="#limits">Assumptions and limitations</a></li>
+      </ul>
+    </nav>
+
+    <div class="min-w-0">
+      <h1 class="text-3xl font-bold md:text-4xl">How the model works</h1>
+      <p class="mt-3 max-w-2xl text-lg text-muted-foreground">
+        The simulator is a set of written rules, not an AI. Every number on the dashboard comes from the {ruleCount} decision rules and {model.interactions.length} interactions below. Each rule states why it exists, what supports it, and where it stops being reliable.
+      </p>
+      <div class="mt-6 max-w-2xl"><HypotheticalNote compact /></div>
+
+      <section id="method" class="mt-14 scroll-mt-6">
+        <h2 class="text-2xl font-bold">How scores are calculated</h2>
+        <div class="doc mt-4">
+          <ol>
+            <li>Every indicator starts at <strong>{model.baseline}</strong>, a neutral point: "considered, not yet decided".</li>
+            <li>Each decision adds or subtracts points from some indicators (its <a href="#decisions">decision rule</a>).</li>
+            <li>Some pairs of decisions change each other's effect. When both conditions hold, an <a href="#interactions">interaction</a> adds more points. At most one branch of each interaction applies.</li>
+            <li>The total is shown on a 0 to 100 bar. If it goes past either end, the bar stops at the edge and the dashboard shows the raw total, so no difference is hidden.</li>
+          </ol>
+          <h3>How we chose the size of each effect</h3>
+          <p>We did not invent precise numbers. Every effect uses one of three sizes, and the size reflects two things: how serious and how reversible the harm or benefit is, and how strong the evidence for it is.</p>
+        </div>
+        <div class="mt-5 grid max-w-3xl gap-3 sm:grid-cols-3">
+          <div class="rounded-lg bg-muted px-4 py-3"><p class="text-2xl font-bold tabular-nums">±5</p><p class="font-bold">Minor</p><p class="text-sm text-muted-foreground">Small, recoverable, or weakly evidenced effects.</p></div>
+          <div class="rounded-lg bg-muted px-4 py-3"><p class="text-2xl font-bold tabular-nums">±10</p><p class="font-bold">Moderate</p><p class="text-sm text-muted-foreground">Clear effects backed by a documented case or regulation.</p></div>
+          <div class="rounded-lg bg-muted px-4 py-3"><p class="text-2xl font-bold tabular-nums">±20</p><p class="font-bold">Major</p><p class="text-sm text-muted-foreground">Serious or irreversible effects with strong evidence.</p></div>
+        </div>
+        <p class="doc mt-4">Interactions may also use <strong>±15</strong>, for a compounding effect that is larger than moderate but adds to an existing major effect. Automated tests check that every effect stays on this scale.</p>
+      </section>
+
+      <section id="indicators" class="mt-14 scroll-mt-6">
+        <h2 class="text-2xl font-bold">The six indicators</h2>
+        <p class="mt-2 max-w-2xl text-muted-foreground">The first three are the course's central areas. Higher is always better.</p>
+        <dl class="mt-5 grid gap-4 md:grid-cols-2">
+          {model.indicators.map((i) => (
+            <div class="rounded-lg border border-border bg-card px-4 py-3">
+              <dt class="font-bold">{i.name}</dt>
+              <dd class="mt-1 text-sm text-muted-foreground">{i.measures}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <section id="decisions" class="mt-14 scroll-mt-6">
+        <h2 class="text-2xl font-bold">Decision rules</h2>
+        <p class="mt-2 max-w-2xl text-muted-foreground">The direct effect of each option, before any interaction.</p>
+        {model.variables.map((v) => (
+          <section id={`var-${v.id}`} class="mt-10 scroll-mt-6">
+            <h3 class="text-xl font-bold">{v.label}</h3>
+            <p class="text-muted-foreground">{v.question}</p>
+            <div class="mt-4 space-y-4">
+              {v.options.map((o) => (
+                <RuleCard
+                  id={`${v.id}-${o.id}`}
+                  kind="option"
+                  title={o.label}
+                  trigger={`${v.label}: ${o.label}`}
+                  effects={[{ effects: o.effects }]}
+                  rationale={o.rationale}
+                />
+              ))}
+            </div>
+          </section>
+        ))}
+      </section>
+
+      <section id="interactions" class="mt-14 scroll-mt-6">
+        <h2 class="text-2xl font-bold">Interactions</h2>
+        <p class="mt-2 max-w-2xl text-muted-foreground">
+          Where one decision's effect depends on another. Each uses a different pair of decisions.
+        </p>
+        <div class="mt-5 space-y-4">
+          {model.interactions.map((i) => (
+            <RuleCard
+              id={i.id}
+              kind="interaction"
+              title={`${i.id}. ${i.title}`}
+              trigger={`${variableLabel[i.pair[0]]} × ${variableLabel[i.pair[1]]}`}
+              effects={i.branches.map((b) => ({ label: b.label, effects: b.effects }))}
+              rationale={i.rationale}
+            />
+          ))}
+        </div>
+      </section>
+
+      <section id="notes" class="mt-14 scroll-mt-6">
+        <h2 class="text-2xl font-bold">Legal and policy notes</h2>
+        <p class="mt-2 max-w-2xl text-muted-foreground">Shown beside the dashboard when they apply. They never change a score: legal is not the same as ethical.</p>
+        <ul class="mt-5 grid gap-4 md:grid-cols-2">
+          {model.flags.map((f) => (
+            <li class="rounded-lg bg-score-mid-soft px-4 py-3">
+              <p class="font-bold">{f.title}</p>
+              <p class="mt-1 text-sm">{f.body}</p>
+              <p class="mt-2 text-sm">
+                {f.evidence.map((k, idx) => <>{idx > 0 && ', '}<a class="underline underline-offset-4" href={href(`references/#${k}`)}>{references[k]?.cite}</a></>)}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section id="limits" class="mt-14 scroll-mt-6">
+        <h2 class="text-2xl font-bold">Assumptions and limitations</h2>
+        <div class="doc mt-4">
+          <ul>
+            <li><strong>It does not predict.</strong> The model shows the direction and relative weight of ethical consequences. Real outcomes depend on people, budgets and vendors it does not represent.</li>
+            <li><strong>The sizes are judgments.</strong> Each effect's size is a reasoned choice on a three-step scale, explained on its rule. Reasonable people could choose differently; the reasons are written down so they can be challenged.</li>
+            <li><strong>Effects add up.</strong> Apart from the six interactions, decisions are treated as independent. In reality more decisions interact than we model.</li>
+            <li><strong>Most evidence is from outside the Philippines.</strong> Few Philippine institutions have published facial recognition deployments. We anchor on Philippine law and the National Privacy Commission, and use cases from Sweden, France, the United States and Australia for what happens in practice.</li>
+            <li><strong>The Data Privacy Act does not name biometrics</strong> in its list of sensitive personal information (Sec. 3(l)). We rely on its general principles (Sec. 11) and on NPC Circular 2024-02, which covers facial recognition as video analytics.</li>
+            <li><strong>Sustainability is partly qualitative.</strong> We found no credible figure for the energy cost of campus video analytics in the cloud compared with on-site processing; that rule (I5) is marked qualitative.</li>
+            <li><strong>Course topics still to come.</strong> Topics 7 to 9 (equity, governance, sustainability) were not yet published when this model was built; the explanations will be revisited when they are.</li>
+          </ul>
+        </div>
+        <p class="mt-6"><a class="font-bold text-primary underline underline-offset-4" href={href('simulator/')}>Try the rules in the simulator</a></p>
+      </section>
+    </div>
+  </div>
+</Base>
