@@ -74,3 +74,8 @@ Collected 2026-11-23. VERIFIED = primary source opened. (secondary) = confirmed 
 3. 1:1 verification is lower risk than 1:N identification (NY ITS, AI Act Annex III).
 4. Human review is not a reliable safety net (NIST 8280, White et al. 2014).
 5. Sustainability rules must be qualitative/hypothetical where no figure exists.
+
+## Citation checks (2026-11-24)
+- Titles confirmed on the live pages: TechCrunch UCLA (Hatmaker), CNIL 29 Oct 2019, IMY "Facial recognition in school renders Sweden's first GDPR fine" (21 Aug 2019), Engadget Clearview (Bonifacic), NIST masks news release (27 Jul 2020), NYCLU Lockport press release (22 Jun 2020).
+- NISTIR 8491: report PDF too large to open; cited via NIST news page https://www.nist.gov/node/1824606 instead.
+- Illinois BIPA: ilga.gov refused connections; **not cited on the site**. Its irreversibility point is covered by NY ITS (2023).
