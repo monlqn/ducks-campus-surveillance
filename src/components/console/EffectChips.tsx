@@ -24,7 +24,7 @@ export function EffectChips({ effects, max, onLight, size = 'sm' }: Props) {
     .sort((a, b) => Math.abs(b.n) - Math.abs(a.n));
   const shown = max ? items.slice(0, max) : items;
   const text = size === 'md' ? 'text-[13px]' : 'text-[11px]';
-  const muted = cn(text, 'font-bold', onLight ? 'text-sheet-muted' : 'text-scene-muted');
+  const muted = cn(text, 'font-medium', onLight ? 'text-sheet-muted' : 'text-scene-muted');
   if (shown.length === 0) return <span className={muted}>No direct effect</span>;
   return (
     <span className={cn('flex flex-wrap', size === 'md' ? 'gap-1.5' : 'gap-1')}>
@@ -32,7 +32,7 @@ export function EffectChips({ effects, max, onLight, size = 'sm' }: Props) {
         <span
           key={i.key}
           className={cn(
-            'rounded-sm font-bold tabular-nums',
+            'rounded-sm font-semibold tabular-nums',
             size === 'md' ? 'px-2 py-0.5' : 'px-1.5 py-px',
             text,
             n < 0 ? 'bg-alarm text-on-alarm' : 'bg-relief text-sheet-ink',

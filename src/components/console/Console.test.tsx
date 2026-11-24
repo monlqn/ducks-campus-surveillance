@@ -10,7 +10,7 @@ import { Console } from './Console';
 
 const setMotion = (reduce: boolean) => {
   window.matchMedia = vi.fn().mockImplementation((q: string) => ({
-    matches: reduce && q.includes('reduce'), media: q, addEventListener: () => {}, removeEventListener: () => {},
+    matches: (reduce && q.includes('reduce')) || q.includes('min-width: 1024px'), media: q, addEventListener: () => {}, removeEventListener: () => {},
   })) as unknown as typeof window.matchMedia;
 };
 
@@ -21,21 +21,30 @@ beforeEach(() => {
 afterEach(cleanup);
 
 const meter = (name: string) => screen.getByRole('meter', { name });
+/** The settings live in the "Change the rules" drawer: open it (once), then the row. */
+const openDrawer = async () => {
+  if (!screen.queryByRole('dialog')) await userEvent.click(screen.getByRole('button', { name: 'Change the rules' }));
+  return screen.getByRole('dialog', { name: 'Change the rules' });
+};
 const openRow = async (label: string) => {
-  const header = screen.getAllByRole('button').find((b) => b.hasAttribute('aria-expanded') && (b.textContent ?? '').startsWith(label))!;
+  const dialog = await openDrawer();
+  const header = within(dialog).getAllByRole('button').find((b) => b.hasAttribute('aria-expanded') && (b.textContent ?? '').startsWith(label))!;
   if (header.getAttribute('aria-expanded') !== 'true') await userEvent.click(header);
 };
 const pick = async (group: string, option: string) => {
   await openRow(group);
   await userEvent.click(within(screen.getByRole('radiogroup', { name: group })).getByRole('radio', { name: option }));
+  await userEvent.keyboard('{Escape}'); // close the drawer, as a visitor would, before reading the page behind it
 };
+const setup = () => screen.getByRole('combobox', { name: 'Setup' });
 const record = () => screen.getByRole('list', { name: 'The record' });
 const entry = (id: string) => record().querySelector(`[data-event="${id}"]`);
 
 describe('Console', () => {
   test('seven settings are rows that each open a radiogroup named by the variable', async () => {
     render(<Console />);
-    expect(screen.getAllByRole('button').filter((b) => b.hasAttribute('aria-expanded'))).toHaveLength(7);
+    const dialog = await openDrawer();
+    expect(within(dialog).getAllByRole('button').filter((b) => b.getAttribute('aria-controls')?.startsWith('set-'))).toHaveLength(7);
     for (const v of model.variables) {
       await openRow(v.label);
       expect(screen.getByRole('radiogroup', { name: v.label })).toBeInTheDocument();
@@ -52,7 +61,7 @@ describe('Console', () => {
 
   test('beyond-scale text with Security-max', async () => {
     render(<Console />);
-    await userEvent.click(screen.getByRole('button', { name: /Security-max/ }));
+    await userEvent.selectOptions(setup(), 'security-max');
     const privacy = meter('Privacy and Digital Rights');
     expect(privacy).toHaveAttribute('aria-valuenow', '0');
     expect(privacy).toHaveAttribute('aria-valuetext', expect.stringMatching(/beyond the scale.*-20/));
@@ -155,7 +164,8 @@ describe('Console review fixes', () => {
 
   test('the loaded case explains itself in visible text', async () => {
     render(<Console />);
-    await userEvent.click(screen.getByRole('button', { name: /Lockport/ }));
+    const dialog = await openDrawer();
+    await userEvent.click(within(dialog).getByRole('button', { name: /Lockport/ }));
     const lockport = model.presets.find((p) => p.id === 'lockport')!;
     expect(screen.getByText(lockport.note)).toBeInTheDocument();
   });
@@ -166,6 +176,30 @@ describe('Console review fixes', () => {
     const opt = model.variables.find((v) => v.id === 'matching')!.options.find((o) => o.id === 'one-to-one')!;
     const text = describeEffects(opt.effects);
     expect(screen.getAllByText((_, el) => el?.tagName === 'SPAN' && (el.textContent ?? '').includes(text)).length).toBeGreaterThan(0);
+  });
+
+  test('the setup select loads a case and shows your own otherwise', async () => {
+    render(<Console />);
+    expect(setup()).toHaveValue('own');
+    expect(within(setup()).getByRole('option', { name: 'Your own' })).toBeDisabled();
+    await userEvent.selectOptions(setup(), 'lockport');
+    expect(setup()).toHaveValue('lockport');
+    expect(window.location.search).toContain('purpose=watchlist');
+    await pick('Retention', 'Delete at once');
+    expect(setup()).toHaveValue('own');
+  });
+
+  test('choosing in the drawer marks the record', async () => {
+    render(<Console />);
+    await pick('Matching mode', '1:N cameras');
+    expect(record().querySelector('[data-change="new"]')).not.toBeNull();
+  });
+
+  test('the rules summary names every current choice', () => {
+    render(<Console />);
+    const summary = screen.getByRole('list', { name: 'Current rules' });
+    expect(within(summary).getAllByRole('button')).toHaveLength(7);
+    expect(within(summary).getByRole('button', { name: 'Change matching mode, now 1:1 at gate' })).toBeInTheDocument();
   });
 
   test('a plain mouse wheel over the map scrolls the page', () => {

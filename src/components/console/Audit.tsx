@@ -16,7 +16,7 @@ interface Props {
  */
 export function Audit({ result, pinned }: Props) {
   return (
-    <div className="flex flex-wrap items-end gap-x-5 gap-y-3">
+    <div className="grid grid-cols-3 gap-x-4 gap-y-4">
       {model.indicators.map((i) => {
         const score = result.scores[i.key];
         const raw = result.raw[i.key];
@@ -40,19 +40,19 @@ export function Audit({ result, pinned }: Props) {
             aria-valuenow={score}
             aria-valuetext={valueText}
             title={`${i.name}: ${i.measures}`}
-            className="flex min-w-[76px] flex-col"
+            className="flex min-w-0 flex-col"
           >
             <span className="flex items-baseline gap-1.5">
-              <span className="text-[28px] font-extrabold leading-none text-white">{score}</span>
+              <span className="text-[28px] font-semibold leading-none text-white">{score}</span>
               {delta !== null && delta !== 0 && (
-                <span className="flex items-center text-xs font-bold tabular-nums text-white/85">
+                <span className="flex items-center text-xs font-medium tabular-nums text-white/85">
                   {delta < 0 ? <ArrowDown aria-hidden="true" className="size-3" /> : <ArrowUp aria-hidden="true" className="size-3" />}
                   {Math.abs(delta)}
                 </span>
               )}
             </span>
             <ScoreBar score={score} className="mt-1.5" />
-            <span className="mt-1 text-[11px] font-bold leading-tight text-scene-muted">
+            <span className="mt-1 text-[12px] leading-tight text-scene-muted">
               {i.short} · <span className="text-white">{bandWord[b]}</span>
               {beyond && <span className="block text-white">beyond scale ({signed(raw)})</span>}
             </span>

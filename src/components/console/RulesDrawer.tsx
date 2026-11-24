@@ -50,6 +50,7 @@ export function RulesDrawer({ open, onOpenChange, openId, onOpenIdChange, return
         <SheetContent
           side="right"
           showCloseButton={false}
+          overlayClassName="bg-scene-edge/25! backdrop-blur-none!"
           onOpenAutoFocus={onOpenAutoFocus}
           onCloseAutoFocus={onCloseAutoFocus}
           className="w-[420px]! max-w-[calc(100vw-2rem)]! gap-0 border-white/10 bg-scene-deep text-white shadow-[-24px_0_48px_rgb(5_12_50/0.4)] data-open:duration-[240ms] data-open:ease-out data-closed:duration-200 motion-reduce:data-[side=right]:data-open:slide-in-from-right-0 motion-reduce:data-[side=right]:data-closed:slide-out-to-right-0"
