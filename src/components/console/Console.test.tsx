@@ -100,9 +100,10 @@ describe('Console', () => {
     expect(entry('carla-unprovable')).toHaveAttribute('data-change', 'new');
   });
 
-  test('record entries link to their rule', () => {
+  test('the selected record entry links to its rule', async () => {
     render(<Console />);
-    const link = within(entry('gate-1to1') as HTMLElement).getByRole('link', { name: /Why/ });
+    await userEvent.click(within(entry('gate-1to1') as HTMLElement).getByRole('button'));
+    const link = within(entry('gate-1to1') as HTMLElement).getByRole('link', { name: 'Read the rule: 1:1 verification at a gate' });
     expect(link).toHaveAttribute('href', expect.stringContaining('/model/#matching-one-to-one'));
   });
 

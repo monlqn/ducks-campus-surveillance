@@ -30,3 +30,11 @@ export function describeEffects(effects: Effects): string {
 export function modelHref(anchor: string): string {
   return `${import.meta.env.BASE_URL.replace(/\/$/, '')}/model/#${anchor}`;
 }
+
+/** A model-page anchor as words: an option's label, or "I1. <title>" for an interaction; the anchor itself if unknown. */
+export function ruleLabel(anchor: string): string {
+  const interaction = model.interactions.find((i) => i.id === anchor);
+  if (interaction) return `${interaction.id}. ${interaction.title}`;
+  for (const v of model.variables) for (const o of v.options) if (`${v.id}-${o.id}` === anchor) return o.label;
+  return anchor;
+}

@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import '@testing-library/jest-dom/vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { eventRules, simulateDay } from '@/model/day';
@@ -21,6 +22,24 @@ describe('Headline fit (break-ui)', () => {
     vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(200);
     render(<Headline clock={0} event={event} ended />);
     expect(screen.getByRole('heading', { level: 1 }).closest('[data-fit]')?.getAttribute('data-fit')).toBe('grow');
+  });
+});
+
+describe('Record rule link', () => {
+  afterEach(cleanup);
+  const day = simulateDay(model.defaults);
+  test('only the selected entry links to its rule, named after the rule', () => {
+    const e = day.find((x) => x.id === 'gate-1to1')!;
+    render(<Record rows={day.map((event) => ({ event }))} selectedId={e.id} onSelect={() => {}} baseline={null} />);
+    const links = screen.getAllByRole('link');
+    expect(links).toHaveLength(1);
+    expect(links[0]).toHaveAccessibleName('Read the rule: 1:1 verification at a gate');
+    expect(links[0].getAttribute('href')).toContain('/model/#matching-one-to-one');
+  });
+  test('a gone entry carries no rule link', () => {
+    const e = day[0];
+    render(<Record rows={[{ event: e, change: 'gone' }]} selectedId={e.id} onSelect={() => {}} baseline="your last change" />);
+    expect(screen.queryByRole('link')).toBeNull();
   });
 });
 
