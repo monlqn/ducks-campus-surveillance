@@ -1,19 +1,22 @@
-import { cn } from '@/lib/utils';
+import { ArrowDown, ArrowUp } from 'lucide-react';
 import { model } from '@/model/model';
 import type { Result } from '@/model/types';
 import { band, bandWord, signed } from '@/components/sim/format';
+import { ScoreBar } from './ScoreBar';
 
 interface Props {
   result: Result;
   pinned: Result | null;
 }
 
-const tone = { low: 'text-alarm', mid: 'text-white', high: 'text-relief' } as const;
-
-/** The six indicators as meters. Hypothetical values, labelled here where they are shown. */
+/**
+ * The six indicators as meters. Each number is in ink with its bar under it; the bar's colour and the band word say
+ * whether it is strained, mixed or strong, so colour is never the only carrier (the orange that marks a strained score
+ * is 2.9:1 as text on this cobalt, so it is used as a fill, never for words or digits). Hypothetical values.
+ */
 export function Audit({ result, pinned }: Props) {
   return (
-    <div className="flex flex-wrap items-end gap-x-5 gap-y-2">
+    <div className="flex flex-wrap items-end gap-x-5 gap-y-3">
       {model.indicators.map((i) => {
         const score = result.scores[i.key];
         const raw = result.raw[i.key];
@@ -37,17 +40,21 @@ export function Audit({ result, pinned }: Props) {
             aria-valuenow={score}
             aria-valuetext={valueText}
             title={`${i.name}: ${i.measures}`}
-            className="flex flex-col"
+            className="flex min-w-[76px] flex-col"
           >
-            <span className="flex items-baseline gap-1">
-              <span className={cn('text-[28px] font-extrabold leading-none tabular-nums', tone[b])}>{score}</span>
+            <span className="flex items-baseline gap-1.5">
+              <span className="text-[28px] font-extrabold leading-none text-white">{score}</span>
               {delta !== null && delta !== 0 && (
-                <span className={cn('text-xs font-bold tabular-nums', delta < 0 ? 'text-alarm' : 'text-relief')}>{signed(delta)}</span>
+                <span className="flex items-center text-xs font-bold tabular-nums text-white/85">
+                  {delta < 0 ? <ArrowDown aria-hidden="true" className="size-3" /> : <ArrowUp aria-hidden="true" className="size-3" />}
+                  {Math.abs(delta)}
+                </span>
               )}
             </span>
-            <span className="mt-0.5 text-[11px] font-bold text-scene-muted">
-              {i.short}
-              {beyond && <span className="text-alarm"> · beyond scale ({signed(raw)})</span>}
+            <ScoreBar score={score} className="mt-1.5" />
+            <span className="mt-1 text-[11px] font-bold leading-tight text-scene-muted">
+              {i.short} · <span className="text-white">{bandWord[b]}</span>
+              {beyond && <span className="block text-white">beyond scale ({signed(raw)})</span>}
             </span>
           </div>
         );

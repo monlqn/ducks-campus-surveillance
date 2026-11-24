@@ -14,6 +14,7 @@ import { Audit } from './Audit';
 import { CampusScene } from './CampusScene';
 import { Headline } from './Headline';
 import { Record, type RecordRow } from './Record';
+import { ScoreBar } from './ScoreBar';
 import { SettingsRail } from './SettingsRail';
 import { StressToggle } from './StressToggle';
 import { DAY_END, DAY_START, toMinutes, useDay } from './useDay';
@@ -95,8 +96,9 @@ export function Console() {
             const v = result.scores[i.key];
             return (
               <span key={i.key} className="flex flex-col items-center leading-none">
-                <span className={'text-base font-extrabold tabular-nums ' + (v < 35 ? 'text-alarm' : v < 65 ? 'text-white' : 'text-relief')}>{v}</span>
-                <span className="mt-0.5 text-[9px] font-bold text-scene-muted">{i.short}</span>
+                <span className="text-base font-extrabold text-white">{v}</span>
+                <ScoreBar score={v} className="mt-1 w-full" />
+                <span className="mt-1 text-[9px] font-bold text-scene-muted">{i.short}</span>
               </span>
             );
           })}

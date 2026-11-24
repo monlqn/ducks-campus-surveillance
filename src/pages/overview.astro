@@ -1,5 +1,6 @@
 ---
 import DocPage from '@/layouts/DocPage.astro';
+import { ScoreBar } from '@/components/console/ScoreBar';
 import { href, SIMULATOR_PATH } from '@/lib/paths';
 import { evaluate } from '@/model/engine';
 import { model } from '@/model/model';
@@ -11,7 +12,6 @@ const pair = ['lockport', 'privacy-first'].map((id) => {
   return { preset: p, result: evaluate(model, p.config) };
 });
 const compare = href(SIMULATOR_PATH) + configToSearch(pair[0].preset.config, model, pair[1].preset.config);
-const tone = (s: number) => (s < 35 ? 'text-score-low' : s < 65 ? 'text-score-mid' : 'text-score-high');
 ---
 <DocPage id="overview" heading="Face recognition on a Philippine campus">
   <section slot="hero" aria-labelledby="pair-h" class="mb-12 rounded-[var(--r-lg)] bg-muted px-6 py-6 md:px-8">
@@ -30,7 +30,11 @@ const tone = (s: number) => (s < 35 ? 'text-score-low' : s < 65 ? 'text-score-mi
         {model.indicators.map((i) => (
           <tr class="border-t border-border">
             <th scope="row" class="py-2 text-left font-normal">{i.name}</th>
-            {pair.map(({ result }) => <td class:list={['py-2 text-right text-lg font-medium tabular-nums', tone(result.scores[i.key])]}>{result.scores[i.key]}</td>)}
+            {pair.map(({ result }) => (
+              <td class="py-2 text-right">
+                <span class="inline-flex items-center gap-3"><ScoreBar score={result.scores[i.key]} onLight className="w-16 sm:w-24" /><span class="w-8 text-lg font-medium tabular-nums">{result.scores[i.key]}</span></span>
+              </td>
+            ))}
           </tr>
         ))}
       </tbody>
