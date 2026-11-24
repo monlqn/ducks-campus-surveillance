@@ -237,9 +237,10 @@
     text-underline-offset: 0.2em;
     text-decoration-thickness: 1px;
   }
+  @media (hover: hover) and (pointer: fine) {
   .doc a:hover {
     text-decoration-thickness: 2px;
-  }
+  } }
   .doc ul {
     list-style: disc;
     padding-left: 1.25em;
@@ -283,11 +284,11 @@
 
 /* ---- Site frame (design-taste-frontend layout spec): fixed header, one wrap, screens ---- */
 :root { --nav: 72px; --gut: 80px; --padt: 120px; --padb: 72px; --r-lg: 20px; }
-@media (max-width: 639px) { :root { --nav: 56px; --gut: 24px; --padt: 96px; --padb: 48px; } }
+@media (max-width: 639px) { :root { --nav: 56px; --gut: max(24px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)); --padt: 96px; --padb: 48px; } }
 @media (min-width: 640px) and (max-width: 1023px) { :root { --gut: 48px; } }
 .wrap { width: min(100% - 2 * var(--gut), 1280px); margin-inline: auto; }
 .screen { height: calc(var(--h, 1) * 100svh); padding-top: var(--padt); padding-bottom: var(--padb); position: relative; }
-@media (max-width: 639px) { .screen { height: auto; min-height: calc(var(--hm, 1) * 100lvh); } }
+@media (max-width: 639px) { .screen { height: auto; min-height: calc(var(--hm, 1) * 100svh); } }
 @media (min-width: 640px) and (max-width: 1023px) { .screen { height: auto; min-height: calc(var(--h, 1) * 100svh); } }
 
 /* One hero entrance on load; nothing else enters with the scroll. */
@@ -301,16 +302,20 @@
 /* The hover layer: buttons step and press, linked cards lift 2px, underlines draw. In @layer components, so a utility on the element (hidden, w-full) still wins. */
 @layer components {
   .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding-inline: 24px; border-radius: 999px; font-size: 16px; font-weight: 500; white-space: nowrap; transition: transform .18s ease, background-color .18s ease, border-color .18s ease; }
-  .btn:hover { transform: translateY(-1px); }
   .btn:active { transform: translateY(0) scale(.98); }
   .btn--primary { background: var(--alarm); color: var(--on-alarm); }
   .btn--secondary { border: 1.5px solid rgb(255 255 255 / 0.55); color: #fff; }
-  .btn--secondary:hover { border-color: #fff; }
   .btn:focus-visible, .link:focus-visible, .lift:focus-visible { outline: 2px solid var(--alarm); outline-offset: 3px; }
   .lift { transition: transform .2s ease; }
-  .lift:hover { transform: translateY(-2px); }
+  .lift:active { transform: scale(.99); }
   .link { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat; transition: background-size .25s ease; font-weight: 500; }
-  .link:hover { background-size: 100% 1.5px; }
+  /* Hover only where a precise pointer can hover: on a phone a tap would leave it stuck on. Press feedback (:active) works everywhere. */
+  @media (hover: hover) and (pointer: fine) {
+    .btn:hover { transform: translateY(-1px); }
+    .btn--secondary:hover { border-color: #fff; }
+    .lift:hover { transform: translateY(-2px); }
+    .link:hover { background-size: 100% 1.5px; }
+  }
   @media (prefers-reduced-motion: reduce) { .btn, .lift, .link { transition: none; } .btn:hover, .lift:hover { transform: none; } }
 }
 
@@ -337,3 +342,11 @@
   background: var(--sheet);
   color: var(--sheet-ink);
 }
+
+/* Phone platform layer (mobile-native): no grey flash on tap (every control has its own :active), no 300ms double-tap
+   wait on controls, no text selection or callout when a control is long-pressed, and the closing footer clears the
+   home indicator. Content text stays selectable. */
+html { -webkit-tap-highlight-color: transparent; }
+a, button, [role="button"], summary, label { touch-action: manipulation; }
+button, [role="button"], .btn { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+footer.closing > .wrap { padding-bottom: env(safe-area-inset-bottom, 0px); }

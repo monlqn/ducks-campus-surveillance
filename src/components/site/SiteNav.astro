@@ -39,7 +39,7 @@ const onSimulator = current === href(SIMULATOR_PATH);
     </button>
     </div>
   </div>
-  <div id="site-menu" hidden class="fixed inset-0 top-[var(--nav)] bg-scene-edge px-6 py-4 lg:hidden">
+  <div id="site-menu" hidden class="fixed inset-0 top-[var(--nav)] overflow-y-auto overscroll-contain bg-scene-edge px-6 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 lg:hidden">
     <ul>
       {nav.map((item) => (
         <li><a href={href(item.path)} class="flex h-14 items-center border-b border-white/12 text-lg font-medium">{item.label}</a></li>

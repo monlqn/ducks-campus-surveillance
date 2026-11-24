@@ -123,7 +123,7 @@ export function CampusScene({ config, focus, follow: followWanted, walk, control
         preserveAspectRatio="xMidYMid meet"
         role="img"
         aria-label={label}
-        className={cn('block h-full w-full touch-none select-none', dragging ? 'cursor-grabbing' : 'cursor-grab')}
+        className={cn('block h-full w-full touch-none select-none pointer-coarse:touch-pan-y', dragging ? 'cursor-grabbing' : 'cursor-grab')}
         onPointerDown={onDown}
         onPointerMove={onMove}
         onPointerUp={onUp}

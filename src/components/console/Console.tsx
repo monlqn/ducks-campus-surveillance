@@ -90,7 +90,7 @@ export function Console() {
     <div>
       <div className="bg-scene text-white lg:flex lg:h-[calc(100dvh-var(--nav))] lg:min-h-[560px] lg:flex-col">
         {/* Phone: scores stay in view while scrolling to the settings. The labelled meters are in the audit below. */}
-        <div aria-hidden="true" className="sticky top-0 z-30 grid grid-cols-6 gap-1 border-b border-white/10 bg-scene-edge/95 px-3 py-1.5 backdrop-blur lg:hidden">
+        <div aria-hidden="true" className="sticky top-[var(--nav)] z-30 grid grid-cols-6 gap-1 border-b border-white/10 bg-scene-edge/95 px-3 py-1.5 backdrop-blur lg:hidden">
           {model.indicators.map((i) => {
             const v = result.scores[i.key];
             return (
@@ -104,7 +104,7 @@ export function Console() {
 
         <div className="grid min-h-0 flex-1 lg:grid-cols-[minmax(260px,300px)_minmax(0,1fr)_minmax(300px,340px)]">
           {/* settings */}
-          <aside aria-label="System settings" className="order-3 min-h-0 overflow-y-auto bg-scene-deep/50 px-5 py-4 [scrollbar-width:thin] lg:order-none">
+          <aside aria-label="System settings" className="order-3 min-h-0 overflow-y-auto overscroll-contain bg-scene-deep/50 px-5 py-4 [scrollbar-width:thin] lg:order-none">
             <h2 className="mb-3 text-lg font-extrabold">System settings</h2>
             <SettingsRail config={config} onChange={choose} onPreset={applyPreset} />
           </aside>
@@ -184,7 +184,7 @@ export function Console() {
           </section>
 
           {/* the record */}
-          <div className="order-2 min-h-0 p-4 lg:order-none lg:pl-0 max-lg:max-h-[70vh]">
+          <div className="order-2 min-h-0 p-4 lg:order-none lg:pl-0 max-lg:max-h-[70svh]">
             <Record rows={rows} selectedId={focus?.id} onSelect={setSelectedId} ended={ended && !playing} baseline={pinned ? 'the pinned setup' : previous ? 'your last change' : null} />
           </div>
         </div>

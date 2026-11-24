@@ -30,7 +30,7 @@ export function Record({ rows, selectedId, onSelect, baseline, ended = false }: 
           {baseline && <span className="block font-bold text-sheet-ink">Marked against {baseline}.</span>}
         </p>
       </div>
-      <ol aria-label="The record" className="min-h-0 flex-1 overflow-y-auto px-4 [scrollbar-width:thin]">
+      <ol aria-label="The record" className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 [scrollbar-width:thin]">
         {rows.length === 0 && <li className="py-3 text-sm text-sheet-muted">{ended ? 'Nothing happened today that the system recorded.' : 'Nothing written yet. The day has just begun.'}</li>}
         {rows.map(({ event: e, change }) => {
           const who = e.who[0]?.name ?? e.place;
