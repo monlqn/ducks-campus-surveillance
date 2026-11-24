@@ -267,3 +267,9 @@
     font-weight: 700;
   }
 }
+
+/* Console motion. All of it is skipped under prefers-reduced-motion (motion-safe: variants). */
+@keyframes record-in { from { background: color-mix(in oklab, var(--alarm) 14%, transparent); } to { background: transparent; } }
+@keyframes stamp-in { from { transform: scale(1.6) rotate(-6deg); opacity: 0; } to { transform: scale(1) rotate(-2deg); opacity: 1; } }
+@keyframes marker-pulse { from { transform: scale(0.5); opacity: 0.6; } to { transform: scale(1.6); opacity: 0; } }
+@keyframes rec-blink { 50% { opacity: 0.25; } }
