@@ -40,3 +40,10 @@ describe('roster', () => {
     expect(crowdSize()).toBe(roster.filter((p) => !p.named).length);
   });
 });
+
+describe('names (break-ui)', () => {
+  test('every named person follows the short "First L." form the console is laid out for', () => {
+    const off = roster.filter((p) => p.named && !/^\p{Lu}\p{Ll}+ \p{Lu}\.$/u.test(p.name)).map((p) => p.name);
+    expect(off).toEqual([]);
+  });
+});

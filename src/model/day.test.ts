@@ -95,3 +95,10 @@ describe('diffDays', () => {
     expect(d.removed.map((e) => e.id)).toEqual(expect.arrayContaining(['ben-stands', 'carla-absent', 'gain-no-checking']));
   });
 });
+
+describe('event text limits (break-ui)', () => {
+  test('every event line is 140 characters or fewer, so the headline can always fit it', () => {
+    const long = eventRules.filter((r) => r.line.length > 140).map((r) => `${r.id} (${r.line.length})`);
+    expect(long).toEqual([]);
+  });
+});

@@ -185,7 +185,7 @@ export function Console() {
 
           {/* the record */}
           <div className="order-2 min-h-0 p-4 lg:order-none lg:pl-0 max-lg:max-h-[70vh]">
-            <Record rows={rows} selectedId={focus?.id} onSelect={setSelectedId} baseline={pinned ? 'the pinned setup' : previous ? 'your last change' : null} />
+            <Record rows={rows} selectedId={focus?.id} onSelect={setSelectedId} ended={ended && !playing} baseline={pinned ? 'the pinned setup' : previous ? 'your last change' : null} />
           </div>
         </div>
       </div>

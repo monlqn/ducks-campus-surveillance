@@ -15,10 +15,12 @@ interface Props {
   onSelect: (id: string) => void;
   /** What "new" and "gone" are measured against, in words. */
   baseline: string | null;
+  /** The whole day has been shown: an empty record then means nothing happened, not that nothing has yet. */
+  ended?: boolean;
 }
 
 /** What the system wrote down today, newest first. Changes since the baseline are marked. */
-export function Record({ rows, selectedId, onSelect, baseline }: Props) {
+export function Record({ rows, selectedId, onSelect, baseline, ended = false }: Props) {
   return (
     <div className="flex h-full min-h-0 flex-col rounded-md bg-sheet text-sheet-ink shadow-[0_20px_40px_rgb(5_12_50/0.35)]">
       <div className="border-b border-sheet-rule px-4 pb-2 pt-3">
@@ -29,7 +31,7 @@ export function Record({ rows, selectedId, onSelect, baseline }: Props) {
         </p>
       </div>
       <ol aria-label="The record" className="min-h-0 flex-1 overflow-y-auto px-4 [scrollbar-width:thin]">
-        {rows.length === 0 && <li className="py-3 text-sm text-sheet-muted">Nothing written yet. The day has just begun.</li>}
+        {rows.length === 0 && <li className="py-3 text-sm text-sheet-muted">{ended ? 'Nothing happened today that the system recorded.' : 'Nothing written yet. The day has just begun.'}</li>}
         {rows.map(({ event: e, change }) => {
           const who = e.who[0]?.name ?? e.place;
           return (

@@ -79,9 +79,9 @@ export function SettingsRail({ config, onChange, onPreset }: Props) {
                     className="group flex w-full items-start gap-2 rounded-lg px-3 py-1.5 text-left outline-none hover:bg-white/[0.06] focus-visible:ring-3 focus-visible:ring-alarm"
                   >
                     <span className="min-w-0 flex-1">
-                      <span className="flex items-baseline justify-between gap-2">
+                      <span className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
                         <span id={labelId} className="text-xs font-bold text-scene-muted">{v.label}</span>
-                        <span className="text-right text-sm font-extrabold leading-tight text-white">{SHORT_OPTION[chosen.id] ?? chosen.label}</span>
+                        <span className="ml-auto whitespace-nowrap text-right text-sm font-extrabold leading-tight text-white">{SHORT_OPTION[chosen.id] ?? chosen.label}</span>
                       </span>
                       <span className="mt-1 flex justify-end">
                         <EffectChips effects={chosen.effects} max={2} />
