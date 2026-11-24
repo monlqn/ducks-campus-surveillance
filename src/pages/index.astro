@@ -1,26 +1,137 @@
 ---
+// Landing page (design-taste-frontend, kind: software). Deal, recorded here as the skill asks:
+// hero collage · moments counter-rolls (cases) + iris-opens (lenses) · nav-mega (plain for the draft)
+// · footer-dark with close-word · rhythm dark-band · buttons tonal (rendered as solid+outline for the draft) · mark stack.
+// Palette: the owner's approved cobalt world (brand colours), not a dealt palette.
 import Base from '@/layouts/Base.astro';
-import { Console } from '@/components/console/Console';
-import { href } from '@/lib/paths';
+import { EffectChips } from '@/components/console/EffectChips';
+import { HeroArt } from '@/components/landing/HeroArt';
+import { href, SIMULATOR_PATH } from '@/lib/paths';
+import { evaluate } from '@/model/engine';
+import { model } from '@/model/model';
+import { references } from '@/model/references';
+import { configToSearch } from '@/model/url';
+
+const sim = href(SIMULATOR_PATH);
+const sourceCount = Object.keys(references).length;
+const matching = model.variables.find((v) => v.id === 'matching')!.options.find((o) => o.id === 'one-to-many')!;
+const cases = model.presets.map((p) => ({ p, url: sim + configToSearch(p.config, model), r: evaluate(model, p.config) }));
+const caseName: Record<string, string> = { lockport: 'Lockport', skelleftea: 'Skellefteå', 'privacy-first': 'Privacy-first', 'security-max': 'Security-max' };
+const caseLine: Record<string, string> = {
+  lockport: 'A New York district scanned students against a watchlist; the state later banned it.',
+  skelleftea: 'A Swedish school took attendance by camera for three weeks and was fined.',
+  'privacy-first': 'Our most protective setup. See what it costs in effectiveness.',
+  'security-max': 'Our widest coverage. Several indicators fall off the scale.',
+};
+const lenses = [
+  { name: 'Consequences', q: 'Does catching a rare intruder outweigh misidentifying students every day?' },
+  { name: 'Duties and rights', q: 'Can a student who cannot refuse their school give real consent?' },
+  { name: 'Virtue', q: 'Would a careful institution watch its own students this closely?' },
+  { name: 'Justice', q: 'Who carries the errors when the system misreads some groups more often?' },
+];
 ---
-<Base bleed title="Faces on Campus" description="An ethics simulator: configure a fictional campus face-recognition system and watch a simulated day show who gains and who pays.">
-  <Console client:only="react">
-    <div slot="fallback" class="bg-scene px-5 py-16 text-white">
-      <p class="mx-auto max-w-2xl">
-        The simulator needs JavaScript. Every rule is also listed on the
-        <a class="underline" href={href('model/')}>How the model works</a> page.
-      </p>
+<Base frame="landing" title="Faces on Campus" description="An ethics simulator for campus face recognition: set seven rules for a fictional university's camera system and watch one day show who gains and who pays.">
+  <!-- 1. Hero: collage -->
+  <section class="screen bg-scene-edge pt-[calc(var(--nav)+48px)] text-white" data-enter aria-labelledby="hero-h">
+    <div class="wrap h-full">
+      <div class="grid h-full grid-rows-[auto_1fr] gap-8 lg:grid-cols-12 lg:grid-rows-1 lg:gap-6">
+        <div class="lg:col-span-5">
+          <h1 id="hero-h" class="text-[clamp(38px,4.45vw,64px)] font-medium leading-[1.02] tracking-[-0.035em]">An ethics simulator for campus face recognition</h1>
+          <p class="mt-6 max-w-[34rem] text-lg leading-[1.6] text-scene-muted md:text-xl">Set the seven rules of a fictional university's camera system, then watch one Monday show who is misidentified, marked absent or protected.</p>
+          <div class="mt-8 flex flex-wrap gap-3">
+            <a href={sim} class="btn btn--primary">Open the simulator</a>
+            <a href={href('overview/')} class="btn btn--secondary">Read the case</a>
+          </div>
+          <p class="mt-6 text-[15px] text-scene-muted">7 decisions, 6 indicators, {sourceCount} cited sources. Scores are hypothetical.</p>
+        </div>
+        <div class="min-h-[240px] lg:col-span-6 lg:col-start-7 lg:h-[min(716px,100%)]" role="img" aria-label="The simulator's campus under the Lockport setup: twelve cameras, and Ben T. falsely matched at Gate 2.">
+          <HeroArt client:only="react" />
+        </div>
+      </div>
     </div>
-  </Console>
-  <section class="mx-auto max-w-6xl px-5 pb-4 pt-2">
-    <h2 class="text-2xl font-bold">What you are looking at</h2>
-    <p class="mt-2 max-w-3xl text-muted-foreground">
-      A university wants to take attendance and screen visitors with facial recognition. The console above is a fictional
-      system on a fictional Philippine campus: change its seven settings and watch who gets misidentified, marked absent,
-      or helped, and how six ethical indicators respond. Every event and score comes from written rules with sources.{' '}
-      <a class="text-primary underline underline-offset-4" href={href('overview/')}>Read the situation</a>,{' '}
-      <a class="text-primary underline underline-offset-4" href={href('ethics/')}>the ethics</a>, or{' '}
-      <a class="text-primary underline underline-offset-4" href={href('model/')}>how the model works</a>.
-    </p>
   </section>
+
+  <!-- 2. How the simulator works -->
+  <section id="how" class="screen bg-scene text-white" aria-labelledby="how-h">
+    <div class="wrap">
+      <h2 id="how-h" class="text-[clamp(30px,3.4vw,48px)] font-medium leading-[1.05] tracking-[-0.03em]">How the simulator works</h2>
+      <p class="mt-4 max-w-[46ch] text-lg leading-relaxed text-scene-muted">Every step runs on the same written rules, each with its source.</p>
+      <ol class="mt-12 grid gap-6 md:grid-cols-3">
+        <li class="flex flex-col rounded-[var(--r-lg)] bg-scene-deep p-6">
+          <p class="text-[13px] font-medium text-scene-muted">Step 1</p>
+          <h3 class="mt-1 text-xl font-medium">Set seven rules</h3>
+          <p class="mt-2 text-[16px] leading-relaxed text-scene-muted">Purpose, matching, consent, review, storage, retention and oversight.</p>
+          <div class="mt-auto rounded-[12px] bg-white/[0.07] px-4 py-3 pt-3" aria-hidden="true">
+            <div class="flex items-baseline justify-between gap-2"><span class="text-xs font-medium text-scene-muted">Matching mode</span><span class="text-sm font-medium">1:N cameras</span></div>
+            <div class="mt-2 flex justify-end"><EffectChips effects={matching.effects} max={2} /></div>
+          </div>
+        </li>
+        <li class="flex flex-col rounded-[var(--r-lg)] bg-scene-deep p-6">
+          <p class="text-[13px] font-medium text-scene-muted">Step 2</p>
+          <h3 class="mt-1 text-xl font-medium">Play one Monday</h3>
+          <p class="mt-2 text-[16px] leading-relaxed text-scene-muted">The day plays out on campus and the system writes down what it did.</p>
+          <div class="mt-auto rounded-[12px] bg-sheet px-4 py-3 text-sheet-ink" aria-hidden="true">
+            <p class="text-xs font-medium text-sheet-muted">08:05 · IS 201 classroom</p>
+            <p class="mt-0.5 text-[15px] font-medium text-alarm">Carla D.</p>
+            <p class="mt-0.5 text-[14px] leading-snug">In class, not recognised, marked absent.</p>
+          </div>
+        </li>
+        <li class="flex flex-col rounded-[var(--r-lg)] bg-scene-deep p-6">
+          <p class="text-[13px] font-medium text-scene-muted">Step 3</p>
+          <h3 class="mt-1 text-xl font-medium">Read the audit</h3>
+          <p class="mt-2 text-[16px] leading-relaxed text-scene-muted">Six scores move with every rule, and each links to its evidence.</p>
+          <div class="mt-auto grid grid-cols-3 gap-x-3 gap-y-2 rounded-[12px] bg-white/[0.07] px-4 py-3" aria-hidden="true">
+            {model.indicators.map((i) => {
+              const v = cases[0].r.scores[i.key];
+              return <span class="flex flex-col"><span class:list={['text-xl font-medium tabular-nums', v < 35 ? 'text-alarm' : v < 65 ? 'text-white' : 'text-relief']}>{v}</span><span class="text-[11px] text-scene-muted">{i.short}</span></span>;
+            })}
+          </div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 3. Real cases: dark band, counter-rolls -->
+  <section id="cases" class="screen bg-scene-edge text-white" aria-labelledby="cases-h">
+    <div class="wrap">
+      <h2 id="cases-h" class="text-[clamp(30px,3.4vw,48px)] font-medium leading-[1.05] tracking-[-0.03em]">Four cases to load</h2>
+      <p class="mt-4 max-w-[52ch] text-lg leading-relaxed text-scene-muted">Two come from real schools, two are our own extremes. Each opens the simulator with its settings.</p>
+      <div class="mt-10 grid grid-cols-2 gap-6 md:grid-cols-4" data-moment="counter-rolls">
+        <div><p class="t-stat text-[clamp(28px,2.6vw,38px)] font-medium tabular-nums">22</p><p class="text-[14px] text-scene-muted">students in Skellefteå's camera trial</p></div>
+        <div><p class="t-stat text-[clamp(28px,2.6vw,38px)] font-medium tabular-nums">200,000</p><p class="text-[14px] text-scene-muted">Swedish kronor fine for the school board</p></div>
+        <div><p class="t-stat text-[clamp(28px,2.6vw,38px)] font-medium tabular-nums">$1.4M</p><p class="text-[14px] text-scene-muted">spent on Lockport's cameras</p></div>
+        <div><p class="t-stat text-[clamp(28px,2.6vw,38px)] font-medium tabular-nums">72</p><p class="text-[14px] text-scene-muted">hours to report a breach to the NPC</p></div>
+      </div>
+      <ul class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        {cases.map(({ p, url }) => (
+          <li>
+            <a href={url} class="lift flex h-full flex-col rounded-[var(--r-lg)] bg-scene p-5">
+              <span class="text-lg font-medium">{caseName[p.id]}</span>
+              <span class="mt-1.5 text-[15px] leading-snug text-scene-muted">{caseLine[p.id]}</span>
+              <span class="mt-4 text-[15px] font-medium text-white">Load {caseName[p.id]}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- 4. Four lenses: iris-opens onto the sheet -->
+  <section id="lenses" class="screen bg-sheet text-sheet-ink" data-moment="iris-opens" data-moment-opts='{"from": "base"}' style="--p-bg: var(--scene-edge); --accent: var(--alarm);" aria-labelledby="lenses-h">
+    <div class="wrap">
+      <h2 id="lenses-h" class="text-[clamp(30px,3.4vw,48px)] font-medium leading-[1.05] tracking-[-0.03em]">Four lenses on one camera</h2>
+      <p class="mt-4 max-w-[52ch] text-lg leading-relaxed text-sheet-muted">The course reads every trade-off through four ethical lenses. They often disagree, and the simulator shows where.</p>
+      <ul class="mt-12 grid gap-x-6 gap-y-8 md:grid-cols-2">
+        {lenses.map((l) => (
+          <li class="border-t border-sheet-rule pt-5">
+            <h3 class="text-xl font-medium">{l.name}</h3>
+            <p class="mt-2 text-[17px] leading-relaxed text-sheet-muted">{l.q}</p>
+          </li>
+        ))}
+      </ul>
+      <a href={href('ethics/')} class="link mt-10 inline-block text-[17px] text-sheet-ink">Read the five trade-offs</a>
+    </div>
+  </section>
+
+  <script type="module" src={href('kit/moments/moments.js')}></script>
 </Base>

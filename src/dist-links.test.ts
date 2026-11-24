@@ -29,8 +29,8 @@ describe.skipIf(!hasDist)('built site links', () => {
     return [...html.matchAll(/\s(?:href|src)="(\/[^"]*)"/g)].map((m) => ({ file, url: m[1] }));
   });
 
-  test('the six pages were built', () => {
-    for (const p of ['', 'overview/', 'ethics/', 'model/', 'references/', 'team/']) {
+  test('the seven pages were built', () => {
+    for (const p of ['', 'simulator/', 'overview/', 'ethics/', 'model/', 'references/', 'team/']) {
       expect(existsSync(fileFor(`${BASE}/${p}`)), p || 'home').toBe(true);
     }
   });

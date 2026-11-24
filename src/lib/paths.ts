@@ -5,11 +5,13 @@ export function href(path = ''): string {
   return `${base}/${clean}`;
 }
 
+/** One-word nouns in the header; the simulator is the header's button. */
 export const nav = [
-  { path: '', label: 'Simulator' },
-  { path: 'overview/', label: 'Overview' },
+  { path: 'overview/', label: 'Case' },
   { path: 'ethics/', label: 'Ethics' },
-  { path: 'model/', label: 'How the model works' },
-  { path: 'references/', label: 'References' },
-  { path: 'team/', label: 'Team & AI use' },
+  { path: 'model/', label: 'Model' },
+  { path: 'references/', label: 'Sources' },
+  { path: 'team/', label: 'Team' },
 ] as const;
+
+export const SIMULATOR_PATH = 'simulator/';

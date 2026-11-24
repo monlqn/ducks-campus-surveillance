@@ -1,33 +1,50 @@
 ---
 import '@/styles/global.css';
-import SiteHeader from '@/components/site/SiteHeader.astro';
 import SiteFooter from '@/components/site/SiteFooter.astro';
+import SiteNav from '@/components/site/SiteNav.astro';
 import { href } from '@/lib/paths';
 
 interface Props {
   title: string;
   description: string;
-  /** Full-width page in the console's scene colours (the home page). */
-  bleed?: boolean;
+  /**
+   * page: a reading page (the dossier). app: the simulator, full width under the header.
+   * landing: the front page, built of whole screens, ending on the closing footer.
+   */
+  frame?: 'page' | 'app' | 'landing';
 }
-const { title, description, bleed = false } = Astro.props;
-const fullTitle = title === 'Faces on Campus' ? 'Faces on Campus: an ethics simulator' : `${title} | Faces on Campus`;
+const { title, description, frame = 'page' } = Astro.props;
+const fullTitle = title === 'Faces on Campus' ? 'Faces on Campus: an ethics simulator for campus face recognition' : `${title} | Faces on Campus`;
 ---
-<html lang="en">
+<html lang="en" data-type="software">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="description" content={description} />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="page-type" content="software" />
+    <meta name="site-kind" content="software" />
+    <meta name="theme-color" content="#0E1F66" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/svg+xml" href={href('favicon.svg')} />
     <title>{fullTitle}</title>
   </head>
-  <body class="min-h-screen">
-    <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:text-primary-foreground">Skip to content</a>
-    <SiteHeader tone={bleed ? 'scene' : 'site'} />
-    <main id="main" class={bleed ? '' : 'mx-auto max-w-6xl px-5'}>
-      <slot />
+  <body class="min-h-screen bg-scene-edge">
+    <SiteNav />
+    <main id="main" class:list={[frame !== 'landing' && 'pt-[var(--nav)]', frame === 'page' && 'bg-scene']}>
+      {frame === 'page' ? (
+        <>
+          <div class="wrap pb-10 pt-14 text-white md:pt-20"><slot name="header" /></div>
+          <div class="wrap pb-20">
+            <div class="paper rounded-[var(--r-lg)] px-6 py-10 md:px-14 md:py-14"><slot /></div>
+          </div>
+        </>
+      ) : (
+        <slot />
+      )}
     </main>
-    <SiteFooter />
+    <SiteFooter close={frame === 'landing'} />
   </body>
 </html>

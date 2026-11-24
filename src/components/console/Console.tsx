@@ -82,7 +82,7 @@ export function Console() {
 
   return (
     <div>
-      <div className="bg-scene text-white lg:flex lg:h-[calc(100dvh-57px)] lg:min-h-[560px] lg:flex-col">
+      <div className="bg-scene text-white lg:flex lg:h-[calc(100dvh-var(--nav))] lg:min-h-[560px] lg:flex-col">
         {/* Phone: scores stay in view while scrolling to the settings. The labelled meters are in the audit below. */}
         <div aria-hidden="true" className="sticky top-0 z-30 grid grid-cols-6 gap-1 border-b border-white/10 bg-scene-edge/95 px-3 py-1.5 backdrop-blur lg:hidden">
           {model.indicators.map((i) => {

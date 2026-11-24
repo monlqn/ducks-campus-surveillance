@@ -10,3 +10,4 @@ pnpm-debug.log*
 # Local design-tool scratch
 .impeccable/
 .playwright-mcp/
+.taste-skill/

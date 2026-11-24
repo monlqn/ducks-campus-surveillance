@@ -1,4 +1,5 @@
 ---
+// A reading page in the dossier treatment: the title on the cobalt band, the text on the paper sheet.
 import { getEntry, render } from 'astro:content';
 import Base from '@/layouts/Base.astro';
 
@@ -14,28 +15,29 @@ const { Content, headings } = await render(entry);
 const toc = headings.filter((h) => h.depth === 2);
 ---
 <Base title={entry.data.title} description={entry.data.summary}>
-  <slot name="hero">
-    <div class="py-10">
-      <h1 class="text-3xl font-bold md:text-4xl">{heading ?? entry.data.title}</h1>
-      <p class="mt-3 max-w-2xl text-lg text-muted-foreground">{entry.data.summary}</p>
+  <div slot="header" class="grid gap-6 md:grid-cols-12">
+    <div class="md:col-span-8">
+      <h1 class="text-[clamp(38px,4.4vw,64px)] font-medium leading-[1.02] tracking-[-0.035em]">{heading ?? entry.data.title}</h1>
+      <p class="mt-5 max-w-[56ch] text-lg leading-relaxed text-scene-muted md:text-xl">{entry.data.summary}</p>
     </div>
-  </slot>
+  </div>
+  <slot name="hero" />
   <div class="grid gap-12 lg:grid-cols-[minmax(0,68ch)_1fr]">
-    <article class="doc pb-6">
+    <article class="doc">
       <Content />
     </article>
     {toc.length >= 3 && (
       <nav aria-label="On this page" class="hidden lg:block">
-        <div class="sticky top-6 border-l border-border pl-5">
-          <p class="text-sm font-bold">On this page</p>
-          <ul class="mt-2 space-y-1.5 text-sm">
-            {toc.map((h) => <li><a class="text-muted-foreground hover:text-foreground" href={`#${h.slug}`}>{h.text}</a></li>)}
+        <div class="border-l-2 border-alarm pl-5">
+          <p class="text-[13px] font-medium text-muted-foreground">On this page</p>
+          <ul class="mt-3 space-y-2 text-[15px]">
+            {toc.map((h) => <li><a class="link text-foreground" href={`#${h.slug}`}>{h.text}</a></li>)}
           </ul>
         </div>
       </nav>
     )}
   </div>
-  <p class="mt-10 text-sm text-muted-foreground">
+  <p class="mt-12 border-t border-border pt-5 text-[13px] text-muted-foreground">
     {entry.data.status === 'reviewed' ? `Reviewed by ${entry.data.owner}.` : 'Draft: awaiting review by the group.'}
   </p>
 </Base>

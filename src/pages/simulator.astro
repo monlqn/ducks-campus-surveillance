@@ -1,0 +1,15 @@
+---
+import Base from '@/layouts/Base.astro';
+import { Console } from '@/components/console/Console';
+import { href } from '@/lib/paths';
+---
+<Base frame="app" title="Simulator" description="Configure a fictional campus face-recognition system and watch a simulated day show who gains and who pays.">
+  <Console client:only="react">
+    <div slot="fallback" class="bg-scene px-5 py-16 text-white">
+      <p class="mx-auto max-w-2xl">
+        The simulator needs JavaScript. Every rule is also listed on the
+        <a class="underline" href={href('model/')}>Model</a> page.
+      </p>
+    </div>
+  </Console>
+</Base>

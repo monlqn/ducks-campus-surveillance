@@ -22,13 +22,17 @@ interface Props {
   /** Move the view to the focused event. */
   follow: boolean;
   walk: number;
+  /** Show the zoom, rotate and follow buttons (off when the scene is a picture, as on the landing page). */
+  controls?: boolean;
+  /** Starting zoom; defaults to a whole-campus view. */
+  initialZoom?: number;
 }
 
 const markerFill = { harm: 'fill-alarm', help: 'fill-relief', gain: 'fill-gain', neutral: 'fill-gain' } as const;
 
-export function CampusScene({ config, focus, follow: followWanted, walk }: Props) {
+export function CampusScene({ config, focus, follow: followWanted, walk, controls = true, initialZoom }: Props) {
   const [rot, setRot] = useState(0);
-  const [zoom, setZoom] = useState(START_ZOOM);
+  const [zoom, setZoom] = useState(initialZoom ?? START_ZOOM);
   const [pan, setPan] = useState<Pt>([0, 0]);
   const [follow, setFollow] = useState(true);
   const [dragging, setDragging] = useState(false);
@@ -47,7 +51,7 @@ export function CampusScene({ config, focus, follow: followWanted, walk }: Props
   // Narrow screens start closer in: the whole campus would be too small to read.
   useEffect(() => {
     const w = svgRef.current?.clientWidth ?? 0;
-    if (w > 0 && w < 640) {
+    if (w > 0 && w < 640 && initialZoom === undefined) {
       setZoom(1.9);
       setNarrow(true);
     }
@@ -254,6 +258,7 @@ export function CampusScene({ config, focus, follow: followWanted, walk }: Props
         </g>
       </svg>
 
+      {controls && (
       <div role="group" aria-label="Map view" className="absolute bottom-3 left-3 flex flex-wrap gap-1.5">
         {[
           { label: 'Zoom in', icon: Plus, run: () => { setFollow(false); setZoom((z) => Math.min(MAX_ZOOM, z * 1.25)); } },
@@ -271,6 +276,7 @@ export function CampusScene({ config, focus, follow: followWanted, walk }: Props
           <RotateCcw className="size-3.5" aria-hidden="true" /> Reset view
         </button>
       </div>
+      )}
     </div>
   );
 }

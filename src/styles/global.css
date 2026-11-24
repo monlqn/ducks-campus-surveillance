@@ -206,19 +206,24 @@
 /* Long-form reading pages (Markdown). Measure kept under ~70 characters. */
 @layer components {
   .doc {
-    max-width: 68ch;
+    max-width: 62ch;
+    font-size: 17px;
+    line-height: 1.7;
   }
   .doc > * + * {
     margin-top: 1em;
   }
   .doc h2 {
-    font-size: 1.6rem;
-    font-weight: 700;
-    margin-top: 2.4em;
+    font-size: clamp(24px, 2.2vw, 30px);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    font-weight: 500;
+    margin-top: 2.2em;
+    scroll-margin-top: calc(var(--nav) + 24px);
   }
   .doc h3 {
-    font-size: 1.2rem;
-    font-weight: 700;
+    font-size: 20px;
+    font-weight: 500;
     margin-top: 1.8em;
   }
   .doc h2 + *, .doc h3 + * {
@@ -245,10 +250,10 @@
     margin-top: 0.4em;
   }
   .doc strong {
-    font-weight: 700;
+    font-weight: 600;
   }
   .doc blockquote {
-    border-left: 3px solid var(--primary);
+    border-left: 3px solid var(--alarm);
     padding-left: 1em;
     color: var(--muted-foreground);
   }
@@ -264,7 +269,7 @@
     border-bottom: 1px solid var(--border);
   }
   .doc th {
-    font-weight: 700;
+    font-weight: 500;
   }
 }
 
@@ -273,3 +278,58 @@
 @keyframes stamp-in { from { transform: scale(1.6) rotate(-6deg); opacity: 0; } to { transform: scale(1) rotate(-2deg); opacity: 1; } }
 @keyframes marker-pulse { from { transform: scale(0.5); opacity: 0.6; } to { transform: scale(1.6); opacity: 0; } }
 @keyframes rec-blink { 50% { opacity: 0.25; } }
+
+/* ---- Site frame (design-taste-frontend layout spec): fixed header, one wrap, screens ---- */
+:root { --nav: 72px; --gut: 80px; --padt: 120px; --padb: 72px; --r-lg: 20px; }
+@media (max-width: 639px) { :root { --nav: 56px; --gut: 24px; --padt: 96px; --padb: 48px; } }
+@media (min-width: 640px) and (max-width: 1023px) { :root { --gut: 48px; } }
+.wrap { width: min(100% - 2 * var(--gut), 1280px); margin-inline: auto; }
+.screen { height: calc(var(--h, 1) * 100svh); padding-top: var(--padt); padding-bottom: var(--padb); position: relative; }
+@media (max-width: 639px) { .screen { height: auto; min-height: calc(var(--hm, 1) * 100lvh); } }
+@media (min-width: 640px) and (max-width: 1023px) { .screen { height: auto; min-height: calc(var(--h, 1) * 100svh); } }
+
+/* One hero entrance on load; nothing else enters with the scroll. */
+@keyframes enter-up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+[data-enter] > .wrap > * > * { animation: enter-up 0.7s cubic-bezier(.2,.7,.2,1) both; }
+[data-enter] > .wrap > * > *:nth-child(2) { animation-delay: 0.08s; }
+[data-enter] > .wrap > * > *:nth-child(3) { animation-delay: 0.16s; }
+[data-enter] > .wrap > * > *:nth-child(4) { animation-delay: 0.24s; }
+@media (prefers-reduced-motion: reduce) { [data-enter] > .wrap > * > * { animation: none; } }
+
+/* The hover layer: buttons step and press, linked cards lift 2px, underlines draw. */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding-inline: 24px; border-radius: 999px; font-size: 16px; font-weight: 500; white-space: nowrap; transition: transform .18s ease, background-color .18s ease, border-color .18s ease; }
+.btn:hover { transform: translateY(-1px); }
+.btn:active { transform: translateY(0) scale(.98); }
+.btn--primary { background: var(--alarm); color: #fff; }
+.btn--secondary { border: 1.5px solid rgb(255 255 255 / 0.55); color: #fff; }
+.btn--secondary:hover { border-color: #fff; }
+.btn:focus-visible, .link:focus-visible, .lift:focus-visible { outline: 2px solid var(--alarm); outline-offset: 3px; }
+.lift { transition: transform .2s ease; }
+.lift:hover { transform: translateY(-2px); }
+.link { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat; transition: background-size .25s ease; font-weight: 500; }
+.link:hover { background-size: 100% 1.5px; }
+@media (prefers-reduced-motion: reduce) { .btn, .lift, .link { transition: none; } .btn:hover, .lift:hover { transform: none; } }
+
+/* The dossier sheet is paper in every colour scheme: it re-declares the light tokens for its subtree. */
+.paper {
+  color-scheme: light;
+  --background: var(--sheet);
+  --foreground: var(--sheet-ink);
+  --card: oklch(1 0 0);
+  --card-foreground: var(--sheet-ink);
+  --primary: oklch(0.42 0.17 268);
+  --primary-foreground: oklch(0.99 0 0);
+  --muted: oklch(0.95 0.01 265);
+  --muted-foreground: var(--sheet-muted);
+  --accent: oklch(0.93 0.03 270);
+  --accent-foreground: oklch(0.33 0.14 268);
+  --border: var(--sheet-rule);
+  --score-low: oklch(0.53 0.18 30);
+  --score-low-soft: oklch(0.94 0.035 30);
+  --score-mid: oklch(0.6 0.13 75);
+  --score-mid-soft: oklch(0.95 0.04 85);
+  --score-high: oklch(0.52 0.11 155);
+  --score-high-soft: oklch(0.94 0.04 155);
+  background: var(--sheet);
+  color: var(--sheet-ink);
+}
