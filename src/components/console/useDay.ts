@@ -1,5 +1,6 @@
 // The day's clock: shows the whole day by default; "play" replays it from 06:00 to midnight.
 import { useCallback, useEffect, useState } from 'react';
+import type { DayEvent } from '@/model/types';
 
 export const DAY_START = 6 * 60;
 export const DAY_END = 24 * 60;
@@ -57,4 +58,12 @@ export function useDay() {
   }, []);
 
   return { clock, playing, walk, play, pause, showAll, ended: clock >= DAY_END };
+}
+
+/**
+ * The event the console features when the whole day is shown: the first harm that happened to a person (so someone
+ * stands on the map, and a camera may show them), else the first harm, else the first event.
+ */
+export function featuredEvent(day: DayEvent[]): DayEvent | undefined {
+  return day.find((e) => e.outcome === 'harm' && e.who.length > 0) ?? day.find((e) => e.outcome === 'harm') ?? day[0];
 }

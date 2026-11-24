@@ -20,7 +20,7 @@ import { RulesDrawer } from './RulesDrawer';
 import { RulesSummary } from './RulesSummary';
 import { sameConfig } from './SettingsRail';
 import { StressToggle } from './StressToggle';
-import { DAY_END, DAY_START, toMinutes, useDay } from './useDay';
+import { DAY_END, DAY_START, featuredEvent, toMinutes, useDay } from './useDay';
 
 const readUrl = () => (typeof window === 'undefined' ? '' : window.location.search);
 // break-ui stress data: read only in dev, so production always runs the real day.
@@ -89,7 +89,7 @@ export function Console() {
   // What the headline and the map focus on.
   const selected = selectedId ? day.find((e) => e.id === selectedId) : undefined;
   const latest = [...seen].reverse().find((e) => e.outcome !== 'neutral') ?? seen[seen.length - 1];
-  const featured = day.find((e) => e.outcome === 'harm') ?? day[0];
+  const featured = featuredEvent(day);
   const focus = selected ?? (ended && !playing ? featured : latest);
 
   const copyLink = async () => {
@@ -150,7 +150,7 @@ export function Console() {
           <section aria-label="Campus" className="flex min-h-0 flex-col">
             <Headline clock={clock} event={focus} ended={ended && !playing} />
             <div className="relative mt-3 aspect-square min-h-0 overflow-hidden rounded-[var(--r-lg)] bg-scene-edge/40 sm:aspect-[4/3] lg:aspect-auto lg:flex-1">
-              <CampusScene config={config} focus={focus} follow={playing || !!selected} walk={walk} />
+              <CampusScene config={config} focus={focus} follow={playing || !!selected} walk={walk} clock={selected ? toMinutes(selected.time) : clock < DAY_END ? clock : focus ? toMinutes(focus.time) : undefined} />
             </div>
             {/* The day track, the outcome of each event at its time. */}
             <div className="pt-3">

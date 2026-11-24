@@ -1,4 +1,5 @@
-import { ChevronDown, Pause, Play, SkipForward, SlidersHorizontal } from 'lucide-react';
+import { ArrowLeft, ChevronDown, Pause, Play, SkipForward, SlidersHorizontal } from 'lucide-react';
+import { href } from '@/lib/paths';
 import { model } from '@/model/model';
 import type { Config, Preset } from '@/model/types';
 import { PRESET_SHORT, sameConfig } from './SettingsRail';
@@ -29,6 +30,16 @@ export function ConsoleBar({ config, onPreset, onOpenRules, playing, midDay, onP
   return (
     <div className="flex flex-wrap items-center gap-x-2 gap-y-3 sm:gap-x-4">
       <div className="flex w-full items-center gap-2.5 sm:mr-auto sm:w-auto" title="A fictional system, invented for this ethics simulator">
+        {/* The simulator has no site menu: it is the console. This is the way back out. */}
+        <a
+          href={href('')}
+          aria-label="Back to Faces on Campus"
+          className="-ml-2 mr-1 inline-flex h-10 items-center gap-1.5 rounded-full px-2 text-[13px] font-medium text-scene-muted transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-alarm"
+        >
+          <ArrowLeft aria-hidden="true" className="size-4" />
+          <span className="max-sm:hidden">Faces on Campus</span>
+        </a>
+        <span aria-hidden="true" className="mr-1 h-5 w-px bg-white/20" />
         <span aria-hidden="true" className="size-2.5 rounded-full bg-alarm shadow-[0_0_0_4px_var(--color-alarm-soft)] motion-safe:animate-[rec-blink_1.6s_steps(2)_infinite]" />
         <span className="text-[17px] font-semibold tracking-[-0.01em]">CampusID</span>
         <span className="text-[13px] text-scene-muted">fictional system</span>

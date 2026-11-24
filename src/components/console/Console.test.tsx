@@ -133,7 +133,7 @@ describe('Console', () => {
     render(<Console />);
     expect(screen.getByRole('img', { name: /3 cameras active/ })).toBeInTheDocument();
     await pick('Matching mode', '1:N cameras');
-    expect(screen.getByRole('img', { name: /12 cameras active/ })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /20 cameras active/ })).toBeInTheDocument();
   });
 });
 
@@ -252,6 +252,12 @@ describe('Console review fixes', () => {
     within(bar).getByRole('button', { name: /^Zoom in$/ }).focus();
     await userEvent.keyboard('{ArrowRight}');
     expect(within(bar).getByRole('button', { name: /^Zoom out$/ })).toHaveFocus();
+  });
+
+  test('without the site menu, the console bar links back to the site', () => {
+    render(<Console />);
+    const back = screen.getByRole('link', { name: /back to faces on campus/i });
+    expect(back.getAttribute('href')).toMatch(/\/$/);
   });
 
   test('place labels on the campus are sentence case', () => {

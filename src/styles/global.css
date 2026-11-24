@@ -63,6 +63,13 @@
   --color-lawn-deep: var(--lawn-deep);
   --color-canopy: var(--canopy);
   --color-canopy-lit: var(--canopy-lit);
+  --color-water: var(--water);
+  --color-water-lit: var(--water-lit);
+  --color-skin-1: var(--skin-1);
+  --color-skin-2: var(--skin-2);
+  --color-skin-3: var(--skin-3);
+  --color-hair: var(--hair);
+  --color-sunlight: var(--sunlight);
   --color-alarm: var(--alarm);
   --color-alarm-soft: var(--alarm-soft);
   --color-on-alarm: var(--on-alarm);
@@ -128,6 +135,13 @@
   --lawn-deep: #23805A;
   --canopy: #2F8F6B;
   --canopy-lit: #4DBA8A;
+  --water: #1E8FC4;
+  --water-lit: #5CC3EA;
+  --skin-1: #C68A5C;
+  --skin-2: #A56A42;
+  --skin-3: #DDA77A;
+  --hair: #1B1530;
+  --sunlight: #FF9A4D;
   --alarm: #FF5B2E;
   --alarm-soft: rgb(255 91 46 / 0.24);
   --on-alarm: #0D1640; /* ink on an alarm fill: 5.6:1, where white was 3.1:1 */
@@ -280,6 +294,9 @@
 @keyframes record-in { from { background: color-mix(in oklab, var(--alarm) 14%, transparent); } to { background: transparent; } }
 @keyframes stamp-in { from { transform: scale(1.6) rotate(-6deg); opacity: 0; } to { transform: scale(1) rotate(-2deg); opacity: 1; } }
 @keyframes marker-pulse { from { transform: scale(0.5); opacity: 0.6; } to { transform: scale(1.6); opacity: 0; } }
+@keyframes person-arrive { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: none; } }
+@keyframes feed-in { from { opacity: 0; transform: translateY(-6px) scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes lock-on { from { opacity: 0; transform: scale(1.35); } to { opacity: 1; transform: none; } }
 @keyframes rec-blink { 50% { opacity: 0.25; } }
 
 /* ---- Site frame (design-taste-frontend layout spec): fixed header, one wrap, screens ---- */
