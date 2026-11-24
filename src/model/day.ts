@@ -10,6 +10,18 @@ const ILLUSTRATIVE = 'Illustrative: this shows what the cited rule describes, ha
 export const eventRules: EventRule[] = [
   // ---- Gate entry ----
   {
+    id: 'card-ewaste', time: '06:30', place: 'ID office', when: { processing: ['on-device'] }, who: [], outcome: 'harm',
+    line: 'Every student needs a new smart card to carry their own face template, and the old cards are thrown away.',
+    detail: `Keeping templates on each student's card avoids a central database, but the model counts the manufacturing, cost and e-waste of a new card for everyone. ${ILLUSTRATIVE}`,
+    cites: { rules: ['processing-on-device'] },
+  },
+  {
+    id: 'ondevice-gate', time: '07:10', place: 'Main gate', when: { processing: ['on-device'] }, who: [], outcome: 'neutral',
+    line: 'Students hold their card to the gate reader; the face check happens against the card, and nothing is stored centrally.',
+    detail: `With templates on the card, only gate-style checks are possible: cameras cannot identify people elsewhere on campus. ${ILLUSTRATIVE}`,
+    cites: { rules: ['processing-on-device'] },
+  },
+  {
     id: 'consent-signed', time: '07:00', place: 'Main gate', when: { participation: ['consent'] }, who: [], outcome: 'harm',
     line: 'Most students signed the consent form at enrolment; few felt they could say no to their own university.',
     detail: `Regulators in Sweden and France, and a court in Marseille, rejected student consent for facial recognition because students cannot freely refuse their school. A signed form is not the same as a free choice. ${ILLUSTRATIVE}`,
@@ -22,7 +34,7 @@ export const eventRules: EventRule[] = [
     cites: { rules: ['matching-one-to-one'] },
   },
   {
-    id: 'gate-1toN', time: '07:10', place: 'Main gate', when: { matching: ['one-to-many'] }, who: ['ana'], outcome: 'neutral',
+    id: 'gate-1toN', time: '07:10', place: 'Main gate', when: { matching: ['one-to-many'], processing: ['cloud', 'campus'] }, who: ['ana'], outcome: 'neutral',
     line: 'Ana walks through the gate and the cameras identify her without her doing anything.',
     detail: `In identification (1:N), every face the cameras see is searched against the whole database, including people who never stepped forward. ${ILLUSTRATIVE}`,
     cites: { rules: ['matching-one-to-many'] },
@@ -47,19 +59,19 @@ export const eventRules: EventRule[] = [
     cites: { rules: ['participation-opt-out'] },
   },
   {
-    id: 'ben-stands', time: '07:30', place: 'Gate 2', when: { matching: ['one-to-many'], review: ['none'] }, who: ['ben'], outcome: 'harm', stamp: 'FALSE MATCH',
+    id: 'ben-stands', time: '07:30', place: 'Gate 2', when: { matching: ['one-to-many'], review: ['none'], processing: ['cloud', 'campus'] }, who: ['ben'], outcome: 'harm', stamp: 'FALSE MATCH',
     line: 'Ben, wearing a face mask, is matched to someone else, and the flag stands with no one to check it.',
     detail: `Face coverings raise error rates sharply (NIST, 2020), and in 1:N scanning a false match lands on someone who never stepped forward. With no human review, the error stays on record. ${ILLUSTRATIVE}`,
     cites: { rules: ['I1', 'review-none'], refs: ['nist8311', 'nist8280'] },
   },
   {
-    id: 'ben-late', time: '07:30', place: 'Gate 2', when: { matching: ['one-to-many'], review: ['spot'] }, who: ['ben'], outcome: 'harm', stamp: 'FALSE MATCH',
+    id: 'ben-late', time: '07:30', place: 'Gate 2', when: { matching: ['one-to-many'], review: ['spot'], processing: ['cloud', 'campus'] }, who: ['ben'], outcome: 'harm', stamp: 'FALSE MATCH',
     line: 'Ben, wearing a face mask, is matched to someone else; a spot check clears him, but only after he misses his first class.',
     detail: `Spot checks catch some errors, but not quickly and not always. Masks raise error rates (NIST, 2020). ${ILLUSTRATIVE}`,
     cites: { rules: ['I1'], refs: ['nist8311'] },
   },
   {
-    id: 'ben-cleared', time: '07:30', place: 'Gate 2', when: { matching: ['one-to-many'], review: ['all-appeal'] }, who: ['ben'], outcome: 'help', stamp: 'CLEARED',
+    id: 'ben-cleared', time: '07:30', place: 'Gate 2', when: { matching: ['one-to-many'], review: ['all-appeal'], processing: ['cloud', 'campus'] }, who: ['ben'], outcome: 'help', stamp: 'CLEARED',
     line: 'Ben, wearing a face mask, is matched to someone else; a guard checks his ID and clears him in minutes.',
     detail: `With every match reviewed by a person, the error is caught. Review reduces the harm but does not remove it: the false match still happened. ${ILLUSTRATIVE}`,
     cites: { rules: ['review-all-appeal', 'I1'], refs: ['nist8311'] },
@@ -85,19 +97,19 @@ export const eventRules: EventRule[] = [
     cites: { rules: ['participation-mandatory'] },
   },
   {
-    id: 'carla-absent', time: '08:05', place: 'IS 201 classroom', when: { review: ['none'] }, who: ['carla'], outcome: 'harm', stamp: 'MARKED ABSENT',
+    id: 'carla-absent', time: '08:05', place: 'IS 201 classroom', when: { matching: ['one-to-many'], review: ['none'], processing: ['cloud', 'campus'] }, who: ['carla'], outcome: 'harm', stamp: 'MARKED ABSENT',
     line: 'Carla is in class, but the system does not recognise her and marks her absent.',
     detail: `NIST found that false-match and false-non-match rates differ across demographic groups, with higher error rates for some, including darker-skinned women in several studies. Carla stands in for people in such groups. With no review, the wrong absence stays on her record. ${ILLUSTRATIVE}`,
     cites: { rules: ['review-none'], flags: ['no-oversight'], refs: ['nist8280', 'buolamwini2018'] },
   },
   {
-    id: 'carla-corrected', time: '08:05', place: 'IS 201 classroom', when: { review: ['all-appeal'], retention: ['semester', 'indefinite'] }, who: ['carla'], outcome: 'help', stamp: 'CORRECTED',
+    id: 'carla-corrected', time: '08:05', place: 'IS 201 classroom', when: { matching: ['one-to-many'], review: ['all-appeal'], retention: ['semester', 'indefinite'], processing: ['cloud', 'campus'] }, who: ['carla'], outcome: 'help', stamp: 'CORRECTED',
     line: 'Carla is wrongly marked absent, appeals, and the record is corrected.',
     detail: `Error rates differ across demographic groups (NIST, 2019); Carla stands in for people the system misreads more often. Because match records are kept, her appeal can be checked. The ACM Code asks for an avenue for redress. ${ILLUSTRATIVE}`,
     cites: { rules: ['review-all-appeal'], refs: ['acm2018', 'nist8280'] },
   },
   {
-    id: 'carla-unprovable', time: '08:05', place: 'IS 201 classroom', when: { review: ['all-appeal'], retention: ['delete'] }, who: ['carla'], outcome: 'harm', stamp: 'APPEAL FAILED',
+    id: 'carla-unprovable', time: '08:05', place: 'IS 201 classroom', when: { matching: ['one-to-many'], review: ['all-appeal'], retention: ['delete'], processing: ['cloud', 'campus'] }, who: ['carla'], outcome: 'harm', stamp: 'APPEAL FAILED',
     line: 'Carla is wrongly marked absent and appeals, but the match record is already gone, so nothing can be checked.',
     detail: `Error rates differ across demographic groups (NIST, 2019); Carla stands in for people the system misreads more often. Deleting records right after each match protects privacy, but leaves nothing to investigate when a student disputes an absence. ${ILLUSTRATIVE}`,
     cites: { rules: ['retention-delete', 'review-all-appeal'], refs: ['nist8280'] },
@@ -127,7 +139,7 @@ export const eventRules: EventRule[] = [
     cites: { rules: ['I3'], flags: ['consent-imbalance'] },
   },
   {
-    id: 'gain-lecture', time: '13:00', place: 'Lecture hall', when: { matching: ['one-to-many'] }, who: ['ines'], outcome: 'gain',
+    id: 'gain-lecture', time: '13:00', place: 'Lecture hall', when: { matching: ['one-to-many'], processing: ['cloud', 'campus'] }, who: ['ines'], outcome: 'gain',
     line: 'Attendance for Prof. Ines\'s large lecture is taken as students walk in, with no roll call.',
     detail: `The model gives 1:N identification its largest effectiveness gain: nobody has to do anything. ${ILLUSTRATIVE}`,
     cites: { rules: ['matching-one-to-many'] },
@@ -141,10 +153,16 @@ export const eventRules: EventRule[] = [
     cites: { rules: ['matching-one-to-many'], refs: ['nyIts2023', 'nist8280'] },
   },
   {
-    id: 'nobody-explains', time: '14:00', place: 'Student affairs', when: { governance: ['black-box'], review: ['none'] }, who: ['carla'], outcome: 'harm',
-    line: 'Carla asks why the system flagged her; nobody at the university can see how it decided.',
+    id: 'nobody-explains', time: '14:00', place: 'Student affairs', when: { governance: ['black-box'], review: ['none'] }, who: [], outcome: 'harm',
+    line: 'A student asks how the system decides who is flagged; nobody at the university can see inside it.',
     detail: `A black-box system with no human review leaves no point of accountability: what Moor called a policy vacuum. The NPC expects a privacy impact assessment for this kind of system. ${ILLUSTRATIVE}`,
     cites: { rules: ['I6'], flags: ['no-pia'] },
+  },
+  {
+    id: 'audit-blind', time: '15:00', place: 'Data Protection Office', when: { governance: ['audit'], retention: ['delete'] }, who: [], outcome: 'harm',
+    line: 'The independent auditor arrives, but there are no match records left to check for errors or bias.',
+    detail: `Deleting records right after each match protects privacy, but it leaves nothing to audit for bias: privacy here trades directly against accountability. ${ILLUSTRATIVE}`,
+    cites: { rules: ['retention-delete', 'governance-audit'] },
   },
   {
     id: 'pia-on-file', time: '15:00', place: 'Data Protection Office', when: { governance: ['pia'] }, who: [], outcome: 'help',
@@ -153,19 +171,19 @@ export const eventRules: EventRule[] = [
     cites: { rules: ['governance-pia'], refs: ['npcPia2017'] },
   },
   {
-    id: 'auditor', time: '15:00', place: 'Data Protection Office', when: { governance: ['audit'] }, who: [], outcome: 'help',
+    id: 'auditor', time: '15:00', place: 'Data Protection Office', when: { governance: ['audit'], retention: ['semester', 'indefinite'] }, who: [], outcome: 'help',
     line: 'An independent auditor reviews today\'s error log, including who was misidentified.',
     detail: `Independent audits make errors and bias visible, so they can be corrected. ${ILLUSTRATIVE}`,
     cites: { rules: ['governance-audit'] },
   },
   {
-    id: 'hector-alert', time: '16:00', place: 'Gate 3', when: { purpose: ['watchlist'] }, who: ['hector'], outcome: 'harm', stamp: 'WATCHLIST ALERT',
+    id: 'hector-alert', time: '16:00', place: 'Gate 3', when: { purpose: ['watchlist', 'analytics'] }, who: ['hector'], outcome: 'harm', stamp: 'WATCHLIST ALERT',
     line: 'Hector, a parent picking up his son, triggers a watchlist alert; it is a false alarm, and two guards are pulled from their posts.',
     detail: `A watchlist turns every passer-by into a search subject, and false matches fall unevenly. New York found that most school shooters were current students, whom a watchlist of outsiders would not catch. ${ILLUSTRATIVE}`,
     cites: { rules: ['purpose-watchlist'], refs: ['nyIts2023'] },
   },
   {
-    id: 'gain-instant-alerts', time: '16:00', place: 'Security office', when: { purpose: ['watchlist'] }, who: [], outcome: 'gain',
+    id: 'gain-instant-alerts', time: '16:00', place: 'Security office', when: { purpose: ['watchlist', 'analytics'] }, who: [], outcome: 'gain',
     line: 'Guards get an alert from every gate camera the moment a listed face appears.',
     detail: `The model gives the watchlist a small effectiveness gain for security staff. ${ILLUSTRATIVE}`,
     cites: { rules: ['purpose-watchlist'] },

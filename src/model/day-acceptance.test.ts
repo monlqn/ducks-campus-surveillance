@@ -34,7 +34,7 @@ describe('the simulated day', () => {
   });
 
   test('delete makes the appeal unprovable', () => {
-    const day = ids({ ...model.defaults, review: 'all-appeal', retention: 'delete' });
+    const day = ids({ ...model.defaults, matching: 'one-to-many', review: 'all-appeal', retention: 'delete' });
     expect(day).toContain('carla-unprovable');
     expect(day).not.toContain('carla-corrected');
   });
@@ -54,5 +54,38 @@ describe('the simulated day', () => {
 
   test('invasive settings gain something', () => {
     expect(outcomes(preset('security-max')).has('gain')).toBe(true);
+  });
+});
+
+describe('review fixes: events never contradict the model', () => {
+  test('an audit cannot review records that were deleted', () => {
+    const day = ids({ ...model.defaults, governance: 'audit', retention: 'delete' });
+    expect(day).toContain('audit-blind');
+    expect(day).not.toContain('auditor');
+  });
+
+  test('on-device processing allows gate checks only', () => {
+    const day = ids({ ...model.defaults, matching: 'one-to-many', processing: 'on-device', review: 'none' });
+    for (const id of ['gate-1toN', 'ben-stands', 'gain-lecture', 'dani-scanned', 'gino-misread', 'video-offsite', 'carla-absent'])
+      expect(day, id).not.toContain(id);
+    expect(day).toContain('ondevice-gate');
+  });
+
+  test('on-device costs every student a card', () => {
+    const e = simulateDay({ ...model.defaults, processing: 'on-device' }).find((x) => x.id === 'card-ewaste');
+    expect(e?.outcome).toBe('harm');
+  });
+
+  test('analytics includes the watchlist', () => {
+    const day = ids({ ...model.defaults, purpose: 'analytics' });
+    expect(day).toContain('hector-alert');
+    expect(day).toContain('gain-instant-alerts');
+  });
+
+  test('verification errors are corrected on the spot', () => {
+    const base = { ...model.defaults, matching: 'one-to-one' };
+    expect(ids({ ...base, review: 'none' })).not.toContain('carla-absent');
+    expect(ids({ ...base, review: 'all-appeal', retention: 'delete' })).not.toContain('carla-unprovable');
+    expect(ids({ ...base, review: 'all-appeal' })).not.toContain('carla-corrected');
   });
 });
