@@ -167,7 +167,7 @@ describe('Console review fixes', () => {
     const dialog = await openDrawer();
     await userEvent.click(within(dialog).getByRole('button', { name: /Lockport/ }));
     const lockport = model.presets.find((p) => p.id === 'lockport')!;
-    expect(screen.getByText(lockport.note)).toBeInTheDocument();
+    expect(within(dialog).getByText(lockport.note)).toBeInTheDocument();
   });
 
   test('each option shows its direct effect when compared', async () => {
@@ -177,6 +177,27 @@ describe('Console review fixes', () => {
     // Every direct effect of the option is on its card, as "<short> <signed>" chips (describeEffects lists the same pairs).
     const card = within(screen.getByRole('radiogroup', { name: 'Matching mode' })).getByRole('radio', { name: /1:1 at gate/ });
     for (const pair of describeEffects(opt.effects).split(', ')) expect(card).toHaveTextContent(pair);
+  });
+
+  test('a case loaded from the setup select explains itself on the page', async () => {
+    render(<Console />);
+    await userEvent.selectOptions(setup(), 'lockport');
+    const lockport = model.presets.find((p) => p.id === 'lockport')!;
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByText(new RegExp(lockport.inspiredBy.replace(/[()]/g, '.')))).toBeInTheDocument();
+  });
+
+  test('several changes in one drawer visit are all marked', async () => {
+    render(<Console />);
+    await openRow('Matching mode');
+    await userEvent.click(within(screen.getByRole('radiogroup', { name: 'Matching mode' })).getByRole('radio', { name: '1:N cameras' }));
+    await openRow('Human review');
+    await userEvent.click(within(screen.getByRole('radiogroup', { name: 'Human review' })).getByRole('radio', { name: 'None' }));
+    await userEvent.keyboard('{Escape}');
+    // ben-stands needs both 1:N matching and no review: new against the setup before the drawer opened
+    expect(entry('ben-stands')).toHaveAttribute('data-change', 'new');
+    // and a consequence of the first pick alone stays marked, not wiped by the second pick
+    expect(entry('gate-1toN')).toHaveAttribute('data-change', 'new');
   });
 
   test('the setup select loads a case and shows your own otherwise', async () => {

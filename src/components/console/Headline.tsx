@@ -9,7 +9,8 @@ interface Props {
   ended: boolean;
 }
 
-const toneText = { harm: 'text-alarm border-alarm', help: 'text-relief border-relief', gain: 'text-gain border-gain', neutral: 'text-gain border-gain' } as const;
+/** Harm sits on an alarm fill with ink (orange text on cobalt is 2.9:1); help and gain are light text on cobalt. */
+const toneText = { harm: 'bg-alarm text-on-alarm border-alarm', help: 'text-relief border-relief', gain: 'text-gain border-gain', neutral: 'text-gain border-gain' } as const;
 
 /** Type sizes from largest to smallest; the headline takes the largest one its content fits at. */
 const SIZES = ['text-[clamp(26px,2.9vw,44px)]', 'text-[clamp(22px,2.3vw,34px)]', 'text-[clamp(20px,1.9vw,28px)]', 'text-[clamp(17px,1.5vw,22px)]'];

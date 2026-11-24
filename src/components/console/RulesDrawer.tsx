@@ -72,7 +72,8 @@ export function RulesDrawer({ open, onOpenChange, openId, onOpenIdChange, return
   }
 
   return (
-    <Drawer open={open} onOpenChange={onOpenChange} direction="bottom">
+    // autoFocus: without it vaul cancels the dialog's own first focus, leaving focus on the hidden trigger.
+    <Drawer open={open} onOpenChange={onOpenChange} direction="bottom" autoFocus>
       <DrawerContent
         onOpenAutoFocus={onOpenAutoFocus}
         onCloseAutoFocus={onCloseAutoFocus}

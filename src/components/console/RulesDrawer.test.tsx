@@ -87,3 +87,13 @@ describe('RulesDrawer', () => {
     expect(within(dialog).getByRole('radiogroup', { name: 'Matching mode' })).toBeInTheDocument();
   });
 });
+
+describe('RulesDrawer on a phone (final review)', () => {
+  test('opening from Change the rules moves focus into the sheet', async () => {
+    setWide(false);
+    render(<Harness />);
+    await userEvent.click(screen.getByRole('button', { name: 'Change the rules' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Change the rules' });
+    expect(dialog.contains(document.activeElement)).toBe(true);
+  });
+});

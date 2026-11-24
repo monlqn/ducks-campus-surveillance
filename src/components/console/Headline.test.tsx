@@ -55,3 +55,14 @@ describe('Record empty state (break-ui)', () => {
     expect(screen.getByText('Nothing written yet. The day has just begun.')).toBeTruthy();
   });
 });
+
+describe('Headline stamp contrast (final review)', () => {
+  afterEach(cleanup);
+  test('a harm stamp is ink on an alarm fill, never orange text on cobalt', () => {
+    const harm = simulateDay(model.defaults, eventRules.map((r) => ({ ...r, when: {} }))).find((e) => e.stamp && e.outcome === 'harm')!;
+    render(<Headline clock={0} event={harm} ended />);
+    const stamp = screen.getByText(harm.stamp!);
+    expect(stamp.className).toMatch(/bg-alarm/);
+    expect(stamp.className).toMatch(/text-on-alarm/);
+  });
+});

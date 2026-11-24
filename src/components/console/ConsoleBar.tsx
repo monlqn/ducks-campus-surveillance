@@ -27,8 +27,8 @@ const quiet =
 export function ConsoleBar({ config, onPreset, onOpenRules, playing, midDay, onPlay, onPause, onShowAll, showAllDisabled }: Props) {
   const active = model.presets.find((p) => sameConfig(p.config, config));
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-      <div className="mr-auto flex items-center gap-2.5" title="A fictional system, invented for this ethics simulator">
+    <div className="flex flex-wrap items-center gap-x-2 gap-y-3 sm:gap-x-4">
+      <div className="flex w-full items-center gap-2.5 sm:mr-auto sm:w-auto" title="A fictional system, invented for this ethics simulator">
         <span aria-hidden="true" className="size-2.5 rounded-full bg-alarm shadow-[0_0_0_4px_var(--color-alarm-soft)] motion-safe:animate-[rec-blink_1.6s_steps(2)_infinite]" />
         <span className="text-[17px] font-semibold tracking-[-0.01em]">CampusID</span>
         <span className="text-[13px] text-scene-muted">fictional system</span>
@@ -43,7 +43,7 @@ export function ConsoleBar({ config, onPreset, onOpenRules, playing, midDay, onP
             const p = model.presets.find((x) => x.id === e.target.value);
             if (p) onPreset(p);
           }}
-          className="h-10 appearance-none rounded-full border border-white/25 bg-transparent pl-4 pr-9 text-[16px] font-medium text-white transition-colors hover:border-white/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-alarm lg:text-[14px] [&>option]:bg-scene-deep [&>option]:text-white"
+          className="h-10 appearance-none rounded-full max-sm:max-w-[132px] border border-white/25 bg-transparent pl-4 pr-9 text-[16px] font-medium text-white transition-colors hover:border-white/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-alarm lg:text-[14px] [&>option]:bg-scene-deep [&>option]:text-white"
         >
           <option value="own" disabled>Your own</option>
           {model.presets.map((p) => (
@@ -53,22 +53,22 @@ export function ConsoleBar({ config, onPreset, onOpenRules, playing, midDay, onP
         <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-3 size-4 text-scene-muted" />
       </label>
 
-      <button type="button" onClick={(e) => onOpenRules(e.currentTarget)} className={quiet}>
-        <SlidersHorizontal aria-hidden="true" className="size-4" /> Change the rules
+      <button type="button" onClick={(e) => onOpenRules(e.currentTarget)} className={`${quiet} max-sm:w-10 max-sm:justify-center max-sm:px-0`}>
+        <SlidersHorizontal aria-hidden="true" className="size-4 shrink-0" /> <span className="max-sm:sr-only">Change the rules</span>
       </button>
 
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2 max-sm:ml-auto">
         {playing ? (
           <button type="button" onClick={onPause} className="btn btn--primary h-10 gap-2 px-5 text-[14px]">
             <Pause aria-hidden="true" className="size-4" /> Pause
           </button>
         ) : (
-          <button type="button" onClick={onPlay} className="btn btn--primary h-10 gap-2 px-5 text-[14px]">
-            <Play aria-hidden="true" className="size-4" /> {midDay ? 'Resume the day' : 'Play the day'}
+          <button type="button" onClick={onPlay} aria-label={midDay ? 'Resume the day' : 'Play the day'} className="btn btn--primary h-10 gap-2 px-5 text-[14px] max-sm:px-4">
+            <Play aria-hidden="true" className="size-4" /> <span className="max-sm:hidden">{midDay ? 'Resume the day' : 'Play the day'}</span><span aria-hidden="true" className="sm:hidden">{midDay ? 'Resume' : 'Play'}</span>
           </button>
         )}
-        <button type="button" onClick={onShowAll} aria-disabled={showAllDisabled} className={`${quiet} aria-disabled:opacity-50`}>
-          <SkipForward aria-hidden="true" className="size-4" /> Show whole day
+        <button type="button" onClick={onShowAll} aria-disabled={showAllDisabled} className={`${quiet} aria-disabled:opacity-50 max-sm:w-10 max-sm:justify-center max-sm:px-0`}>
+          <SkipForward aria-hidden="true" className="size-4 shrink-0" /> <span className="max-sm:sr-only">Show whole day</span>
         </button>
       </div>
     </div>

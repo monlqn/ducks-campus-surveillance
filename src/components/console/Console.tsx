@@ -18,6 +18,7 @@ import { ScoreBar } from './ScoreBar';
 import { ConsoleBar } from './ConsoleBar';
 import { RulesDrawer } from './RulesDrawer';
 import { RulesSummary } from './RulesSummary';
+import { sameConfig } from './SettingsRail';
 import { StressToggle } from './StressToggle';
 import { DAY_END, DAY_START, toMinutes, useDay } from './useDay';
 
@@ -56,17 +57,21 @@ export function Console() {
   }, [copy]);
 
   const change = (next: Config) => {
-    setPrevious(config);
+    // While the drawer is open, the record is marked against the setup it opened on, so several changes in one
+    // visit stay marked together; outside it, against the last change.
+    if (!rulesOpen) setPrevious(config);
     setConfig(next);
     setSelectedId(undefined);
   };
   const choose = (v: VariableId, o: string) => change({ ...config, [v]: o });
   const applyPreset = (p: Preset) => change(p.config);
   const openRules = (trigger: HTMLElement, id: VariableId | null) => {
+    setPrevious(config);
     setOpenId(id);
     setReturnFocus(trigger);
     setRulesOpen(true);
   };
+  const activeCase = model.presets.find((p) => sameConfig(p.config, config));
   const startPlay = () => {
     setSelectedId(undefined);
     play();
@@ -133,6 +138,11 @@ export function Console() {
           <div className="px-2 pb-2 lg:px-4">
             <RulesSummary config={config} onOpen={(id, t) => openRules(t, id)} />
           </div>
+          {activeCase && (
+            <p className="px-4 pb-3 text-[13px] leading-snug text-scene-muted lg:px-6" title={`${activeCase.inspiredBy}. ${activeCase.note}`}>
+              <span className="line-clamp-2 lg:line-clamp-1"><span className="font-medium text-white">{activeCase.inspiredBy}.</span> {activeCase.note}</span>
+            </p>
+          )}
         </div>
 
         <div className="grid min-h-0 flex-1 gap-4 p-4 lg:grid-cols-[minmax(0,1fr)_minmax(320px,380px)] lg:gap-5 lg:p-5">
