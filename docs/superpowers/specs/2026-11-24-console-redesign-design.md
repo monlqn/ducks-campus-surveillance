@@ -168,3 +168,13 @@ The console needs a fictional product name that is clearly not a real vendor (my
 
 - Visual direction: Figma, step 2.
 - Product name confirmation: Figma, step 2.
+
+## Visual direction (owner decision, 2026-11-24)
+
+The owner reviewed four Figma directions (A Gate Logbook, B Campus Guide Map, C Security dashboard, D Campus under watch). They chose D, then asked for a bolder whole-page design, not only colour. The approved reference is the throwaway prototype (`src/components/proto/`, to be deleted after the build). It has:
+
+- One committed colour world: a deep cobalt scene, white buildings, hot-orange camera cones, red markers for harms, and a white record sheet with violet stamps.
+- A fictional Philippine campus in 3D (isometric), inspired by common campus patterns: an academic oval with a jeepney loop and stop, a sunken field, acacias, a main gate on an avenue with a guardhouse, and a clock tower. Not based on any real campus. The owner offered the UP Diliman map, and we declined it because it would imply that a real university does this, and because it is copyrighted.
+- A huge headline for the current event, in a fixed-height area so the page never jumps.
+- Cameras follow the settings: 1:N gives coverage everywhere, 1:1 gives gate readers only, and on-device gives card readers only.
+- The view follows events while the day plays. Visitors can pan, zoom, rotate and reset.
