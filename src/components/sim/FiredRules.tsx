@@ -8,6 +8,7 @@ import { modelHref } from './format';
  * the trigger, the rule's name (a link to its full reasoning on /model/) and its effects.
  */
 export function FiredRules({ fired }: { fired: FiredRule[] }) {
+  const decisions = fired.filter((f) => f.kind === 'decision');
   const interactions = fired.filter((f) => f.kind === 'interaction');
   const options = fired.filter((f) => f.kind === 'option');
   const variableOf = (id: string) => model.variables.find((v) => id.startsWith(`${v.id}-`))?.label;
@@ -15,11 +16,11 @@ export function FiredRules({ fired }: { fired: FiredRule[] }) {
   return (
     <section aria-labelledby="fired-heading">
       <h2 id="fired-heading" className="text-[clamp(24px,2.2vw,30px)] font-medium tracking-[-0.02em]">What the rules did</h2>
-      <p className="mt-2 max-w-[56ch] text-[16px] leading-relaxed text-muted-foreground">Combinations first, then each decision on its own. Follow a rule to read why it exists.</p>
+      <p className="mt-2 max-w-[56ch] text-[16px] leading-relaxed text-muted-foreground">{decisions.length > 0 ? 'Your calls as the operator first, then combinations, then each decision on its own.' : 'Combinations first, then each decision on its own.'} Follow a rule to read why it exists.</p>
       <ul aria-label="What the rules did" className="mt-6">
-        {[...interactions, ...options].map((f) => {
+        {[...decisions, ...interactions, ...options].map((f) => {
           const interaction = f.kind === 'interaction' ? model.interactions.find((i) => i.id === f.id) : undefined;
-          const trigger = interaction ? `Interaction · ${f.label}` : variableOf(f.id) ?? 'Decision rule';
+          const trigger = f.kind === 'decision' ? 'Your call as the operator' : interaction ? `Interaction · ${f.label}` : variableOf(f.id) ?? 'Decision rule';
           const title = interaction ? `${interaction.id}. ${interaction.title}` : f.label;
           return (
             <li key={f.id} className="border-t border-border py-4">

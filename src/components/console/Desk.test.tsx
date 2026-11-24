@@ -110,6 +110,9 @@ describe('the operator desk', () => {
     expect(screen.getByRole('heading', { name: /you made \d+ calls/i })).toBeInTheDocument();
     const after = applyDecisions(evaluate(model, shift), needed.map((id) => ({ choice: 'confirm' as const, truth: day.find((e) => e.id === id)!.alert!.truth })), model);
     expect(screen.getByRole('meter', { name: model.indicators[0].name })).toHaveAttribute('aria-valuenow', String(after.scores.EQ));
+    const did = screen.getByRole('list', { name: 'What the rules did' });
+    const calls = within(did).getAllByRole('link').map((l) => l.getAttribute('href') ?? '').filter((h) => h.includes('#decision-'));
+    expect(calls.some((h) => h.endsWith('#decision-confirm-false'))).toBe(true);
     fireEvent.click(screen.getByRole('button', { name: /play the shift again/i }));
     expect(screen.queryByRole('heading', { name: /you made/i })).toBeNull();
     expect(screen.getByRole('meter', { name: model.indicators[0].name })).toHaveAttribute('aria-valuenow', String(evaluate(model, shift).scores.EQ));

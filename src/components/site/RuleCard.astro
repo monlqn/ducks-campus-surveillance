@@ -15,7 +15,7 @@ interface Props {
   /** One or more effect sets with an optional label each (interactions can have branches). */
   effects: { label?: string; effects: Effects }[];
   rationale: Rationale;
-  kind: 'option' | 'interaction';
+  kind: 'option' | 'interaction' | 'decision';
 }
 
 const { id, title, trigger, effects, rationale, kind } = Astro.props;
