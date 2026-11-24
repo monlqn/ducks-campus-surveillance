@@ -8,15 +8,19 @@ import { diffDays, simulateDay } from '@/model/day';
 import { evaluate } from '@/model/engine';
 import { model } from '@/model/model';
 import type { Config, DayEvent, Preset, VariableId } from '@/model/types';
+import { stressDay, stressModeFromUrl, stressResult } from '@/model/stress';
 import { configToSearch, searchToCompare, searchToConfig } from '@/model/url';
 import { Audit } from './Audit';
 import { CampusScene } from './CampusScene';
 import { Headline } from './Headline';
 import { Record, type RecordRow } from './Record';
 import { SettingsRail } from './SettingsRail';
+import { StressToggle } from './StressToggle';
 import { DAY_END, DAY_START, toMinutes, useDay } from './useDay';
 
 const readUrl = () => (typeof window === 'undefined' ? '' : window.location.search);
+// break-ui stress data: read only in dev, so production always runs the real day.
+const stress = import.meta.env.DEV ? stressModeFromUrl(readUrl()) : 'demo';
 const byTimeDesc = (a: DayEvent, b: DayEvent) => toMinutes(b.time) - toMinutes(a.time);
 
 export function Console() {
@@ -27,13 +31,15 @@ export function Console() {
   const [copy, setCopy] = useState<'idle' | 'copied' | 'failed'>('idle');
   const { clock, playing, walk, play, pause, showAll, ended } = useDay();
 
-  const result = useMemo(() => evaluate(model, config), [config]);
+  const result = useMemo(() => stressResult(stress, evaluate(model, config)), [config]);
   const pinnedResult = useMemo(() => (pinned ? evaluate(model, pinned) : null), [pinned]);
-  const day = useMemo(() => simulateDay(config), [config]);
+  const day = useMemo(() => stressDay(stress, config), [config]);
   const baseDay = useMemo(() => (pinned ? simulateDay(pinned) : previous ? simulateDay(previous) : null), [pinned, previous]);
 
   useEffect(() => {
-    window.history.replaceState(null, '', `${window.location.pathname}${configToSearch(config, model, pinned)}`);
+    const search = configToSearch(config, model, pinned);
+    const keep = stress === 'demo' ? '' : `${search ? '&' : '?'}data=${stress}`;
+    window.history.replaceState(null, '', `${window.location.pathname}${search}${keep}`);
   }, [config, pinned]);
 
   useEffect(() => {
@@ -188,6 +194,7 @@ export function Console() {
         <FiredRules fired={result.fired} />
         <Flags flags={result.flags} />
       </div>
+      {import.meta.env.DEV && <StressToggle mode={stress} />}
     </div>
   );
 }
