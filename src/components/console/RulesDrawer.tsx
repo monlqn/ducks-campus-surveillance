@@ -19,12 +19,14 @@ interface Props {
   config: Config;
   onChange: (variableId: VariableId, optionId: string) => void;
   onPreset: (p: Preset) => void;
+  /** Why the rules cannot change right now (an alert waits). */
+  disabled?: string;
 }
 
 const TITLE = 'Change the rules';
 const DESCRIPTION = 'Changes apply at once; the record marks what changed.';
 
-export function RulesDrawer({ open, onOpenChange, openId, onOpenIdChange, returnFocus, config, onChange, onPreset }: Props) {
+export function RulesDrawer({ open, onOpenChange, openId, onOpenIdChange, returnFocus, config, onChange, onPreset, disabled }: Props) {
   const wide = useMediaQuery('(min-width: 1024px)');
 
   // Land on the rule that was asked for; otherwise the dialog's own first focus.
@@ -42,7 +44,7 @@ export function RulesDrawer({ open, onOpenChange, openId, onOpenIdChange, return
     returnFocus.focus();
   };
 
-  const body: ReactNode = <SettingsRail config={config} onChange={onChange} onPreset={onPreset} openId={openId} onOpenIdChange={onOpenIdChange} />;
+  const body: ReactNode = <SettingsRail config={config} onChange={onChange} onPreset={onPreset} openId={openId} onOpenIdChange={onOpenIdChange} disabled={disabled} />;
 
   if (wide) {
     return (

@@ -136,6 +136,9 @@ describe('the operator desk', () => {
     expect(screen.getByRole('heading', { name: /you made \d+ calls/i })).toBeInTheDocument();
     const after = applyDecisions(evaluate(model, shift), needed.map((id) => ({ choice: 'confirm' as const, truth: day.find((e) => e.id === id)!.alert!.truth })), model);
     expect(screen.getByRole('meter', { name: model.indicators[0].name })).toHaveAttribute('aria-valuenow', String(after.scores.EQ));
+    // the phone's sticky score strip shows the same numbers
+    const strip = document.querySelector('.sticky[aria-hidden="true"]')!;
+    expect(strip.querySelector('span > span')!.textContent).toBe(String(after.scores.EQ));
     const did = screen.getByRole('list', { name: 'What the rules did' });
     const calls = within(did).getAllByRole('link').map((l) => l.getAttribute('href') ?? '').filter((h) => h.includes('#decision-'));
     expect(calls.some((h) => h.endsWith('#decision-confirm-false'))).toBe(true);

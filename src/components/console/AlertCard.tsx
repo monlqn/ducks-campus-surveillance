@@ -44,7 +44,7 @@ export function AlertCard({ event, config, mode, onDecide, reason, focus = true 
   useEffect(() => {
     if (locked) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
       const t = e.target;
       if (t instanceof HTMLElement && (t.closest('input, select, textarea, [contenteditable="true"]') || t.isContentEditable)) return;
       const choice = KEYS[e.key.toLowerCase()];

@@ -97,3 +97,21 @@ describe('RulesDrawer on a phone (final review)', () => {
     expect(dialog.contains(document.activeElement)).toBe(true);
   });
 });
+
+describe('locked while an alert waits', () => {
+  test('the drawer shows why and disables every rule; the summary buttons are disabled too', () => {
+    render(
+      <>
+        <RulesSummary config={model.defaults} onOpen={() => {}} disabled="Decide the alert first." />
+        <RulesDrawer open onOpenChange={() => {}} openId="matching" onOpenIdChange={() => {}} returnFocus={null}
+          config={model.defaults} onChange={() => {}} onPreset={() => {}} disabled="Decide the alert first." />
+      </>,
+    );
+    const dialog = screen.getByRole('dialog', { name: 'Change the rules' });
+    expect(within(dialog).getByText('Decide the alert first.')).toBeInTheDocument();
+    for (const r of within(dialog).getAllByRole('radio')) expect(r).toBeDisabled();
+    // the open dialog hides the page behind it from the accessibility tree
+    for (const b of within(screen.getByRole('list', { name: 'Current rules', hidden: true })).getAllByRole('button', { hidden: true })) expect(b).toBeDisabled();
+  });
+});
+

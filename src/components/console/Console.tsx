@@ -114,6 +114,11 @@ export function Console() {
     return () => window.clearTimeout(t);
   }, [copy]);
 
+  // An alert takes the desk: a rules drawer left open on a phone closes, so two sheets never stack.
+  useEffect(() => {
+    if (waiting) setRulesOpen(false);
+  }, [waiting]);
+
   useEffect(() => {
     if (!notice) return;
     const t = window.setTimeout(() => setNotice(null), 4000);
@@ -213,7 +218,7 @@ export function Console() {
         {/* Phone: scores stay in view while scrolling. The labelled meters are in the audit panel. */}
         <div aria-hidden="true" className="sticky top-[var(--nav)] z-30 grid grid-cols-6 gap-1 border-b border-white/10 bg-scene-edge/95 px-3 py-1.5 backdrop-blur lg:hidden">
           {model.indicators.map((i) => {
-            const v = result.scores[i.key];
+            const v = shown.scores[i.key];
             return (
               <span key={i.key} className="flex flex-col items-center leading-none">
                 <span className="text-base font-semibold text-white">{v}</span>
@@ -239,7 +244,7 @@ export function Console() {
             />
           </div>
           <div className="px-2 pb-2 lg:hidden">
-            <RulesSummary config={config} onOpen={(id, t) => openRules(t, id)} />
+            <RulesSummary config={config} onOpen={(id, t) => openRules(t, id)} disabled={locked} />
           </div>
           {activeCase && !wide && (
             <p className="px-4 pb-3 text-[13px] leading-snug text-scene-muted" title={`${activeCase.inspiredBy}. ${activeCase.note}`}>
@@ -369,6 +374,7 @@ export function Console() {
           config={config}
           onChange={choose}
           onPreset={applyPreset}
+          disabled={locked}
         />
       )}
       {!wide && (

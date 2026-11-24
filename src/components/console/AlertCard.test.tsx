@@ -32,6 +32,15 @@ describe('AlertCard', () => {
     expect(onDecide.mock.calls.map((c) => c[0])).toEqual(['confirm', 'review', 'dismiss', 'confirm', 'review', 'dismiss']);
   });
 
+  test('a held key makes one call, not one per repeat', () => {
+    const onDecide = vi.fn();
+    render(<AlertCard event={hector} config={shift} mode="all" onDecide={onDecide} />);
+    fireEvent.keyDown(window, { key: 'd' });
+    fireEvent.keyDown(window, { key: 'd', repeat: true });
+    fireEvent.keyDown(window, { key: 'd', repeat: true });
+    expect(onDecide).toHaveBeenCalledTimes(1);
+  });
+
   test('keys do nothing while typing in a form control, or with a modifier', () => {
     const onDecide = vi.fn();
     render(
