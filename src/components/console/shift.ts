@@ -20,6 +20,8 @@ export interface ShiftState {
   waitingOn?: string;
   /** Step mode: no running clock (reduced motion). */
   step: boolean;
+  /** Where this shift's clock starts (06:00, or where the visitor's walk left it). */
+  from: number;
 }
 
 export type ShiftAction =
@@ -31,8 +33,8 @@ export type ShiftAction =
   | { type: 'restart' }
   | { type: 'next' };
 
-export function initialShift(step: boolean): ShiftState {
-  return { clock: DAY_START, status: 'ready', calls: {}, step };
+export function initialShift(step: boolean, clock = DAY_START): ShiftState {
+  return { clock, status: 'ready', calls: {}, step, from: clock };
 }
 
 /** The reducer for a day and the alerts in it the operator must decide (event ids, from callsNeeded). */
@@ -55,7 +57,7 @@ export function shiftReducer(day: DayEvent[], needed: string[]) {
     switch (a.type) {
       case 'start': {
         if (s.status === 'running' || s.status === 'waiting') return s;
-        const from = s.status === 'ended' ? { ...initialShift(s.step) } : s;
+        const from = s.status === 'ended' ? { ...initialShift(s.step, s.from) } : s;
         return from.step ? jump(from) : { ...from, status: 'running' };
       }
       case 'pause':
@@ -77,7 +79,7 @@ export function shiftReducer(day: DayEvent[], needed: string[]) {
       case 'showAll':
         return { ...s, clock: DAY_END, status: 'ended', waitingOn: undefined };
       case 'restart':
-        return initialShift(s.step);
+        return initialShift(s.step, s.from);
     }
   };
 }
