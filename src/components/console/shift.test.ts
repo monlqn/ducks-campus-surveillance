@@ -75,4 +75,15 @@ describe('shift reducer', () => {
     expect(s).toMatchObject({ status: 'ended', clock: DAY_END });
     expect(Object.keys(s.calls)).toHaveLength(needed.length);
   });
+
+  test('a shift started after an alert it must decide still stops at that alert, without turning the clock back', () => {
+    const first = timeOf(needed[0]);
+    let s = reduce(initialShift(false, first + 9, first), { type: 'start' });
+    s = reduce(s, { type: 'tick', dt: 0.01 });
+    expect(s).toMatchObject({ status: 'waiting', waitingOn: needed[0] });
+    expect(s.clock).toBeGreaterThanOrEqual(first + 9);
+    const step = reduce(initialShift(true, first + 9, first), { type: 'start' });
+    expect(step).toMatchObject({ status: 'waiting', waitingOn: needed[0] });
+  });
 });
+

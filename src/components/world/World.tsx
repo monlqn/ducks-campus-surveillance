@@ -23,6 +23,10 @@ export interface WorldProps {
   view?: 'top' | 'follow';
   /** Seat 1: You walk the campus (view 'follow'). */
   you?: YouEvents & { reduced: boolean };
+  /** The crowd keeps its own time (on foot, where no shift runs). */
+  ambient?: boolean;
+  /** Reduced motion: no camera glides, no pulsing. */
+  reduced?: boolean;
 }
 
 const OUTCOME_KEY = { harm: 'alarm', help: 'relief', gain: 'gain', neutral: 'sheet' } as const;
@@ -33,14 +37,14 @@ const OVERVIEW = new THREE.Vector3(36, 44, 36);
 const CLOSE = new THREE.Vector3(9, 10, 9);
 
 /** Glides the camera's target to the focused place (and closer) when following; leaves it alone otherwise. */
-function Follow({ to, on, controls }: { to: [number, number] | null; on: boolean; controls: React.RefObject<OrbitControlsImpl | null> }) {
+function Follow({ to, on, controls, reduced }: { to: [number, number] | null; on: boolean; controls: React.RefObject<OrbitControlsImpl | null>; reduced?: boolean }) {
   const target = useMemo(() => new THREE.Vector3(), []);
   const want = useMemo(() => new THREE.Vector3(), []);
   useFrame(({ camera }, dt) => {
     const ctl = controls.current;
     if (!ctl || !on || !to) return;
     target.set(to[0], 0, to[1]);
-    const k = 1 - Math.exp(-dt * 2.4);
+    const k = reduced ? 1 : 1 - Math.exp(-dt * 2.4);
     ctl.target.lerp(target, k);
     want.copy(ctl.target).add(CLOSE);
     camera.position.lerp(want, k);
@@ -50,11 +54,11 @@ function Follow({ to, on, controls }: { to: [number, number] | null; on: boolean
 }
 
 /** The person an event is about: a taller figure on a ring in the outcome's colour, named in HTML. */
-function Marker({ event, c }: { event: DayEvent; c: Palette }) {
+function Marker({ event, c, reduced }: { event: DayEvent; c: Palette; reduced?: boolean }) {
   const spot = PLACE[event.place];
   const ring = useRef<THREE.Mesh>(null);
   useFrame(({ clock }) => {
-    if (!ring.current) return;
+    if (!ring.current || reduced) return;
     const s = 1 + ((clock.elapsedTime * 0.7) % 1) * 0.8;
     ring.current.scale.set(s, s, s);
     (ring.current.material as THREE.MeshBasicMaterial).opacity = 0.5 * (1 - ((clock.elapsedTime * 0.7) % 1));
@@ -107,7 +111,7 @@ function Labels() {
   );
 }
 
-export default function World({ config, focus, follow, walk, you, clock }: WorldProps) {
+export default function World({ config, focus, follow, walk, you, clock, ambient, reduced }: WorldProps) {
   const [c, setC] = useState<Palette | null>(null);
   useEffect(() => setC(readPalette()), []);
   const quality = useMemo(() => tier(), []);
@@ -115,11 +119,11 @@ export default function World({ config, focus, follow, walk, you, clock }: World
   const youPos = useRef<[number, number]>([...PLACE['Main gate']] as [number, number]);
   const walkRef = useRef(walk);
   walkRef.current = walk;
-  const cams = camerasFor(config);
+  const cams = useMemo(() => camerasFor(config), [config]);
   const spot = focus ? PLACE[focus.place] : undefined;
   const to = spot && focus?.place !== 'Vendor cloud' ? W(spot) : null;
   // the light of the hour: the sun's angle, strength and warmth, night sky and lit windows
-  const sun = sunFor(clock);
+  const sun = useMemo(() => sunFor(clock === undefined ? undefined : Math.round(clock)), [clock === undefined ? -1 : Math.round(clock)]);
   const sunColor = useMemo(() => (c ? new THREE.Color(c.sheet).lerp(new THREE.Color(c.sunlight), sun.warmth * 0.8) : undefined), [c, sun.warmth]);
   const sky = useMemo(() => (c ? new THREE.Color(c.scene).lerp(new THREE.Color(c['scene-edge-dark']), sun.lights ? 0.85 : 0) : undefined), [c, sun.lights]);
   const label = `Fictional campus seen from above: ${cams.length} cameras active${focus ? `; showing ${focus.place}` : ''}.`;
@@ -151,8 +155,8 @@ export default function World({ config, focus, follow, walk, you, clock }: World
           <Buildings c={c} lights={sun.lights} />
           <Trees c={c} />
           <Cameras3D cams={cams} c={c} track={you ? youPos : undefined} />
-          <Crowd c={c} walk={walkRef} count={quality === 'high' ? 96 : 48} />
-          {focus && !you && <Marker event={focus} c={c} />}
+          <Crowd c={c} walk={walkRef} count={quality === 'high' ? 96 : 48} ambient={ambient} />
+          {focus && !you && <Marker event={focus} c={c} reduced={reduced} />}
           <Labels />
           {you && <You c={c} cams={cams} pos={youPos} {...you} />}
           {!you && <OrbitControls
@@ -166,7 +170,7 @@ export default function World({ config, focus, follow, walk, you, clock }: World
             minPolarAngle={0.35}
             zoomToCursor
           />}
-          {!you && <Follow to={to} on={follow} controls={controls} />}
+          {!you && <Follow to={to} on={follow} controls={controls} reduced={reduced} />}
         </Canvas>
       )}
     </div>

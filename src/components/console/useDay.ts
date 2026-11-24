@@ -51,7 +51,7 @@ export function useDay(day: DayEvent[] = [], needed: string[] = [], { open = 'en
   const showAll = useCallback(() => dispatch({ type: 'showAll' }), []);
   const restart = useCallback(() => dispatch({ type: 'restart' }), []);
   const next = useCallback(() => dispatch({ type: 'next' }), []);
-  const restartAt = useCallback((clock: number) => dispatch({ type: 'restartAt', clock }), []);
+  const restartAt = useCallback((clock: number, from?: number) => dispatch({ type: 'restartAt', clock, from }), []);
 
   return {
     clock: state.clock,

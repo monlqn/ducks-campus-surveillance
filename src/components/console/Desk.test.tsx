@@ -36,6 +36,17 @@ afterEach(() => {
 });
 
 describe('the operator desk', () => {
+  test('a rule change does not spoil the alert about You through a struck-out "gone" row', async () => {
+    vi.useRealTimers();
+    visit('?purpose=watchlist&matching=one-to-many&participation=consent&review=all-appeal&processing=campus&retention=semester&governance=pia');
+    render(<Console />);
+    const rules = screen.getByRole('complementary', { name: 'Rules' });
+    const header = within(rules).getAllByRole('button').find((b) => (b.textContent ?? '').startsWith('Human review'))!;
+    await userEvent.click(header);
+    await userEvent.click(within(screen.getByRole('radiogroup', { name: 'Human review' })).getByRole('radio', { name: /spot/i }));
+    expect(document.body.textContent).not.toMatch(/You walk through the Main gate|matches you to someone else/);
+  });
+
   test('without WebGL the desk keeps the flat map', () => {
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
     render(<Console />);
@@ -124,7 +135,7 @@ describe('the operator desk', () => {
     fireEvent.click(screen.getByRole('button', { name: /pause/i }));
     await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Setup' }), 'lockport');
     expect(screen.getByRole('button', { name: /start shift/i })).toBeInTheDocument();
-    expect(screen.getByText(/rules changed: the shift starts again/i)).toBeInTheDocument();
+    expect(screen.getByText(/rules changed: the shift starts again at 07:15/i)).toBeInTheDocument();
   });
 
   test('locked out (review None): the alert shows with its calls disabled and the reason, and the shift does not stop', async () => {
@@ -234,6 +245,22 @@ describe('two seats (with WebGL; the 3D world stubbed)', () => {
     vi.doUnmock('@/components/world/webgl');
     vi.doUnmock('@/components/world/World');
     vi.doUnmock('@/components/world/LiveFeed');
+  });
+
+  test('on foot, the desk underneath is inert and the page does not scroll', async () => {
+    vi.resetModules();
+    vi.doMock('@/components/world/webgl', () => ({ hasWebGL: () => true, tier: () => 'low' }));
+    vi.doMock('@/components/world/World', () => ({ default: () => <div role="img" aria-label="3D campus stub, 0 cameras active" /> }));
+    const { Console: Fresh } = await import('./Console');
+    render(<Fresh />);
+    expect(screen.getByRole('combobox', { name: 'Setup', hidden: true }).closest('[inert]')).not.toBeNull();
+    expect(document.body.style.overflow).toBe('hidden');
+    expect(screen.getByRole('button', { name: /skip to the desk/i }).closest('[inert]')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /skip to the desk/i }));
+    expect(screen.getByRole('combobox', { name: 'Setup' }).closest('[inert]')).toBeNull();
+    expect(document.body.style.overflow).toBe('');
+    vi.doUnmock('@/components/world/webgl');
+    vi.doUnmock('@/components/world/World');
   });
 });
 

@@ -3,7 +3,7 @@
 // unit is one world unit. Per-frame motion (the crowd) is written to instance matrices in useFrame, never React state.
 import { RoundedBox } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
-import { useLayoutEffect, useMemo, useRef } from 'react';
+import { memo, useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import {
   ACACIAS, BOUNDS, BUILDINGS, LAGOON, OVAL, ROUTE_LENGTHS, ROUTES, SPOKES, along, type Cam, type Pt,
@@ -34,7 +34,8 @@ function Flat({ shape, y, color, at = [0, 0] }: { shape: THREE.Shape; y: number;
   );
 }
 
-export function Ground({ c }: { c: Palette }) {
+// The static parts are memoised: the world re-renders with the clock, these must not rebuild their geometry.
+export const Ground = memo(function Ground({ c }: { c: Palette }) {
   const B = BOUNDS;
   const [x0, z0] = W([B.x0 - 4.5, B.y0 - 2.5]);
   const [x1, z1] = W([B.x1 + 1.5, B.y1 + 2]);
@@ -50,6 +51,16 @@ export function Ground({ c }: { c: Palette }) {
     [],
   );
   const [lx, lz] = W([LAGOON.cx, LAGOON.cy]);
+  const shapes = useMemo(
+    () => ({
+      field: ellipseShape(OVAL.rx - 0.5, OVAL.ry - 0.5),
+      lawn: ellipseShape(OVAL.rx * 0.68, OVAL.ry * 0.62),
+      road: ellipseShape(OVAL.rx + 0.5, OVAL.ry + 0.5, [OVAL.rx - 0.5, OVAL.ry - 0.5]),
+      rim: ellipseShape(LAGOON.rx + 0.35, LAGOON.ry + 0.3),
+      water: ellipseShape(LAGOON.rx, LAGOON.ry),
+    }),
+    [],
+  );
   return (
     <group>
       {/* the slab the campus stands on, with its edge */}
@@ -63,9 +74,9 @@ export function Ground({ c }: { c: Palette }) {
         <meshStandardMaterial color={c.avenue} roughness={1} />
       </mesh>
       {/* the sunken field, the oval road around it, the roads */}
-      <Flat shape={ellipseShape(OVAL.rx - 0.5, OVAL.ry - 0.5)} y={0.015} color={c['lawn-deep']} />
-      <Flat shape={ellipseShape(OVAL.rx * 0.68, OVAL.ry * 0.62)} y={0.025} color={c.lawn} />
-      <Flat shape={ellipseShape(OVAL.rx + 0.5, OVAL.ry + 0.5, [OVAL.rx - 0.5, OVAL.ry - 0.5])} y={0.02} color={c.road} />
+      <Flat shape={shapes.field} y={0.015} color={c['lawn-deep']} />
+      <Flat shape={shapes.lawn} y={0.025} color={c.lawn} />
+      <Flat shape={shapes.road} y={0.02} color={c.road} />
       {roads.map((r, i) => (
         <mesh key={i} position={[r.x, 0.018, r.z]} rotation={[0, r.rot, 0]} receiveShadow>
           <boxGeometry args={[r.len, 0.02, 0.55]} />
@@ -73,14 +84,14 @@ export function Ground({ c }: { c: Palette }) {
         </mesh>
       ))}
       {/* the lagoon, a lighter shallow rim and the water */}
-      <Flat shape={ellipseShape(LAGOON.rx + 0.35, LAGOON.ry + 0.3)} y={0.012} color={c['water-lit']} at={[lx, lz]} />
-      <Flat shape={ellipseShape(LAGOON.rx, LAGOON.ry)} y={0.02} color={c.water} at={[lx, lz]} />
+      <Flat shape={shapes.rim} y={0.012} color={c['water-lit']} at={[lx, lz]} />
+      <Flat shape={shapes.water} y={0.02} color={c.water} at={[lx, lz]} />
     </group>
   );
-}
+});
 
 /** Windows glow warm with `lights` (after dusk). */
-export function Buildings({ c, lights = false }: { c: Palette; lights?: boolean }) {
+export const Buildings = memo(function Buildings({ c, lights = false }: { c: Palette; lights?: boolean }) {
   return (
     <group>
       {BUILDINGS.map((b) => {
@@ -117,11 +128,11 @@ export function Buildings({ c, lights = false }: { c: Palette; lights?: boolean 
       })}
     </group>
   );
-}
+});
 
 const dummy = new THREE.Object3D();
 
-export function Trees({ c }: { c: Palette }) {
+export const Trees = memo(function Trees({ c }: { c: Palette }) {
   const trunk = useRef<THREE.InstancedMesh>(null);
   const crown = useRef<THREE.InstancedMesh>(null);
   const top = useRef<THREE.InstancedMesh>(null);
@@ -160,7 +171,7 @@ export function Trees({ c }: { c: Palette }) {
       </instancedMesh>
     </group>
   );
-}
+});
 
 /**
  * Each camera: a pole, a head facing its direction, and its coverage as a soft fan on the ground. With `track`, a head
@@ -215,8 +226,12 @@ export function Cameras3D({ cams, c, track }: { cams: Cam[]; c: Palette; track?:
   );
 }
 
-/** The crowd: two instanced meshes (bodies and heads) moved every frame along the walking routes. */
-export function Crowd({ c, walk, count }: { c: Palette; walk: { current: number }; count: number }) {
+/**
+ * The crowd: two instanced meshes (bodies and heads) moved every frame along the walking routes. `ambient`: the crowd
+ * keeps its own time (on foot, where no shift is running); otherwise it follows the shift's walk.
+ */
+export function Crowd({ c, walk, count, ambient = false }: { c: Palette; walk: { current: number }; count: number; ambient?: boolean }) {
+  const own = useRef(0);
   const body = useRef<THREE.InstancedMesh>(null);
   const head = useRef<THREE.InstancedMesh>(null);
   const shirts = [c.sheet, c.sheet, c.sheet, c['wall-left'], c.relief, c.sheet, c['canopy-lit'], c['water-lit']];
@@ -230,8 +245,9 @@ export function Crowd({ c, walk, count }: { c: Palette; walk: { current: number 
     body.current!.instanceColor!.needsUpdate = true;
     head.current!.instanceColor!.needsUpdate = true;
   }, [count]);
-  useFrame(() => {
-    const w = walk.current;
+  useFrame((_, dt) => {
+    if (ambient) own.current += Math.min(dt, 0.1) * 0.04;
+    const w = ambient ? own.current : walk.current;
     for (let i = 0; i < count; i++) {
       const r = i % ROUTES.length;
       const f = i * 0.131 + w * (0.5 + (i % 5) * 0.1);

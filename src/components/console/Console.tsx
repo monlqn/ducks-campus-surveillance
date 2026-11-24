@@ -29,6 +29,7 @@ import { Verdict } from './Verdict';
 import { hasWebGL } from '@/components/world/webgl';
 import { GATE_TIME, WALK_START, initialVisit, shiftStartClock, visitReducer } from '@/components/world/visit';
 import { WalkHud, tagFor } from '@/components/world/WalkHud';
+import { Boundary } from '@/components/world/Boundary';
 
 // The 3D campus is loaded only here, and only where WebGL works; the flat map stands in while it loads, and for good without WebGL.
 const World = lazy(() => import('@/components/world/World'));
@@ -92,6 +93,15 @@ export function Console() {
   const [tag, setTag] = useState<string | null>(null);
   const [nearOffice, setNearOffice] = useState(false);
   useEffect(() => {
+    if (visit.seat !== 'walk') return;
+    const before = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = before;
+    };
+  }, [visit.seat]);
+
+  useEffect(() => {
     if (!tag) return;
     const t = window.setTimeout(() => setTag(null), 1600);
     return () => window.clearTimeout(t);
@@ -153,8 +163,9 @@ export function Console() {
     if (waiting) return;
     // A shift under way (or with calls made) restarts: its alerts and calls belong to the old rules.
     if (status === 'running' || status === 'paused' || callCount > 0) {
-      restart();
-      setNotice('Rules changed: the shift starts again at 06:00.');
+      restartAt(GATE_TIME);
+      visitDispatch({ type: 'rulesChanged' });
+      setNotice('Rules changed: the shift starts again at 07:15.');
     }
     // While the drawer is open, the record is marked against the setup it opened on, so several changes in one
     // visit stay marked together; outside it, against the last change.
@@ -192,7 +203,7 @@ export function Console() {
     visitDispatch({ type: 'takeDesk' });
     setNearOffice(false);
     setTag(null);
-    restartAt(shiftStartClock({ ...visit, gatePassed: true }));
+    restartAt(shiftStartClock({ ...visit, gatePassed: true }), GATE_TIME);
     start();
   };
   const walkAgain = () => {
@@ -203,6 +214,9 @@ export function Console() {
 
   // Every event as the page may show it. Until the shift ends, no alert shows what it led to: the waiting one, the
   // ones you decided and the ones the system actioned alone all stay neutral. The verdict then tells the outcomes.
+  // An alert the new rules no longer raise: struck out, but still without its outcome before the verdict.
+  const gone = (e: DayEvent): DayEvent =>
+    e.alert && !ended ? { ...unnamed(e), line: 'An alert here is no longer raised under the new rules.', stamp: undefined, outcome: 'neutral' } : e;
   const view = (e: DayEvent): DayEvent => {
     if (!e.alert) return e;
     if (e.id === waitingOn) return pending(unnamed(e));
@@ -218,7 +232,9 @@ export function Console() {
   const added = new Set(diff.added);
   const rows: RecordRow[] = [
     ...seen.map((event) => ({ event: view(event), change: added.has(event.id) ? ('new' as const) : undefined, call: calls[event.id] })),
-    ...diff.removed.filter((e) => toMinutes(e.time) <= clock).map((event) => ({ event, change: 'gone' as const })),
+    ...diff.removed
+      .filter((e) => toMinutes(e.time) <= clock)
+      .map((event) => ({ event: gone(event), change: 'gone' as const })),
   ].sort((a, b) => byTimeDesc(a.event, b.event));
 
   // What the headline and the map focus on: the waiting alert first, then the visitor's pick, then the latest.
@@ -240,7 +256,7 @@ export function Console() {
   const mapClock = selected ? toMinutes(selected.time) : !ended ? clock : focus ? toMinutes(focus.time) : undefined;
   const mapFollow = playing || !!waiting || !!selected;
   const flatMap = <CampusScene config={config} focus={focus} follow={mapFollow} walk={walk} feed={!waiting} clock={mapClock} />;
-  const threeD = webgl && visit.seat === 'desk' ? <World config={config} focus={focus} follow={mapFollow} walk={walk} clock={mapClock} view="top" /> : null;
+  const threeD = webgl && visit.seat === 'desk' ? <World config={config} focus={focus} follow={mapFollow} walk={walk} clock={mapClock} view="top" reduced={prefersReducedMotion()} /> : null;
   // An alert the system actioned without you (review None, or not sampled by a spot check) shows for a while too,
   // calls disabled and the reason given, without stopping the shift: the operator sees what passed them by.
   const passed = !waiting && (status === 'running' || status === 'paused')
@@ -248,9 +264,11 @@ export function Console() {
     : undefined;
   const seenAt = waiting ? cameraFor(config, waiting.place) : undefined;
   const live = webgl && waiting && seenAt ? (
-    <Suspense fallback={null}>
-      <LiveFeed cam={seenAt.cam} place={waiting.place} walk={walk} />
-    </Suspense>
+    <Boundary fallback={null}>
+      <Suspense fallback={null}>
+        <LiveFeed cam={seenAt.cam} place={waiting.place} walk={walk} />
+      </Suspense>
+    </Boundary>
   ) : undefined;
   const alertCard = waiting ? (
     <AlertCard event={unnamed(waiting)} config={config} mode={mode} onDecide={decide} live={live} />
@@ -271,6 +289,7 @@ export function Console() {
 
   return (
     <div>
+      <div inert={visit.seat === 'walk' ? true : undefined}>
       <div className="bg-scene text-white lg:flex lg:h-[calc(100dvh-var(--nav))] lg:min-h-[680px] lg:flex-col">
         {/* Phone: scores stay in view while scrolling. The labelled meters are in the audit panel. */}
         <div aria-hidden="true" className="sticky top-[var(--nav)] z-30 grid grid-cols-6 gap-1 border-b border-white/10 bg-scene-edge/95 px-3 py-1.5 backdrop-blur lg:hidden">
@@ -327,7 +346,7 @@ export function Console() {
           <section aria-label="Campus" className="flex min-h-0 flex-col">
             <Headline clock={clock} event={focus} ended={ended} />
             <div className="relative mt-3 aspect-square min-h-0 overflow-hidden rounded-[var(--r-lg)] bg-scene-edge/40 sm:aspect-[4/3] lg:aspect-auto lg:flex-1">
-              {flatMap && !threeD ? flatMap : <Suspense fallback={flatMap}>{threeD}</Suspense>}
+              {!threeD ? flatMap : <Boundary fallback={flatMap}><Suspense fallback={flatMap}>{threeD}</Suspense></Boundary>}
               {/* the alert lies over the top of the map, so the campus keeps its size behind it */}
               {wide && alertCard && <div className="absolute inset-x-3 top-3 z-20 max-w-[760px]">{alertCard}</div>}
               {!wide && passed && alertCard && <div className="absolute inset-x-2 top-2 z-20">{alertCard}</div>}
@@ -446,14 +465,17 @@ export function Console() {
           </div>
         </div>
       </div>
-      {/* Seat 1: You, on foot, in the 3D campus. The desk waits underneath. */}
+      </div>
+      {/* Seat 1: You, on foot, in the 3D campus. The desk waits underneath, inert. */}
       {visit.seat === 'walk' && (
         <div className="fixed inset-0 z-40 bg-scene">
+          <Boundary fallback={null}>
           <Suspense fallback={null}>
             <World
               config={config}
               follow={false}
-              walk={walk + (visit.walkClock - GATE_TIME) * 0.04}
+              walk={walk}
+              ambient
               clock={visit.walkClock}
               view="follow"
               you={{
@@ -468,6 +490,7 @@ export function Console() {
               }}
             />
           </Suspense>
+          </Boundary>
           <WalkHud tag={tag} nearOffice={nearOffice} onTakeDesk={takeDesk} onSkip={takeDesk} clock={visit.walkClock} />
         </div>
       )}
