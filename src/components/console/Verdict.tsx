@@ -43,7 +43,7 @@ export function Verdict({ day, calls, config, before, after, onAgain, onClose, w
   const changes = model.indicators.map((i) => ({ i, d: after.scores[i.key] - before.scores[i.key] })).filter((c) => c.d !== 0);
 
   return (
-    <section aria-labelledby="verdict-h" className="paper max-h-full overflow-y-auto overscroll-contain rounded-[var(--r-lg)] bg-sheet p-5 text-sheet-ink shadow-[0_20px_48px_rgb(5_12_50/0.45)] motion-safe:animate-[feed-in_.3s_cubic-bezier(.2,.8,.2,1)_both] sm:p-6">
+    <section aria-labelledby="verdict-h" className="paper scroll-quiet max-h-full overflow-y-auto overscroll-contain rounded-[var(--r-lg)] bg-sheet p-5 text-sheet-ink shadow-[0_20px_48px_rgb(5_12_50/0.45)] motion-safe:animate-[feed-in_.3s_cubic-bezier(.2,.8,.2,1)_both] sm:p-6">
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
           <p className="text-[13px] font-medium text-sheet-muted">End of shift · the verdict</p>

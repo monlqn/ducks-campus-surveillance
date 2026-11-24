@@ -336,6 +336,33 @@
   @media (prefers-reduced-motion: reduce) { .btn, .lift, .link { transition: none; } .btn:hover, .lift:hover { transform: none; } }
 }
 
+/*
+ * Scrollbars belong to the surface they scroll. The page: a muted-blue thumb on the scene's edge blue. A panel
+ * (.scroll-quiet): thin, its track the panel itself, the thumb faint until the pointer is over the panel. On paper the
+ * thumb is ink. A stable gutter, so content never shifts when a list grows long enough to scroll.
+ */
+html {
+  scrollbar-color: color-mix(in oklab, var(--scene-muted) 38%, transparent) var(--scene-edge);
+}
+.scroll-quiet {
+  scrollbar-width: thin;
+  scrollbar-gutter: stable;
+  scrollbar-color: color-mix(in oklab, var(--scene-muted) 26%, transparent) transparent;
+}
+@media (hover: hover) and (pointer: fine) {
+  .scroll-quiet:hover { scrollbar-color: color-mix(in oklab, var(--scene-muted) 55%, transparent) transparent; }
+}
+.paper.scroll-quiet,
+.paper .scroll-quiet,
+.scroll-quiet.on-sheet {
+  scrollbar-color: color-mix(in oklab, var(--sheet-ink) 22%, transparent) transparent;
+}
+@media (hover: hover) and (pointer: fine) {
+  .paper.scroll-quiet:hover,
+  .paper .scroll-quiet:hover,
+  .scroll-quiet.on-sheet:hover { scrollbar-color: color-mix(in oklab, var(--sheet-ink) 42%, transparent) transparent; }
+}
+
 /* The dossier sheet is paper in every colour scheme: it re-declares the light tokens for its subtree. */
 .paper {
   color-scheme: light;

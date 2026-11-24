@@ -48,7 +48,7 @@ export function Record({ rows, selectedId, onSelect, baseline, ended = false, re
           {baseline && <span className="block font-medium text-sheet-ink">Marked against {baseline}.</span>}
         </p>
       </div>
-      <ol aria-label="The record" className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-2 [scrollbar-width:thin]">
+      <ol aria-label="The record" className="relative min-h-0 flex-1 scroll-quiet on-sheet overflow-y-auto overscroll-contain px-3 py-2">
         {rows.length === 0 && (
           <li className="px-2 py-3 text-sm text-sheet-muted">{ready ? 'The shift has not begun. Press Start shift.' : ended ? 'Nothing happened today that the system recorded.' : 'Nothing written yet. The day has just begun.'}</li>
         )}

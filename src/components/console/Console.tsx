@@ -354,7 +354,7 @@ export function Console() {
               <div className="border-b border-white/10 px-4 pb-3 pt-4">
                 <h2 className="text-[17px] font-semibold">Rules</h2>
               </div>
-              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 [scrollbar-width:thin]">{rulesPanel}</div>
+              <div className="min-h-0 flex-1 scroll-quiet overflow-y-auto overscroll-contain p-4">{rulesPanel}</div>
             </aside>
           )}
 
@@ -465,7 +465,7 @@ export function Console() {
       )}
       {!wide && (
         <Drawer open={!!waiting} dismissible={false} direction="bottom">
-          <DrawerContent className="max-h-[92svh]! overflow-y-auto overscroll-contain bg-scene! px-3 pt-3 pb-[calc(16px+env(safe-area-inset-bottom,0px))] text-white">
+          <DrawerContent className="scroll-quiet max-h-[92svh]! overflow-y-auto overscroll-contain bg-scene! px-3 pt-3 pb-[calc(16px+env(safe-area-inset-bottom,0px))] text-white">
             <DrawerTitle className="sr-only">Alert: your call</DrawerTitle>
             {waiting && alertCard}
           </DrawerContent>
