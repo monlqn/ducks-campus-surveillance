@@ -31,7 +31,8 @@ export type ShiftAction =
   | { type: 'decide'; choice: Choice }
   | { type: 'showAll' }
   | { type: 'restart' }
-  | { type: 'next' };
+  | { type: 'next' }
+  | { type: 'restartAt'; clock: number };
 
 export function initialShift(step: boolean, clock = DAY_START): ShiftState {
   return { clock, status: 'ready', calls: {}, step, from: clock };
@@ -80,6 +81,8 @@ export function shiftReducer(day: DayEvent[], needed: string[]) {
         return { ...s, clock: DAY_END, status: 'ended', waitingOn: undefined };
       case 'restart':
         return initialShift(s.step, s.from);
+      case 'restartAt':
+        return initialShift(s.step, a.clock);
     }
   };
 }

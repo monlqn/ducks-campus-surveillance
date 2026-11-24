@@ -2,7 +2,7 @@
 // at every alert the operator must decide; the operator's calls change what happens and, at the end, the scores.
 // Rules -> scores (evaluate) and the day (simulateDay); calls -> outcomes (resolveCall); the record shows it all.
 import { Check, Link as LinkIcon, Pin, PinOff } from 'lucide-react';
-import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useReducer, useState } from 'react';
 import { FiredRules } from '@/components/sim/FiredRules';
 import { Flags } from '@/components/sim/Flags';
 import { Drawer, DrawerContent, DrawerTitle } from '@/components/ui/drawer';
@@ -26,10 +26,12 @@ import { SettingsRail, sameConfig } from './SettingsRail';
 import { StressToggle } from './StressToggle';
 import { Verdict } from './Verdict';
 import { hasWebGL } from '@/components/world/webgl';
+import { GATE_TIME, initialVisit, shiftStartClock, visitReducer } from '@/components/world/visit';
+import { WalkHud, tagFor } from '@/components/world/WalkHud';
 
 // The 3D campus is loaded only here, and only where WebGL works; the flat map stands in while it loads, and for good without WebGL.
 const World = lazy(() => import('@/components/world/World'));
-import { DAY_END, DAY_START, featuredEvent, toMinutes, useDay } from './useDay';
+import { DAY_END, DAY_START, featuredEvent, prefersReducedMotion, toMinutes, useDay } from './useDay';
 
 const readUrl = () => (typeof window === 'undefined' ? '' : window.location.search);
 // break-ui stress data: read only in dev, so production always runs the real day.
@@ -40,6 +42,10 @@ const operatorShift = model.presets.find((p) => p.id === OPERATOR_SHIFT)!;
 const LOCKED = 'Decide the alert first: the rules are locked while it waits.';
 
 const CALL_VERB = { confirm: 'confirmed', review: 'sent for review', dismiss: 'dismissed' } as const;
+
+/** The alert about You names no one until the verdict: at the desk, You are just the student who came in at 07:15. */
+const unnamed = (e: DayEvent): DayEvent =>
+  e.alert?.id === 'you' ? { ...e, who: e.who.map((p) => ({ ...p, name: `The student who entered at ${e.time}` })) } : e;
 
 /** An alert still waiting on the operator, as the page may show it: who and where, never the system's verdict. */
 const pending = (e: DayEvent): DayEvent => ({
@@ -79,6 +85,15 @@ export function Console() {
   const [notice, setNotice] = useState<string | null>(null);
   const wide = useMediaQuery('(min-width: 1024px)');
   const [webgl] = useState(() => hasWebGL());
+  // Two seats: on foot first (a bare first visit, where 3D works), then the desk. A link with rules opens at the desk.
+  const [visit, visitDispatch] = useReducer(visitReducer, undefined, () => initialVisit(!webgl || carriesRules(readUrl(), model)));
+  const [tag, setTag] = useState<string | null>(null);
+  const [nearOffice, setNearOffice] = useState(false);
+  useEffect(() => {
+    if (!tag) return;
+    const t = window.setTimeout(() => setTag(null), 1600);
+    return () => window.clearTimeout(t);
+  }, [tag]);
 
   const result = useMemo(() => stressResult(stress, evaluate(model, config)), [config]);
   const pinnedResult = useMemo(() => (pinned ? evaluate(model, pinned) : null), [pinned]);
@@ -86,7 +101,7 @@ export function Console() {
   const baseDay = useMemo(() => (pinned ? simulateDay(pinned) : previous ? simulateDay(previous) : null), [pinned, previous]);
   const needed = useMemo(() => callsNeeded(day, config), [day, config]);
   const mode = operatorMode(config);
-  const { clock, status, calls, waitingOn, walk, playing, ended, start, pause, decide, showAll, restart } = useDay(day, needed, { open: 'ready' });
+  const { clock, status, calls, waitingOn, walk, playing, ended, start, pause, decide, showAll, restart, restartAt } = useDay(day, needed, { open: 'ready', from: GATE_TIME });
 
   const waiting = status === 'waiting' && waitingOn ? day.find((e) => e.id === waitingOn) : undefined;
   // The operator's calls count only once the shift ends: before then a score change would give the truth away.
@@ -107,11 +122,13 @@ export function Console() {
   const callCount = Object.keys(calls).length;
 
   useEffect(() => {
+    // On foot (a first visit), the address bar stays bare, so a reload starts the walk again.
+    if (visit.seat === 'walk') return;
     // All seven rules, so a reload or a copied link reopens exactly this setup.
     const search = configToSearch(config, model, pinned, true);
     const keep = stress === 'demo' ? '' : `${search ? '&' : '?'}data=${stress}`;
     window.history.replaceState(null, '', `${window.location.pathname}${search}${keep}`);
-  }, [config, pinned]);
+  }, [config, pinned, visit.seat]);
 
   useEffect(() => {
     if (copy === 'idle') return;
@@ -159,16 +176,39 @@ export function Console() {
   };
   const again = () => {
     setSelectedId(undefined);
+    if (webgl) {
+      // Play again starts on foot, as the visit did
+      visitDispatch({ type: 'again' });
+      restartAt(GATE_TIME);
+      return;
+    }
     restart();
     start();
+  };
+  /** Sit down at the desk: the shift starts where the walk left the clock, and runs. */
+  const takeDesk = () => {
+    visitDispatch({ type: 'takeDesk' });
+    setNearOffice(false);
+    setTag(null);
+    restartAt(shiftStartClock({ ...visit, gatePassed: true }));
+    start();
+  };
+  const walkAgain = () => {
+    setSelectedId(undefined);
+    visitDispatch({ type: 'again' });
+    restartAt(GATE_TIME);
   };
 
   // Every event as the page may show it. Until the shift ends, no alert shows what it led to: the waiting one, the
   // ones you decided and the ones the system actioned alone all stay neutral. The verdict then tells the outcomes.
   const view = (e: DayEvent): DayEvent => {
     if (!e.alert) return e;
-    if (e.id === waitingOn) return pending(e);
-    if (!ended) return calls[e.id] ? decided(e, calls[e.id]) : automatic(e);
+    if (e.id === waitingOn) return pending(unnamed(e));
+    if (!ended) {
+      if (calls[e.id]) return decided(unnamed(e), calls[e.id]);
+      // an alert that will be yours once the shift starts is waiting, not automatic
+      return needed.includes(e.id) ? pending(unnamed(e)) : automatic(unnamed(e));
+    }
     return calls[e.id] ? resolveCall(e, calls[e.id], config) : e;
   };
   const seen = day.filter((e) => toMinutes(e.time) <= clock);
@@ -198,18 +238,18 @@ export function Console() {
   const mapClock = selected ? toMinutes(selected.time) : !ended ? clock : focus ? toMinutes(focus.time) : undefined;
   const mapFollow = playing || !!waiting || !!selected;
   const flatMap = <CampusScene config={config} focus={focus} follow={mapFollow} walk={walk} feed={!waiting} clock={mapClock} />;
-  const threeD = webgl ? <World config={config} focus={focus} follow={mapFollow} walk={walk} clock={mapClock} view="top" /> : null;
+  const threeD = webgl && visit.seat === 'desk' ? <World config={config} focus={focus} follow={mapFollow} walk={walk} clock={mapClock} view="top" /> : null;
   // An alert the system actioned without you (review None, or not sampled by a spot check) shows for a while too,
   // calls disabled and the reason given, without stopping the shift: the operator sees what passed them by.
   const passed = !waiting && (status === 'running' || status === 'paused')
     ? [...seen].reverse().find((e) => e.alert && !needed.includes(e.id) && clock - toMinutes(e.time) <= 45)
     : undefined;
   const alertCard = waiting ? (
-    <AlertCard event={waiting} config={config} mode={mode} onDecide={decide} />
+    <AlertCard event={unnamed(waiting)} config={config} mode={mode} onDecide={decide} />
   ) : passed ? (
     <AlertCard
       key={passed.id}
-      event={passed}
+      event={unnamed(passed)}
       config={config}
       mode="locked"
       focus={false}
@@ -250,6 +290,7 @@ export function Console() {
               onShowAll={showAll}
               showAllDisabled={ended}
               locked={locked}
+              onWalk={webgl ? walkAgain : undefined}
             />
           </div>
           <div className="px-2 pb-2 lg:hidden">
@@ -397,6 +438,30 @@ export function Console() {
           </div>
         </div>
       </div>
+      {/* Seat 1: You, on foot, in the 3D campus. The desk waits underneath. */}
+      {visit.seat === 'walk' && (
+        <div className="fixed inset-0 z-40 bg-scene">
+          <Suspense fallback={null}>
+            <World
+              config={config}
+              follow={false}
+              walk={walk + (visit.walkClock - GATE_TIME) * 0.04}
+              view="follow"
+              you={{
+                reduced: prefersReducedMotion(),
+                onGate: () => visitDispatch({ type: 'gate' }),
+                onCaught: () => {
+                  visitDispatch({ type: 'caught' });
+                  setTag(tagFor(config));
+                },
+                onNear: setNearOffice,
+                onWalk: (dt) => visitDispatch({ type: 'walk', dt }),
+              }}
+            />
+          </Suspense>
+          <WalkHud tag={tag} nearOffice={nearOffice} onTakeDesk={takeDesk} onSkip={takeDesk} clock={visit.walkClock} />
+        </div>
+      )}
       {import.meta.env.DEV && <StressToggle mode={stress} />}
     </div>
   );

@@ -161,8 +161,27 @@ export function Trees({ c }: { c: Palette }) {
   );
 }
 
-/** Each camera: a pole, a head facing its direction, and its coverage as a soft fan on the ground. */
-export function Cameras3D({ cams, c }: { cams: Cam[]; c: Palette }) {
+/**
+ * Each camera: a pole, a head facing its direction, and its coverage as a soft fan on the ground. With `track`, a head
+ * turns to follow the tracked person while they are within its reach, then turns back.
+ */
+export function Cameras3D({ cams, c, track }: { cams: Cam[]; c: Palette; track?: { current: Pt } }) {
+  const heads = useRef<(THREE.Group | null)[]>([]);
+  useFrame((_, dt) => {
+    if (!track) return;
+    const k = 1 - Math.exp(-dt * 6);
+    cams.forEach((cam, i) => {
+      const h = heads.current[i];
+      if (!h) return;
+      const dx = track.current[0] - cam.x;
+      const dy = track.current[1] - cam.y;
+      const close = Math.hypot(dx, dy) <= cam.r + 2;
+      const want = -(close ? Math.atan2(dy, dx) : (cam.dir * Math.PI) / 180);
+      let d = want - h.rotation.y;
+      d = Math.atan2(Math.sin(d), Math.cos(d));
+      h.rotation.y += d * k;
+    });
+  });
   return (
     <group>
       {cams.map((cam, i) => {
@@ -179,7 +198,7 @@ export function Cameras3D({ cams, c }: { cams: Cam[]; c: Palette }) {
               <cylinderGeometry args={[0.035, 0.035, 0.9, 6]} />
               <meshStandardMaterial color={c['sheet-ink']} />
             </mesh>
-            <group position={[0, 0.92, 0]} rotation={[0, -dir, 0]} name="camera-head">
+            <group ref={(g) => { heads.current[i] = g; }} position={[0, 0.92, 0]} rotation={[0, -dir, 0]} name="camera-head">
               <RoundedBox args={[0.34, 0.18, 0.2]} radius={0.05} smoothness={2} castShadow>
                 <meshStandardMaterial color={c['sheet-ink']} roughness={0.5} />
               </RoundedBox>

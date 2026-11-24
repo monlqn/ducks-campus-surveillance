@@ -42,11 +42,18 @@ describe('the operator desk', () => {
     expect(screen.getByRole('img', { name: /cameras active/ }).tagName.toLowerCase()).toBe('svg');
   });
 
-  test('a first visit opens on the Operator shift, at 06:00, ready to start', () => {
+  test('before the shift starts, the alert about You is not shown as actioned automatically', () => {
+    render(<Console />);
+    expect(document.body.textContent).not.toMatch(/AUTOMATIC/);
+  });
+
+  test('without WebGL a first visit opens at the desk on the Operator shift, at 07:15, ready to start', () => {
     render(<Console />);
     expect(screen.getByRole('combobox', { name: 'Setup' })).toHaveValue('operator-shift');
     expect(screen.getByRole('button', { name: /start shift/i })).toBeInTheDocument();
-    expect(within(screen.getByRole('list', { name: 'The record' }).parentElement!).getByText(/has not begun|nothing written yet/i)).toBeInTheDocument();
+    expect(screen.getByText(/Monday 07:15/)).toBeInTheDocument();
+    // what happened before 07:15 (while You would have walked in) is already on the record
+    expect(within(screen.getByRole('list', { name: 'The record' })).getByText(/Ana R\./)).toBeInTheDocument();
   });
 
   test('the rules are a panel on the desk, not a drawer', () => {
@@ -177,3 +184,40 @@ describe('the operator desk', () => {
     for (const i of model.indicators) expect(screen.getByRole('meter', { name: i.name })).toHaveAttribute('aria-valuenow', String(r.scores[i.key]));
   });
 });
+
+describe('two seats (with WebGL; the 3D world stubbed)', () => {
+  test('a first visit starts on foot; skipping takes the desk, where the alert about You waits first', async () => {
+    vi.resetModules();
+    vi.doMock('@/components/world/webgl', () => ({ hasWebGL: () => true, tier: () => 'low' }));
+    vi.doMock('@/components/world/World', () => ({ default: () => <div role="img" aria-label="3D campus stub, 0 cameras active" /> }));
+    const { Console: Fresh } = await import('./Console');
+    wide(true); // step mode, so the shift jumps straight to the first alert
+    render(<Fresh />);
+    expect(screen.getByText('Monday. You have IS 201 at 08:00.')).toBeInTheDocument();
+    // on foot, the address bar stays bare, so a reload starts the walk again
+    expect(window.location.search).toBe('');
+    fireEvent.click(screen.getByRole('button', { name: /skip to the desk/i }));
+    expect(screen.getByRole('heading', { name: /is this the student who entered at 07:15\?/i })).toBeInTheDocument();
+    // nothing before the verdict says the flagged student was You
+    const page = document.body.textContent ?? '';
+    expect(page).not.toMatch(/You is |You · |You ALERT/);
+    expect(page).toMatch(/The student who entered at 07:15/);
+    vi.doUnmock('@/components/world/webgl');
+    vi.doUnmock('@/components/world/World');
+  });
+
+  test('a link that carries rules opens at the desk, with a way to walk the campus', async () => {
+    vi.resetModules();
+    vi.doMock('@/components/world/webgl', () => ({ hasWebGL: () => true, tier: () => 'low' }));
+    vi.doMock('@/components/world/World', () => ({ default: () => <div role="img" aria-label="3D campus stub, 0 cameras active" /> }));
+    const { Console: Fresh } = await import('./Console');
+    visit('?purpose=watchlist&matching=one-to-many&review=all-appeal');
+    render(<Fresh />);
+    expect(screen.queryByText('Monday. You have IS 201 at 08:00.')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /walk the campus/i }));
+    expect(screen.getByText('Monday. You have IS 201 at 08:00.')).toBeInTheDocument();
+    vi.doUnmock('@/components/world/webgl');
+    vi.doUnmock('@/components/world/World');
+  });
+});
+

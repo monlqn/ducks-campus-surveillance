@@ -66,7 +66,7 @@ export function AlertCard({ event, config, mode, onDecide, reason, focus = true 
             Alert · {KIND[alert.kind]} · {event.time}, {event.place}
           </p>
           <h2 id={`alert-${event.id}`} ref={heading} tabIndex={-1} className="mt-1.5 text-[22px] font-semibold leading-tight tracking-[-0.01em] outline-none">
-            Is this {person?.name ?? 'the person on record'}?
+            {alert.id === 'you' ? `Is this the student who entered at ${event.time}?` : `Is this ${person?.name ?? 'the person on record'}?`}
           </h2>
           <p className="mt-1.5 max-w-[46ch] text-[15px] leading-snug text-scene-muted">{ASK[alert.kind]}</p>
           <p className="mt-3 flex items-baseline gap-2">

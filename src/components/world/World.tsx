@@ -9,6 +9,7 @@ import { BUILDINGS, PLACE, camerasFor } from '@/components/console/campus';
 import type { Config, DayEvent } from '@/model/types';
 import { Buildings, Cameras3D, Crowd, Ground, Trees, W } from './Campus3D';
 import { readPalette, type Palette } from './palette';
+import { You, type YouEvents } from './You';
 import { tier } from './webgl';
 
 export interface WorldProps {
@@ -19,6 +20,8 @@ export interface WorldProps {
   walk: number;
   clock?: number;
   view?: 'top' | 'follow';
+  /** Seat 1: You walk the campus (view 'follow'). */
+  you?: YouEvents & { reduced: boolean };
 }
 
 const OUTCOME_KEY = { harm: 'alarm', help: 'relief', gain: 'gain', neutral: 'sheet' } as const;
@@ -103,11 +106,12 @@ function Labels() {
   );
 }
 
-export default function World({ config, focus, follow, walk }: WorldProps) {
+export default function World({ config, focus, follow, walk, you }: WorldProps) {
   const [c, setC] = useState<Palette | null>(null);
   useEffect(() => setC(readPalette()), []);
   const quality = useMemo(() => tier(), []);
   const controls = useRef<OrbitControlsImpl | null>(null);
+  const youPos = useRef<[number, number]>([...PLACE['Main gate']] as [number, number]);
   const walkRef = useRef(walk);
   walkRef.current = walk;
   const cams = camerasFor(config);
@@ -140,11 +144,12 @@ export default function World({ config, focus, follow, walk }: WorldProps) {
           <Ground c={c} />
           <Buildings c={c} />
           <Trees c={c} />
-          <Cameras3D cams={cams} c={c} />
+          <Cameras3D cams={cams} c={c} track={you ? youPos : undefined} />
           <Crowd c={c} walk={walkRef} count={quality === 'high' ? 96 : 48} />
-          {focus && <Marker event={focus} c={c} />}
+          {focus && !you && <Marker event={focus} c={c} />}
           <Labels />
-          <OrbitControls
+          {you && <You c={c} cams={cams} pos={youPos} {...you} />}
+          {!you && <OrbitControls
             ref={controls}
             makeDefault
             target={[0, 0, 0]}
@@ -154,8 +159,8 @@ export default function World({ config, focus, follow, walk }: WorldProps) {
             maxPolarAngle={1.15}
             minPolarAngle={0.35}
             zoomToCursor
-          />
-          <Follow to={to} on={follow} controls={controls} />
+          />}
+          {!you && <Follow to={to} on={follow} controls={controls} />}
         </Canvas>
       )}
     </div>

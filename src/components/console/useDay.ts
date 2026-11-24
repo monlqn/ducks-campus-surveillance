@@ -16,12 +16,14 @@ export function prefersReducedMotion(): boolean {
 interface Options {
   /** 'ready': at 06:00, waiting for Start (the operator's shift). 'ended': the whole day shown. */
   open?: 'ready' | 'ended';
+  /** Where the shift's clock starts (06:00 unless given). */
+  from?: number;
 }
 
 /** The shift over this day; `needed` are the alerts the operator must decide (callsNeeded). */
-export function useDay(day: DayEvent[] = [], needed: string[] = [], { open = 'ended' }: Options = {}) {
+export function useDay(day: DayEvent[] = [], needed: string[] = [], { open = 'ended', from = DAY_START }: Options = {}) {
   const [state, dispatch] = useReducer(shiftReducer(day, needed), undefined, () => {
-    const s = initialShift(prefersReducedMotion());
+    const s = initialShift(prefersReducedMotion(), from);
     return open === 'ended' ? { ...s, clock: DAY_END, status: 'ended' as const } : s;
   });
   /** Grows while the shift runs; drives the walkers and the jeepney. */
@@ -49,6 +51,7 @@ export function useDay(day: DayEvent[] = [], needed: string[] = [], { open = 'en
   const showAll = useCallback(() => dispatch({ type: 'showAll' }), []);
   const restart = useCallback(() => dispatch({ type: 'restart' }), []);
   const next = useCallback(() => dispatch({ type: 'next' }), []);
+  const restartAt = useCallback((clock: number) => dispatch({ type: 'restartAt', clock }), []);
 
   return {
     clock: state.clock,
@@ -66,6 +69,7 @@ export function useDay(day: DayEvent[] = [], needed: string[] = [], { open = 'en
     decide,
     showAll,
     restart,
+    restartAt,
     next,
   };
 }
