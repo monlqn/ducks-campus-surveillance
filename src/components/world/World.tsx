@@ -11,6 +11,7 @@ import { Buildings, Cameras3D, Crowd, Ground, Trees, W } from './Campus3D';
 import { readPalette, type Palette } from './palette';
 import { You, type YouEvents } from './You';
 import { tier } from './webgl';
+import { sunFor } from './sky';
 
 export interface WorldProps {
   config: Config;
@@ -106,7 +107,7 @@ function Labels() {
   );
 }
 
-export default function World({ config, focus, follow, walk, you }: WorldProps) {
+export default function World({ config, focus, follow, walk, you, clock }: WorldProps) {
   const [c, setC] = useState<Palette | null>(null);
   useEffect(() => setC(readPalette()), []);
   const quality = useMemo(() => tier(), []);
@@ -117,6 +118,10 @@ export default function World({ config, focus, follow, walk, you }: WorldProps) 
   const cams = camerasFor(config);
   const spot = focus ? PLACE[focus.place] : undefined;
   const to = spot && focus?.place !== 'Vendor cloud' ? W(spot) : null;
+  // the light of the hour: the sun's angle, strength and warmth, night sky and lit windows
+  const sun = sunFor(clock);
+  const sunColor = useMemo(() => (c ? new THREE.Color(c.sheet).lerp(new THREE.Color(c.sunlight), sun.warmth * 0.8) : undefined), [c, sun.warmth]);
+  const sky = useMemo(() => (c ? new THREE.Color(c.scene).lerp(new THREE.Color(c['scene-edge-dark']), sun.lights ? 0.85 : 0) : undefined), [c, sun.lights]);
   const label = `Fictional campus seen from above: ${cams.length} cameras active${focus ? `; showing ${focus.place}` : ''}.`;
 
   return (
@@ -128,11 +133,12 @@ export default function World({ config, focus, follow, walk, you }: WorldProps) 
           camera={{ position: OVERVIEW.toArray() as [number, number, number], fov: 30, near: 0.5, far: 400 }}
           gl={{ antialias: true }}
         >
-          <color attach="background" args={[c.scene]} />
-          <hemisphereLight args={[c.sheet, c['scene-deep'], 0.9]} />
+          <color attach="background" args={[sky!]} />
+          <hemisphereLight args={[c.sheet, c['scene-deep'], 0.35 + sun.intensity * 0.3]} />
           <directionalLight
-            position={[-16, 22, 10]}
-            intensity={1.9}
+            position={sun.dir}
+            color={sunColor}
+            intensity={sun.intensity}
             castShadow={quality === 'high'}
             shadow-mapSize={[2048, 2048]}
             shadow-camera-left={-36}
@@ -142,7 +148,7 @@ export default function World({ config, focus, follow, walk, you }: WorldProps) 
             shadow-bias={-0.0004}
           />
           <Ground c={c} />
-          <Buildings c={c} />
+          <Buildings c={c} lights={sun.lights} />
           <Trees c={c} />
           <Cameras3D cams={cams} c={c} track={you ? youPos : undefined} />
           <Crowd c={c} walk={walkRef} count={quality === 'high' ? 96 : 48} />

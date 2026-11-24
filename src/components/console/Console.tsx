@@ -454,6 +454,7 @@ export function Console() {
               config={config}
               follow={false}
               walk={walk + (visit.walkClock - GATE_TIME) * 0.04}
+              clock={visit.walkClock}
               view="follow"
               you={{
                 reduced: prefersReducedMotion(),

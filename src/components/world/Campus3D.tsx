@@ -79,7 +79,8 @@ export function Ground({ c }: { c: Palette }) {
   );
 }
 
-export function Buildings({ c }: { c: Palette }) {
+/** Windows glow warm with `lights` (after dusk). */
+export function Buildings({ c, lights = false }: { c: Palette; lights?: boolean }) {
   return (
     <group>
       {BUILDINGS.map((b) => {
@@ -102,11 +103,11 @@ export function Buildings({ c }: { c: Palette }) {
                 <group key={f}>
                   <mesh position={[0, y, b.d / 2 + 0.01]}>
                     <boxGeometry args={[b.w - 0.5, 0.24, 0.02]} />
-                    <meshStandardMaterial color={c['scene-deep']} roughness={0.4} />
+                    <meshStandardMaterial color={c['scene-deep']} roughness={0.4} emissive={c.sunlight} emissiveIntensity={lights ? 0.9 : 0} />
                   </mesh>
                   <mesh position={[b.w / 2 + 0.01, y, 0]}>
                     <boxGeometry args={[0.02, 0.24, b.d - 0.5]} />
-                    <meshStandardMaterial color={c['scene-deep']} roughness={0.4} />
+                    <meshStandardMaterial color={c['scene-deep']} roughness={0.4} emissive={c.sunlight} emissiveIntensity={lights ? 0.9 : 0} />
                   </mesh>
                 </group>
               );
