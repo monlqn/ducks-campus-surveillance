@@ -174,8 +174,9 @@ describe('Console review fixes', () => {
     render(<Console />);
     await openRow('Matching mode');
     const opt = model.variables.find((v) => v.id === 'matching')!.options.find((o) => o.id === 'one-to-one')!;
-    const text = describeEffects(opt.effects);
-    expect(screen.getAllByText((_, el) => el?.tagName === 'SPAN' && (el.textContent ?? '').includes(text)).length).toBeGreaterThan(0);
+    // Every direct effect of the option is on its card, as "<short> <signed>" chips (describeEffects lists the same pairs).
+    const card = within(screen.getByRole('radiogroup', { name: 'Matching mode' })).getByRole('radio', { name: /1:1 at gate/ });
+    for (const pair of describeEffects(opt.effects).split(', ')) expect(card).toHaveTextContent(pair);
   });
 
   test('the setup select loads a case and shows your own otherwise', async () => {
@@ -200,6 +201,26 @@ describe('Console review fixes', () => {
     const summary = screen.getByRole('list', { name: 'Current rules' });
     expect(within(summary).getAllByRole('button')).toHaveLength(7);
     expect(within(summary).getByRole('button', { name: 'Change matching mode, now 1:1 at gate' })).toBeInTheDocument();
+  });
+
+  test('every fired rule links to its model anchor', () => {
+    render(<Console />);
+    const list = screen.getByRole('list', { name: 'What the rules did' });
+    const items = within(list).getAllByRole('listitem');
+    expect(items.length).toBeGreaterThan(0);
+    for (const li of items) {
+      const link = within(li).getByRole('link');
+      expect(link.getAttribute('href')).toMatch(/\/model\/#[A-Za-z0-9-]+$/);
+    }
+  });
+
+  test('each legal note links to its note on the model page', async () => {
+    render(<Console />);
+    await userEvent.selectOptions(setup(), 'lockport');
+    const notes = screen.getByRole('list', { name: 'Legal and policy notes' });
+    const items = within(notes).getAllByRole('listitem');
+    expect(items.length).toBeGreaterThan(0);
+    for (const li of items) expect(within(li).getByRole('link').getAttribute('href')).toMatch(/\/model\/#note-[a-z0-9-]+$/i);
   });
 
   test('a plain mouse wheel over the map scrolls the page', () => {

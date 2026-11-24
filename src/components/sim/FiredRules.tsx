@@ -1,39 +1,31 @@
+import { EffectChips } from '@/components/console/EffectChips';
 import { model } from '@/model/model';
 import type { FiredRule } from '@/model/types';
-import { describeEffects, modelHref } from './format';
+import { modelHref } from './format';
 
+/**
+ * Every rule that fired for this setup, on the paper sheet: combinations first, then each decision on its own. A row is
+ * the trigger, the rule's name (a link to its full reasoning on /model/) and its effects.
+ */
 export function FiredRules({ fired }: { fired: FiredRule[] }) {
   const interactions = fired.filter((f) => f.kind === 'interaction');
   const options = fired.filter((f) => f.kind === 'option');
-  const ordered = [...interactions, ...options];
+  const variableOf = (id: string) => model.variables.find((v) => id.startsWith(`${v.id}-`))?.label;
 
   return (
     <section aria-labelledby="fired-heading">
-      <h3 id="fired-heading" className="text-lg font-bold">
-        What the rules did
-      </h3>
-      <p className="mt-0.5 text-sm text-muted-foreground">
-        Combinations first, then each decision on its own. Follow a rule to read why it exists.
-      </p>
-      <ul aria-label="What the rules did" className="mt-3 space-y-2">
-        {ordered.map((f) => {
+      <h2 id="fired-heading" className="text-[clamp(24px,2.2vw,30px)] font-medium tracking-[-0.02em]">What the rules did</h2>
+      <p className="mt-2 max-w-[56ch] text-[16px] leading-relaxed text-muted-foreground">Combinations first, then each decision on its own. Follow a rule to read why it exists.</p>
+      <ul aria-label="What the rules did" className="mt-6">
+        {[...interactions, ...options].map((f) => {
           const interaction = f.kind === 'interaction' ? model.interactions.find((i) => i.id === f.id) : undefined;
+          const trigger = interaction ? `Interaction · ${f.label}` : variableOf(f.id) ?? 'Decision rule';
+          const title = interaction ? `${interaction.id}. ${interaction.title}` : f.label;
           return (
-            <li key={f.id} className={interaction ? 'rounded-lg border-l-4 border-primary bg-accent px-3 py-2' : 'px-3 py-1'}>
-              <a href={modelHref(f.id)} className="group block">
-                {interaction ? (
-                  <>
-                    <span className="block font-bold group-hover:underline">{interaction.title}</span>
-                    <span className="block text-sm">
-                      {f.label}: {describeEffects(f.effects)}
-                    </span>
-                  </>
-                ) : (
-                  <span className="block text-sm">
-                    <span className="font-bold group-hover:underline">{f.label}</span>: {describeEffects(f.effects)}
-                  </span>
-                )}
-              </a>
+            <li key={f.id} className="border-t border-border py-4">
+              <p className="text-[13px] text-muted-foreground">{trigger}</p>
+              <a href={modelHref(f.id)} className="link mt-0.5 inline text-[17px] leading-snug">{title}</a>
+              <div className="mt-2.5"><EffectChips effects={f.effects} size="md" onLight /></div>
             </li>
           );
         })}

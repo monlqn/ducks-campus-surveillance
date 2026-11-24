@@ -205,9 +205,14 @@ export function Console() {
         onPreset={applyPreset}
       />
 
-      <div id="rules" className="mx-auto grid max-w-6xl scroll-mt-6 gap-10 px-5 py-12 md:grid-cols-2">
-        <FiredRules fired={result.fired} />
-        <Flags flags={result.flags} />
+      {/* Below the console, on paper: the dossier treatment used on /model/. */}
+      <div className="bg-scene pb-20 pt-4">
+        <div id="rules" className="wrap scroll-mt-[calc(var(--nav)+24px)]">
+          <div className="paper grid gap-12 rounded-[var(--r-lg)] px-6 py-10 md:px-14 md:py-14 lg:grid-cols-2 lg:gap-16">
+            <FiredRules fired={result.fired} />
+            <Flags flags={result.flags} />
+          </div>
+        </div>
       </div>
       {import.meta.env.DEV && <StressToggle mode={stress} />}
     </div>
