@@ -13,6 +13,8 @@ interface Props {
   number: number;
   /** The gate checks a template on the student's card: there is no camera feed to show. */
   reader: boolean;
+  /** Overrides the verdict on the tag, e.g. "FLAGGED" while the operator has not decided (the stamp would tell). */
+  tag?: string;
   className?: string;
 }
 
@@ -25,13 +27,14 @@ const tone = {
 
 const verdict = (e: DayEvent) => e.stamp ?? (e.outcome === 'help' ? 'VERIFIED' : e.outcome === 'harm' ? 'FLAGGED' : 'MATCHED');
 
-export function CameraFeed({ event, number, reader, className }: Props) {
+export function CameraFeed({ event, number, reader, tag, className }: Props) {
   const scan = useId();
   const person = event.who[0];
   const cam = `CAM ${String(number).padStart(2, '0')}`;
+  const said = tag ?? verdict(event);
   const label = reader
     ? `Card reader at ${event.place}: the template is checked on the card, nothing stored`
-    : `Camera ${number} at ${event.place} sees ${person?.name ?? 'someone'}: ${verdict(event).toLowerCase()}`;
+    : `Camera ${number} at ${event.place} sees ${person?.name ?? 'someone'}: ${said.toLowerCase()}`;
   const { shirt, skin } = looks(person ? lookOf(person.id) : 0);
   const t = tone[event.outcome];
 
@@ -91,13 +94,13 @@ export function CameraFeed({ event, number, reader, className }: Props) {
             </g>
           )}
           {/* the detection box locks on: corner brackets round the head */}
-          <g className={cn('fill-none [transform-box:fill-box] [transform-origin:center] motion-safe:animate-[lock-on_.4s_cubic-bezier(.2,.8,.2,1)_both]', t.box)} strokeWidth="2.5">
+          <g className={cn('fill-none [transform-box:fill-box] [transform-origin:center] motion-safe:animate-[lock-on_.4s_cubic-bezier(.2,.8,.2,1)_both]', tag ? 'stroke-sheet' : t.box)} strokeWidth="2.5">
             <path d="M94 52 v-12 h12 M142 40 h12 v12 M154 88 v12 h-12 M106 100 h-12 v-12" />
           </g>
           <g transform="translate(94 22)">
-            <rect width={Math.min(154, 14 + (person?.name.length ?? 0) * 6.2 + verdict(event).length * 6.4)} height="16" rx="3" className={t.tag} />
-            <text x="6" y="11.5" className={cn('text-[10px] font-semibold', t.ink)}>
-              {person?.name} · {verdict(event)}
+            <rect width={Math.min(154, 14 + (person?.name.length ?? 0) * 6.2 + said.length * 6.4)} height="16" rx="3" className={tag ? 'fill-sheet' : t.tag} />
+            <text x="6" y="11.5" className={cn('text-[10px] font-semibold', tag ? 'fill-sheet-ink' : t.ink)}>
+              {person?.name} · {said}
             </text>
           </g>
           <rect width="248" height="132" fill={`url(#${scan})`} />
