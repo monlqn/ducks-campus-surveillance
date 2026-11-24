@@ -121,7 +121,7 @@ export function Console() {
                     <Play className="size-4" aria-hidden="true" /> {clock < DAY_END && clock > DAY_START ? 'Resume the day' : 'Play the day'}
                   </button>
                 )}
-                <button type="button" onClick={showAll} disabled={ended && !playing} className="flex items-center gap-2 whitespace-nowrap rounded-full border-[1.5px] border-white/50 px-4 py-2.5 text-sm font-bold text-white hover:border-white disabled:opacity-40 focus-visible:outline-3 focus-visible:outline-white">
+                <button type="button" onClick={showAll} aria-disabled={ended && !playing} className="flex items-center gap-2 whitespace-nowrap rounded-full border-[1.5px] border-white/50 px-4 py-2.5 text-sm font-bold text-white hover:border-white aria-disabled:opacity-50 focus-visible:outline-3 focus-visible:outline-white">
                   <SkipForward className="size-4" aria-hidden="true" /> Show whole day
                 </button>
               </div>

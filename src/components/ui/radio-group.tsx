@@ -50,7 +50,7 @@ function RadioGroupPill({
     <RadioGroupPrimitive.Item
       data-slot="radio-group-pill"
       className={cn(
-        "rounded-full px-3 py-1.5 text-[13px] font-bold leading-none whitespace-nowrap text-white outline-none transition-colors hover:bg-white/15 focus-visible:ring-3 focus-visible:ring-white data-[state=checked]:bg-white data-[state=checked]:text-scene-edge data-[state=checked]:hover:bg-white",
+        "rounded-full px-3 py-1.5 text-[13px] font-bold leading-none whitespace-nowrap text-white outline-none transition-colors hover:bg-white/15 focus-visible:ring-3 focus-visible:ring-alarm focus-visible:ring-offset-2 focus-visible:ring-offset-scene-edge data-[state=checked]:bg-white data-[state=checked]:text-scene-edge data-[state=checked]:hover:bg-white",
         className
       )}
       {...props}

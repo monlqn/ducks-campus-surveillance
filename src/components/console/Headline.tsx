@@ -14,7 +14,7 @@ const toneText = { harm: 'text-alarm border-alarm', help: 'text-relief border-re
 export function Headline({ clock, event, ended }: Props) {
   const long = (event?.line.length ?? 0) > 95;
   return (
-    <div aria-live="polite" className="pointer-events-none relative z-10 h-[200px] lg:h-[clamp(200px,34vh,300px)] w-[min(620px,100%)] overflow-hidden">
+    <div className="pointer-events-none relative z-10 h-[200px] lg:h-[clamp(200px,34vh,300px)] w-[min(620px,100%)] overflow-hidden">
       <p className="text-sm font-extrabold tracking-wide text-scene-muted">
         {ended || clock >= DAY_END ? 'Monday, the whole day' : `Monday ${formatClock(clock)}`}
         {event && <span className="text-white/80"> · {ended || clock >= DAY_END ? 'featured: ' : ''}{event.time}, {event.place}</span>}
@@ -27,6 +27,10 @@ export function Headline({ clock, event, ended }: Props) {
       >
         {event ? event.line : 'The campus wakes up. The cameras are already on.'}
       </h1>
+      {/* Screen readers hear each new event once, not the clock ticking. */}
+      <p aria-live="polite" className="sr-only">
+        {event ? `${event.who[0] ? `${event.who[0].name}. ` : ''}${event.line}${event.stamp ? ` Marked: ${event.stamp.toLowerCase()}.` : ''}` : ''}
+      </p>
       {event?.stamp && (
         <span
           key={event.id}

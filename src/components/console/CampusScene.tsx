@@ -56,7 +56,9 @@ export function CampusScene({ config, focus, follow: followWanted, walk }: Props
   useEffect(() => {
     const el = svgRef.current;
     if (!el) return;
+    // A plain wheel scrolls the page; Ctrl/Cmd + wheel (or a trackpad pinch) zooms the map.
     const onWheel = (e: WheelEvent) => {
+      if (!e.ctrlKey && !e.metaKey) return;
       e.preventDefault();
       setFollow(false);
       setZoom((z) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, z * (e.deltaY < 0 ? 1.12 : 0.89))));

@@ -1,6 +1,7 @@
 import { RadioGroup, RadioGroupPill } from '@/components/ui/radio-group';
 import { model } from '@/model/model';
 import type { Config, Preset, VariableId } from '@/model/types';
+import { describeEffects } from '@/components/sim/format';
 import { SETTING_HINT, SHORT_OPTION } from './labels';
 
 interface Props {
@@ -12,6 +13,7 @@ interface Props {
 const same = (a: Config, b: Config) => model.variables.every((v) => a[v.id] === b[v.id]);
 
 export function SettingsRail({ config, onChange, onPreset }: Props) {
+  const active = model.presets.find((p) => same(p.config, config));
   return (
     <div className="flex flex-col gap-5">
       <section aria-labelledby="presets-h">
@@ -24,7 +26,6 @@ export function SettingsRail({ config, onChange, onPreset }: Props) {
                 key={p.id}
                 type="button"
                 aria-pressed={on}
-                title={p.inspiredBy}
                 onClick={() => onPreset(p)}
                 className="rounded-full border-[1.5px] border-white/40 px-3 py-1 text-xs font-bold text-white transition-colors hover:border-white aria-pressed:border-alarm aria-pressed:bg-alarm focus-visible:outline-3 focus-visible:outline-white"
               >
@@ -33,6 +34,11 @@ export function SettingsRail({ config, onChange, onPreset }: Props) {
             );
           })}
         </div>
+        {active && (
+          <p className="mt-2 text-xs leading-snug text-scene-muted">
+            <span className="font-bold text-white">{active.inspiredBy}.</span> {active.note}
+          </p>
+        )}
       </section>
 
       {model.variables.map((v) => {
@@ -59,6 +65,7 @@ export function SettingsRail({ config, onChange, onPreset }: Props) {
             </RadioGroup>
             <p id={`${id}-detail`} className="mt-1 text-xs leading-snug text-scene-muted">
               {chosen?.detail}
+              {chosen && <span className="mt-0.5 block font-bold text-white/85">Direct effect: {describeEffects(chosen.effects)}</span>}
             </p>
           </section>
         );
