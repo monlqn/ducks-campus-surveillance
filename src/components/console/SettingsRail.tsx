@@ -5,7 +5,7 @@ import { ChevronDown } from 'lucide-react';
 import { useState } from 'react';
 import { RadioGroup, RadioGroupCard } from '@/components/ui/radio-group';
 import { cn } from '@/lib/utils';
-import { model } from '@/model/model';
+import { model, OPERATOR_SHIFT } from '@/model/model';
 import type { Config, Preset, VariableId } from '@/model/types';
 import { EffectChips } from './EffectChips';
 import { SHORT_OPTION } from './labels';
@@ -25,7 +25,7 @@ export const GROUPS: { title: string; ids: VariableId[] }[] = [
   { title: 'Who answers for it', ids: ['review', 'retention', 'governance'] },
 ];
 
-export const PRESET_SHORT: Record<string, string> = { lockport: 'Lockport', skelleftea: 'Skellefteå', 'privacy-first': 'Privacy-first', 'security-max': 'Security-max' };
+export const PRESET_SHORT: Record<string, string> = { 'operator-shift': 'Operator shift', lockport: 'Lockport', skelleftea: 'Skellefteå', 'privacy-first': 'Privacy-first', 'security-max': 'Security-max' };
 
 export const sameConfig = (a: Config, b: Config) => model.variables.every((v) => a[v.id] === b[v.id]);
 
@@ -40,7 +40,7 @@ export function SettingsRail({ config, onChange, onPreset, openId, onOpenIdChang
       <section aria-labelledby="presets-h">
         <h3 id="presets-h" className={groupLabel}>Load a real case</h3>
         <div className="mt-2 grid grid-cols-2 gap-2">
-          {model.presets.map((p) => (
+          {model.presets.filter((p) => p.id !== OPERATOR_SHIFT).map((p) => (
             <button
               key={p.id}
               type="button"

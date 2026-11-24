@@ -30,9 +30,10 @@ export function configToSearch(config: Config, model: Model, compare?: Config | 
 }
 
 /** Unknown or missing values fall back to the default for that variable only. */
-export function searchToConfig(search: string, model: Model): Config {
+/** The config a URL asks for: each valid variable it carries, the rest from `start` (the model's defaults unless given). */
+export function searchToConfig(search: string, model: Model, start: Config = model.defaults): Config {
   const p = params(search);
-  const config = { ...model.defaults };
+  const config = { ...start };
   for (const v of model.variables) {
     const value = p.get(v.id);
     if (isValid(model, v.id, value)) config[v.id] = value as string;

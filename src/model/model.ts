@@ -596,6 +596,21 @@ export const model: Model = {
 
   presets: [
     {
+      id: 'operator-shift',
+      label: 'Operator shift',
+      inspiredBy: 'A fictional shift at the CampusID desk',
+      config: {
+        purpose: 'watchlist',
+        matching: 'one-to-many',
+        participation: 'consent',
+        review: 'all-appeal',
+        processing: 'campus',
+        retention: 'semester',
+        governance: 'pia',
+      },
+      note: 'Not a real school\'s case: the setup the simulator opens on, so you can take the operator\'s seat. Cameras identify everyone, a watchlist is in use, and every flag waits for a person: you.',
+    },
+    {
       id: 'lockport',
       label: 'Lockport-style',
       inspiredBy: 'Lockport City School District, New York (2019–2020)',
@@ -657,3 +672,6 @@ export const model: Model = {
     },
   ],
 };
+
+/** The setup the simulator opens on: a fictional operator's shift, not a real case. */
+export const OPERATOR_SHIFT = 'operator-shift';

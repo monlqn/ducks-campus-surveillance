@@ -11,14 +11,14 @@ import { HeroArt } from '@/components/landing/HeroArt';
 import { href, SIMULATOR_PATH } from '@/lib/paths';
 import { simulateDay } from '@/model/day';
 import { evaluate } from '@/model/engine';
-import { model } from '@/model/model';
+import { model, OPERATOR_SHIFT } from '@/model/model';
 import { references } from '@/model/references';
 import { configToSearch } from '@/model/url';
 
 const sim = href(SIMULATOR_PATH);
 const sourceCount = Object.keys(references).length;
 const matching = model.variables.find((v) => v.id === 'matching')!;
-const cases = model.presets.map((p) => ({ p, url: sim + configToSearch(p.config, model), r: evaluate(model, p.config) }));
+const cases = model.presets.filter((p) => p.id !== OPERATOR_SHIFT).map((p) => ({ p, url: sim + configToSearch(p.config, model), r: evaluate(model, p.config) }));
 const lockport = cases.find((c) => c.p.id === 'lockport')!;
 const lockportDay = simulateDay(lockport.p.config);
 const entries = ['ben-stands', 'carla-absent'].map((id) => lockportDay.find((e) => e.id === id)!);
