@@ -58,7 +58,7 @@ export function SettingsRail({ config, onChange, onPreset }: Props) {
               ))}
             </RadioGroup>
             <p id={`${id}-detail`} className="mt-1 text-xs leading-snug text-scene-muted">
-              {chosen?.label}
+              {chosen?.detail}
             </p>
           </section>
         );

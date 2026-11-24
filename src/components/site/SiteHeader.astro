@@ -15,12 +15,12 @@ const current = Astro.url.pathname.replace(/\/?$/, '/');
       <span class:list={['text-sm', scene ? 'text-scene-muted' : 'text-muted-foreground']}>an ethics simulator</span>
     </a>
     <nav aria-label="Site">
-      <ul class="-mx-1 flex gap-1 overflow-x-auto whitespace-nowrap pb-1 md:pb-0">
+      <ul class="-mx-1 flex gap-1 overflow-x-auto whitespace-nowrap pb-1 [scrollbar-width:none] md:pb-0">
         {nav.map((item) => {
           const target = href(item.path);
           const active = current === target;
           return (
-            <li>
+            <li class="shrink-0">
               <a
                 href={target}
                 aria-current={active ? 'page' : undefined}

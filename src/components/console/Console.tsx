@@ -83,6 +83,19 @@ export function Console() {
   return (
     <div>
       <div className="bg-scene text-white lg:flex lg:h-[calc(100dvh-57px)] lg:min-h-[560px] lg:flex-col">
+        {/* Phone: scores stay in view while scrolling to the settings. The labelled meters are in the audit below. */}
+        <div aria-hidden="true" className="sticky top-0 z-30 grid grid-cols-6 gap-1 border-b border-white/10 bg-scene-edge/95 px-3 py-1.5 backdrop-blur lg:hidden">
+          {model.indicators.map((i) => {
+            const v = result.scores[i.key];
+            return (
+              <span key={i.key} className="flex flex-col items-center leading-none">
+                <span className={'text-base font-extrabold tabular-nums ' + (v < 35 ? 'text-alarm' : v < 65 ? 'text-white' : 'text-relief')}>{v}</span>
+                <span className="mt-0.5 text-[9px] font-bold text-scene-muted">{i.short}</span>
+              </span>
+            );
+          })}
+        </div>
+
         <div className="grid min-h-0 flex-1 lg:grid-cols-[minmax(260px,300px)_minmax(0,1fr)_minmax(300px,340px)]">
           {/* settings */}
           <aside aria-label="System settings" className="order-3 min-h-0 overflow-y-auto bg-scene-deep/50 px-5 py-4 [scrollbar-width:thin] lg:order-none">
@@ -100,15 +113,15 @@ export function Console() {
           </div>
           <div className="flex gap-2">
                 {playing ? (
-                  <button type="button" onClick={pause} className="flex items-center gap-2 rounded-full bg-alarm px-5 py-2.5 text-sm font-extrabold text-white focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white">
+                  <button type="button" onClick={pause} className="flex items-center gap-2 whitespace-nowrap rounded-full bg-alarm px-4 py-2.5 text-sm font-extrabold sm:px-5 text-white focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white">
                     <Pause className="size-4" aria-hidden="true" /> Pause
                   </button>
                 ) : (
-                  <button type="button" onClick={startPlay} className="flex items-center gap-2 rounded-full bg-alarm px-5 py-2.5 text-sm font-extrabold text-white focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white">
+                  <button type="button" onClick={startPlay} className="flex items-center gap-2 whitespace-nowrap rounded-full bg-alarm px-4 py-2.5 text-sm font-extrabold sm:px-5 text-white focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white">
                     <Play className="size-4" aria-hidden="true" /> {clock < DAY_END && clock > DAY_START ? 'Resume the day' : 'Play the day'}
                   </button>
                 )}
-                <button type="button" onClick={showAll} disabled={ended && !playing} className="flex items-center gap-2 rounded-full border-[1.5px] border-white/50 px-4 py-2.5 text-sm font-bold text-white hover:border-white disabled:opacity-40 focus-visible:outline-3 focus-visible:outline-white">
+                <button type="button" onClick={showAll} disabled={ended && !playing} className="flex items-center gap-2 whitespace-nowrap rounded-full border-[1.5px] border-white/50 px-4 py-2.5 text-sm font-bold text-white hover:border-white disabled:opacity-40 focus-visible:outline-3 focus-visible:outline-white">
                   <SkipForward className="size-4" aria-hidden="true" /> Show whole day
                 </button>
               </div>
@@ -116,7 +129,7 @@ export function Console() {
             <div className="pointer-events-none px-5 pt-1 lg:absolute lg:inset-x-6 lg:top-2 lg:px-0">
               <Headline clock={clock} event={focus} ended={ended && !playing} />
             </div>
-            <div className="aspect-[4/3] min-h-0 lg:aspect-auto lg:flex-1">
+            <div className="aspect-square min-h-0 sm:aspect-[4/3] lg:aspect-auto lg:flex-1">
               <CampusScene config={config} focus={focus} follow={playing || !!selected} walk={walk} />
             </div>
             {/* day track + audit */}

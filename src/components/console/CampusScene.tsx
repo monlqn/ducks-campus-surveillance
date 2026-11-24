@@ -13,6 +13,8 @@ const VB = { x: -620, y: -200, w: 1320, h: 860 };
 const MIN_ZOOM = 0.7;
 const MAX_ZOOM = 3;
 const START_ZOOM = 1.2;
+/** Rest position sits lower than centre, leaving room for the headline. */
+const REST_OFFSET_Y = 60;
 
 interface Props {
   config: Config;
@@ -30,6 +32,7 @@ export function CampusScene({ config, focus, follow: followWanted, walk }: Props
   const [pan, setPan] = useState<Pt>([0, 0]);
   const [follow, setFollow] = useState(true);
   const [dragging, setDragging] = useState(false);
+  const [narrow, setNarrow] = useState(false);
   const svgRef = useRef<SVGSVGElement>(null);
   const drag = useRef<{ x: number; y: number; pan: Pt } | null>(null);
 
@@ -40,6 +43,15 @@ export function CampusScene({ config, focus, follow: followWanted, walk }: Props
   const pts = (list: Pt[], z = 0) => list.map((p) => iso(p[0], p[1], z).join(',')).join(' ');
   const raw = (list: [number, number, number?][]) => list.map(([x, y, z]) => isoRaw(x, y, z ?? 0).join(',')).join(' ');
   const ring = (rx: number, ry: number) => 'M' + ellipse(rx, ry).map((p) => iso(p[0], p[1]).join(',')).join(' L') + ' Z';
+
+  // Narrow screens start closer in: the whole campus would be too small to read.
+  useEffect(() => {
+    const w = svgRef.current?.clientWidth ?? 0;
+    if (w > 0 && w < 640) {
+      setZoom(1.9);
+      setNarrow(true);
+    }
+  }, []);
 
   useEffect(() => {
     const el = svgRef.current;
@@ -61,7 +73,7 @@ export function CampusScene({ config, focus, follow: followWanted, walk }: Props
   const following = follow && followWanted && !!marker && focus?.place !== 'Vendor cloud';
   const s = following ? 1.7 : zoom;
   const target: Pt = following ? (marker as Pt) : [centre[0] - pan[0], centre[1] - pan[1]];
-  const transform = `translate(${centre[0] - target[0] * s}px, ${centre[1] - target[1] * s}px) scale(${s})`;
+  const transform = `translate(${centre[0] - target[0] * s}px, ${centre[1] - target[1] * s + (following ? 40 : narrow ? -30 : REST_OFFSET_Y)}px) scale(${s})`;
 
   const onDown = (e: React.PointerEvent) => {
     (e.currentTarget as Element).setPointerCapture?.(e.pointerId);

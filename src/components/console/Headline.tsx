@@ -14,10 +14,10 @@ const toneText = { harm: 'text-alarm border-alarm', help: 'text-relief border-re
 export function Headline({ clock, event, ended }: Props) {
   const long = (event?.line.length ?? 0) > 95;
   return (
-    <div aria-live="polite" className="pointer-events-none relative z-10 h-[clamp(200px,34vh,300px)] w-[min(620px,100%)] overflow-hidden">
+    <div aria-live="polite" className="pointer-events-none relative z-10 h-[200px] lg:h-[clamp(200px,34vh,300px)] w-[min(620px,100%)] overflow-hidden">
       <p className="text-sm font-extrabold tracking-wide text-scene-muted">
-        Monday {ended || clock >= DAY_END ? '· end of day' : formatClock(clock)}
-        {event && <span className="text-white/80"> · {event.time}, {event.place}</span>}
+        {ended || clock >= DAY_END ? 'Monday, the whole day' : `Monday ${formatClock(clock)}`}
+        {event && <span className="text-white/80"> · {ended || clock >= DAY_END ? 'featured: ' : ''}{event.time}, {event.place}</span>}
       </p>
       <h1
         className={

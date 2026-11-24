@@ -98,7 +98,7 @@ describe('Console', () => {
     setMotion(true);
     render(<Console />);
     await userEvent.click(screen.getByRole('button', { name: /Play the day/ }));
-    expect(screen.getByText(/end of day/i)).toBeInTheDocument();
+    expect(screen.getByText(/the whole day/i)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Pause/ })).toBeNull();
   });
 

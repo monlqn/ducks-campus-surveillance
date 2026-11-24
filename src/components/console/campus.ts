@@ -69,7 +69,7 @@ export const ACACIAS: Pt[] = [
 ];
 
 export const JEEPNEY_STOP: Pt = [4.8, 10.2];
-export const VENDOR_CLOUD: Pt = [27, -5];
+export const VENDOR_CLOUD: Pt = [20, -4];
 
 /** Where each event place sits on the campus. Every event place must be here (tested). */
 export const PLACE: Record<string, Pt> = {
