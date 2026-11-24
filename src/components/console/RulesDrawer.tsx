@@ -78,7 +78,7 @@ export function RulesDrawer({ open, onOpenChange, openId, onOpenIdChange, return
         onCloseAutoFocus={onCloseAutoFocus}
         className="max-h-[85svh]! rounded-t-[var(--r-lg)]! border-white/10 bg-scene-deep text-white"
       >
-        <DrawerHeader className="px-5 pb-3 pt-3 text-left">
+        <DrawerHeader className="px-5 pb-3 pt-3 text-left!">
           <DrawerTitle className="text-[18px] font-medium text-white">{TITLE}</DrawerTitle>
           <DrawerDescription className="text-[13px] text-scene-muted">{DESCRIPTION}</DrawerDescription>
         </DrawerHeader>
