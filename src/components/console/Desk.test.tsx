@@ -81,11 +81,11 @@ describe('the operator desk', () => {
   });
 
   test('alerts the system actions on its own (spot checks) stay neutral until the verdict', () => {
-    wide(true); // step mode: Ben (07:30, yours), Carla (08:05, automatic), Paolo (08:10, yours)
+    wide(true); // step mode: You (07:15) and Ben (07:30) are yours, Carla (08:05) automatic, Paolo (08:10) yours
     visit('?purpose=watchlist&matching=one-to-many&participation=consent&review=spot&processing=campus&retention=semester&governance=pia');
     render(<Console />);
     fireEvent.click(screen.getByRole('button', { name: /start shift/i }));
-    fireEvent.click(within(screen.getByRole('group', { name: 'Your call' })).getByRole('button', { name: 'Dismiss' }));
+    for (let i = 0; i < 2; i++) fireEvent.click(within(screen.getByRole('group', { name: 'Your call' })).getByRole('button', { name: 'Dismiss' }));
     expect(screen.getByRole('group', { name: 'Your call' })).toBeInTheDocument();
     const page = document.body.textContent ?? '';
     expect(page).toMatch(/AUTOMATIC/);

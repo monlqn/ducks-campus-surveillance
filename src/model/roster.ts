@@ -16,6 +16,8 @@ export const roster: Person[] = [
   { id: 'ines', name: 'Ines C.', role: 'faculty', named: true, traits: {} },
   { id: 'paolo', name: 'Paolo G.', role: 'student', named: true, traits: {} },
   { id: 'rico', name: 'Rico V.', role: 'visitor', named: true, traits: {} },
+  // The visitor, in seat 1: the student who walks onto campus.
+  { id: 'you', name: 'You', role: 'student', named: true, traits: {} },
 
   // The crowd: counted, never singled out.
   crowd('joy', 'Joy M.'),

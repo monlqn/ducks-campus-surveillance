@@ -29,8 +29,10 @@ describe('alerts', () => {
     expect(callsNeeded(simulateDay(none), none)).toEqual([]);
     const spot = { ...shift, review: 'spot' };
     expect(operatorMode(spot)).toBe('sample');
-    const ids = alertsOf(spot).map((e) => e.id);
-    expect(callsNeeded(simulateDay(spot), spot)).toEqual(ids.filter((_, i) => i % 2 === 0));
+    // the alert about You is pinned first; the others are sampled every second one, as before
+    const you = alertsOf(spot).filter((e) => e.alert!.id === 'you').map((e) => e.id);
+    const ids = alertsOf(spot).filter((e) => e.alert!.id !== 'you').map((e) => e.id);
+    expect(callsNeeded(simulateDay(spot), spot)).toEqual([...you, ...ids.filter((_, i) => i % 2 === 0)]);
     expect(operatorMode(shift)).toBe('all');
     expect(callsNeeded(simulateDay(shift), shift)).toEqual(alertsOf(shift).map((e) => e.id));
   });

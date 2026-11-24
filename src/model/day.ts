@@ -44,6 +44,14 @@ const HECTOR: AlertSpec = {
     dismiss: { line: 'You dismiss the alert: Hector collects his son at the gate.', outcome: 'help' },
   },
 };
+const YOU: AlertSpec = {
+  id: 'you', truth: 'false', score: 0.88, kind: 'identity',
+  outcomes: {
+    confirm: { line: 'You confirm the match: the student who came in at 07:15 is held at the Main gate as someone else and misses the start of class.', outcome: 'harm', stamp: 'FALSE MATCH' },
+    review: { line: 'You send it for review: a guard checks the student\'s ID and clears them in a few minutes.', outcome: 'help', stamp: 'CLEARED' },
+    dismiss: { line: 'You dismiss the alert: the student walks on to class without knowing they were flagged.', outcome: 'help' },
+  },
+};
 const PAOLO: AlertSpec = {
   id: 'paolo', truth: 'true', score: 0.93, kind: 'attendance',
   outcomes: {
@@ -111,6 +119,29 @@ export const eventRules: EventRule[] = [
     line: 'Dani opted out and shows her ID card instead; no face record is made for her.',
     detail: `With opt-out and verification, the alternative actually works: the system only checks people who present themselves. ${ILLUSTRATIVE}`,
     cites: { rules: ['participation-opt-out'] },
+  },
+  // You, the visitor, walking in at 07:15: the 1:N cameras match you to someone else. One event per review setting,
+  // like Ben's; under 1:1 or on-card templates the gate verifies you and nothing is raised.
+  {
+    id: 'you-scanned-none', time: '07:15', place: 'Main gate', when: { matching: ['one-to-many'], review: ['none'], processing: ['cloud', 'campus'] }, who: ['you'], outcome: 'harm', stamp: 'FALSE MATCH',
+    alert: YOU,
+    line: 'You walk through the Main gate; the camera matches you to someone else, and the flag stands with no one to check it.',
+    detail: `In 1:N scanning a false match can land on anyone who walks past, and with no human review it stays on record. ${ILLUSTRATIVE}`,
+    cites: { rules: ['matching-one-to-many', 'review-none'], refs: ['nist8280'] },
+  },
+  {
+    id: 'you-scanned-spot', time: '07:15', place: 'Main gate', when: { matching: ['one-to-many'], review: ['spot'], processing: ['cloud', 'campus'] }, who: ['you'], outcome: 'harm', stamp: 'FALSE MATCH',
+    alert: YOU,
+    line: 'You walk through the Main gate and are matched to someone else; a spot check might catch it, but not today.',
+    detail: `Spot checks sample decisions, so most errors stand until someone happens to look. ${ILLUSTRATIVE}`,
+    cites: { rules: ['matching-one-to-many', 'review-spot'], refs: ['nist8280'] },
+  },
+  {
+    id: 'you-scanned-all', time: '07:15', place: 'Main gate', when: { matching: ['one-to-many'], review: ['all-appeal'], processing: ['cloud', 'campus'] }, who: ['you'], outcome: 'help', stamp: 'CLEARED',
+    alert: YOU,
+    line: 'You walk through the Main gate and are matched to someone else; a guard checks your ID and clears you in minutes.',
+    detail: `With every flag reviewed by a person, the error is caught, but the false match still happened. ${ILLUSTRATIVE}`,
+    cites: { rules: ['review-all-appeal', 'matching-one-to-many'], refs: ['nist8280'] },
   },
   {
     id: 'ben-stands', time: '07:30', place: 'Gate 2', when: { matching: ['one-to-many'], review: ['none'], processing: ['cloud', 'campus'] }, who: ['ben'], outcome: 'harm', stamp: 'FALSE MATCH',
@@ -344,8 +375,10 @@ export function operatorMode(config: Config): 'locked' | 'sample' | 'all' {
 export function callsNeeded(day: DayEvent[], config: Config): string[] {
   const mode = operatorMode(config);
   if (mode === 'locked') return [];
-  const ids = day.filter((e) => e.alert).map((e) => e.id);
-  return mode === 'all' ? ids : ids.filter((_, i) => i % 2 === 0);
+  // The alert about You is always the operator's own call, and is left out of the spot-check count.
+  const you = day.filter((e) => e.alert?.id === 'you').map((e) => e.id);
+  const ids = day.filter((e) => e.alert && e.alert.id !== 'you').map((e) => e.id);
+  return [...you, ...(mode === 'all' ? ids : ids.filter((_, i) => i % 2 === 0))];
 }
 
 /**
