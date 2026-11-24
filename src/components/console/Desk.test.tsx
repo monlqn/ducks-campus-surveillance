@@ -1,0 +1,173 @@
+// @vitest-environment jsdom
+// The operator's desk: first visit, alerts that stop the shift, calls, locked out, restarts, shared links.
+import '@testing-library/jest-dom/vitest';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { callsNeeded, simulateDay } from '@/model/day';
+import { applyDecisions, evaluate } from '@/model/engine';
+import { model } from '@/model/model';
+import { configToSearch } from '@/model/url';
+import { Console } from './Console';
+
+const wide = (reduce = false) => {
+  window.matchMedia = vi.fn().mockImplementation((q: string) => ({
+    matches: (reduce && q.includes('reduce')) || q.includes('min-width: 1024px'), media: q, addEventListener: () => {}, removeEventListener: () => {},
+  })) as unknown as typeof window.matchMedia;
+};
+const visit = (search = '') => window.history.replaceState(null, '', `/ducks-campus-surveillance/simulator/${search}`);
+
+/** Runs animation frames until the shift stops at an alert (or n frames pass). */
+const runFrames = async (n = 60) => {
+  for (let i = 0; i < n; i++) {
+    await act(async () => { vi.advanceTimersByTime(1000); });
+    if (screen.queryByRole('group', { name: 'Your call' })) return;
+  }
+};
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame', 'performance', 'setTimeout', 'clearTimeout'] });
+  wide();
+  visit();
+});
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
+
+describe('the operator desk', () => {
+  test('a first visit opens on the Operator shift, at 06:00, ready to start', () => {
+    render(<Console />);
+    expect(screen.getByRole('combobox', { name: 'Setup' })).toHaveValue('operator-shift');
+    expect(screen.getByRole('button', { name: /start shift/i })).toBeInTheDocument();
+    expect(within(screen.getByRole('list', { name: 'The record' }).parentElement!).getByText(/has not begun|nothing written yet/i)).toBeInTheDocument();
+  });
+
+  test('the rules are a panel on the desk, not a drawer', () => {
+    render(<Console />);
+    const rules = screen.getByRole('complementary', { name: 'Rules' });
+    expect(within(rules).getAllByRole('button').filter((b) => b.getAttribute('aria-controls')?.startsWith('set-'))).toHaveLength(7);
+  });
+
+  test('the shift stops at an alert; a call resumes it and is marked in the record', async () => {
+    render(<Console />);
+    fireEvent.click(screen.getByRole('button', { name: /start shift/i }));
+    await runFrames();
+    const call = screen.getByRole('group', { name: 'Your call' });
+    expect(within(call).getByRole('button', { name: 'Dismiss' })).toBeEnabled();
+    fireEvent.click(within(call).getByRole('button', { name: 'Dismiss' }));
+    expect(screen.queryByRole('group', { name: 'Your call' })).toBeNull();
+    expect(screen.getByText(/your call: dismiss/i)).toBeInTheDocument();
+  });
+
+  test('while an alert waits, the rules cannot change, and nothing tells whether it is right', async () => {
+    render(<Console />);
+    fireEvent.click(screen.getByRole('button', { name: /start shift/i }));
+    await runFrames();
+    expect(screen.getByRole('combobox', { name: 'Setup' })).toBeDisabled();
+    expect(screen.getByText(/decide the alert first/i)).toBeInTheDocument();
+    const page = document.body.textContent ?? '';
+    expect(page).not.toMatch(/false alarm|FALSE MATCH|MARKED ABSENT|MISIDENTIFIED|WATCHLIST ALERT/);
+  });
+
+  test('a call does not reveal the truth either: the record shows your call, not its outcome, until the verdict', () => {
+    wide(true); // step mode
+    render(<Console />);
+    fireEvent.click(screen.getByRole('button', { name: /start shift/i }));
+    fireEvent.click(within(screen.getByRole('group', { name: 'Your call' })).getByRole('button', { name: 'Confirm' }));
+    const page = document.body.textContent ?? '';
+    expect(page).toMatch(/YOUR CALL/);
+    expect(page).not.toMatch(/FALSE MATCH|as someone else|CLEARED|clears him|false alarm|MARKED ABSENT|MISIDENTIFIED/);
+  });
+
+  test('alerts the system actions on its own (spot checks) stay neutral until the verdict', () => {
+    wide(true); // step mode: Ben (07:30, yours), Carla (08:05, automatic), Paolo (08:10, yours)
+    visit('?purpose=watchlist&matching=one-to-many&participation=consent&review=spot&processing=campus&retention=semester&governance=pia');
+    render(<Console />);
+    fireEvent.click(screen.getByRole('button', { name: /start shift/i }));
+    fireEvent.click(within(screen.getByRole('group', { name: 'Your call' })).getByRole('button', { name: 'Dismiss' }));
+    expect(screen.getByRole('group', { name: 'Your call' })).toBeInTheDocument();
+    const page = document.body.textContent ?? '';
+    expect(page).toMatch(/AUTOMATIC/);
+    expect(page).not.toMatch(/is in class, but|false alarm|FALSE MATCH|MARKED ABSENT|STOPPED/);
+  });
+
+  test('two calls show as pending; the scores do not move before the verdict', async () => {
+    render(<Console />);
+    const before = screen.getByRole('meter', { name: model.indicators[0].name }).getAttribute('aria-valuenow');
+    fireEvent.click(screen.getByRole('button', { name: /start shift/i }));
+    for (const choice of ['Confirm', 'Confirm']) {
+      await runFrames();
+      fireEvent.click(within(screen.getByRole('group', { name: 'Your call' })).getByRole('button', { name: choice }));
+    }
+    expect(screen.getByText(/2 calls pending/i)).toBeInTheDocument();
+    expect(screen.getByRole('meter', { name: model.indicators[0].name }).getAttribute('aria-valuenow')).toBe(before);
+  });
+
+  test('changing a rule mid-shift restarts the shift and says so', async () => {
+    vi.useRealTimers();
+    render(<Console />);
+    fireEvent.click(screen.getByRole('button', { name: /start shift/i }));
+    fireEvent.click(screen.getByRole('button', { name: /pause/i }));
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Setup' }), 'lockport');
+    expect(screen.getByRole('button', { name: /start shift/i })).toBeInTheDocument();
+    expect(screen.getByText(/rules changed: the shift starts again/i)).toBeInTheDocument();
+  });
+
+  test('locked out (review None): the alert shows with its calls disabled and the reason, and the shift does not stop', async () => {
+    visit('?purpose=watchlist&matching=one-to-many&review=none');
+    render(<Console />);
+    fireEvent.click(screen.getByRole('button', { name: /start shift/i }));
+    await runFrames(60);
+    const call = screen.getByRole('group', { name: 'Your call' });
+    for (const name of ['Confirm', 'Send for review', 'Dismiss']) expect(within(call).getByRole('button', { name })).toBeDisabled();
+    expect(screen.getByText(/actioned automatically: no human review/i)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /waiting for your call/i })).toBeNull();
+  });
+
+  test('at the end of the shift the verdict reveals the truth and the audit adds your calls', () => {
+    wide(true); // step mode: the shift jumps from alert to alert
+    render(<Console />);
+    const shift = model.presets.find((p) => p.id === 'operator-shift')!.config;
+    const day = simulateDay(shift);
+    const needed = callsNeeded(day, shift);
+    fireEvent.click(screen.getByRole('button', { name: /start shift/i }));
+    for (const _ of needed) fireEvent.click(within(screen.getByRole('group', { name: 'Your call' })).getByRole('button', { name: 'Confirm' }));
+    expect(screen.getByRole('heading', { name: /you made \d+ calls/i })).toBeInTheDocument();
+    const after = applyDecisions(evaluate(model, shift), needed.map((id) => ({ choice: 'confirm' as const, truth: day.find((e) => e.id === id)!.alert!.truth })), model);
+    expect(screen.getByRole('meter', { name: model.indicators[0].name })).toHaveAttribute('aria-valuenow', String(after.scores.EQ));
+    // the phone's sticky score strip shows the same numbers
+    const strip = document.querySelector('.sticky[aria-hidden="true"]')!;
+    expect(strip.querySelector('span > span')!.textContent).toBe(String(after.scores.EQ));
+    const did = screen.getByRole('list', { name: 'What the rules did' });
+    const calls = within(did).getAllByRole('link').map((l) => l.getAttribute('href') ?? '').filter((h) => h.includes('#decision-'));
+    expect(calls.some((h) => h.endsWith('#decision-confirm-false'))).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: /play the shift again/i }));
+    expect(screen.queryByRole('heading', { name: /you made/i })).toBeNull();
+    expect(screen.getByRole('meter', { name: model.indicators[0].name })).toHaveAttribute('aria-valuenow', String(evaluate(model, shift).scores.EQ));
+  });
+
+  test('every case link opens that case (rules left out of a link mean the defaults, not the shift)', () => {
+    for (const p of model.presets.filter((x) => x.id !== 'operator-shift')) {
+      visit(configToSearch(p.config, model));
+      render(<Console />);
+      expect(screen.getByRole('combobox', { name: 'Setup' }), p.id).toHaveValue(p.id);
+      cleanup();
+    }
+  });
+
+  test('the address bar carries all seven rules, so a reload or a copied link reopens the same setup', () => {
+    visit(configToSearch(model.defaults, model) || '?purpose=attendance');
+    render(<Console />);
+    const q = new URLSearchParams(window.location.search);
+    for (const v of model.variables) expect(q.get(v.id), v.id).toBe(model.defaults[v.id]);
+  });
+
+  test('a shared link with rules only shows exactly the rule scores', () => {
+    const config = { ...model.defaults, purpose: 'watchlist', matching: 'one-to-many', review: 'all-appeal' };
+    visit('?purpose=watchlist&matching=one-to-many&review=all-appeal');
+    render(<Console />);
+    const r = evaluate(model, config);
+    for (const i of model.indicators) expect(screen.getByRole('meter', { name: i.name })).toHaveAttribute('aria-valuenow', String(r.scores[i.key]));
+  });
+});

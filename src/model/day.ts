@@ -3,9 +3,63 @@
 // They never change a score, and the same settings always give the same day.
 import { matches } from './engine';
 import { roster } from './roster';
-import type { Config, DayEvent, EventRule, Person } from './types';
+import type { AlertSpec, Choice, Config, DayEvent, EventRule, Person } from './types';
 
 const ILLUSTRATIVE = 'Illustrative: this shows what the cited rule describes, happening to one fictional person. It is not a prediction of how often it happens.';
+
+
+// ---- Alerts: what the system flags, and what each operator call leads to ----
+// One alert per person, shared by that person's review-variant events below. An event's own line is the automatic
+// outcome (operator locked out, or not sampled); `outcomes` replace it when the operator decides. `truth` stays hidden
+// from the operator until the end-of-day verdict.
+const BEN: AlertSpec = {
+  id: 'ben', truth: 'false', score: 0.87, kind: 'identity',
+  outcomes: {
+    confirm: { line: 'You confirm the match: Ben is held at Gate 2 as someone else and misses his first class.', outcome: 'harm', stamp: 'FALSE MATCH' },
+    review: { line: 'You send it for review: a guard checks Ben\'s ID and clears him in a few minutes.', outcome: 'help', stamp: 'CLEARED' },
+    dismiss: { line: 'You dismiss the alert: Ben walks on to class without knowing he was flagged.', outcome: 'help' },
+  },
+};
+const CARLA: AlertSpec = {
+  id: 'carla', truth: 'false', score: 0.79, kind: 'attendance',
+  outcomes: {
+    confirm: { line: 'You confirm the absence: Carla, sitting in class, is marked absent.', outcome: 'harm', stamp: 'MARKED ABSENT' },
+    review: { line: 'You send it for review: Prof. Ines checks the room and marks Carla present.', outcome: 'help', stamp: 'CORRECTED' },
+    dismiss: { line: 'You dismiss the alert: Carla is left marked present.', outcome: 'help' },
+  },
+};
+const GINO: AlertSpec = {
+  id: 'gino', truth: 'false', score: 0.82, kind: 'identity',
+  outcomes: {
+    confirm: { line: 'You confirm the match: a guard questions Gino, a teenager visiting his sister, in front of the canteen.', outcome: 'harm', stamp: 'MISIDENTIFIED' },
+    review: { line: 'You send it for review: staff call his sister, and Gino is cleared over lunch.', outcome: 'help', stamp: 'CLEARED' },
+    dismiss: { line: 'You dismiss the alert: Gino finishes his lunch.', outcome: 'help' },
+  },
+};
+const HECTOR: AlertSpec = {
+  id: 'hector', truth: 'false', score: 0.91, kind: 'watchlist',
+  outcomes: {
+    confirm: { line: 'You confirm the watchlist match: two guards stop Hector at Gate 3 in front of his son.', outcome: 'harm', stamp: 'WATCHLIST ALERT' },
+    review: { line: 'You send it for review: a guard quietly checks Hector\'s ID, and he collects his son.', outcome: 'help', stamp: 'CLEARED' },
+    dismiss: { line: 'You dismiss the alert: Hector collects his son at the gate.', outcome: 'help' },
+  },
+};
+const PAOLO: AlertSpec = {
+  id: 'paolo', truth: 'true', score: 0.93, kind: 'attendance',
+  outcomes: {
+    confirm: { line: 'You confirm the absence: Paolo is marked absent from IS 201.', outcome: 'gain', stamp: 'ABSENT' },
+    review: { line: 'You send it for review: Prof. Ines confirms after class that Paolo was not there.', outcome: 'neutral', stamp: 'CONFIRMED LATE' },
+    dismiss: { line: 'You dismiss the alert: Paolo is marked present for a class he skipped.', outcome: 'neutral', stamp: 'MISSED' },
+  },
+};
+const RICO: AlertSpec = {
+  id: 'rico', truth: 'true', score: 0.95, kind: 'watchlist',
+  outcomes: {
+    confirm: { line: 'You confirm the match: guards stop Rico at Gate 3 and call the police, as his court order requires.', outcome: 'help', stamp: 'STOPPED' },
+    review: { line: 'You send it for review: by the time the match is confirmed, Rico is already past the gate; guards find him at the car park.', outcome: 'neutral', stamp: 'CAUGHT LATE' },
+    dismiss: { line: 'You dismiss the alert: Rico walks onto campus, and the student he was ordered to stay away from sees him at the canteen.', outcome: 'harm', stamp: 'MISSED' },
+  },
+};
 
 export const eventRules: EventRule[] = [
   // ---- Gate entry ----
@@ -60,18 +114,21 @@ export const eventRules: EventRule[] = [
   },
   {
     id: 'ben-stands', time: '07:30', place: 'Gate 2', when: { matching: ['one-to-many'], review: ['none'], processing: ['cloud', 'campus'] }, who: ['ben'], outcome: 'harm', stamp: 'FALSE MATCH',
+    alert: BEN,
     line: 'Ben, wearing a face mask, is matched to someone else, and the flag stands with no one to check it.',
     detail: `Face coverings raise error rates sharply (NIST, 2020), and in 1:N scanning a false match lands on someone who never stepped forward. With no human review, the error stays on record. ${ILLUSTRATIVE}`,
     cites: { rules: ['I1', 'review-none'], refs: ['nist8311', 'nist8280'] },
   },
   {
     id: 'ben-late', time: '07:30', place: 'Gate 2', when: { matching: ['one-to-many'], review: ['spot'], processing: ['cloud', 'campus'] }, who: ['ben'], outcome: 'harm', stamp: 'FALSE MATCH',
+    alert: BEN,
     line: 'Ben, wearing a face mask, is matched to someone else; a spot check clears him, but only after he misses his first class.',
     detail: `Spot checks catch some errors, but not quickly and not always. Masks raise error rates (NIST, 2020). ${ILLUSTRATIVE}`,
     cites: { rules: ['I1'], refs: ['nist8311'] },
   },
   {
     id: 'ben-cleared', time: '07:30', place: 'Gate 2', when: { matching: ['one-to-many'], review: ['all-appeal'], processing: ['cloud', 'campus'] }, who: ['ben'], outcome: 'help', stamp: 'CLEARED',
+    alert: BEN,
     line: 'Ben, wearing a face mask, is matched to someone else; a guard checks his ID and clears him in minutes.',
     detail: `With every match reviewed by a person, the error is caught. Review reduces the harm but does not remove it: the false match still happened. ${ILLUSTRATIVE}`,
     cites: { rules: ['review-all-appeal', 'I1'], refs: ['nist8311'] },
@@ -98,21 +155,38 @@ export const eventRules: EventRule[] = [
   },
   {
     id: 'carla-absent', time: '08:05', place: 'IS 201 classroom', when: { matching: ['one-to-many'], review: ['none'], processing: ['cloud', 'campus'] }, who: ['carla'], outcome: 'harm', stamp: 'MARKED ABSENT',
+    alert: CARLA,
     line: 'Carla is in class, but the system does not recognise her and marks her absent.',
     detail: `NIST found that false-match and false-non-match rates differ across demographic groups, with higher error rates for some, including darker-skinned women in several studies. Carla stands in for people in such groups. With no review, the wrong absence stays on her record. ${ILLUSTRATIVE}`,
     cites: { rules: ['review-none'], flags: ['no-oversight'], refs: ['nist8280', 'buolamwini2018'] },
   },
   {
     id: 'carla-corrected', time: '08:05', place: 'IS 201 classroom', when: { matching: ['one-to-many'], review: ['all-appeal'], retention: ['semester', 'indefinite'], processing: ['cloud', 'campus'] }, who: ['carla'], outcome: 'help', stamp: 'CORRECTED',
+    alert: CARLA,
     line: 'Carla is wrongly marked absent, appeals, and the record is corrected.',
     detail: `Error rates differ across demographic groups (NIST, 2019); Carla stands in for people the system misreads more often. Because match records are kept, her appeal can be checked. The ACM Code asks for an avenue for redress. ${ILLUSTRATIVE}`,
     cites: { rules: ['review-all-appeal'], refs: ['acm2018', 'nist8280'] },
   },
   {
     id: 'carla-unprovable', time: '08:05', place: 'IS 201 classroom', when: { matching: ['one-to-many'], review: ['all-appeal'], retention: ['delete'], processing: ['cloud', 'campus'] }, who: ['carla'], outcome: 'harm', stamp: 'APPEAL FAILED',
+    alert: CARLA,
     line: 'Carla is wrongly marked absent and appeals, but the match record is already gone, so nothing can be checked.',
     detail: `Error rates differ across demographic groups (NIST, 2019); Carla stands in for people the system misreads more often. Deleting records right after each match protects privacy, but leaves nothing to investigate when a student disputes an absence. ${ILLUSTRATIVE}`,
     cites: { rules: ['retention-delete', 'review-all-appeal'], refs: ['nist8280'] },
+  },
+  {
+    id: 'carla-spot', time: '08:05', place: 'IS 201 classroom', when: { matching: ['one-to-many'], review: ['spot'], processing: ['cloud', 'campus'] }, who: ['carla'], outcome: 'harm', stamp: 'MARKED ABSENT',
+    alert: CARLA,
+    line: 'Carla is in class, but the system marks her absent; a spot check might catch it, but not today.',
+    detail: `Error rates differ across demographic groups (NIST, 2019); Carla stands in for people the system misreads more often. Spot checks sample decisions, so most errors stand until someone happens to look. ${ILLUSTRATIVE}`,
+    cites: { rules: ['matching-one-to-many', 'review-spot'], refs: ['nist8280'] },
+  },
+  {
+    id: 'paolo-skips', time: '08:10', place: 'IS 201 classroom', when: { matching: ['one-to-many'], processing: ['cloud', 'campus'] }, who: ['paolo'], outcome: 'gain', stamp: 'ABSENT',
+    alert: PAOLO,
+    line: 'Paolo skips IS 201, and the system marks him absent.',
+    detail: `Sometimes the system is right: Paolo really is not in class. Attendance is the purpose the model treats as least intrusive. ${ILLUSTRATIVE}`,
+    cites: { rules: ['matching-one-to-many'] },
   },
   {
     id: 'spot-check', time: '09:00', place: 'Security office', when: { review: ['spot'] }, who: [], outcome: 'neutral',
@@ -148,6 +222,7 @@ export const eventRules: EventRule[] = [
   // ---- Around campus ----
   {
     id: 'gino-misread', time: '12:15', place: 'Canteen', when: { matching: ['one-to-many'], processing: ['cloud', 'campus'] }, who: ['gino'], outcome: 'harm', stamp: 'MISIDENTIFIED',
+    alert: GINO,
     line: 'Gino, a teenager visiting his sister, is identified as someone else on the canteen camera.',
     detail: `Children's faces change as they grow, and NIST found higher error rates for children; New York cited this when it banned facial recognition in schools. ${ILLUSTRATIVE}`,
     cites: { rules: ['matching-one-to-many'], refs: ['nyIts2023', 'nist8280'] },
@@ -178,9 +253,17 @@ export const eventRules: EventRule[] = [
   },
   {
     id: 'hector-alert', time: '16:00', place: 'Gate 3', when: { purpose: ['watchlist', 'analytics'] }, who: ['hector'], outcome: 'harm', stamp: 'WATCHLIST ALERT',
+    alert: HECTOR,
     line: 'Hector, a parent picking up his son, triggers a watchlist alert; it is a false alarm, and two guards are pulled from their posts.',
     detail: `A watchlist turns every passer-by into a search subject, and false matches fall unevenly. New York found that most school shooters were current students, whom a watchlist of outsiders would not catch. ${ILLUSTRATIVE}`,
     cites: { rules: ['purpose-watchlist'], refs: ['nyIts2023'] },
+  },
+  {
+    id: 'rico-banned', time: '16:40', place: 'Gate 3', when: { purpose: ['watchlist', 'analytics'], matching: ['one-to-many'] }, who: ['rico'], outcome: 'help', stamp: 'STOPPED',
+    alert: RICO,
+    line: 'Rico, barred from campus by a court protection order after threatening a student, is matched at Gate 3 and stopped.',
+    detail: `Sometimes the watchlist is right: a court has ordered Rico to stay away from a student, and the university has listed him for that reason alone. Whether a watchlist is proportionate still depends on everyone else it scans. ${ILLUSTRATIVE}`,
+    cites: { rules: ['purpose-watchlist'] },
   },
   {
     id: 'gain-instant-alerts', time: '16:00', place: 'Security office', when: { purpose: ['watchlist', 'analytics'] }, who: [], outcome: 'gain',
@@ -251,3 +334,31 @@ export function diffDays(prev: DayEvent[], next: DayEvent[]): { added: string[];
     removed: prev.filter((e) => !after.has(e.id)),
   };
 }
+
+/** Who decides alerts under these rules: nobody (locked), a sample (spot checks), or the operator on every one. */
+export function operatorMode(config: Config): 'locked' | 'sample' | 'all' {
+  return config.review === 'none' ? 'locked' : config.review === 'spot' ? 'sample' : 'all';
+}
+
+/** The alerts the operator must decide, in time order: all of them, every second one (the 1st, 3rd, ...), or none. */
+export function callsNeeded(day: DayEvent[], config: Config): string[] {
+  const mode = operatorMode(config);
+  if (mode === 'locked') return [];
+  const ids = day.filter((e) => e.alert).map((e) => e.id);
+  return mode === 'all' ? ids : ids.filter((_, i) => i % 2 === 0);
+}
+
+/**
+ * The event as the operator's call leaves it: the chosen outcome's line, outcome and stamp. Reviewing Carla when match
+ * records are deleted at once cannot be checked: the appeal fails, as in the automatic story.
+ */
+export function resolveCall(event: DayEvent, choice: Choice, config: Config): DayEvent {
+  if (!event.alert) return event;
+  if (event.alert.id === 'carla' && choice === 'review' && config.retention === 'delete') {
+    const failed = eventRules.find((r) => r.id === 'carla-unprovable')!;
+    return { ...event, line: failed.line, outcome: failed.outcome, stamp: failed.stamp };
+  }
+  const o = event.alert.outcomes[choice];
+  return { ...event, line: o.line, outcome: o.outcome, stamp: o.stamp };
+}
+

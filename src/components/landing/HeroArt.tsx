@@ -3,6 +3,7 @@
 import { Pause, Play } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { CampusScene } from '@/components/console/CampusScene';
+import { camerasFor } from '@/components/console/campus';
 import { prefersReducedMotion } from '@/components/console/useDay';
 import { simulateDay } from '@/model/day';
 import { model } from '@/model/model';
@@ -83,10 +84,10 @@ export function HeroArt() {
         <div className="flex h-10 items-center gap-2 border-b border-white/10 px-4 text-[13px] text-scene-muted">
           <span aria-hidden="true" className="size-2.5 rounded-full bg-alarm" />
           <span className="font-medium text-white">CampusID</span>
-          <span>· Monday · 12 cameras · Lockport setup</span>
+          <span>· Monday · {camerasFor(lockport).length} cameras · Lockport setup</span>
         </div>
         <div className="h-[calc(100%-40px)] pr-10">
-          <CampusScene config={lockport} focus={ben} follow={false} walk={walk} controls={false} initialZoom={1.6} />
+          <CampusScene config={lockport} focus={ben} follow={false} walk={walk} controls={false} initialZoom={1.5} />
         </div>
       </div>
       <ResultCard />

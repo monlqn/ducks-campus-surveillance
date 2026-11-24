@@ -200,6 +200,19 @@ export const references: Record<string, Reference> = {
   },
 
   // Codes and frameworks
+  // Human oversight: automation bias
+  skitka1999: {
+    cite: 'Skitka et al. (1999)',
+    apa: 'Skitka, L. J., Mosier, K. L., & Burdick, M. (1999). Does automation bias decision-making? International Journal of Human-Computer Studies, 51(5), 991–1006.',
+    url: 'https://doi.org/10.1006/ijhc.1999.0252',
+    status: 'VERIFIED (secondary)',
+  },
+  goddard2012: {
+    cite: 'Goddard et al. (2012)',
+    apa: 'Goddard, K., Roudsari, A., & Wyatt, J. C. (2012). Automation bias: A systematic review of frequency, effect mediators, and mitigators. Journal of the American Medical Informatics Association, 19(1), 121–127.',
+    url: 'https://doi.org/10.1136/amiajnl-2011-000089',
+    status: 'VERIFIED',
+  },
   acm2018: {
     cite: "ACM (2018)",
     apa: 'Association for Computing Machinery. (2018). ACM code of ethics and professional conduct.',

@@ -45,6 +45,7 @@ const fixture: Model = {
       rationale: r,
     },
   ],
+  decisions: [],
   flags: [{ id: 'F1', when: { review: ['none'] }, title: 'No oversight', body: 'b', evidence: ['k'] }],
   presets: [],
   defaults: { matching: 'one-to-one', review: 'spot' } as Config,

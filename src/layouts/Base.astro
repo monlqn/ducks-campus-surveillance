@@ -8,7 +8,7 @@ interface Props {
   title: string;
   description: string;
   /**
-   * page: a reading page (the dossier). app: the simulator, full width under the header.
+   * page: a reading page (the dossier). app: the simulator, full width with no site menu.
    * landing: the front page, built of whole screens, ending on the closing footer.
    */
   frame?: 'page' | 'app' | 'landing';
@@ -31,9 +31,10 @@ const fullTitle = title === 'Faces on Campus' ? 'Faces on Campus: an ethics simu
     <link rel="icon" type="image/svg+xml" href={href('favicon.svg')} />
     <title>{fullTitle}</title>
   </head>
-  <body class="min-h-screen bg-scene-edge">
-    <SiteNav />
-    <main id="main" class:list={[frame !== 'landing' && 'pt-[var(--nav)]', frame === 'page' && 'bg-scene']}>
+  <!-- The simulator is the console itself: no site menu (its bar links back), so the console's --nav offsets are 0. -->
+  <body class:list={['min-h-screen bg-scene-edge', frame === 'app' && '[--nav:0px]']}>
+    {frame !== 'app' && <SiteNav />}
+    <main id="main" class:list={[frame === 'page' && 'pt-[var(--nav)] bg-scene']}>
       {frame === 'page' ? (
         <>
           <div class="wrap pb-10 pt-14 text-white md:pt-20"><slot name="header" /></div>

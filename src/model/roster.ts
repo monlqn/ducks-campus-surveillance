@@ -14,10 +14,11 @@ export const roster: Person[] = [
   { id: 'gino', name: 'Gino P.', role: 'visitor', named: true, traits: { minor: true } },
   { id: 'hector', name: 'Hector L.', role: 'visitor', named: true, traits: {} },
   { id: 'ines', name: 'Ines C.', role: 'faculty', named: true, traits: {} },
+  { id: 'paolo', name: 'Paolo G.', role: 'student', named: true, traits: {} },
+  { id: 'rico', name: 'Rico V.', role: 'visitor', named: true, traits: {} },
 
   // The crowd: counted, never singled out.
   crowd('joy', 'Joy M.'),
-  crowd('paolo', 'Paolo G.'),
   crowd('rica', 'Rica B.'),
   crowd('migs', 'Migs A.'),
   crowd('liza', 'Liza F.'),

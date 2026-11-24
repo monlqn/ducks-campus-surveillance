@@ -39,4 +39,12 @@ describe('citingRules', () => {
     expect(new Set(by.keys())).toEqual(citedByModel(model));
     for (const [k, list] of by) expect(new Set(list.map((c) => c.anchor)).size, k).toBe(list.length);
   });
+
+  test('the operator decision rules cite their sources on the model page', () => {
+    const anchors = (citingRules(model).get('skitka1999') ?? []).map((c) => c.anchor);
+    expect(anchors).toContain('decision-confirm-false');
+    expect((citingRules(model).get('goddard2012') ?? []).map((c) => c.anchor)).toEqual(
+      expect.arrayContaining(['decision-dismiss-false', 'decision-dismiss-true']),
+    );
+  });
 });

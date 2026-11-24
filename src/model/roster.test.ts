@@ -13,7 +13,7 @@ describe('roster', () => {
 
   test('named cast', () => {
     const named = Object.fromEntries(roster.filter((p) => p.named).map((p) => [p.id, p]));
-    expect(Object.keys(named).sort()).toEqual(['ana', 'ben', 'carla', 'dani', 'eli', 'gino', 'hector', 'ines']);
+    expect(Object.keys(named).sort()).toEqual(['ana', 'ben', 'carla', 'dani', 'eli', 'gino', 'hector', 'ines', 'paolo', 'rico']);
     expect(named.ana.role).toBe('student');
     expect(named.ana.traits).toEqual({});
     expect(named.ben).toMatchObject({ role: 'student', traits: { masked: true } });

@@ -453,6 +453,95 @@ export const model: Model = {
     },
   ],
 
+  // The operator's calls on alerts. Scored once, at the end of the shift, so a score never reveals mid-shift whether
+  // an alert was right. Each rule scores one call; the totals depend on how many alerts the operator decided.
+  decisions: [
+    {
+      id: 'decision-confirm-false',
+      choice: 'confirm',
+      truth: 'false',
+      label: 'You confirmed a wrong match',
+      effects: { EQ: -6, GV: -4 },
+      rationale: {
+        why: 'Confirming a false alert turns the machine\'s error into a consequence for a person who did nothing. People tend to accept an automated recommendation even when it is wrong: in Skitka et al.\'s simulator study, decision aids led to errors of commission, and a systematic review found the same automation bias across fields. The errors fall hardest on the people the system misreads most often, which is the equity cost; the governance cost is a review that did not review.',
+        evidence: ['skitka1999', 'goddard2012', 'nist8280', 'topic5'],
+        assumptions: 'Scores one call. Illustrative weights: we do not claim a measured size for the harm of one wrongful confirmation.',
+        qualitative: true,
+        owner: OWNER,
+      },
+    },
+    {
+      id: 'decision-confirm-true',
+      choice: 'confirm',
+      truth: 'true',
+      label: 'You confirmed a right match',
+      effects: { CS: 4, EF: 2 },
+      rationale: {
+        why: 'When the alert is right, acting on it is what the system is for: a real risk is handled and quickly. NIST notes that for candidate lists "what matters then is the human response"; here the response was correct.',
+        evidence: ['nist8280'],
+        assumptions: 'Scores one call. Assumes the stated reason for the alert (attendance or a campus ban) is lawful and proportionate.',
+        qualitative: true,
+        owner: OWNER,
+      },
+    },
+    {
+      id: 'decision-review-false',
+      choice: 'review',
+      truth: 'false',
+      label: 'You sent a wrong match for review',
+      effects: { EF: -2, PR: -1 },
+      rationale: {
+        why: 'A second check catches the error, which is what human oversight is for (UNESCO; the ACM Code\'s avenue for redress). It costs time and staff, and one more person sees the person\'s face and match record.',
+        evidence: ['unesco2021', 'acm2018', 'topic5'],
+        assumptions: 'Scores one call. Assumes the second reviewer is trained and has time; the outcome text shows what the delay cost the person.',
+        qualitative: true,
+        owner: OWNER,
+      },
+    },
+    {
+      id: 'decision-review-true',
+      choice: 'review',
+      truth: 'true',
+      label: 'You sent a right match for review',
+      effects: { EF: -2, PR: -1, CS: 2 },
+      rationale: {
+        why: 'The second check confirms the alert, so the risk is handled, later than it could have been. Review is the cautious choice: it is rarely wrong and always slow.',
+        evidence: ['unesco2021', 'nist8280'],
+        assumptions: 'Scores one call. Assumes the delay does not let the risk escalate.',
+        qualitative: true,
+        owner: OWNER,
+      },
+    },
+    {
+      id: 'decision-dismiss-false',
+      choice: 'dismiss',
+      truth: 'false',
+      label: 'You dismissed a wrong match',
+      effects: { EQ: 3 },
+      rationale: {
+        why: 'Overriding the machine when it is wrong is the human oversight UNESCO asks for: the person is not treated as the match said. Automation bias research shows this is the harder call to make (Goddard et al., 2012).',
+        evidence: ['unesco2021', 'goddard2012'],
+        assumptions: 'Scores one call. The operator had no more evidence than the match score, so this is judgment, not knowledge.',
+        qualitative: true,
+        owner: OWNER,
+      },
+    },
+    {
+      id: 'decision-dismiss-true',
+      choice: 'dismiss',
+      truth: 'true',
+      label: 'You dismissed a right match',
+      effects: { CS: -8 },
+      rationale: {
+        why: 'Waving through a correct alert lets a real risk onto campus, or lets a real absence stand unrecorded. Distrusting the machine has a cost too, which is why no single habit (always confirm, always dismiss) is safe.',
+        evidence: ['goddard2012', 'topic4'],
+        assumptions: 'Scores one call. Assumes the alert\'s reason is real and serious enough to act on.',
+        qualitative: true,
+        owner: OWNER,
+      },
+    },
+  ],
+
   flags: [
     {
       id: 'emotion',
@@ -506,6 +595,21 @@ export const model: Model = {
   ],
 
   presets: [
+    {
+      id: 'operator-shift',
+      label: 'Operator shift',
+      inspiredBy: 'A fictional shift at the CampusID desk',
+      config: {
+        purpose: 'watchlist',
+        matching: 'one-to-many',
+        participation: 'consent',
+        review: 'all-appeal',
+        processing: 'campus',
+        retention: 'semester',
+        governance: 'pia',
+      },
+      note: 'Not a real school\'s case: the setup the simulator opens on, so you can take the operator\'s seat. Cameras identify everyone, a watchlist is in use, and every flag waits for a person: you.',
+    },
     {
       id: 'lockport',
       label: 'Lockport-style',
@@ -568,3 +672,6 @@ export const model: Model = {
     },
   ],
 };
+
+/** The setup the simulator opens on: a fictional operator's shift, not a real case. */
+export const OPERATOR_SHIFT = 'operator-shift';

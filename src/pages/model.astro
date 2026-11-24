@@ -28,6 +28,7 @@ const toc: { to: string; text: string; sub?: boolean }[] = [
   { to: 'decisions', text: 'Decision rules' },
   ...model.variables.map((v) => ({ to: `var-${v.id}`, text: v.label, sub: true })),
   { to: 'interactions', text: 'Interactions' },
+  { to: 'operator-calls', text: 'Your calls as the operator' },
   { to: 'notes', text: 'Legal and policy notes' },
   { to: 'limits', text: 'Assumptions and limitations' },
 ];
@@ -126,6 +127,23 @@ const h2 = 'scroll-mt-[calc(var(--nav)+24px)] text-[clamp(26px,2.4vw,34px)] font
               trigger={`${variableLabel[i.pair[0]]} × ${variableLabel[i.pair[1]]}`}
               effects={i.branches.map((b) => ({ label: b.label, effects: b.effects }))}
               rationale={i.rationale}
+            />
+          ))}
+        </div>
+      </section>
+
+      <section aria-labelledby="operator-calls" class="mt-20">
+        <h2 id="operator-calls" class={h2}>Your calls as the operator</h2>
+        <p class="mt-3 max-w-[62ch] text-[17px] leading-relaxed text-muted-foreground">When human review is on, the simulator stops at each alert and you decide: confirm it, send it for review, or dismiss it. Each call is scored by one of these rules, once the shift ends, because a score that moved at once would tell you whether the alert was right. With no human review, the system acts alone and these rules never fire.</p>
+        <div class="mt-6">
+          {model.decisions.map((d) => (
+            <RuleCard
+              id={d.id}
+              kind="decision"
+              title={d.label}
+              trigger={`${d.choice === 'confirm' ? 'Confirm' : d.choice === 'review' ? 'Send for review' : 'Dismiss'} · the alert was ${d.truth === 'true' ? 'right' : 'wrong'}`}
+              effects={[{ effects: d.effects }]}
+              rationale={d.rationale}
             />
           ))}
         </div>

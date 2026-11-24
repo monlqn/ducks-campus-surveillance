@@ -70,6 +70,22 @@ export interface Interaction {
   rationale: Rationale;
 }
 
+/** An operator's call on an alert. */
+export type Choice = 'confirm' | 'review' | 'dismiss';
+/** Whether an alert was right: hidden from the operator until the end-of-day verdict. */
+export type Truth = 'true' | 'false';
+
+/** The effect of one operator call on one kind of alert (a true or a false one). */
+export interface DecisionRule {
+  /** `decision-${choice}-${truth}` */
+  id: string;
+  choice: Choice;
+  truth: Truth;
+  label: string;
+  effects: Effects;
+  rationale: Rationale;
+}
+
 export interface Flag {
   id: string;
   when: Condition;
@@ -91,14 +107,16 @@ export interface Model {
   indicators: Indicator[];
   variables: Variable[];
   interactions: Interaction[];
+  /** The operator's calls, scored at the end of the shift. */
+  decisions: DecisionRule[];
   flags: Flag[];
   presets: Preset[];
   defaults: Config;
 }
 
 export interface FiredRule {
-  kind: 'option' | 'interaction';
-  /** `${variableId}-${optionId}` for options; the interaction id for interactions. */
+  kind: 'option' | 'interaction' | 'decision';
+  /** `${variableId}-${optionId}` for options; the interaction id for interactions; the rule id for decisions. */
   id: string;
   label: string;
   effects: Effects;
@@ -139,6 +157,27 @@ export interface Cites {
   refs?: string[];
 }
 
+/** What one operator call leads to for an alert. */
+export interface AlertOutcome {
+  line: string;
+  outcome: Outcome;
+  stamp?: string;
+}
+
+/**
+ * An alert the system raises about a person. One per person and kind, shared by that person's review-variant events:
+ * the event's own line is the automatic outcome; `outcomes` are what each operator call leads to instead.
+ */
+export interface AlertSpec {
+  id: string;
+  /** Hidden from the operator until the end-of-day verdict. */
+  truth: Truth;
+  /** The match score the system shows, 0..1. */
+  score: number;
+  kind: 'attendance' | 'identity' | 'watchlist';
+  outcomes: Record<Choice, AlertOutcome>;
+}
+
 /** One thing that happens during the day when its condition matches the settings. */
 export interface EventRule {
   id: string;
@@ -156,6 +195,8 @@ export interface EventRule {
   /** What the cited rule describes, and why this is illustrative. */
   detail: string;
   cites: Cites;
+  /** Set when the event is an alert the operator may decide. */
+  alert?: AlertSpec;
 }
 
 export interface DayEvent extends Omit<EventRule, 'who' | 'when'> {
