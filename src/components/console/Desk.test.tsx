@@ -70,6 +70,28 @@ describe('the operator desk', () => {
     expect(page).not.toMatch(/false alarm|FALSE MATCH|MARKED ABSENT|MISIDENTIFIED|WATCHLIST ALERT/);
   });
 
+  test('a call does not reveal the truth either: the record shows your call, not its outcome, until the verdict', () => {
+    wide(true); // step mode
+    render(<Console />);
+    fireEvent.click(screen.getByRole('button', { name: /start shift/i }));
+    fireEvent.click(within(screen.getByRole('group', { name: 'Your call' })).getByRole('button', { name: 'Confirm' }));
+    const page = document.body.textContent ?? '';
+    expect(page).toMatch(/YOUR CALL/);
+    expect(page).not.toMatch(/FALSE MATCH|as someone else|CLEARED|clears him|false alarm|MARKED ABSENT|MISIDENTIFIED/);
+  });
+
+  test('alerts the system actions on its own (spot checks) stay neutral until the verdict', () => {
+    wide(true); // step mode: Ben (07:30, yours), Carla (08:05, automatic), Paolo (08:10, yours)
+    visit('?purpose=watchlist&matching=one-to-many&participation=consent&review=spot&processing=campus&retention=semester&governance=pia');
+    render(<Console />);
+    fireEvent.click(screen.getByRole('button', { name: /start shift/i }));
+    fireEvent.click(within(screen.getByRole('group', { name: 'Your call' })).getByRole('button', { name: 'Dismiss' }));
+    expect(screen.getByRole('group', { name: 'Your call' })).toBeInTheDocument();
+    const page = document.body.textContent ?? '';
+    expect(page).toMatch(/AUTOMATIC/);
+    expect(page).not.toMatch(/is in class, but|false alarm|FALSE MATCH|MARKED ABSENT|STOPPED/);
+  });
+
   test('two calls show as pending; the scores do not move before the verdict', async () => {
     render(<Console />);
     const before = screen.getByRole('meter', { name: model.indicators[0].name }).getAttribute('aria-valuenow');

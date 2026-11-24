@@ -35,11 +35,29 @@ const byTimeDesc = (a: DayEvent, b: DayEvent) => toMinutes(b.time) - toMinutes(a
 const operatorShift = model.presets.find((p) => p.id === OPERATOR_SHIFT)!;
 const LOCKED = 'Decide the alert first: the rules are locked while it waits.';
 
+const CALL_VERB = { confirm: 'confirmed', review: 'sent for review', dismiss: 'dismissed' } as const;
+
 /** An alert still waiting on the operator, as the page may show it: who and where, never the system's verdict. */
 const pending = (e: DayEvent): DayEvent => ({
   ...e,
   line: `${e.who[0]?.name ?? 'Someone'} is flagged at ${e.place}. The shift waits for your call.`,
   stamp: 'ALERT',
+  outcome: 'neutral',
+});
+
+/** An alert you decided, before the verdict: your call, not what it led to (that would tell you whether it was right). */
+const decided = (e: DayEvent, choice: keyof typeof CALL_VERB): DayEvent => ({
+  ...e,
+  line: `You ${CALL_VERB[choice]} the alert on ${e.who[0]?.name ?? 'someone'} at ${e.place}. What it meant comes out at the end of the shift.`,
+  stamp: 'YOUR CALL',
+  outcome: 'neutral',
+});
+
+/** An alert the system actioned without you, before the verdict: no outcome yet, for the same reason. */
+const automatic = (e: DayEvent): DayEvent => ({
+  ...e,
+  line: `Actioned automatically: ${e.who[0]?.name ?? 'someone'} at ${e.place}, with no one at the desk deciding. What it meant comes out at the end of the shift.`,
+  stamp: 'AUTOMATIC',
   outcome: 'neutral',
 });
 
@@ -135,8 +153,14 @@ export function Console() {
     start();
   };
 
-  // Every event as the page may show it: decided alerts take the call's outcome; the waiting one shows no verdict.
-  const view = (e: DayEvent): DayEvent => (calls[e.id] ? resolveCall(e, calls[e.id], config) : e.id === waitingOn ? pending(e) : e);
+  // Every event as the page may show it. Until the shift ends, no alert shows what it led to: the waiting one, the
+  // ones you decided and the ones the system actioned alone all stay neutral. The verdict then tells the outcomes.
+  const view = (e: DayEvent): DayEvent => {
+    if (!e.alert) return e;
+    if (e.id === waitingOn) return pending(e);
+    if (!ended) return calls[e.id] ? decided(e, calls[e.id]) : automatic(e);
+    return calls[e.id] ? resolveCall(e, calls[e.id], config) : e;
+  };
   const seen = day.filter((e) => toMinutes(e.time) <= clock);
   const diff = baseDay ? diffDays(baseDay, day) : { added: [], removed: [] };
   const added = new Set(diff.added);
@@ -250,7 +274,8 @@ export function Console() {
                 <div className="absolute inset-y-0 left-0 rounded-full bg-white" style={{ width: `${progress}%` }} />
                 {day.filter((e) => e.outcome !== 'neutral' || e.alert).map((e) => {
                   const v = view(e);
-                  const open = !!e.alert && needed.includes(e.id) && !calls[e.id];
+                  // an alert stays uncoloured until the verdict: its colour would tell whether it was right
+                  const open = !!e.alert && !ended;
                   return (
                     <span
                       key={e.id}
