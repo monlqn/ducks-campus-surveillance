@@ -6,3 +6,6 @@ dist/
 .DS_Store
 npm-debug.log*
 pnpm-debug.log*
+
+# Local design-tool scratch
+.impeccable/
