@@ -7,8 +7,10 @@ import { href } from '@/lib/paths';
 interface Props {
   title: string;
   description: string;
+  /** Full-width page in the console's scene colours (the home page). */
+  bleed?: boolean;
 }
-const { title, description } = Astro.props;
+const { title, description, bleed = false } = Astro.props;
 const fullTitle = title === 'Faces on Campus' ? 'Faces on Campus: an ethics simulator' : `${title} | Faces on Campus`;
 ---
 <html lang="en">
@@ -22,8 +24,8 @@ const fullTitle = title === 'Faces on Campus' ? 'Faces on Campus: an ethics simu
   </head>
   <body class="min-h-screen">
     <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:text-primary-foreground">Skip to content</a>
-    <SiteHeader />
-    <main id="main" class="mx-auto max-w-6xl px-5">
+    <SiteHeader tone={bleed ? 'scene' : 'site'} />
+    <main id="main" class={bleed ? '' : 'mx-auto max-w-6xl px-5'}>
       <slot />
     </main>
     <SiteFooter />

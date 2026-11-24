@@ -82,30 +82,7 @@ export function Console() {
 
   return (
     <div>
-      <div className="bg-scene text-white lg:flex lg:h-dvh lg:min-h-[620px] lg:flex-col">
-        {/* masthead */}
-        <header className="flex flex-wrap items-center justify-between gap-3 px-5 py-3 lg:px-6">
-          <div className="flex items-center gap-2.5">
-            <span aria-hidden="true" className="size-2.5 rounded-full bg-alarm shadow-[0_0_0_4px_var(--color-alarm-soft)] motion-safe:animate-[rec-blink_1.6s_steps(2)_infinite]" />
-            <span className="text-xl font-extrabold tracking-tight">CampusID</span>
-            <span className="text-xs text-scene-muted">a fictional campus face-recognition system · ethics simulator by DUCKS, IS 201</span>
-          </div>
-          <div className="flex gap-2">
-            {playing ? (
-              <button type="button" onClick={pause} className="flex items-center gap-2 rounded-full bg-alarm px-5 py-2.5 text-sm font-extrabold text-white focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white">
-                <Pause className="size-4" aria-hidden="true" /> Pause
-              </button>
-            ) : (
-              <button type="button" onClick={startPlay} className="flex items-center gap-2 rounded-full bg-alarm px-5 py-2.5 text-sm font-extrabold text-white focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white">
-                <Play className="size-4" aria-hidden="true" /> {clock < DAY_END && clock > DAY_START ? 'Resume the day' : 'Play the day'}
-              </button>
-            )}
-            <button type="button" onClick={showAll} disabled={ended && !playing} className="flex items-center gap-2 rounded-full border-[1.5px] border-white/50 px-4 py-2.5 text-sm font-bold text-white hover:border-white disabled:opacity-40 focus-visible:outline-3 focus-visible:outline-white">
-              <SkipForward className="size-4" aria-hidden="true" /> Show whole day
-            </button>
-          </div>
-        </header>
-
+      <div className="bg-scene text-white lg:flex lg:h-[calc(100dvh-57px)] lg:min-h-[560px] lg:flex-col">
         <div className="grid min-h-0 flex-1 lg:grid-cols-[minmax(260px,300px)_minmax(0,1fr)_minmax(300px,340px)]">
           {/* settings */}
           <aside aria-label="System settings" className="order-3 min-h-0 overflow-y-auto bg-scene-deep/50 px-5 py-4 [scrollbar-width:thin] lg:order-none">
@@ -115,7 +92,28 @@ export function Console() {
 
           {/* stage */}
           <section aria-label="Campus" className="relative order-1 flex min-h-0 flex-col lg:order-none">
-            <div className="px-5 pt-1 lg:absolute lg:inset-x-6 lg:top-2 lg:px-0">
+            <div className="relative z-20 flex flex-wrap items-center justify-between gap-3 px-5 pt-3 lg:absolute lg:right-6 lg:top-3 lg:flex-col lg:items-end lg:px-0 lg:pt-0">
+              <div className="flex items-center gap-2" title="A fictional system, invented for this ethics simulator">
+            <span aria-hidden="true" className="size-2.5 rounded-full bg-alarm shadow-[0_0_0_4px_var(--color-alarm-soft)] motion-safe:animate-[rec-blink_1.6s_steps(2)_infinite]" />
+            <span className="text-base font-extrabold tracking-tight">CampusID</span>
+            <span className="text-[11px] text-scene-muted">fictional system</span>
+          </div>
+          <div className="flex gap-2">
+                {playing ? (
+                  <button type="button" onClick={pause} className="flex items-center gap-2 rounded-full bg-alarm px-5 py-2.5 text-sm font-extrabold text-white focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white">
+                    <Pause className="size-4" aria-hidden="true" /> Pause
+                  </button>
+                ) : (
+                  <button type="button" onClick={startPlay} className="flex items-center gap-2 rounded-full bg-alarm px-5 py-2.5 text-sm font-extrabold text-white focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white">
+                    <Play className="size-4" aria-hidden="true" /> {clock < DAY_END && clock > DAY_START ? 'Resume the day' : 'Play the day'}
+                  </button>
+                )}
+                <button type="button" onClick={showAll} disabled={ended && !playing} className="flex items-center gap-2 rounded-full border-[1.5px] border-white/50 px-4 py-2.5 text-sm font-bold text-white hover:border-white disabled:opacity-40 focus-visible:outline-3 focus-visible:outline-white">
+                  <SkipForward className="size-4" aria-hidden="true" /> Show whole day
+                </button>
+              </div>
+            </div>
+            <div className="pointer-events-none px-5 pt-1 lg:absolute lg:inset-x-6 lg:top-2 lg:px-0">
               <Headline clock={clock} event={focus} ended={ended && !playing} />
             </div>
             <div className="aspect-[4/3] min-h-0 lg:aspect-auto lg:flex-1">
