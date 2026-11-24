@@ -8,6 +8,7 @@ import { Flags } from '@/components/sim/Flags';
 import { Drawer, DrawerContent, DrawerTitle } from '@/components/ui/drawer';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { callsNeeded, diffDays, operatorMode, resolveCall, simulateDay } from '@/model/day';
+import { cameraFor } from './campus';
 import { applyDecisions, evaluate } from '@/model/engine';
 import { model, OPERATOR_SHIFT } from '@/model/model';
 import type { Config, DayEvent, Preset, VariableId } from '@/model/types';
@@ -26,11 +27,12 @@ import { SettingsRail, sameConfig } from './SettingsRail';
 import { StressToggle } from './StressToggle';
 import { Verdict } from './Verdict';
 import { hasWebGL } from '@/components/world/webgl';
-import { GATE_TIME, initialVisit, shiftStartClock, visitReducer } from '@/components/world/visit';
+import { GATE_TIME, WALK_START, initialVisit, shiftStartClock, visitReducer } from '@/components/world/visit';
 import { WalkHud, tagFor } from '@/components/world/WalkHud';
 
 // The 3D campus is loaded only here, and only where WebGL works; the flat map stands in while it loads, and for good without WebGL.
 const World = lazy(() => import('@/components/world/World'));
+const LiveFeed = lazy(() => import('@/components/world/LiveFeed'));
 import { DAY_END, DAY_START, featuredEvent, prefersReducedMotion, toMinutes, useDay } from './useDay';
 
 const readUrl = () => (typeof window === 'undefined' ? '' : window.location.search);
@@ -244,8 +246,14 @@ export function Console() {
   const passed = !waiting && (status === 'running' || status === 'paused')
     ? [...seen].reverse().find((e) => e.alert && !needed.includes(e.id) && clock - toMinutes(e.time) <= 45)
     : undefined;
+  const seenAt = waiting ? cameraFor(config, waiting.place) : undefined;
+  const live = webgl && waiting && seenAt ? (
+    <Suspense fallback={null}>
+      <LiveFeed cam={seenAt.cam} place={waiting.place} walk={walk} />
+    </Suspense>
+  ) : undefined;
   const alertCard = waiting ? (
-    <AlertCard event={unnamed(waiting)} config={config} mode={mode} onDecide={decide} />
+    <AlertCard event={unnamed(waiting)} config={config} mode={mode} onDecide={decide} live={live} />
   ) : passed ? (
     <AlertCard
       key={passed.id}
@@ -325,7 +333,7 @@ export function Console() {
               {!wide && passed && alertCard && <div className="absolute inset-x-2 top-2 z-20">{alertCard}</div>}
               {ended && hasAlerts && verdictOpen && (
                 <div className="absolute inset-3 z-20 flex max-w-[640px] flex-col">
-                  <Verdict day={day} calls={calls} config={config} before={result} after={scored} onAgain={again} onClose={() => setVerdictOpen(false)} />
+                  <Verdict day={day} calls={calls} config={config} before={result} after={scored} onAgain={again} onClose={() => setVerdictOpen(false)} walk={webgl && visit.walkClock > WALK_START ? { catches: visit.catches } : undefined} />
                 </div>
               )}
               {ended && hasAlerts && !verdictOpen && (

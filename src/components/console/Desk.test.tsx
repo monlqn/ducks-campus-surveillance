@@ -219,5 +219,21 @@ describe('two seats (with WebGL; the 3D world stubbed)', () => {
     vi.doUnmock('@/components/world/webgl');
     vi.doUnmock('@/components/world/World');
   });
+
+  test('at the desk, the alert shows the live view from that camera in the 3D campus', async () => {
+    vi.useRealTimers(); // the live view is loaded lazily: waiting for it needs real timers
+    vi.resetModules();
+    vi.doMock('@/components/world/webgl', () => ({ hasWebGL: () => true, tier: () => 'low' }));
+    vi.doMock('@/components/world/World', () => ({ default: () => <div role="img" aria-label="3D campus stub, 0 cameras active" /> }));
+    vi.doMock('@/components/world/LiveFeed', () => ({ default: ({ place }: { place: string }) => <div data-testid="live-feed">live view of {place}</div> }));
+    const { Console: Fresh } = await import('./Console');
+    wide(true);
+    render(<Fresh />);
+    fireEvent.click(screen.getByRole('button', { name: /skip to the desk/i }));
+    expect(await screen.findByTestId('live-feed')).toHaveTextContent('live view of Main gate');
+    vi.doUnmock('@/components/world/webgl');
+    vi.doUnmock('@/components/world/World');
+    vi.doUnmock('@/components/world/LiveFeed');
+  });
 });
 

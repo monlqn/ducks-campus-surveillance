@@ -56,4 +56,18 @@ describe('Verdict', () => {
     fireEvent.click(screen.getByRole('button', { name: /play the shift again/i }));
     expect(onAgain).toHaveBeenCalled();
   });
+
+  test('the verdict about both seats: You first, and what the walk left behind', () => {
+    const you = alerts.find((e) => e.alert!.id === 'you')!;
+    render(<Verdict day={day} calls={{ [you.id]: 'confirm' }} config={shift} before={before} after={before} onAgain={() => {}} walk={{ catches: 3 }} />);
+    const items = within(screen.getByRole('list', { name: 'Your calls' })).getAllByRole('listitem');
+    expect(items[0]).toHaveTextContent('The match was wrong: it was you, and you are not who the system said.');
+    expect(screen.getByText('On the way in, cameras caught you 3 times; your record went to the campus server.')).toBeInTheDocument();
+  });
+
+  test('the walk line names where the record went, by the rules', () => {
+    render(<Verdict day={day} calls={{}} config={{ ...shift, processing: 'cloud' }} before={before} after={before} onAgain={() => {}} walk={{ catches: 1 }} />);
+    expect(screen.getByText("On the way in, cameras caught you 1 time; your record went to the vendor's cloud.")).toBeInTheDocument();
+  });
 });
+
