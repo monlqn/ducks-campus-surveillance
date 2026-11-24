@@ -2,7 +2,7 @@
 // at every alert the operator must decide; the operator's calls change what happens and, at the end, the scores.
 // Rules -> scores (evaluate) and the day (simulateDay); calls -> outcomes (resolveCall); the record shows it all.
 import { Check, Link as LinkIcon, Pin, PinOff } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { FiredRules } from '@/components/sim/FiredRules';
 import { Flags } from '@/components/sim/Flags';
 import { Drawer, DrawerContent, DrawerTitle } from '@/components/ui/drawer';
@@ -25,6 +25,10 @@ import { ScoreBar } from './ScoreBar';
 import { SettingsRail, sameConfig } from './SettingsRail';
 import { StressToggle } from './StressToggle';
 import { Verdict } from './Verdict';
+import { hasWebGL } from '@/components/world/webgl';
+
+// The 3D campus is loaded only here, and only where WebGL works; the flat map stands in while it loads, and for good without WebGL.
+const World = lazy(() => import('@/components/world/World'));
 import { DAY_END, DAY_START, featuredEvent, toMinutes, useDay } from './useDay';
 
 const readUrl = () => (typeof window === 'undefined' ? '' : window.location.search);
@@ -74,6 +78,7 @@ export function Console() {
   const [copy, setCopy] = useState<'idle' | 'copied' | 'failed'>('idle');
   const [notice, setNotice] = useState<string | null>(null);
   const wide = useMediaQuery('(min-width: 1024px)');
+  const [webgl] = useState(() => hasWebGL());
 
   const result = useMemo(() => stressResult(stress, evaluate(model, config)), [config]);
   const pinnedResult = useMemo(() => (pinned ? evaluate(model, pinned) : null), [pinned]);
@@ -190,6 +195,10 @@ export function Console() {
   };
 
   const progress = ((Math.min(clock, DAY_END) - DAY_START) / (DAY_END - DAY_START)) * 100;
+  const mapClock = selected ? toMinutes(selected.time) : !ended ? clock : focus ? toMinutes(focus.time) : undefined;
+  const mapFollow = playing || !!waiting || !!selected;
+  const flatMap = <CampusScene config={config} focus={focus} follow={mapFollow} walk={walk} feed={!waiting} clock={mapClock} />;
+  const threeD = webgl ? <World config={config} focus={focus} follow={mapFollow} walk={walk} clock={mapClock} view="top" /> : null;
   // An alert the system actioned without you (review None, or not sampled by a spot check) shows for a while too,
   // calls disabled and the reason given, without stopping the shift: the operator sees what passed them by.
   const passed = !waiting && (status === 'running' || status === 'paused')
@@ -269,14 +278,7 @@ export function Console() {
           <section aria-label="Campus" className="flex min-h-0 flex-col">
             <Headline clock={clock} event={focus} ended={ended} />
             <div className="relative mt-3 aspect-square min-h-0 overflow-hidden rounded-[var(--r-lg)] bg-scene-edge/40 sm:aspect-[4/3] lg:aspect-auto lg:flex-1">
-              <CampusScene
-                config={config}
-                focus={focus}
-                follow={playing || !!waiting || !!selected}
-                walk={walk}
-                feed={!waiting}
-                clock={selected ? toMinutes(selected.time) : !ended ? clock : focus ? toMinutes(focus.time) : undefined}
-              />
+              {flatMap && !threeD ? flatMap : <Suspense fallback={flatMap}>{threeD}</Suspense>}
               {/* the alert lies over the top of the map, so the campus keeps its size behind it */}
               {wide && alertCard && <div className="absolute inset-x-3 top-3 z-20 max-w-[760px]">{alertCard}</div>}
               {!wide && passed && alertCard && <div className="absolute inset-x-2 top-2 z-20">{alertCard}</div>}

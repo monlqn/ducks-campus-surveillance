@@ -36,6 +36,12 @@ afterEach(() => {
 });
 
 describe('the operator desk', () => {
+  test('without WebGL the desk keeps the flat map', () => {
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+    render(<Console />);
+    expect(screen.getByRole('img', { name: /cameras active/ }).tagName.toLowerCase()).toBe('svg');
+  });
+
   test('a first visit opens on the Operator shift, at 06:00, ready to start', () => {
     render(<Console />);
     expect(screen.getByRole('combobox', { name: 'Setup' })).toHaveValue('operator-shift');
