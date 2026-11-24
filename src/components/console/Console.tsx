@@ -12,7 +12,7 @@ import { applyDecisions, evaluate } from '@/model/engine';
 import { model, OPERATOR_SHIFT } from '@/model/model';
 import type { Config, DayEvent, Preset, VariableId } from '@/model/types';
 import { stressDay, stressModeFromUrl, stressResult } from '@/model/stress';
-import { configToSearch, searchToCompare, searchToConfig } from '@/model/url';
+import { carriesRules, configToSearch, searchToCompare, searchToConfig } from '@/model/url';
 import { AlertCard } from './AlertCard';
 import { Audit } from './Audit';
 import { CampusScene } from './CampusScene';
@@ -44,8 +44,9 @@ const pending = (e: DayEvent): DayEvent => ({
 });
 
 export function Console() {
-  // A first visit (no rules in the URL) opens on the operator's shift; a shared link opens on its rules.
-  const [config, setConfig] = useState<Config>(() => searchToConfig(readUrl(), model, operatorShift.config));
+  // A first visit (no rules in the URL) opens on the operator's shift. A link opens on its rules, the ones it leaves
+  // out meaning the model's defaults, as every link always has.
+  const [config, setConfig] = useState<Config>(() => (carriesRules(readUrl(), model) ? searchToConfig(readUrl(), model) : operatorShift.config));
   const [pinned, setPinned] = useState<Config | null>(() => searchToCompare(readUrl(), model));
   const [previous, setPrevious] = useState<Config | null>(null);
   const [selectedId, setSelectedId] = useState<string | undefined>();
@@ -83,7 +84,8 @@ export function Console() {
   const callCount = Object.keys(calls).length;
 
   useEffect(() => {
-    const search = configToSearch(config, model, pinned);
+    // All seven rules, so a reload or a copied link reopens exactly this setup.
+    const search = configToSearch(config, model, pinned, true);
     const keep = stress === 'demo' ? '' : `${search ? '&' : '?'}data=${stress}`;
     window.history.replaceState(null, '', `${window.location.pathname}${search}${keep}`);
   }, [config, pinned]);

@@ -83,12 +83,12 @@ describe('Console', () => {
     expect(window.location.search).toContain('review=none');
   });
 
-  test('a bad url falls back to the operator shift', async () => {
+  test('a bad link falls back to the defaults (it is a link, not a first visit)', async () => {
     window.history.replaceState(null, '', '/ducks-campus-surveillance/?matching=nonsense&cmp=bad');
     render(<Console />);
     await openRow('Matching mode');
     const group = screen.getByRole('radiogroup', { name: 'Matching mode' });
-    expect(within(group).getByRole('radio', { name: '1:N cameras' })).toBeChecked();
+    expect(within(group).getByRole('radio', { name: '1:1 at gate' })).toBeChecked();
   });
 
   test('show whole day lists every event', () => {

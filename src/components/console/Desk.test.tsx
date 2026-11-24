@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { callsNeeded, simulateDay } from '@/model/day';
 import { applyDecisions, evaluate } from '@/model/engine';
 import { model } from '@/model/model';
+import { configToSearch } from '@/model/url';
 import { Console } from './Console';
 
 const wide = (reduce = false) => {
@@ -116,6 +117,22 @@ describe('the operator desk', () => {
     fireEvent.click(screen.getByRole('button', { name: /play the shift again/i }));
     expect(screen.queryByRole('heading', { name: /you made/i })).toBeNull();
     expect(screen.getByRole('meter', { name: model.indicators[0].name })).toHaveAttribute('aria-valuenow', String(evaluate(model, shift).scores.EQ));
+  });
+
+  test('every case link opens that case (rules left out of a link mean the defaults, not the shift)', () => {
+    for (const p of model.presets.filter((x) => x.id !== 'operator-shift')) {
+      visit(configToSearch(p.config, model));
+      render(<Console />);
+      expect(screen.getByRole('combobox', { name: 'Setup' }), p.id).toHaveValue(p.id);
+      cleanup();
+    }
+  });
+
+  test('the address bar carries all seven rules, so a reload or a copied link reopens the same setup', () => {
+    visit(configToSearch(model.defaults, model) || '?purpose=attendance');
+    render(<Console />);
+    const q = new URLSearchParams(window.location.search);
+    for (const v of model.variables) expect(q.get(v.id), v.id).toBe(model.defaults[v.id]);
   });
 
   test('a shared link with rules only shows exactly the rule scores', () => {

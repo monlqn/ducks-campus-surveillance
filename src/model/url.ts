@@ -18,11 +18,14 @@ export function compareToParam(config: Config, model: Model): string {
   return model.variables.map((v) => config[v.id]).join('.');
 }
 
-/** Only variables that differ from the defaults are written; `compare` adds a `cmp` param. */
-export function configToSearch(config: Config, model: Model, compare?: Config | null): string {
+/**
+ * Only variables that differ from the defaults are written (compact links), unless `full`: then all seven, so the
+ * link means the same whatever a reader fills missing rules with. `compare` adds a `cmp` param.
+ */
+export function configToSearch(config: Config, model: Model, compare?: Config | null, full = false): string {
   const p = new URLSearchParams();
   for (const v of model.variables) {
-    if (config[v.id] !== model.defaults[v.id]) p.set(v.id, config[v.id]);
+    if (full || config[v.id] !== model.defaults[v.id]) p.set(v.id, config[v.id]);
   }
   if (compare) p.set('cmp', compareToParam(compare, model));
   const s = p.toString();
@@ -39,6 +42,12 @@ export function searchToConfig(search: string, model: Model, start: Config = mod
     if (isValid(model, v.id, value)) config[v.id] = value as string;
   }
   return config;
+}
+
+/** Whether a URL carries any rule at all (a valid one or not): a link, as opposed to a bare first visit. */
+export function carriesRules(search: string, model: Model): boolean {
+  const p = params(search);
+  return model.variables.some((v) => p.has(v.id));
 }
 
 /** Returns the pinned comparison, or null if absent or not fully valid. */
