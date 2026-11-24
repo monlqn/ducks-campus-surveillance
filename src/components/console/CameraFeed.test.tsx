@@ -30,3 +30,17 @@ describe('CameraFeed', () => {
     expect(feed.textContent).toMatch(/nothing stored/i);
   });
 });
+
+describe('CameraFeed tag for the student who entered at 07:15', () => {
+  const you = simulateDay(model.presets.find((p) => p.id === 'operator-shift')!.config).find((e) => e.alert?.id === 'you')!;
+  const unnamed = { ...you, who: you.who.map((p) => ({ ...p, name: 'The student who entered at 07:15' })) };
+  test('the tag is short enough for the feed, on the flat frame and the live view', () => {
+    for (const live of [undefined, <div key="l" />]) {
+      const { unmount } = render(<CameraFeed event={unnamed} number={1} reader={false} tag="FLAGGED" live={live} />);
+      const feed = screen.getByRole('img', { name: /camera 1 at main gate/i });
+      expect(feed.textContent).toMatch(/Entered 07:15 · FLAGGED/);
+      expect(feed.textContent).not.toMatch(/The student who entered/);
+      unmount();
+    }
+  });
+});

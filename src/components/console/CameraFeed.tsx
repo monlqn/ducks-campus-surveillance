@@ -2,7 +2,7 @@
 // a flat figure with no face, a detection box that locks on, and the system's verdict. Under on-card templates the
 // gate has a card reader instead, and the monitor says so.
 import { CreditCard } from 'lucide-react';
-import { useId } from 'react';
+import { useId, type ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 import type { DayEvent } from '@/model/types';
 import { looks, lookOf } from './Walker';
@@ -15,6 +15,8 @@ interface Props {
   reader: boolean;
   /** Overrides the verdict on the tag, e.g. "FLAGGED" while the operator has not decided (the stamp would tell). */
   tag?: string;
+  /** A live picture from the 3D campus, drawn in place of the flat frame. */
+  live?: ReactNode;
   className?: string;
 }
 
@@ -27,11 +29,13 @@ const tone = {
 
 const verdict = (e: DayEvent) => e.stamp ?? (e.outcome === 'help' ? 'VERIFIED' : e.outcome === 'harm' ? 'FLAGGED' : 'MATCHED');
 
-export function CameraFeed({ event, number, reader, tag, className }: Props) {
+export function CameraFeed({ event, number, reader, tag, live, className }: Props) {
   const scan = useId();
   const person = event.who[0];
   const cam = `CAM ${String(number).padStart(2, '0')}`;
   const said = tag ?? verdict(event);
+  // The tag on the picture is a CCTV label, short enough for the feed: You, unnamed, are only the 07:15 entry.
+  const tagName = event.alert?.id === 'you' ? `Entered ${event.time}` : person?.name;
   const label = reader
     ? `Card reader at ${event.place}: the template is checked on the card, nothing stored`
     : `Camera ${number} at ${event.place} sees ${person?.name ?? 'someone'}: ${said.toLowerCase()}`;
@@ -54,7 +58,15 @@ export function CameraFeed({ event, number, reader, tag, className }: Props) {
         <span className="ml-auto">{event.time}</span>
       </figcaption>
 
-      {reader ? (
+      {live && !reader ? (
+        <div className="relative">
+          {live}
+          <span aria-hidden="true" className="absolute left-1/2 top-2 -translate-x-1/2 whitespace-nowrap rounded-[3px] bg-sheet px-1.5 text-[10px] font-semibold text-sheet-ink">
+            {tagName} · {said}
+          </span>
+          <span aria-hidden="true" className="absolute left-1/2 top-1/2 size-16 -translate-x-1/2 -translate-y-1/2 border-2 border-sheet [clip-path:polygon(0_0,30%_0,30%_6%,6%_6%,6%_30%,0_30%,0_70%,6%_70%,6%_94%,30%_94%,30%_100%,70%_100%,70%_94%,94%_94%,94%_70%,100%_70%,100%_30%,94%_30%,94%_6%,70%_6%,70%_0,100%_0,100%_100%,0_100%)] motion-safe:animate-[lock-on_.4s_cubic-bezier(.2,.8,.2,1)_both]" />
+        </div>
+      ) : reader ? (
         <div aria-hidden="true" className="grid h-[132px] place-items-center px-4 text-center max-sm:h-[96px]">
           <div>
             <CreditCard className="mx-auto size-7 text-relief" />
@@ -98,9 +110,9 @@ export function CameraFeed({ event, number, reader, tag, className }: Props) {
             <path d="M94 52 v-12 h12 M142 40 h12 v12 M154 88 v12 h-12 M106 100 h-12 v-12" />
           </g>
           <g transform="translate(94 22)">
-            <rect width={Math.min(154, 14 + (person?.name.length ?? 0) * 6.2 + said.length * 6.4)} height="16" rx="3" className={tag ? 'fill-sheet' : t.tag} />
+            <rect width={Math.min(154, 14 + (tagName?.length ?? 0) * 6.2 + said.length * 6.4)} height="16" rx="3" className={tag ? 'fill-sheet' : t.tag} />
             <text x="6" y="11.5" className={cn('text-[10px] font-semibold', tag ? 'fill-sheet-ink' : t.ink)}>
-              {person?.name} · {said}
+              {tagName} · {said}
             </text>
           </g>
           <rect width="248" height="132" fill={`url(#${scan})`} />

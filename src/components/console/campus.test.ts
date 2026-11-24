@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { eventRules } from '@/model/day';
 import { model } from '@/model/model';
-import { BOUNDS, BUILDINGS, OVAL, PLACE, ROUTES, along, cameraFor, camerasFor, daylight, rotPt } from './campus';
+import { BOUNDS, BUILDINGS, OVAL, PLACE, ROUTES, ROUTE_SEGS, along, alongInto, cameraFor, camerasFor, daylight, rotPt } from './campus';
 
 describe('campus geometry', () => {
   test('every event place has a map position', () => {
@@ -86,5 +86,19 @@ describe('campus geometry', () => {
     expect(daylight(6 * 60 + 10).warm).toBeGreaterThan(0);
     expect(daylight(18 * 60).warm).toBeGreaterThan(0);
     expect(daylight(undefined)).toEqual({ night: 0, warm: 0 });
+  });
+});
+
+describe('alongInto (the crowd, every frame, without allocating)', () => {
+  test('writes the same point as along into the array it is given', () => {
+    const out: [number, number] = [0, 0];
+    for (const [r, route] of ROUTES.entries()) {
+      for (const f of [0, 0.25, 0.5, 0.999, 1.3, -0.2]) {
+        const back = alongInto(out, route, ROUTE_SEGS[r], f);
+        expect(back).toBe(out);
+        expect(out[0]).toBeCloseTo(along(route, f)[0]);
+        expect(out[1]).toBeCloseTo(along(route, f)[1]);
+      }
+    }
   });
 });

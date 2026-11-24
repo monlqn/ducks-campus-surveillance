@@ -2,7 +2,7 @@
 // at every alert the operator must decide; the operator's calls change what happens and, at the end, the scores.
 // Rules -> scores (evaluate) and the day (simulateDay); calls -> outcomes (resolveCall); the record shows it all.
 import { Check, Link as LinkIcon, Pin, PinOff } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { FiredRules } from '@/components/sim/FiredRules';
 import { Flags } from '@/components/sim/Flags';
 import { Drawer, DrawerContent, DrawerTitle } from '@/components/ui/drawer';
@@ -25,7 +25,16 @@ import { ScoreBar } from './ScoreBar';
 import { SettingsRail, sameConfig } from './SettingsRail';
 import { StressToggle } from './StressToggle';
 import { Verdict } from './Verdict';
-import { DAY_END, DAY_START, featuredEvent, toMinutes, useDay } from './useDay';
+import { hasWebGL } from '@/components/world/webgl';
+import { GATE_TIME, WALK_START, initialVisit, opensOnFoot, peopleAround, shiftStartClock, visitReducer } from '@/components/world/visit';
+import { WalkHud, tagFor } from '@/components/world/WalkHud';
+import { Boundary } from '@/components/world/Boundary';
+import { PLACE, cameraFor, type Pt } from './campus';
+import { DAY_END, DAY_START, featuredEvent, prefersReducedMotion, toMinutes, useDay } from './useDay';
+
+// The 3D campus is loaded only here, and only where WebGL works; the flat map stands in while it loads, and for good without WebGL.
+const World = lazy(() => import('@/components/world/World'));
+const LiveFeed = lazy(() => import('@/components/world/LiveFeed'));
 
 const readUrl = () => (typeof window === 'undefined' ? '' : window.location.search);
 // break-ui stress data: read only in dev, so production always runs the real day.
@@ -36,6 +45,16 @@ const operatorShift = model.presets.find((p) => p.id === OPERATOR_SHIFT)!;
 const LOCKED = 'Decide the alert first: the rules are locked while it waits.';
 
 const CALL_VERB = { confirm: 'confirmed', review: 'sent for review', dismiss: 'dismissed' } as const;
+
+/** The alert about You names no one until the verdict: at the desk, You are just the student who came in at 07:15. */
+const unnamed = (e: DayEvent): DayEvent =>
+  e.alert?.id === 'you' ? { ...e, who: e.who.map((p) => ({ ...p, name: `The student who entered at ${e.time}` })) } : e;
+
+/** The person, as a sentence names them after its first word: "the student who entered at 07:15", not "The student". */
+const mid = (e: DayEvent): string => {
+  const name = e.who[0]?.name ?? 'someone';
+  return e.alert?.id === 'you' ? name.replace(/^The /, 'the ') : name;
+};
 
 /** An alert still waiting on the operator, as the page may show it: who and where, never the system's verdict. */
 const pending = (e: DayEvent): DayEvent => ({
@@ -48,7 +67,7 @@ const pending = (e: DayEvent): DayEvent => ({
 /** An alert you decided, before the verdict: your call, not what it led to (that would tell you whether it was right). */
 const decided = (e: DayEvent, choice: keyof typeof CALL_VERB): DayEvent => ({
   ...e,
-  line: `You ${CALL_VERB[choice]} the alert on ${e.who[0]?.name ?? 'someone'} at ${e.place}. What it meant comes out at the end of the shift.`,
+  line: `You ${CALL_VERB[choice]} the alert on ${mid(e)} at ${e.place}. What it meant comes out at the end of the shift.`,
   stamp: 'YOUR CALL',
   outcome: 'neutral',
 });
@@ -56,7 +75,7 @@ const decided = (e: DayEvent, choice: keyof typeof CALL_VERB): DayEvent => ({
 /** An alert the system actioned without you, before the verdict: no outcome yet, for the same reason. */
 const automatic = (e: DayEvent): DayEvent => ({
   ...e,
-  line: `Actioned automatically: ${e.who[0]?.name ?? 'someone'} at ${e.place}, with no one at the desk deciding. What it meant comes out at the end of the shift.`,
+  line: `Actioned automatically: ${mid(e)} at ${e.place}, with no one at the desk deciding. What it meant comes out at the end of the shift.`,
   stamp: 'AUTOMATIC',
   outcome: 'neutral',
 });
@@ -74,14 +93,41 @@ export function Console() {
   const [copy, setCopy] = useState<'idle' | 'copied' | 'failed'>('idle');
   const [notice, setNotice] = useState<string | null>(null);
   const wide = useMediaQuery('(min-width: 1024px)');
+  const [webgl] = useState(() => hasWebGL());
+  // Two seats: on foot first (a bare first visit, where 3D works), then the desk. A link with rules opens at the desk,
+  // unless it is marked on foot (Play again, or a reload while walking).
+  const [visit, visitDispatch] = useReducer(visitReducer, undefined, () =>
+    initialVisit(!webgl || (carriesRules(readUrl(), model) && !opensOnFoot(readUrl()))),
+  );
+  // Where You stand, shared with the world on foot; the desk's view opens from there.
+  const youAt = useRef<Pt>([...PLACE['Main gate']] as Pt);
+  const [deskFrom, setDeskFrom] = useState<Pt | undefined>();
+  const [tag, setTag] = useState<string | null>(null);
+  const [nearOffice, setNearOffice] = useState(false);
+  useEffect(() => {
+    if (visit.seat !== 'walk') return;
+    const before = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = before;
+    };
+  }, [visit.seat]);
+
+  useEffect(() => {
+    if (!tag) return;
+    const t = window.setTimeout(() => setTag(null), 1600);
+    return () => window.clearTimeout(t);
+  }, [tag]);
 
   const result = useMemo(() => stressResult(stress, evaluate(model, config)), [config]);
   const pinnedResult = useMemo(() => (pinned ? evaluate(model, pinned) : null), [pinned]);
   const day = useMemo(() => stressDay(stress, config), [config]);
   const baseDay = useMemo(() => (pinned ? simulateDay(pinned) : previous ? simulateDay(previous) : null), [pinned, previous]);
   const needed = useMemo(() => callsNeeded(day, config), [day, config]);
+  const minute = Math.round(visit.walkClock);
+  const around = useMemo(() => peopleAround(day, minute), [day, minute]);
   const mode = operatorMode(config);
-  const { clock, status, calls, waitingOn, walk, playing, ended, start, pause, decide, showAll, restart } = useDay(day, needed, { open: 'ready' });
+  const { clock, status, calls, waitingOn, walk, playing, ended, start, pause, decide, showAll, restart, restartAt } = useDay(day, needed, { open: 'ready', from: GATE_TIME });
 
   const waiting = status === 'waiting' && waitingOn ? day.find((e) => e.id === waitingOn) : undefined;
   // The operator's calls count only once the shift ends: before then a score change would give the truth away.
@@ -102,11 +148,14 @@ export function Console() {
   const callCount = Object.keys(calls).length;
 
   useEffect(() => {
-    // All seven rules, so a reload or a copied link reopens exactly this setup.
-    const search = configToSearch(config, model, pinned, true);
+    // All seven rules, so a reload or a copied link reopens exactly this setup. On foot, the link is marked so a reload
+    // walks again; a first visit on the opening setup keeps a bare address bar.
+    const bare = visit.seat === 'walk' && !pinned && sameConfig(config, operatorShift.config);
+    const rules = bare ? '' : configToSearch(config, model, pinned, true);
+    const search = visit.seat === 'walk' && rules ? `${rules}&seat=walk` : rules;
     const keep = stress === 'demo' ? '' : `${search ? '&' : '?'}data=${stress}`;
     window.history.replaceState(null, '', `${window.location.pathname}${search}${keep}`);
-  }, [config, pinned]);
+  }, [config, pinned, visit.seat]);
 
   useEffect(() => {
     if (copy === 'idle') return;
@@ -129,8 +178,9 @@ export function Console() {
     if (waiting) return;
     // A shift under way (or with calls made) restarts: its alerts and calls belong to the old rules.
     if (status === 'running' || status === 'paused' || callCount > 0) {
-      restart();
-      setNotice('Rules changed: the shift starts again at 06:00.');
+      restartAt(GATE_TIME);
+      visitDispatch({ type: 'rulesChanged' });
+      setNotice('Rules changed: the shift starts again at 07:15.');
     }
     // While the drawer is open, the record is marked against the setup it opened on, so several changes in one
     // visit stay marked together; outside it, against the last change.
@@ -154,16 +204,43 @@ export function Console() {
   };
   const again = () => {
     setSelectedId(undefined);
+    if (webgl) {
+      // Play again starts on foot, as the visit did
+      visitDispatch({ type: 'again' });
+      restartAt(GATE_TIME);
+      return;
+    }
     restart();
     start();
+  };
+  /** Sit down at the desk: the shift starts where the walk left the clock, and runs. */
+  const takeDesk = () => {
+    visitDispatch({ type: 'takeDesk' });
+    setDeskFrom([...youAt.current] as Pt);
+    setNearOffice(false);
+    setTag(null);
+    restartAt(shiftStartClock({ ...visit, gatePassed: true }), GATE_TIME);
+    start();
+  };
+  const walkAgain = () => {
+    setSelectedId(undefined);
+    visitDispatch({ type: 'again' });
+    restartAt(GATE_TIME);
   };
 
   // Every event as the page may show it. Until the shift ends, no alert shows what it led to: the waiting one, the
   // ones you decided and the ones the system actioned alone all stay neutral. The verdict then tells the outcomes.
+  // An alert the new rules no longer raise: struck out, but still without its outcome before the verdict.
+  const gone = (e: DayEvent): DayEvent =>
+    e.alert && !ended ? { ...unnamed(e), line: 'An alert here is no longer raised under the new rules.', stamp: undefined, outcome: 'neutral' } : e;
   const view = (e: DayEvent): DayEvent => {
     if (!e.alert) return e;
-    if (e.id === waitingOn) return pending(e);
-    if (!ended) return calls[e.id] ? decided(e, calls[e.id]) : automatic(e);
+    if (e.id === waitingOn) return pending(unnamed(e));
+    if (!ended) {
+      if (calls[e.id]) return decided(unnamed(e), calls[e.id]);
+      // an alert that will be yours once the shift starts is waiting, not automatic
+      return needed.includes(e.id) ? pending(unnamed(e)) : automatic(unnamed(e));
+    }
     return calls[e.id] ? resolveCall(e, calls[e.id], config) : e;
   };
   const seen = day.filter((e) => toMinutes(e.time) <= clock);
@@ -171,7 +248,9 @@ export function Console() {
   const added = new Set(diff.added);
   const rows: RecordRow[] = [
     ...seen.map((event) => ({ event: view(event), change: added.has(event.id) ? ('new' as const) : undefined, call: calls[event.id] })),
-    ...diff.removed.filter((e) => toMinutes(e.time) <= clock).map((event) => ({ event, change: 'gone' as const })),
+    ...diff.removed
+      .filter((e) => toMinutes(e.time) <= clock)
+      .map((event) => ({ event: gone(event), change: 'gone' as const })),
   ].sort((a, b) => byTimeDesc(a.event, b.event));
 
   // What the headline and the map focus on: the waiting alert first, then the visitor's pick, then the latest.
@@ -190,17 +269,29 @@ export function Console() {
   };
 
   const progress = ((Math.min(clock, DAY_END) - DAY_START) / (DAY_END - DAY_START)) * 100;
+  const mapClock = selected ? toMinutes(selected.time) : !ended ? clock : focus ? toMinutes(focus.time) : undefined;
+  const mapFollow = playing || !!waiting || !!selected;
+  const flatMap = <CampusScene config={config} focus={focus} follow={mapFollow} walk={walk} feed={!waiting} clock={mapClock} />;
+  const threeD = webgl && visit.seat === 'desk' ? <World config={config} focus={focus} follow={mapFollow} walk={walk} clock={mapClock} view="top" reduced={prefersReducedMotion()} start={deskFrom} /> : null;
   // An alert the system actioned without you (review None, or not sampled by a spot check) shows for a while too,
   // calls disabled and the reason given, without stopping the shift: the operator sees what passed them by.
   const passed = !waiting && (status === 'running' || status === 'paused')
     ? [...seen].reverse().find((e) => e.alert && !needed.includes(e.id) && clock - toMinutes(e.time) <= 45)
     : undefined;
+  const seenAt = waiting ? cameraFor(config, waiting.place) : undefined;
+  const live = webgl && waiting && seenAt ? (
+    <Boundary fallback={null}>
+      <Suspense fallback={null}>
+        <LiveFeed cam={seenAt.cam} place={waiting.place} walk={walk} />
+      </Suspense>
+    </Boundary>
+  ) : undefined;
   const alertCard = waiting ? (
-    <AlertCard event={waiting} config={config} mode={mode} onDecide={decide} />
+    <AlertCard event={unnamed(waiting)} config={config} mode={mode} onDecide={decide} live={live} />
   ) : passed ? (
     <AlertCard
       key={passed.id}
-      event={passed}
+      event={unnamed(passed)}
       config={config}
       mode="locked"
       focus={false}
@@ -214,6 +305,7 @@ export function Console() {
 
   return (
     <div>
+      <div inert={visit.seat === 'walk' ? true : undefined}>
       <div className="bg-scene text-white lg:flex lg:h-[calc(100dvh-var(--nav))] lg:min-h-[680px] lg:flex-col">
         {/* Phone: scores stay in view while scrolling. The labelled meters are in the audit panel. */}
         <div aria-hidden="true" className="sticky top-[var(--nav)] z-30 grid grid-cols-6 gap-1 border-b border-white/10 bg-scene-edge/95 px-3 py-1.5 backdrop-blur lg:hidden">
@@ -241,6 +333,7 @@ export function Console() {
               onShowAll={showAll}
               showAllDisabled={ended}
               locked={locked}
+              onWalk={webgl ? walkAgain : undefined}
             />
           </div>
           <div className="px-2 pb-2 lg:hidden">
@@ -261,7 +354,7 @@ export function Console() {
               <div className="border-b border-white/10 px-4 pb-3 pt-4">
                 <h2 className="text-[17px] font-semibold">Rules</h2>
               </div>
-              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 [scrollbar-width:thin]">{rulesPanel}</div>
+              <div className="min-h-0 flex-1 scroll-quiet overflow-y-auto overscroll-contain p-4">{rulesPanel}</div>
             </aside>
           )}
 
@@ -269,20 +362,13 @@ export function Console() {
           <section aria-label="Campus" className="flex min-h-0 flex-col">
             <Headline clock={clock} event={focus} ended={ended} />
             <div className="relative mt-3 aspect-square min-h-0 overflow-hidden rounded-[var(--r-lg)] bg-scene-edge/40 sm:aspect-[4/3] lg:aspect-auto lg:flex-1">
-              <CampusScene
-                config={config}
-                focus={focus}
-                follow={playing || !!waiting || !!selected}
-                walk={walk}
-                feed={!waiting}
-                clock={selected ? toMinutes(selected.time) : !ended ? clock : focus ? toMinutes(focus.time) : undefined}
-              />
+              {!threeD ? flatMap : <Boundary fallback={flatMap}><Suspense fallback={flatMap}>{threeD}</Suspense></Boundary>}
               {/* the alert lies over the top of the map, so the campus keeps its size behind it */}
               {wide && alertCard && <div className="absolute inset-x-3 top-3 z-20 max-w-[760px]">{alertCard}</div>}
               {!wide && passed && alertCard && <div className="absolute inset-x-2 top-2 z-20">{alertCard}</div>}
               {ended && hasAlerts && verdictOpen && (
                 <div className="absolute inset-3 z-20 flex max-w-[640px] flex-col">
-                  <Verdict day={day} calls={calls} config={config} before={result} after={scored} onAgain={again} onClose={() => setVerdictOpen(false)} />
+                  <Verdict day={day} calls={calls} config={config} before={result} after={scored} onAgain={again} onClose={() => setVerdictOpen(false)} walk={webgl && visit.walkClock > WALK_START ? { catches: visit.catches } : undefined} />
                 </div>
               )}
               {ended && hasAlerts && !verdictOpen && (
@@ -379,7 +465,7 @@ export function Console() {
       )}
       {!wide && (
         <Drawer open={!!waiting} dismissible={false} direction="bottom">
-          <DrawerContent className="max-h-[92svh]! overflow-y-auto overscroll-contain bg-scene! px-3 pt-3 pb-[calc(16px+env(safe-area-inset-bottom,0px))] text-white">
+          <DrawerContent className="scroll-quiet max-h-[92svh]! overflow-y-auto overscroll-contain bg-scene! px-3 pt-3 pb-[calc(16px+env(safe-area-inset-bottom,0px))] text-white">
             <DrawerTitle className="sr-only">Alert: your call</DrawerTitle>
             {waiting && alertCard}
           </DrawerContent>
@@ -395,6 +481,42 @@ export function Console() {
           </div>
         </div>
       </div>
+      </div>
+      {/* Seat 1: You, on foot, in the 3D campus. The desk waits underneath, inert. */}
+      {visit.seat === 'walk' && (
+        <div className="fixed inset-0 z-40 bg-scene">
+          <Boundary fallback={null}>
+          <Suspense
+            fallback={
+              <p className="grid h-full place-items-center text-[15px] font-medium text-scene-muted motion-safe:animate-pulse">Loading the campus…</p>
+            }
+          >
+            <World
+              config={config}
+              follow={false}
+              walk={walk}
+              ambient
+              clock={visit.walkClock}
+              view="follow"
+              tag={tag}
+              youPos={youAt}
+              people={around}
+              you={{
+                reduced: prefersReducedMotion(),
+                onGate: () => visitDispatch({ type: 'gate' }),
+                onCaught: () => {
+                  visitDispatch({ type: 'caught' });
+                  setTag(tagFor(config));
+                },
+                onNear: setNearOffice,
+                onWalk: (dt) => visitDispatch({ type: 'walk', dt }),
+              }}
+            />
+          </Suspense>
+          </Boundary>
+          <WalkHud tag={tag} nearOffice={nearOffice} onTakeDesk={takeDesk} onSkip={takeDesk} clock={visit.walkClock} />
+        </div>
+      )}
       {import.meta.env.DEV && <StressToggle mode={stress} />}
     </div>
   );

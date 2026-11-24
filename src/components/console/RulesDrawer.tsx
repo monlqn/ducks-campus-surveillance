@@ -67,7 +67,7 @@ export function RulesDrawer({ open, onOpenChange, openId, onOpenIdChange, return
               <span className="sr-only">Close</span>
             </SheetClose>
           </SheetHeader>
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-5 [scrollbar-width:thin]">{body}</div>
+          <div className="min-h-0 flex-1 scroll-quiet overflow-y-auto overscroll-contain px-6 py-5">{body}</div>
         </SheetContent>
       </Sheet>
     );
@@ -85,7 +85,7 @@ export function RulesDrawer({ open, onOpenChange, openId, onOpenIdChange, return
           <DrawerTitle className="text-[18px] font-medium text-white">{TITLE}</DrawerTitle>
           <DrawerDescription className="text-[13px] text-scene-muted">{DESCRIPTION}</DrawerDescription>
         </DrawerHeader>
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))]">{body}</div>
+        <div className="scroll-quiet min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))]">{body}</div>
       </DrawerContent>
     </Drawer>
   );

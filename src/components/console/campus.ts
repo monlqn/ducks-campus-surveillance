@@ -222,19 +222,31 @@ export const ROUTES: Pt[][] = [
 ];
 
 /** Position a fraction f (wraps) of the way along a route. */
-export function along(route: Pt[], f: number): Pt {
-  const seg = route.slice(1).map((p, i) => Math.hypot(p[0] - route[i][0], p[1] - route[i][1]));
-  let d = (((f % 1) + 1) % 1) * seg.reduce((a, b) => a + b, 0);
+/** Each route's segment lengths, worked out once (the crowd reads them every frame). */
+export const ROUTE_SEGS: number[][] = ROUTES.map((r) => r.slice(1).map((p, i) => Math.hypot(p[0] - r[i][0], p[1] - r[i][1])));
+
+/** The point a fraction f (wrapping) of the way along a route, written into `out`: no allocation, for per-frame use. */
+export function alongInto(out: [number, number], route: Pt[], seg: number[], f: number): [number, number] {
+  let total = 0;
+  for (const s of seg) total += s;
+  let d = (((f % 1) + 1) % 1) * total;
   for (let i = 0; i < seg.length; i++) {
     if (d <= seg[i]) {
       const t = seg[i] === 0 ? 0 : d / seg[i];
-      const a = route[i];
-      const b = route[i + 1];
-      return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+      out[0] = route[i][0] + (route[i + 1][0] - route[i][0]) * t;
+      out[1] = route[i][1] + (route[i + 1][1] - route[i][1]) * t;
+      return out;
     }
     d -= seg[i];
   }
-  return route[route.length - 1];
+  out[0] = route[route.length - 1][0];
+  out[1] = route[route.length - 1][1];
+  return out;
+}
+
+export function along(route: Pt[], f: number): Pt {
+  const seg = route.slice(1).map((p, i) => Math.hypot(p[0] - route[i][0], p[1] - route[i][1]));
+  return alongInto([0, 0], route, seg, f);
 }
 
 /** Each walking route's length in grid units, so a walker's steps match the ground it covers. */

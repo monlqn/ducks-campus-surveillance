@@ -1,4 +1,4 @@
-import { ArrowLeft, ChevronDown, Pause, Play, SkipForward, SlidersHorizontal } from 'lucide-react';
+import { ArrowLeft, ChevronDown, Footprints, Pause, Play, SkipForward, SlidersHorizontal } from 'lucide-react';
 import { href } from '@/lib/paths';
 import { model } from '@/model/model';
 import type { Config, Preset } from '@/model/types';
@@ -17,6 +17,8 @@ interface Props {
   showAllDisabled: boolean;
   /** Why the setup cannot change right now (an alert waits), or nothing. */
   locked?: string;
+  /** Go back on foot (seat 1), where the 3D campus is available. */
+  onWalk?: () => void;
 }
 
 const MAIN = {
@@ -32,7 +34,7 @@ const quiet =
  * The console's one row of controls: which system this is, which setup is loaded, the way into the rules, and the day.
  * The setup is a native select (the platform's own picker on a phone); "Your own" names a setup that matches no case.
  */
-export function ConsoleBar({ config, onPreset, onOpenRules, status, onPlay, onPause, onShowAll, showAllDisabled, locked }: Props) {
+export function ConsoleBar({ config, onPreset, onOpenRules, status, onPlay, onPause, onShowAll, showAllDisabled, locked, onWalk }: Props) {
   const active = model.presets.find((p) => sameConfig(p.config, config));
   return (
     <div className="flex flex-wrap items-center gap-x-2 gap-y-3 sm:gap-x-4">
@@ -89,6 +91,11 @@ export function ConsoleBar({ config, onPreset, onOpenRules, status, onPlay, onPa
         ) : (
           <button type="button" onClick={onPlay} aria-label={MAIN[status]} className="btn btn--primary h-10 gap-2 px-5 text-[14px] max-sm:px-4">
             <Play aria-hidden="true" className="size-4" /> <span className="max-sm:hidden">{MAIN[status]}</span><span aria-hidden="true" className="sm:hidden">{status === 'paused' ? 'Resume' : 'Start'}</span>
+          </button>
+        )}
+        {onWalk && (
+          <button type="button" onClick={onWalk} disabled={!!locked} title={locked} className={`${quiet} disabled:cursor-not-allowed disabled:opacity-50 max-sm:w-10 max-sm:justify-center max-sm:px-0`}>
+            <Footprints aria-hidden="true" className="size-4 shrink-0" /> <span className="max-sm:sr-only">Walk the campus</span>
           </button>
         )}
         <button type="button" onClick={onShowAll} aria-disabled={showAllDisabled} className={`${quiet} aria-disabled:opacity-50 max-sm:w-10 max-sm:justify-center max-sm:px-0`}>

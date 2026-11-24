@@ -20,6 +20,8 @@ export interface ShiftState {
   waitingOn?: string;
   /** Step mode: no running clock (reduced motion). */
   step: boolean;
+  /** Where this shift's alerts start: those from here on wait for the operator (06:00, or the gate at 07:15). */
+  from: number;
 }
 
 export type ShiftAction =
@@ -29,10 +31,12 @@ export type ShiftAction =
   | { type: 'decide'; choice: Choice }
   | { type: 'showAll' }
   | { type: 'restart' }
-  | { type: 'next' };
+  | { type: 'next' }
+  | { type: 'restartAt'; clock: number; from?: number };
 
-export function initialShift(step: boolean): ShiftState {
-  return { clock: DAY_START, status: 'ready', calls: {}, step };
+/** A shift whose clock starts at `clock` (where the walk left it) and whose alerts count from `from` (default: the same). */
+export function initialShift(step: boolean, clock = DAY_START, from = clock): ShiftState {
+  return { clock, status: 'ready', calls: {}, step, from };
 }
 
 /** The reducer for a day and the alerts in it the operator must decide (event ids, from callsNeeded). */
@@ -40,14 +44,17 @@ export function shiftReducer(day: DayEvent[], needed: string[]) {
   const time = new Map(day.map((e) => [e.id, toMinutes(e.time)]));
   const pending = needed.filter((id) => time.has(id)).map((id) => ({ id, at: time.get(id)! })).sort((a, b) => a.at - b.at);
 
-  /** The first undecided alert at or after `from`. */
-  const nextAlert = (s: ShiftState, from: number) => pending.find((p) => p.at >= from && !s.calls[p.id]);
+  /**
+   * The first undecided alert from the start of this shift on. A shift may start after an alert it must decide (the
+   * visitor walked past 07:15 before taking the desk): that alert still waits, at once, and the clock is not turned back.
+   */
+  const nextAlert = (s: ShiftState) => pending.find((p) => p.at >= Math.min(s.from, s.clock) && !s.calls[p.id]);
 
   /** Step mode: jump to the next alert, or to the end. */
   const jump = (s: ShiftState): ShiftState => {
-    const n = nextAlert(s, s.clock);
+    const n = nextAlert(s);
     return n
-      ? { ...s, clock: n.at, status: 'waiting', waitingOn: n.id }
+      ? { ...s, clock: Math.max(s.clock, n.at), status: 'waiting', waitingOn: n.id }
       : { ...s, clock: DAY_END, status: 'ended', waitingOn: undefined };
   };
 
@@ -55,7 +62,7 @@ export function shiftReducer(day: DayEvent[], needed: string[]) {
     switch (a.type) {
       case 'start': {
         if (s.status === 'running' || s.status === 'waiting') return s;
-        const from = s.status === 'ended' ? { ...initialShift(s.step) } : s;
+        const from = s.status === 'ended' ? { ...initialShift(s.step, s.from) } : s;
         return from.step ? jump(from) : { ...from, status: 'running' };
       }
       case 'pause':
@@ -63,8 +70,8 @@ export function shiftReducer(day: DayEvent[], needed: string[]) {
       case 'tick': {
         if (s.status !== 'running') return s;
         const to = Math.min(DAY_END, s.clock + (a.dt * (DAY_END - DAY_START)) / PLAY_SECONDS);
-        const n = nextAlert(s, s.clock);
-        if (n && n.at <= to) return { ...s, clock: n.at, status: 'waiting', waitingOn: n.id };
+        const n = nextAlert(s);
+        if (n && n.at <= to) return { ...s, clock: Math.max(s.clock, n.at), status: 'waiting', waitingOn: n.id };
         return to >= DAY_END ? { ...s, clock: DAY_END, status: 'ended' } : { ...s, clock: to };
       }
       case 'decide': {
@@ -77,7 +84,9 @@ export function shiftReducer(day: DayEvent[], needed: string[]) {
       case 'showAll':
         return { ...s, clock: DAY_END, status: 'ended', waitingOn: undefined };
       case 'restart':
-        return initialShift(s.step);
+        return initialShift(s.step, s.from);
+      case 'restartAt':
+        return initialShift(s.step, a.clock, a.from ?? a.clock);
     }
   };
 }

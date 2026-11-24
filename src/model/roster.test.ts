@@ -13,7 +13,7 @@ describe('roster', () => {
 
   test('named cast', () => {
     const named = Object.fromEntries(roster.filter((p) => p.named).map((p) => [p.id, p]));
-    expect(Object.keys(named).sort()).toEqual(['ana', 'ben', 'carla', 'dani', 'eli', 'gino', 'hector', 'ines', 'paolo', 'rico']);
+    expect(Object.keys(named).sort()).toEqual(['ana', 'ben', 'carla', 'dani', 'eli', 'gino', 'hector', 'ines', 'paolo', 'rico', 'you']);
     expect(named.ana.role).toBe('student');
     expect(named.ana.traits).toEqual({});
     expect(named.ben).toMatchObject({ role: 'student', traits: { masked: true } });
@@ -26,7 +26,8 @@ describe('roster', () => {
   });
 
   test('names are first name plus initial', () => {
-    for (const p of roster) expect(p.name, p.id).toMatch(/^[A-Z][a-z]+ [A-Z]\.$/);
+    // "First L.", except the visitor, who is simply You
+    for (const p of roster) expect(p.name, p.id).toMatch(p.id === 'you' ? /^You$/ : /^[A-Z][a-z]+ [A-Z]\.$/);
   });
 
   test('no person carries more than one sensitive trait', () => {
@@ -43,7 +44,8 @@ describe('roster', () => {
 
 describe('names (break-ui)', () => {
   test('every named person follows the short "First L." form the console is laid out for', () => {
-    const off = roster.filter((p) => p.named && !/^\p{Lu}\p{Ll}+ \p{Lu}\.$/u.test(p.name)).map((p) => p.name);
+    // the visitor is simply "You"
+    const off = roster.filter((p) => p.named && p.id !== 'you' && !/^\p{Lu}\p{Ll}+ \p{Lu}\.$/u.test(p.name)).map((p) => p.name);
     expect(off).toEqual([]);
   });
 });

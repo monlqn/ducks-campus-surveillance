@@ -17,27 +17,33 @@ interface Props {
   after: Result;
   onAgain: () => void;
   onClose?: () => void;
+  /** Seat 1: how many cameras caught You on the way in (where WebGL drew the walk). */
+  walk?: { catches: number };
 }
+
+const RECORD_TO: Record<string, string> = { 'on-device': 'the gate reader', campus: 'the campus server', cloud: "the vendor's cloud" };
 
 const CALL: Record<Choice, string> = { confirm: 'Confirm', review: 'Send for review', dismiss: 'Dismiss' };
 
 /** The truth, in words, for an alert. */
 function truthLine(e: DayEvent): string {
   const a = e.alert!;
+  if (a.id === 'you') return a.truth === 'true' ? 'The match was right: it was you.' : 'The match was wrong: it was you, and you are not who the system said.';
   const name = e.who[0]?.name ?? 'This person';
   if (a.kind === 'attendance') return a.truth === 'true' ? `The system was right: ${name} skipped class.` : `The system was wrong: ${name} was in class.`;
   if (a.truth === 'true') return `The match was right: ${name} is the person on the list.`;
   return `The match was wrong: ${name} is not who the system said.`;
 }
 
-export function Verdict({ day, calls, config, before, after, onAgain, onClose }: Props) {
-  const alerts = day.filter((e) => e.alert);
+export function Verdict({ day, calls, config, before, after, onAgain, onClose, walk }: Props) {
+  // the alert about You first: the verdict is about both seats
+  const alerts = day.filter((e) => e.alert).sort((a, b) => Number(b.alert!.id === 'you') - Number(a.alert!.id === 'you'));
   const yours = alerts.filter((e) => calls[e.id]);
   const locked = operatorMode(config) === 'locked';
   const changes = model.indicators.map((i) => ({ i, d: after.scores[i.key] - before.scores[i.key] })).filter((c) => c.d !== 0);
 
   return (
-    <section aria-labelledby="verdict-h" className="paper max-h-full overflow-y-auto overscroll-contain rounded-[var(--r-lg)] bg-sheet p-5 text-sheet-ink shadow-[0_20px_48px_rgb(5_12_50/0.45)] motion-safe:animate-[feed-in_.3s_cubic-bezier(.2,.8,.2,1)_both] sm:p-6">
+    <section aria-labelledby="verdict-h" className="paper scroll-quiet max-h-full overflow-y-auto overscroll-contain rounded-[var(--r-lg)] bg-sheet p-5 text-sheet-ink shadow-[0_20px_48px_rgb(5_12_50/0.45)] motion-safe:animate-[feed-in_.3s_cubic-bezier(.2,.8,.2,1)_both] sm:p-6">
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
           <p className="text-[13px] font-medium text-sheet-muted">End of shift · the verdict</p>
@@ -51,6 +57,12 @@ export function Verdict({ day, calls, config, before, after, onAgain, onClose }:
           </button>
         )}
       </div>
+
+      {walk && (
+        <p className="mt-3 text-[15px] leading-snug">
+          On the way in, cameras caught you {walk.catches} {walk.catches === 1 ? 'time' : 'times'}; your record went to {RECORD_TO[config.processing] ?? 'the campus server'}.
+        </p>
+      )}
 
       {alerts.length === 0 ? (
         <p className="mt-4 text-[15px]">No alerts were raised under these rules.</p>

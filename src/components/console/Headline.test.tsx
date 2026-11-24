@@ -66,3 +66,13 @@ describe('Headline stamp contrast (final review)', () => {
     expect(stamp.className).toMatch(/text-on-alarm/);
   });
 });
+
+describe('Headline for screen readers', () => {
+  afterEach(cleanup);
+  test('a line that already names the person does not say the name twice', () => {
+    const named = { ...event, who: [{ ...event.who[0], name: 'The student who entered at 07:15' }], line: 'The student who entered at 07:15 is flagged at Main gate.' };
+    const { container } = render(<Headline clock={0} event={named} ended={false} />);
+    const said = container.querySelector('[aria-live]')!.textContent ?? '';
+    expect(said.split('The student who entered at 07:15').length - 1).toBe(1);
+  });
+});
