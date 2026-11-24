@@ -21,16 +21,26 @@ beforeEach(() => {
 afterEach(cleanup);
 
 const meter = (name: string) => screen.getByRole('meter', { name });
-const pick = async (group: string, option: string) =>
-  userEvent.click(within(screen.getByRole('radiogroup', { name: group })).getByRole('radio', { name: option }));
+const openRow = async (label: string) => {
+  const header = screen.getAllByRole('button').find((b) => b.hasAttribute('aria-expanded') && (b.textContent ?? '').startsWith(label))!;
+  if (header.getAttribute('aria-expanded') !== 'true') await userEvent.click(header);
+};
+const pick = async (group: string, option: string) => {
+  await openRow(group);
+  await userEvent.click(within(screen.getByRole('radiogroup', { name: group })).getByRole('radio', { name: option }));
+};
 const record = () => screen.getByRole('list', { name: 'The record' });
 const entry = (id: string) => record().querySelector(`[data-event="${id}"]`);
 
 describe('Console', () => {
-  test('seven settings are radiogroups named by variable label', () => {
+  test('seven settings are rows that each open a radiogroup named by the variable', async () => {
     render(<Console />);
-    expect(screen.getAllByRole('radiogroup')).toHaveLength(7);
-    for (const v of model.variables) expect(screen.getByRole('radiogroup', { name: v.label })).toBeInTheDocument();
+    expect(screen.getAllByRole('button').filter((b) => b.hasAttribute('aria-expanded'))).toHaveLength(7);
+    for (const v of model.variables) {
+      await openRow(v.label);
+      expect(screen.getByRole('radiogroup', { name: v.label })).toBeInTheDocument();
+      expect(screen.getAllByRole('radiogroup')).toHaveLength(1);
+    }
   });
 
   test('changing an option updates the privacy meter', async () => {
@@ -54,9 +64,10 @@ describe('Console', () => {
     expect(window.location.search).toContain('review=none');
   });
 
-  test('bad url falls back to defaults', () => {
+  test('bad url falls back to defaults', async () => {
     window.history.replaceState(null, '', '/ducks-campus-surveillance/?matching=nonsense&cmp=bad');
     render(<Console />);
+    await openRow('Matching mode');
     const group = screen.getByRole('radiogroup', { name: 'Matching mode' });
     expect(within(group).getByRole('radio', { name: '1:1 at gate' })).toBeChecked();
   });
@@ -148,8 +159,9 @@ describe('Console review fixes', () => {
     expect(screen.getByText(lockport.note)).toBeInTheDocument();
   });
 
-  test('each setting shows its direct effect', () => {
+  test('each option shows its direct effect when compared', async () => {
     render(<Console />);
+    await openRow('Matching mode');
     const opt = model.variables.find((v) => v.id === 'matching')!.options.find((o) => o.id === 'one-to-one')!;
     const text = describeEffects(opt.effects);
     expect(screen.getAllByText((_, el) => el?.tagName === 'SPAN' && (el.textContent ?? '').includes(text)).length).toBeGreaterThan(0);

@@ -40,24 +40,27 @@ function RadioGroupItem({
 
 export { RadioGroup, RadioGroupItem }
 
-/** Segmented-pill variant for dense control rails (the console's settings). Same radio semantics. */
-function RadioGroupPill({
+/** Card variant: a whole row is the radio. For comparing options with their explanation before choosing. */
+function RadioGroupCard({
   className,
   children,
   ...props
 }: React.ComponentProps<typeof RadioGroupPrimitive.Item>) {
   return (
     <RadioGroupPrimitive.Item
-      data-slot="radio-group-pill"
+      data-slot="radio-group-card"
       className={cn(
-        "rounded-full px-3 py-1.5 text-[13px] font-bold leading-none whitespace-nowrap text-white outline-none transition-colors hover:bg-white/15 focus-visible:ring-3 focus-visible:ring-alarm focus-visible:ring-offset-2 focus-visible:ring-offset-scene-edge data-[state=checked]:bg-white data-[state=checked]:text-scene-edge data-[state=checked]:hover:bg-white",
+        "group/card flex w-full items-start gap-2.5 rounded-md px-2.5 py-2 text-left text-white outline-none transition-colors hover:bg-white/10 focus-visible:ring-3 focus-visible:ring-alarm data-[state=checked]:bg-white data-[state=checked]:text-scene-edge data-[state=checked]:hover:bg-white",
         className
       )}
       {...props}
     >
-      {children}
+      <span aria-hidden="true" className="mt-0.5 grid size-4 shrink-0 place-items-center rounded-full border-2 border-current">
+        <RadioGroupPrimitive.Indicator className="size-2 rounded-full bg-current" />
+      </span>
+      <span className="min-w-0 flex-1">{children}</span>
     </RadioGroupPrimitive.Item>
   )
 }
 
-export { RadioGroupPill }
+export { RadioGroupCard }

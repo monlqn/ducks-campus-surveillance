@@ -1,5 +1,5 @@
 // Short option names for the settings rail. The full option text appears under each group.
-import type { Outcome, VariableId } from '@/model/types';
+import type { Outcome } from '@/model/types';
 
 export const SHORT_OPTION: Record<string, string> = {
   attendance: 'Attendance only',
@@ -22,16 +22,6 @@ export const SHORT_OPTION: Record<string, string> = {
   'black-box': 'Vendor black box',
   pia: 'Impact assessment',
   audit: 'Independent audit',
-};
-
-export const SETTING_HINT: Record<VariableId, string> = {
-  purpose: 'What the faces are used for',
-  matching: 'Who the cameras check',
-  participation: 'Whether students can say no',
-  review: 'Who checks the system',
-  processing: 'Where the faces are processed',
-  retention: 'How long records are kept',
-  governance: 'Who can see how it works',
 };
 
 export const OUTCOME_WORD: Record<Outcome, string> = {
