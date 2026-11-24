@@ -1,0 +1,221 @@
+// The simulated campus day: event rules over the same settings the model scores.
+// Events illustrate what the cited rules describe, happening to one fictional person.
+// They never change a score, and the same settings always give the same day.
+import { matches } from './engine';
+import { roster } from './roster';
+import type { Config, DayEvent, EventRule, Person } from './types';
+
+const ILLUSTRATIVE = 'Illustrative: this shows what the cited rule describes, happening to one fictional person. It is not a prediction of how often it happens.';
+
+export const eventRules: EventRule[] = [
+  // ---- Gate entry ----
+  {
+    id: 'consent-signed', time: '07:00', place: 'Main gate', when: { participation: ['consent'] }, who: [], outcome: 'harm',
+    line: 'Most students signed the consent form at enrolment; few felt they could say no to their own university.',
+    detail: `Regulators in Sweden and France, and a court in Marseille, rejected student consent for facial recognition because students cannot freely refuse their school. A signed form is not the same as a free choice. ${ILLUSTRATIVE}`,
+    cites: { rules: ['participation-consent'], flags: ['consent-imbalance'] },
+  },
+  {
+    id: 'gate-1to1', time: '07:10', place: 'Main gate', when: { matching: ['one-to-one'] }, who: ['ana'], outcome: 'neutral',
+    line: 'Ana taps her ID and looks at the gate camera; the system confirms it is her.',
+    detail: `In verification (1:1), the system only checks whether the person is who their card says. Only people who present themselves are checked. ${ILLUSTRATIVE}`,
+    cites: { rules: ['matching-one-to-one'] },
+  },
+  {
+    id: 'gate-1toN', time: '07:10', place: 'Main gate', when: { matching: ['one-to-many'] }, who: ['ana'], outcome: 'neutral',
+    line: 'Ana walks through the gate and the cameras identify her without her doing anything.',
+    detail: `In identification (1:N), every face the cameras see is searched against the whole database, including people who never stepped forward. ${ILLUSTRATIVE}`,
+    cites: { rules: ['matching-one-to-many'] },
+  },
+  {
+    id: 'gain-gate-fast', time: '07:15', place: 'Main gate', when: { matching: ['one-to-one'] }, who: [], outcome: 'gain',
+    line: 'The morning queue moves faster than manual ID checks.',
+    detail: `The model gives verification a small effectiveness gain: checks are quick and the guard does not have to compare photos by eye. ${ILLUSTRATIVE}`,
+    cites: { rules: ['matching-one-to-one'] },
+  },
+  {
+    id: 'dani-scanned', time: '07:20', place: 'Main gate', when: { matching: ['one-to-many'], participation: ['opt-out', 'consent'], processing: ['cloud', 'campus'] },
+    who: ['dani'], outcome: 'harm', stamp: 'SCANNED ANYWAY',
+    line: 'Dani said no to face scanning, but the cameras identify her anyway.',
+    detail: `A camera that identifies everyone in view also scans people who opted out or refused consent, so their choice protects them far less than it seems. New York's report on biometrics in schools describes this loss of anonymity. ${ILLUSTRATIVE}`,
+    cites: { rules: ['I2'], refs: ['nyIts2023'] },
+  },
+  {
+    id: 'dani-card', time: '07:20', place: 'Main gate', when: { matching: ['one-to-one'], participation: ['opt-out'] }, who: ['dani'], outcome: 'help',
+    line: 'Dani opted out and shows her ID card instead; no face record is made for her.',
+    detail: `With opt-out and verification, the alternative actually works: the system only checks people who present themselves. ${ILLUSTRATIVE}`,
+    cites: { rules: ['participation-opt-out'] },
+  },
+  {
+    id: 'ben-stands', time: '07:30', place: 'Gate 2', when: { matching: ['one-to-many'], review: ['none'] }, who: ['ben'], outcome: 'harm', stamp: 'FALSE MATCH',
+    line: 'Ben, wearing a face mask, is matched to someone else, and the flag stands with no one to check it.',
+    detail: `Face coverings raise error rates sharply (NIST, 2020), and in 1:N scanning a false match lands on someone who never stepped forward. With no human review, the error stays on record. ${ILLUSTRATIVE}`,
+    cites: { rules: ['I1', 'review-none'], refs: ['nist8311', 'nist8280'] },
+  },
+  {
+    id: 'ben-late', time: '07:30', place: 'Gate 2', when: { matching: ['one-to-many'], review: ['spot'] }, who: ['ben'], outcome: 'harm', stamp: 'FALSE MATCH',
+    line: 'Ben, wearing a face mask, is matched to someone else; a spot check clears him, but only after he misses his first class.',
+    detail: `Spot checks catch some errors, but not quickly and not always. Masks raise error rates (NIST, 2020). ${ILLUSTRATIVE}`,
+    cites: { rules: ['I1'], refs: ['nist8311'] },
+  },
+  {
+    id: 'ben-cleared', time: '07:30', place: 'Gate 2', when: { matching: ['one-to-many'], review: ['all-appeal'] }, who: ['ben'], outcome: 'help', stamp: 'CLEARED',
+    line: 'Ben, wearing a face mask, is matched to someone else; a guard checks his ID and clears him in minutes.',
+    detail: `With every match reviewed by a person, the error is caught. Review reduces the harm but does not remove it: the false match still happened. ${ILLUSTRATIVE}`,
+    cites: { rules: ['review-all-appeal', 'I1'], refs: ['nist8311'] },
+  },
+  {
+    id: 'eli-no-choice', time: '07:40', place: 'Main gate', when: { participation: ['mandatory'] }, who: ['eli'], outcome: 'harm',
+    line: 'Eli objects to having his face scanned, but there is no other way in.',
+    detail: `The NPC asks whether a purpose could be met by less intrusive means; regulators in Sweden and France said attendance can be taken with ID badges. Here there is no alternative. ${ILLUSTRATIVE}`,
+    cites: { rules: ['participation-mandatory'], flags: ['no-alternative'], refs: ['npcCctv2024'] },
+  },
+
+  // ---- Classes ----
+  {
+    id: 'attendance-only', time: '08:00', place: 'Registrar', when: { purpose: ['attendance'] }, who: [], outcome: 'help',
+    line: 'Match records go to the registrar for attendance only; security cannot search them.',
+    detail: `Keeping the system to one stated purpose is what the Data Privacy Act's purpose principle asks for, and it limits how far an error or a leak can reach. ${ILLUSTRATIVE}`,
+    cites: { rules: ['purpose-attendance'] },
+  },
+  {
+    id: 'gain-full-roll', time: '08:00', place: 'IS 201 classroom', when: { participation: ['mandatory'] }, who: ['ines'], outcome: 'gain',
+    line: 'Prof. Ines has a complete attendance list with no paper fallback to manage.',
+    detail: `The model gives mandatory enrolment an effectiveness gain: everyone is in the system. ${ILLUSTRATIVE}`,
+    cites: { rules: ['participation-mandatory'] },
+  },
+  {
+    id: 'carla-absent', time: '08:05', place: 'IS 201 classroom', when: { review: ['none'] }, who: ['carla'], outcome: 'harm', stamp: 'MARKED ABSENT',
+    line: 'Carla is in class, but the system does not recognise her and marks her absent.',
+    detail: `NIST found that false-match and false-non-match rates differ across demographic groups, with higher error rates for some, including darker-skinned women in several studies. Carla stands in for people in such groups. With no review, the wrong absence stays on her record. ${ILLUSTRATIVE}`,
+    cites: { rules: ['review-none'], flags: ['no-oversight'], refs: ['nist8280', 'buolamwini2018'] },
+  },
+  {
+    id: 'carla-corrected', time: '08:05', place: 'IS 201 classroom', when: { review: ['all-appeal'], retention: ['semester', 'indefinite'] }, who: ['carla'], outcome: 'help', stamp: 'CORRECTED',
+    line: 'Carla is wrongly marked absent, appeals, and the record is corrected.',
+    detail: `Error rates differ across demographic groups (NIST, 2019); Carla stands in for people the system misreads more often. Because match records are kept, her appeal can be checked. The ACM Code asks for an avenue for redress. ${ILLUSTRATIVE}`,
+    cites: { rules: ['review-all-appeal'], refs: ['acm2018', 'nist8280'] },
+  },
+  {
+    id: 'carla-unprovable', time: '08:05', place: 'IS 201 classroom', when: { review: ['all-appeal'], retention: ['delete'] }, who: ['carla'], outcome: 'harm', stamp: 'APPEAL FAILED',
+    line: 'Carla is wrongly marked absent and appeals, but the match record is already gone, so nothing can be checked.',
+    detail: `Error rates differ across demographic groups (NIST, 2019); Carla stands in for people the system misreads more often. Deleting records right after each match protects privacy, but leaves nothing to investigate when a student disputes an absence. ${ILLUSTRATIVE}`,
+    cites: { rules: ['retention-delete', 'review-all-appeal'], refs: ['nist8280'] },
+  },
+  {
+    id: 'spot-check', time: '09:00', place: 'Security office', when: { review: ['spot'] }, who: [], outcome: 'neutral',
+    line: 'A staff member checks a sample of this morning\'s flags; the rest go unchecked.',
+    detail: `Spot checks catch some errors but not all, and in one study even trained passport officers accepted 14 in 100 fraudulent photos. ${ILLUSTRATIVE}`,
+    cites: { rules: ['review-spot'], refs: ['white2014'] },
+  },
+  {
+    id: 'gain-no-checking', time: '09:00', place: 'Security office', when: { review: ['none'] }, who: [], outcome: 'gain',
+    line: 'No staff time is spent checking the system\'s flags.',
+    detail: `The model gives "no review" a small effectiveness gain: it is cheap. That is exactly why errors go uncorrected. ${ILLUSTRATIVE}`,
+    cites: { rules: ['review-none'] },
+  },
+  {
+    id: 'ines-engagement', time: '10:00', place: 'Lecture hall', when: { purpose: ['analytics'] }, who: ['ines'], outcome: 'harm', stamp: 'ANALYSED',
+    line: 'Prof. Ines receives "engagement scores" for every student in her 10:00 class.',
+    detail: `Inferring attention or emotion from faces is the use the EU AI Act prohibits in education. It is not Philippine law, but it shows how seriously other jurisdictions treat it. ${ILLUSTRATIVE}`,
+    cites: { rules: ['purpose-analytics'], flags: ['emotion'], refs: ['euAiAct2024'] },
+  },
+  {
+    id: 'consent-creep', time: '10:30', place: 'Registrar', when: { purpose: ['watchlist', 'analytics'], participation: ['consent'] }, who: [], outcome: 'harm',
+    line: 'Consent forms signed for attendance are now used for a purpose students never agreed to.',
+    detail: `Consent is only valid for what people were told. Using attendance consent for security or analytics is function creep, and student consent was already weak because students cannot freely refuse their school. ${ILLUSTRATIVE}`,
+    cites: { rules: ['I3'], flags: ['consent-imbalance'] },
+  },
+  {
+    id: 'gain-lecture', time: '13:00', place: 'Lecture hall', when: { matching: ['one-to-many'] }, who: ['ines'], outcome: 'gain',
+    line: 'Attendance for Prof. Ines\'s large lecture is taken as students walk in, with no roll call.',
+    detail: `The model gives 1:N identification its largest effectiveness gain: nobody has to do anything. ${ILLUSTRATIVE}`,
+    cites: { rules: ['matching-one-to-many'] },
+  },
+
+  // ---- Around campus ----
+  {
+    id: 'gino-misread', time: '12:15', place: 'Canteen', when: { matching: ['one-to-many'], processing: ['cloud', 'campus'] }, who: ['gino'], outcome: 'harm', stamp: 'MISIDENTIFIED',
+    line: 'Gino, a teenager visiting his sister, is identified as someone else on the canteen camera.',
+    detail: `Children's faces change as they grow, and NIST found higher error rates for children; New York cited this when it banned facial recognition in schools. ${ILLUSTRATIVE}`,
+    cites: { rules: ['matching-one-to-many'], refs: ['nyIts2023', 'nist8280'] },
+  },
+  {
+    id: 'nobody-explains', time: '14:00', place: 'Student affairs', when: { governance: ['black-box'], review: ['none'] }, who: ['carla'], outcome: 'harm',
+    line: 'Carla asks why the system flagged her; nobody at the university can see how it decided.',
+    detail: `A black-box system with no human review leaves no point of accountability: what Moor called a policy vacuum. The NPC expects a privacy impact assessment for this kind of system. ${ILLUSTRATIVE}`,
+    cites: { rules: ['I6'], flags: ['no-pia'] },
+  },
+  {
+    id: 'pia-on-file', time: '15:00', place: 'Data Protection Office', when: { governance: ['pia'] }, who: [], outcome: 'help',
+    line: 'The privacy impact assessment for the system is on file, and students can read what it covers.',
+    detail: `The NPC expects a privacy impact assessment for facial recognition. It makes the risks visible before they happen, though it is not an independent audit. ${ILLUSTRATIVE}`,
+    cites: { rules: ['governance-pia'], refs: ['npcPia2017'] },
+  },
+  {
+    id: 'auditor', time: '15:00', place: 'Data Protection Office', when: { governance: ['audit'] }, who: [], outcome: 'help',
+    line: 'An independent auditor reviews today\'s error log, including who was misidentified.',
+    detail: `Independent audits make errors and bias visible, so they can be corrected. ${ILLUSTRATIVE}`,
+    cites: { rules: ['governance-audit'] },
+  },
+  {
+    id: 'hector-alert', time: '16:00', place: 'Gate 3', when: { purpose: ['watchlist'] }, who: ['hector'], outcome: 'harm', stamp: 'WATCHLIST ALERT',
+    line: 'Hector, a parent picking up his son, triggers a watchlist alert; it is a false alarm, and two guards are pulled from their posts.',
+    detail: `A watchlist turns every passer-by into a search subject, and false matches fall unevenly. New York found that most school shooters were current students, whom a watchlist of outsiders would not catch. ${ILLUSTRATIVE}`,
+    cites: { rules: ['purpose-watchlist'], refs: ['nyIts2023'] },
+  },
+  {
+    id: 'gain-instant-alerts', time: '16:00', place: 'Security office', when: { purpose: ['watchlist'] }, who: [], outcome: 'gain',
+    line: 'Guards get an alert from every gate camera the moment a listed face appears.',
+    detail: `The model gives the watchlist a small effectiveness gain for security staff. ${ILLUSTRATIVE}`,
+    cites: { rules: ['purpose-watchlist'] },
+  },
+
+  // ---- Overnight ----
+  {
+    id: 'gain-vendor', time: '06:00', place: 'Vendor cloud', when: { processing: ['cloud'] }, who: [], outcome: 'gain',
+    line: 'The vendor runs the servers and updates, so the IT office has nothing to maintain.',
+    detail: `The model gives cloud processing an effectiveness gain: less work on campus. ${ILLUSTRATIVE}`,
+    cites: { rules: ['processing-cloud'] },
+  },
+  {
+    id: 'breach-attempt', time: '23:00', place: 'Vendor cloud', when: { processing: ['cloud'], retention: ['indefinite'] }, who: [], outcome: 'harm', stamp: 'BREACH ATTEMPT',
+    line: 'The vendor reports an attempted break-in on the archive holding every student\'s face records.',
+    detail: `Breach exposure grows with the number of parties holding data and the time they hold it. Unlike a password, a leaked face cannot be reset. The university must still report a breach to the NPC within 72 hours. ${ILLUSTRATIVE}`,
+    cites: { rules: ['I4'], flags: ['breach-duty', 'retention'], refs: ['biostar2019'] },
+  },
+  {
+    id: 'video-offsite', time: '23:30', place: 'Vendor cloud', when: { matching: ['one-to-many'], processing: ['cloud'] }, who: [], outcome: 'harm',
+    line: 'All of today\'s camera video has been streamed off campus to be analysed in a data centre.',
+    detail: `Identifying faces in the cloud means sending continuous video off-site, adding network traffic and data-centre energy use. This rule is a qualitative judgment: no credible figure exists for campus systems. ${ILLUSTRATIVE}`,
+    cites: { rules: ['I5'], refs: ['iea2025'] },
+  },
+  {
+    id: 'campus-servers', time: '23:15', place: 'Campus servers', when: { processing: ['campus'] }, who: [], outcome: 'neutral',
+    line: 'Today\'s records stay on the university\'s own servers, maintained by its IT office.',
+    detail: `Keeping data on campus means fewer parties hold it, but the university carries the whole security burden itself. ${ILLUSTRATIVE}`,
+    cites: { rules: ['processing-campus'] },
+  },
+  {
+    id: 'semester-kept', time: '23:45', place: 'Campus servers', when: { retention: ['semester'] }, who: [], outcome: 'neutral',
+    line: 'Today\'s match records are kept until the end of the semester, then deleted.',
+    detail: `Keeping records for a fixed period allows disputes and audits, and still has an end date. ${ILLUSTRATIVE}`,
+    cites: { rules: ['retention-semester'] },
+  },
+  {
+    id: 'deleted-after-match', time: '23:45', place: 'Campus servers', when: { retention: ['delete'] }, who: [], outcome: 'help',
+    line: 'Every image and match record from today was deleted right after each match.',
+    detail: `Data that no longer exists cannot leak. The Data Privacy Act says data should be kept only as long as necessary. ${ILLUSTRATIVE}`,
+    cites: { rules: ['retention-delete'], refs: ['dpa2012'] },
+  },
+];
+
+const people = new Map<string, Person>(roster.map((p) => [p.id, p]));
+
+/** The day under these settings: every event rule whose condition matches, in time order (ties keep catalogue order). */
+export function simulateDay(config: Config, rules: EventRule[] = eventRules): DayEvent[] {
+  return rules
+    .filter((r) => matches(r.when, config))
+    .map(({ who, when: _when, ...rest }) => ({ ...rest, who: who.map((id) => people.get(id)).filter((p): p is Person => !!p) }))
+    .sort((a, b) => a.time.localeCompare(b.time));
+}
