@@ -14,15 +14,21 @@ const setMotion = (reduce: boolean) => {
   })) as unknown as typeof window.matchMedia;
 };
 
+/** The model's defaults, spelled out, so these tests keep the setup they were written for (a bare URL opens the shift). */
+const DEFAULTS = '?' + model.variables.map((v) => `${v.id}=${model.defaults[v.id]}`).join('&');
 beforeEach(() => {
-  window.history.replaceState(null, '', '/ducks-campus-surveillance/');
+  window.history.replaceState(null, '', `/ducks-campus-surveillance/${DEFAULTS}`);
   setMotion(false);
 });
+/** Show the whole day, as the console used to open. */
+const wholeDay = () => fireEvent.click(screen.getByRole('button', { name: /Show whole day/ }));
 afterEach(cleanup);
 
 const meter = (name: string) => screen.getByRole('meter', { name });
-/** The settings live in the "Change the rules" drawer: open it (once), then the row. */
+/** The rules: a panel on the desk at desktop widths (these tests run wide), else the "Change the rules" drawer. */
 const openDrawer = async () => {
+  const panel = screen.queryByRole('complementary', { name: 'Rules' });
+  if (panel) return panel;
   if (!screen.queryByRole('dialog')) await userEvent.click(screen.getByRole('button', { name: 'Change the rules' }));
   return screen.getByRole('dialog', { name: 'Change the rules' });
 };
@@ -73,22 +79,24 @@ describe('Console', () => {
     expect(window.location.search).toContain('review=none');
   });
 
-  test('bad url falls back to defaults', async () => {
+  test('a bad url falls back to the operator shift', async () => {
     window.history.replaceState(null, '', '/ducks-campus-surveillance/?matching=nonsense&cmp=bad');
     render(<Console />);
     await openRow('Matching mode');
     const group = screen.getByRole('radiogroup', { name: 'Matching mode' });
-    expect(within(group).getByRole('radio', { name: '1:1 at gate' })).toBeChecked();
+    expect(within(group).getByRole('radio', { name: '1:N cameras' })).toBeChecked();
   });
 
   test('show whole day lists every event', () => {
     render(<Console />);
+    wholeDay();
     const ids = simulateDay(model.defaults).map((e) => e.id);
     for (const id of ids) expect(entry(id), id).not.toBeNull();
   });
 
   test('changing a setting marks new entries and shows gone ones', async () => {
     render(<Console />);
+    wholeDay();
     await pick('Matching mode', '1:N cameras');
     await pick('Human review', 'None');
     await pick('Human review', 'Every flag + appeal');
@@ -98,6 +106,7 @@ describe('Console', () => {
 
   test('record marks entries against the pinned day', async () => {
     render(<Console />);
+    wholeDay();
     await pick('Matching mode', '1:N cameras');
     await pick('Human review', 'None');
     await userEvent.click(screen.getByRole('button', { name: /Pin this setup/ }));
@@ -111,15 +120,16 @@ describe('Console', () => {
 
   test('the selected record entry links to its rule', async () => {
     render(<Console />);
+    wholeDay();
     await userEvent.click(within(entry('gate-1to1') as HTMLElement).getByRole('button'));
     const link = within(entry('gate-1to1') as HTMLElement).getByRole('link', { name: 'Read the rule: 1:1 verification at a gate' });
     expect(link).toHaveAttribute('href', expect.stringContaining('/model/#matching-one-to-one'));
   });
 
-  test('reduced motion shows whole day on play', async () => {
+  test('reduced motion: a shift with no alerts to decide steps straight to the whole day', async () => {
     setMotion(true);
     render(<Console />);
-    await userEvent.click(screen.getByRole('button', { name: /Play the day/ }));
+    await userEvent.click(screen.getByRole('button', { name: /Start shift/ }));
     expect(screen.getByText(/the whole day/i)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Pause/ })).toBeNull();
   });
@@ -140,6 +150,7 @@ describe('Console', () => {
 describe('Console review fixes', () => {
   test('the live region carries the event, never the ticking clock', () => {
     render(<Console />);
+    wholeDay();
     const live = document.querySelectorAll('[aria-live="polite"]');
     for (const el of live) expect(el.textContent ?? '').not.toMatch(/Monday|\d\d:\d\d/);
     const announcer = [...live].find((el) => (el.textContent ?? '').length > 0);
@@ -148,7 +159,7 @@ describe('Console review fixes', () => {
 
   test('play keeps keyboard focus on the same button', async () => {
     render(<Console />);
-    const btn = screen.getByRole('button', { name: /Play the day/ });
+    const btn = screen.getByRole('button', { name: /Start shift/ });
     await userEvent.click(btn);
     expect(btn).toBeInTheDocument();
     expect(btn).toHaveFocus();
@@ -187,17 +198,21 @@ describe('Console review fixes', () => {
     expect(screen.getByText(new RegExp(lockport.inspiredBy.replace(/[()]/g, '.')))).toBeInTheDocument();
   });
 
-  test('several changes in one drawer visit are all marked', async () => {
+  test('several changes in one drawer visit are all marked (the drawer: below desktop width)', async () => {
+    window.matchMedia = vi.fn().mockImplementation((q: string) => ({ matches: false, media: q, addEventListener: () => {}, removeEventListener: () => {} })) as unknown as typeof window.matchMedia;
     render(<Console />);
+    wholeDay();
     await openRow('Matching mode');
     await userEvent.click(within(screen.getByRole('radiogroup', { name: 'Matching mode' })).getByRole('radio', { name: '1:N cameras' }));
     await openRow('Human review');
     await userEvent.click(within(screen.getByRole('radiogroup', { name: 'Human review' })).getByRole('radio', { name: 'None' }));
     await userEvent.keyboard('{Escape}');
+    // vaul's close animation never ends in jsdom, so the page behind stays aria-hidden: look it up regardless
+    const hiddenEntry = (id: string) => screen.getByRole('list', { name: 'The record', hidden: true }).querySelector(`[data-event="${id}"]`);
     // ben-stands needs both 1:N matching and no review: new against the setup before the drawer opened
-    expect(entry('ben-stands')).toHaveAttribute('data-change', 'new');
+    expect(hiddenEntry('ben-stands')).toHaveAttribute('data-change', 'new');
     // and a consequence of the first pick alone stays marked, not wiped by the second pick
-    expect(entry('gate-1toN')).toHaveAttribute('data-change', 'new');
+    expect(hiddenEntry('gate-1toN')).toHaveAttribute('data-change', 'new');
   });
 
   test('the setup select loads a case and shows your own otherwise', async () => {
@@ -213,6 +228,7 @@ describe('Console review fixes', () => {
 
   test('choosing in the drawer marks the record', async () => {
     render(<Console />);
+    wholeDay();
     await pick('Matching mode', '1:N cameras');
     expect(record().querySelector('[data-change="new"]')).not.toBeNull();
   });

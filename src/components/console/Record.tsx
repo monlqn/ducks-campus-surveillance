@@ -1,5 +1,5 @@
 import { cn } from '@/lib/utils';
-import type { DayEvent, Outcome } from '@/model/types';
+import type { Choice, DayEvent, Outcome } from '@/model/types';
 import { modelHref, ruleLabel } from '@/components/sim/format';
 import { OUTCOME_WORD } from './labels';
 
@@ -7,7 +7,11 @@ export type Change = 'new' | 'gone';
 export interface RecordRow {
   event: DayEvent;
   change?: Change;
+  /** The operator's call on this alert. */
+  call?: Choice;
 }
+
+const CALL_WORD: Record<Choice, string> = { confirm: 'Confirm', review: 'Send for review', dismiss: 'Dismiss' };
 
 interface Props {
   rows: RecordRow[];
@@ -17,6 +21,8 @@ interface Props {
   baseline: string | null;
   /** The whole day has been shown: an empty record then means nothing happened, not that nothing has yet. */
   ended?: boolean;
+  /** The shift has not started: nothing can be written yet. */
+  ready?: boolean;
 }
 
 /** One dot per outcome on the timeline's spine. Colour is a fill only; the outcome word is read out beside it. */
@@ -32,7 +38,7 @@ const DOT: Record<Outcome, string> = {
  * person, the line. Changes since the baseline are marked. The selected entry (the one the headline shows) carries
  * the single link to the rule behind it, named after that rule.
  */
-export function Record({ rows, selectedId, onSelect, baseline, ended = false }: Props) {
+export function Record({ rows, selectedId, onSelect, baseline, ended = false, ready = false }: Props) {
   return (
     <div className="flex h-full min-h-0 flex-col rounded-[var(--r-lg)] bg-sheet text-sheet-ink shadow-[0_20px_40px_rgb(5_12_50/0.35)]">
       <div className="border-b border-sheet-rule px-5 pb-3 pt-4">
@@ -44,9 +50,9 @@ export function Record({ rows, selectedId, onSelect, baseline, ended = false }: 
       </div>
       <ol aria-label="The record" className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-2 [scrollbar-width:thin]">
         {rows.length === 0 && (
-          <li className="px-2 py-3 text-sm text-sheet-muted">{ended ? 'Nothing happened today that the system recorded.' : 'Nothing written yet. The day has just begun.'}</li>
+          <li className="px-2 py-3 text-sm text-sheet-muted">{ready ? 'The shift has not begun. Press Start shift.' : ended ? 'Nothing happened today that the system recorded.' : 'Nothing written yet. The day has just begun.'}</li>
         )}
-        {rows.map(({ event: e, change }) => {
+        {rows.map(({ event: e, change, call }) => {
           const who = e.who[0]?.name ?? e.place;
           const selected = selectedId === e.id;
           return (
@@ -79,6 +85,7 @@ export function Record({ rows, selectedId, onSelect, baseline, ended = false }: 
                     {e.stamp && (
                       <span className="-rotate-2 rounded-[3px] border-[1.5px] border-stamp px-1.5 text-[10px] font-semibold tracking-[0.1em] text-stamp">{e.stamp}</span>
                     )}
+                    {call && <span className="rounded-full bg-sheet-ink px-1.5 text-[10px] font-semibold text-white">Your call: {CALL_WORD[call]}</span>}
                     {change === 'new' && <span className="rounded-full bg-alarm px-1.5 text-[10px] font-semibold text-on-alarm">New</span>}
                     {change === 'gone' && <span className="rounded-full bg-sheet-muted px-1.5 text-[10px] font-semibold text-white">Gone</span>}
                     <span className="sr-only">{OUTCOME_WORD[e.outcome]}.</span>

@@ -17,6 +17,8 @@ interface Props {
   /** The open row, or none. Owned by the drawer, so the rules summary can open a row from outside. */
   openId: VariableId | null;
   onOpenIdChange: (id: VariableId | null) => void;
+  /** Why the rules cannot change right now (an alert waits); every control is disabled and the reason shown. */
+  disabled?: string;
 }
 
 export const GROUPS: { title: string; ids: VariableId[] }[] = [
@@ -31,12 +33,13 @@ export const sameConfig = (a: Config, b: Config) => model.variables.every((v) =>
 
 const groupLabel = 'text-[13px] font-medium text-scene-muted';
 
-export function SettingsRail({ config, onChange, onPreset, openId, onOpenIdChange }: Props) {
+export function SettingsRail({ config, onChange, onPreset, openId, onOpenIdChange, disabled }: Props) {
   const [noteOpen, setNoteOpen] = useState(false);
   const active = model.presets.find((p) => sameConfig(p.config, config));
 
   return (
-    <div className="flex flex-col gap-6">
+    <fieldset disabled={!!disabled} className="flex min-w-0 flex-col gap-6 disabled:opacity-60">
+      {disabled && <p className="rounded-[10px] bg-white/[0.06] px-3 py-2 text-[13px] font-medium text-white">{disabled}</p>}
       <section aria-labelledby="presets-h">
         <h3 id="presets-h" className={groupLabel}>Load a real case</h3>
         <div className="mt-2 grid grid-cols-2 gap-2">
@@ -115,6 +118,6 @@ export function SettingsRail({ config, onChange, onPreset, openId, onOpenIdChang
           </ul>
         </section>
       ))}
-    </div>
+    </fieldset>
   );
 }

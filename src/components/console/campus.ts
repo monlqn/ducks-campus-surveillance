@@ -265,7 +265,7 @@ export function daylight(clock: number | undefined): { night: number; warm: numb
   if (clock === undefined) return { night: 0, warm: 0 };
   const h = clock / 60;
   const ramp = (from: number, to: number) => Math.min(1, Math.max(0, (h - from) / (to - from)));
-  const night = h < 7 ? 0.35 * (1 - ramp(6, 6.6)) : 0.45 * ramp(18.8, 20);
-  const warm = h < 12 ? 0.22 * (1 - ramp(6, 7.6)) : 0.26 * ramp(16.4, 18) * (1 - ramp(18.6, 20));
+  const night = h < 7 ? 0.2 * (1 - ramp(6, 6.6)) : 0.45 * ramp(18.8, 20);
+  const warm = h < 12 ? 0.14 * (1 - ramp(6, 7.6)) : 0.26 * ramp(16.4, 18) * (1 - ramp(18.6, 20));
   return { night: +night.toFixed(3), warm: +warm.toFixed(3) };
 }

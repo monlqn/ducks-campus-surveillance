@@ -47,11 +47,13 @@ interface Props {
   initialZoom?: number;
   /** The time on the console's clock, for the light of the hour; none shows plain daylight. */
   clock?: number;
+  /** Show the corner camera feed (off while the alert card shows its own). */
+  feed?: boolean;
 }
 
 const markerFill = { harm: 'fill-alarm', help: 'fill-relief', gain: 'fill-gain', neutral: 'fill-gain' } as const;
 
-export function CampusScene({ config, focus, follow: followWanted, walk, controls = true, initialZoom, clock }: Props) {
+export function CampusScene({ config, focus, follow: followWanted, walk, controls = true, initialZoom, clock, feed = true }: Props) {
   const [rot, setRot] = useState(0);
   const [zoom, setZoom] = useState(initialZoom ?? START_ZOOM);
   const [pan, setPan] = useState<Pt>([0, 0]);
@@ -477,7 +479,7 @@ export function CampusScene({ config, focus, follow: followWanted, walk, control
         </g>
       </svg>
 
-      {controls && seenBy && focus && (
+      {controls && feed && seenBy && focus && (
         <CameraFeed key={focus.id} event={focus} number={seenBy.number} reader={config.processing === 'on-device'} className="absolute right-3 top-3 z-10" />
       )}
 
