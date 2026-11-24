@@ -51,9 +51,20 @@ export function Headline({ clock, event, ended }: Props) {
         (fit === 'grow' ? 'min-h-[176px] lg:min-h-[clamp(104px,15vh,170px)]' : 'h-[176px] overflow-hidden lg:h-[clamp(104px,15vh,170px)]')
       }
     >
-      <p className="text-[14px] font-medium text-scene-muted">
-        {ended || clock >= DAY_END ? 'Monday, the whole day' : `Monday ${formatClock(clock)}`}
-        {event && <span className="text-white/80"> · {ended || clock >= DAY_END ? 'featured: ' : ''}{event.time}, {event.place}</span>}
+      {/* The meta line carries the stamp, so the line itself keeps the band's height for its words. */}
+      <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px] font-medium text-scene-muted">
+        <span>
+          {ended || clock >= DAY_END ? 'Monday, the whole day' : `Monday ${formatClock(clock)}`}
+          {event && <span className="text-white/80"> · {ended || clock >= DAY_END ? 'featured: ' : ''}{event.time}, {event.place}</span>}
+        </span>
+        {event?.stamp && (
+          <span
+            key={event.id}
+            className={`inline-block -rotate-2 rounded-[4px] border-2 px-2 py-px text-[12px] font-semibold tracking-[0.12em] motion-safe:animate-[stamp-in_.35s_cubic-bezier(.2,1.4,.4,1)] ${toneText[event.outcome]}`}
+          >
+            {event.stamp}
+          </span>
+        )}
       </p>
       <h1 className={`mt-1.5 font-semibold leading-[1.06] tracking-[-0.025em] text-balance text-white ${size}`}>
         {event ? event.line : 'The campus wakes up. The cameras are already on.'}
@@ -62,14 +73,6 @@ export function Headline({ clock, event, ended }: Props) {
       <p aria-live="polite" className="sr-only">
         {event ? `${event.who[0] ? `${event.who[0].name}. ` : ''}${event.line}${event.stamp ? ` Marked: ${event.stamp.toLowerCase()}.` : ''}` : ''}
       </p>
-      {event?.stamp && (
-        <span
-          key={event.id}
-          className={`mt-3 inline-block -rotate-2 rounded-[4px] border-[2.5px] px-3 py-1 text-sm font-semibold tracking-[0.12em] motion-safe:animate-[stamp-in_.35s_cubic-bezier(.2,1.4,.4,1)] ${toneText[event.outcome]}`}
-        >
-          {event.stamp}
-        </span>
-      )}
     </div>
   );
 }

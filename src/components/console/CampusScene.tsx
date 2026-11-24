@@ -1,7 +1,9 @@
 // The fictional campus, seen from above. Cameras follow the settings; the view follows the current event.
-// Visitors can drag to pan, scroll or use the buttons to zoom, and rotate in quarter turns.
-import { Minus, Plus, RotateCw, Crosshair, RotateCcw } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+// Visitors can drag to pan, use the map toolbar to zoom, rotate in quarter turns, follow events or reset.
+// The drawing is a generic Philippine campus (an academic oval, covered walkways, acacias, a flagpole on the field, a
+// covered court, a jeepney stop); deliberately no real campus, landmark or mark. Geometry lives in campus.ts.
+import { Crosshair, Minus, Plus, RotateCcw, RotateCw } from 'lucide-react';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { cn } from '@/lib/utils';
 import type { Config, DayEvent } from '@/model/types';
 import {
@@ -13,8 +15,15 @@ const VB = { x: -620, y: -200, w: 1320, h: 860 };
 const MIN_ZOOM = 0.7;
 const MAX_ZOOM = 3;
 const START_ZOOM = 1.2;
-/** Rest position sits lower than centre, leaving room for the headline. */
-const REST_OFFSET_Y = 60;
+/** Rest position sits a little lower than centre, so the campus clears the toolbar. */
+const REST_OFFSET_Y = 30;
+
+/** Spokes that carry a covered walkway (lecture hall, library, canteen). */
+const COVERED = [1, 3, 5];
+/** The flagpole stands on the field, near the IS 201 spoke. */
+const FLAGPOLE: Pt = [12.6, 5.3];
+/** The covered court beside the gym: x, y, width, depth. */
+const COURT = { x: 6.1, y: 18.1, w: 2.2, d: 1.5, roof: 1.4 };
 
 interface Props {
   config: Config;
@@ -22,7 +31,7 @@ interface Props {
   /** Move the view to the focused event. */
   follow: boolean;
   walk: number;
-  /** Show the zoom, rotate and follow buttons (off when the scene is a picture, as on the landing page). */
+  /** Show the map toolbar (off when the scene is a picture, as on the landing page). */
   controls?: boolean;
   /** Starting zoom; defaults to a whole-campus view. */
   initialZoom?: number;
@@ -45,6 +54,8 @@ export function CampusScene({ config, focus, follow: followWanted, walk, control
     return isoRaw(rx, ry, z);
   };
   const pts = (list: Pt[], z = 0) => list.map((p) => iso(p[0], p[1], z).join(',')).join(' ');
+  /** Points that each carry their own height. */
+  const ptz = (list: [number, number, number][]) => list.map(([x, y, z]) => iso(x, y, z).join(',')).join(' ');
   const raw = (list: [number, number, number?][]) => list.map(([x, y, z]) => isoRaw(x, y, z ?? 0).join(',')).join(' ');
   const ring = (rx: number, ry: number) => 'M' + ellipse(rx, ry).map((p) => iso(p[0], p[1]).join(',')).join(' L') + ' Z';
 
@@ -97,6 +108,16 @@ export function CampusScene({ config, focus, follow: followWanted, walk, control
     setDragging(false);
   };
 
+  // Toolbar keyboard: arrows move between its buttons (the ARIA toolbar pattern).
+  const onToolbarKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    const buttons = [...e.currentTarget.querySelectorAll<HTMLButtonElement>('button')];
+    const i = buttons.indexOf(document.activeElement as HTMLButtonElement);
+    const next = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? buttons.length - 1 : null;
+    if (next === null || i < 0) return;
+    e.preventDefault();
+    buttons[(next + buttons.length) % buttons.length].focus();
+  };
+
   // Buildings: rotate their footprint, then draw back to front.
   const boxes = BUILDINGS.map((b) => {
     const a = rotPt(b.x, b.y, rot);
@@ -114,6 +135,7 @@ export function CampusScene({ config, focus, follow: followWanted, walk, control
   const jeep = iso(...along(OVAL_ROUTE, walk * 0.9));
 
   const label = `Fictional campus seen from above: ${cams.length} cameras active${focus ? `; showing ${focus.place}` : ''}.`;
+  const tool = 'grid size-9 place-items-center rounded-full text-white transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-alarm';
 
   return (
     <div className="relative h-full min-h-0">
@@ -141,12 +163,12 @@ export function CampusScene({ config, focus, follow: followWanted, walk, control
             <polyline key={'gy' + i} points={raw([[x0, y0 + i], [x1, y0 + i]])} className="fill-none stroke-scene-grid" />
           ))}
 
-          {/* avenue and main gate */}
+          {/* avenue and the campus line */}
           <polygon points={pts([[-3.6, -2.5], [-1.6, -2.5], [-1.6, 20.5], [-3.6, 20.5]])} className="fill-avenue" />
           <polyline points={pts([[-2.6, -2.5], [-2.6, 20.5]])} strokeDasharray="8 8" className="fill-none stroke-road-line opacity-60" strokeWidth="1.5" />
           <polygon points={pts([[0, -0.6], [24, -0.6], [24, 19], [0, 19]])} strokeDasharray="6 6" className="fill-none stroke-gain opacity-55" strokeWidth="1.5" />
 
-          {/* sunken field inside the academic oval */}
+          {/* sunken field inside the academic oval, the road around it, the spokes */}
           <path d={ring(OVAL.rx - 0.6, OVAL.ry - 0.6)} className="fill-lawn-deep" />
           <path d={ring(5, 3.3)} className="fill-lawn" />
           <path d={`${ring(OVAL.rx + 0.5, OVAL.ry + 0.5)} ${ring(OVAL.rx - 0.5, OVAL.ry - 0.5)}`} fillRule="evenodd" className="fill-road" />
@@ -155,36 +177,54 @@ export function CampusScene({ config, focus, follow: followWanted, walk, control
             <polyline key={'s' + i} points={pts(sp)} strokeWidth="14" strokeLinecap="round" className="fill-none stroke-road" />
           ))}
 
+          {/* the covered court beside the gym: its floor */}
+          <polygon points={pts([[COURT.x, COURT.y], [COURT.x + COURT.w, COURT.y], [COURT.x + COURT.w, COURT.y + COURT.d], [COURT.x, COURT.y + COURT.d]])} className="fill-road" />
+          <polyline points={pts([[COURT.x + COURT.w / 2, COURT.y + 0.15], [COURT.x + COURT.w / 2, COURT.y + COURT.d - 0.15]])} className="fill-none stroke-road-line opacity-80" strokeWidth="1.2" />
+
           {/* camera coverage */}
           {cams.map((c, i) => (
-            <polygon key={'c' + i} points={pts(conePoints(c))} className="fill-alarm-soft stroke-alarm" strokeOpacity="0.45" strokeWidth="1" />
+            <polygon key={'c' + i} points={pts(conePoints(c))} className="fill-alarm-soft stroke-alarm" strokeOpacity="0.5" strokeWidth="1" />
           ))}
 
-          {/* jeepney stop */}
+          {/* the flagpole on the field */}
+          {(() => {
+            const [bx, by] = iso(...FLAGPOLE);
+            const [tx, ty] = iso(FLAGPOLE[0], FLAGPOLE[1], 2.6);
+            return (
+              <g>
+                <ellipse cx={bx} cy={by} rx="9" ry="4" className="fill-scene-edge/50" />
+                <line x1={bx} y1={by} x2={tx} y2={ty} strokeWidth="2.5" className="stroke-sheet" />
+                <rect x={tx + 1} y={ty} width="22" height="13" rx="1.5" className="fill-sheet" />
+              </g>
+            );
+          })()}
+
+          {/* the jeepney stop */}
           {(() => {
             const [sx, sy] = iso(...JEEPNEY_STOP);
             return (
               <g>
                 <rect x={sx - 2} y={sy - 26} width="4" height="26" className="fill-sheet" />
-                <rect x={sx - 32} y={sy - 41} width="64" height="16" rx="3" className="fill-sheet" />
-                <text x={sx} y={sy - 29} className="fill-sheet-ink text-[8px] font-extrabold tracking-[0.08em]" textAnchor="middle">JEEPNEY STOP</text>
+                <rect x={sx - 40} y={sy - 44} width="80" height="19" rx="4" className="fill-sheet" />
+                <text x={sx} y={sy - 30.5} className="fill-sheet-ink text-[11px] font-medium" textAnchor="middle">Jeepney stop</text>
               </g>
             );
           })()}
 
-          {/* acacias */}
+          {/* acacias: wide, low canopies */}
           {ACACIAS.map(([x, y], i) => {
             const [sx, sy] = iso(x, y);
             return (
               <g key={'t' + i}>
-                <rect x={sx - 1.5} y={sy - 16} width="3" height="16" className="fill-scene-edge" />
-                <ellipse cx={sx} cy={sy - 18} rx="24" ry="9" className="fill-canopy" />
-                <ellipse cx={sx - 5} cy={sy - 21} rx="14" ry="5" className="fill-canopy-lit" />
+                <rect x={sx - 1.6} y={sy - 18} width="3.2" height="18" className="fill-scene-edge" />
+                <ellipse cx={sx} cy={sy - 20} rx="30" ry="11" className="fill-canopy" />
+                <ellipse cx={sx - 7} cy={sy - 24} rx="17" ry="6" className="fill-canopy-lit" />
+                <ellipse cx={sx + 10} cy={sy - 22} rx="9" ry="4" className="fill-canopy-lit opacity-70" />
               </g>
             );
           })}
 
-          {/* jeepney on the oval */}
+          {/* the jeepney on the oval */}
           <g>
             <rect x={jeep[0] - 14} y={jeep[1] - 15} width="28" height="13" rx="3" className="fill-sheet" />
             <rect x={jeep[0] - 14} y={jeep[1] - 9} width="28" height="3" className="fill-alarm" />
@@ -198,36 +238,95 @@ export function CampusScene({ config, focus, follow: followWanted, walk, control
             return <circle key={'h' + i} cx={sx} cy={sy - 3} r="3.4" className="fill-sheet" />;
           })}
 
-          {/* buildings */}
+          {/* covered walkways: a roof on posts along three spokes */}
+          {COVERED.map((k) => {
+            const sp = SPOKES[k];
+            const [a, b] = [sp[0], sp[sp.length - 1]];
+            const n = Math.max(2, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1])));
+            const posts = Array.from({ length: n + 1 }, (_, j) => [a[0] + ((b[0] - a[0]) * j) / n, a[1] + ((b[1] - a[1]) * j) / n] as Pt);
+            return (
+              <g key={'w' + k}>
+                {posts.map(([px, py], j) => {
+                  const [gx, gy] = iso(px, py);
+                  const [hx, hy] = iso(px, py, 0.7);
+                  return <line key={j} x1={gx} y1={gy} x2={hx} y2={hy} strokeWidth="2" className="stroke-wall-right" />;
+                })}
+                <polyline points={pts(sp, 0.7)} strokeWidth="11" strokeLinecap="round" className="fill-none stroke-roof" />
+              </g>
+            );
+          })}
+
+          {/* the covered court's roof, on four posts */}
+          {(() => {
+            const c = COURT;
+            const corners: Pt[] = [[c.x, c.y], [c.x + c.w, c.y], [c.x + c.w, c.y + c.d], [c.x, c.y + c.d]];
+            return (
+              <g>
+                {corners.map(([px, py], j) => {
+                  const [gx, gy] = iso(px, py);
+                  const [hx, hy] = iso(px, py, c.roof);
+                  return <line key={j} x1={gx} y1={gy} x2={hx} y2={hy} strokeWidth="2.5" className="stroke-wall-right" />;
+                })}
+                <polygon points={pts(corners, c.roof)} className="fill-roof opacity-90" />
+                <polyline points={pts([[c.x, c.y + c.d / 2], [c.x + c.w, c.y + c.d / 2]], c.roof + 0.25)} strokeWidth="3" className="fill-none stroke-wall-left" />
+              </g>
+            );
+          })()}
+
+          {/* buildings: walls with a window band per floor, an entrance, a roof with its parapet */}
           {boxes.map((b) => {
             const { rx: x, ry: y, rw: w, rd: d, h } = b;
             const [lx, ly] = isoRaw(x + w / 2, y + d / 2, h);
+            const big = w >= 2 && d >= 1.5;
+            const floors = big ? Math.max(1, Math.floor(h / 0.8)) : 0;
+            const band = (f: number): [number, number] => {
+              const z1 = 0.32 + (f * (h - 0.45)) / floors;
+              return [z1, z1 + Math.min(0.28, (h - 0.45) / floors - 0.18)];
+            };
             return (
               <g key={b.name}>
                 <polygon points={raw([[x, y + d], [x + w, y + d], [x + w, y + d, h], [x, y + d, h]])} className="fill-wall-left" />
                 <polygon points={raw([[x + w, y], [x + w, y + d], [x + w, y + d, h], [x + w, y, h]])} className="fill-wall-right" />
+                {Array.from({ length: floors }, (_, f) => {
+                  const [z1, z2] = band(f);
+                  return (
+                    <g key={f} className="fill-scene-deep/35">
+                      <polygon points={raw([[x + 0.25, y + d, z1], [x + w - 0.25, y + d, z1], [x + w - 0.25, y + d, z2], [x + 0.25, y + d, z2]])} />
+                      <polygon points={raw([[x + w, y + 0.25, z1], [x + w, y + d - 0.25, z1], [x + w, y + d - 0.25, z2], [x + w, y + 0.25, z2]])} />
+                    </g>
+                  );
+                })}
+                {big && <polygon points={raw([[x + w / 2 - 0.3, y + d], [x + w / 2 + 0.3, y + d], [x + w / 2 + 0.3, y + d, 0.5], [x + w / 2 - 0.3, y + d, 0.5]])} className="fill-scene-edge" />}
                 <polygon points={raw([[x, y, h], [x + w, y, h], [x + w, y + d, h], [x, y + d, h]])} className="fill-roof" />
+                {big && <polygon points={raw([[x + 0.2, y + 0.2, h], [x + w - 0.2, y + 0.2, h], [x + w - 0.2, y + d - 0.2, h], [x + 0.2, y + d - 0.2, h]])} className="fill-wall-left/35" />}
+                {b.name === 'Canteen' && (
+                  <polygon points={ptz([[b.x + 0.2, b.y + b.d, 0.95], [b.x + b.w - 0.2, b.y + b.d, 0.95], [b.x + b.w - 0.2, b.y + b.d + 0.55, 0.72], [b.x + 0.2, b.y + b.d + 0.55, 0.72]])} strokeWidth="1.5" className="fill-roof stroke-wall-right" />
+                )}
                 {b.name === 'Clock tower' && <circle cx={lx} cy={ly + 22} r="6" className="fill-sheet-ink" />}
               </g>
             );
           })}
+
+          {/* place names on paper tags */}
           {boxes.filter((b) => b.label).map((b) => {
             const [lx, ly] = isoRaw(b.rx + b.rw / 2, b.ry + b.rd / 2, b.h);
+            const tw = b.name.length * 6.6 + 16;
             return (
-              <text key={'l' + b.name} x={lx} y={ly + 4} textAnchor="middle" className="fill-sheet-ink text-[10px] font-extrabold uppercase tracking-[0.06em]">
-                {b.name}
-              </text>
+              <g key={'l' + b.name}>
+                <rect x={lx - tw / 2} y={ly - 10} width={tw} height="20" rx="5" className="fill-sheet" />
+                <text x={lx} y={ly + 4} textAnchor="middle" className="fill-sheet-ink text-[12px] font-medium">{b.name}</text>
+              </g>
             );
           })}
 
-          {/* cameras on poles */}
+          {/* cameras on poles, outlined so they read on any ground */}
           {cams.map((c, i) => {
             const [sx, sy] = iso(c.x, c.y, 0.8);
             return (
               <g key={'k' + i}>
                 <line x1={sx} y1={sy} x2={sx} y2={sy + 0.8 * S} strokeWidth="2" className="stroke-sheet-ink" />
-                <rect x={sx - 7} y={sy - 5} width="14" height="9" rx="2" className="fill-sheet-ink" />
-                <circle cx={sx + 4} cy={sy - 0.5} r="2.4" className="fill-alarm" />
+                <rect x={sx - 8} y={sy - 6} width="16" height="10" rx="2.5" strokeWidth="1.5" className="fill-sheet-ink stroke-sheet" />
+                <circle cx={sx + 4} cy={sy - 1} r="2.6" className="fill-alarm" />
               </g>
             );
           })}
@@ -238,7 +337,7 @@ export function CampusScene({ config, focus, follow: followWanted, walk, control
             return (
               <g className={config.processing === 'cloud' ? '' : 'opacity-30'}>
                 <rect x={sx - 62} y={sy - 18} width="124" height="34" rx="17" className="fill-sheet" />
-                <text x={sx} y={sy + 4} textAnchor="middle" className="fill-sheet-ink text-[13px] font-extrabold">Vendor cloud</text>
+                <text x={sx} y={sy + 4} textAnchor="middle" className="fill-sheet-ink text-[13px] font-medium">Vendor cloud</text>
               </g>
             );
           })()}
@@ -249,7 +348,7 @@ export function CampusScene({ config, focus, follow: followWanted, walk, control
               <circle cx={marker[0]} cy={marker[1]} r="26" className={cn(markerFill[focus.outcome], 'opacity-25 [transform-box:fill-box] [transform-origin:center] motion-safe:animate-[marker-pulse_1.4s_ease-out_infinite]')} />
               <circle cx={marker[0]} cy={marker[1]} r="9" strokeWidth="3" className={cn(markerFill[focus.outcome], 'stroke-white')} />
               {focus.who[0] && (
-                <text x={marker[0] + 16} y={marker[1] - 14} className="fill-white stroke-sheet-ink text-[15px] font-extrabold [paint-order:stroke] [stroke-width:4px]">
+                <text x={marker[0] + 16} y={marker[1] - 14} className="fill-white stroke-sheet-ink text-[15px] font-semibold [paint-order:stroke] [stroke-width:4px]">
                   {focus.who[0].name}
                 </text>
               )}
@@ -259,23 +358,24 @@ export function CampusScene({ config, focus, follow: followWanted, walk, control
       </svg>
 
       {controls && (
-      <div role="group" aria-label="Map view" className="absolute bottom-3 left-3 flex flex-wrap gap-1.5">
-        {[
-          { label: 'Zoom in', icon: Plus, run: () => { setFollow(false); setZoom((z) => Math.min(MAX_ZOOM, z * 1.25)); } },
-          { label: 'Zoom out', icon: Minus, run: () => { setFollow(false); setZoom((z) => Math.max(MIN_ZOOM, z / 1.25)); } },
-          { label: 'Rotate the campus', icon: RotateCw, run: () => setRot((r) => (r + 1) % 4) },
-        ].map(({ label: l, icon: Icon, run }) => (
-          <button key={l} type="button" aria-label={l} title={l} onClick={run} className="grid size-9 place-items-center rounded-full border-[1.5px] border-white/35 bg-scene-edge/60 text-white backdrop-blur hover:border-white focus-visible:outline-3 focus-visible:outline-white">
-            <Icon className="size-4" aria-hidden="true" />
+        <div role="toolbar" aria-label="Map" onKeyDown={onToolbarKey} className="absolute bottom-3 left-3 flex items-center gap-0.5 rounded-full bg-scene-edge/85 p-1 shadow-[0_8px_24px_rgb(5_12_50/0.35)] backdrop-blur">
+          {[
+            { label: 'Zoom in', icon: Plus, run: () => { setFollow(false); setZoom((z) => Math.min(MAX_ZOOM, z * 1.25)); } },
+            { label: 'Zoom out', icon: Minus, run: () => { setFollow(false); setZoom((z) => Math.max(MIN_ZOOM, z / 1.25)); } },
+            { label: 'Rotate the campus', icon: RotateCw, run: () => setRot((r) => (r + 1) % 4) },
+          ].map(({ label: l, icon: Icon, run }) => (
+            <button key={l} type="button" aria-label={l} title={l} onClick={run} className={tool}>
+              <Icon className="size-4" aria-hidden="true" />
+            </button>
+          ))}
+          <span aria-hidden="true" className="mx-1 h-5 w-px bg-white/20" />
+          <button type="button" aria-label="Follow events" title="Follow events" aria-pressed={follow} onClick={() => setFollow((f) => !f)} className={cn(tool, 'aria-pressed:bg-white aria-pressed:text-scene-edge aria-pressed:hover:bg-white')}>
+            <Crosshair className="size-4" aria-hidden="true" />
           </button>
-        ))}
-        <button type="button" aria-pressed={follow} onClick={() => setFollow((f) => !f)} className="flex items-center gap-1.5 rounded-full border-[1.5px] border-white/35 bg-scene-edge/60 px-3 text-xs font-bold text-white backdrop-blur aria-pressed:bg-white aria-pressed:text-scene-edge focus-visible:outline-3 focus-visible:outline-white">
-          <Crosshair className="size-3.5" aria-hidden="true" /> Follow events
-        </button>
-        <button type="button" onClick={() => { setZoom(START_ZOOM); setPan([0, 0]); setRot(0); setFollow(true); }} className="flex items-center gap-1.5 rounded-full border-[1.5px] border-white/35 bg-scene-edge/60 px-3 text-xs font-bold text-white backdrop-blur hover:border-white focus-visible:outline-3 focus-visible:outline-white">
-          <RotateCcw className="size-3.5" aria-hidden="true" /> Reset view
-        </button>
-      </div>
+          <button type="button" aria-label="Reset view" title="Reset view" onClick={() => { setZoom(START_ZOOM); setPan([0, 0]); setRot(0); setFollow(true); }} className={tool}>
+            <RotateCcw className="size-4" aria-hidden="true" />
+          </button>
+        </div>
       )}
     </div>
   );

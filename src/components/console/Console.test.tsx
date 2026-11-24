@@ -223,6 +223,27 @@ describe('Console review fixes', () => {
     for (const li of items) expect(within(li).getByRole('link').getAttribute('href')).toMatch(/\/model\/#note-[a-z0-9-]+$/i);
   });
 
+  test('the map controls are one labelled toolbar', async () => {
+    render(<Console />);
+    const bar = screen.getByRole('toolbar', { name: 'Map' });
+    for (const name of [/^Zoom in$/, /^Zoom out$/, /^Rotate/, /^Follow events$/, /^Reset view$/]) expect(within(bar).getByRole('button', { name })).toBeInTheDocument();
+    // arrow keys move between the toolbar's buttons
+    within(bar).getByRole('button', { name: /^Zoom in$/ }).focus();
+    await userEvent.keyboard('{ArrowRight}');
+    expect(within(bar).getByRole('button', { name: /^Zoom out$/ })).toHaveFocus();
+  });
+
+  test('place labels on the campus are sentence case', () => {
+    render(<Console />);
+    const labels = [...screen.getByRole('img', { name: /cameras active/ }).querySelectorAll('text')];
+    expect(labels.length).toBeGreaterThan(5);
+    for (const t of labels) {
+      expect(t.getAttribute('class') ?? '').not.toMatch(/uppercase/);
+      const words = (t.textContent ?? '').replace(/\b(IS|ID)\b/g, '');
+      expect(words, t.textContent ?? '').not.toMatch(/^[^a-z]*[A-Z]{3,}[^a-z]*$/);
+    }
+  });
+
   test('a plain mouse wheel over the map scrolls the page', () => {
     render(<Console />);
     const map = screen.getByRole('img', { name: /cameras active/ });

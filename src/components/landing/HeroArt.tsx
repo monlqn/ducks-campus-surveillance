@@ -86,7 +86,7 @@ export function HeroArt() {
           <span>· Monday · 12 cameras · Lockport setup</span>
         </div>
         <div className="h-[calc(100%-40px)] pr-10">
-          <CampusScene config={lockport} focus={ben} follow={false} walk={walk} controls={false} initialZoom={1.35} />
+          <CampusScene config={lockport} focus={ben} follow={false} walk={walk} controls={false} initialZoom={1.6} />
         </div>
       </div>
       <ResultCard />
