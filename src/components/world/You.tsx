@@ -1,14 +1,16 @@
 // You, in seat 1: a figure that walks the campus paths. Arrow keys or WASD walk (the step slides along the nearest
 // path), a tap on the ground walks the shortest path there. The camera follows behind and above. Everything per frame
 // lives in refs; the console hears only events (the gate, a camera catching You, the office door, walked time).
+import { Html } from '@react-three/drei';
 import { useFrame, useThree } from '@react-three/fiber';
-import { useEffect, useMemo, useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { PLACE, type Cam, type Pt } from '@/components/console/campus';
 import { campusGraph, nearestNode, pathBetween, stepToward } from './path';
 import { seenBy } from './sight';
 import type { Palette } from './palette';
 import { W } from './Campus3D';
+import { KEYS, useHeldKeys } from './keys';
 
 export interface YouEvents {
   onGate: () => void;
@@ -23,20 +25,12 @@ interface Props extends YouEvents {
   /** Shared with the cameras, so their heads can turn to You. */
   pos: React.MutableRefObject<Pt>;
   reduced: boolean;
+  /** The tag a camera just put on You, shown over your head (the page announces it for screen readers). */
+  tag: string | null;
 }
 
 const SPEED = 2.4;
 const BEHIND = new THREE.Vector3(8, 9.5, 8);
-/** Screen-up and screen-right on the ground, in grid units, for a camera looking from +x+z. */
-const UP: Pt = [-Math.SQRT1_2, -Math.SQRT1_2];
-const RIGHT: Pt = [Math.SQRT1_2, -Math.SQRT1_2];
-const KEYS: Record<string, Pt> = {
-  ArrowUp: UP, w: UP, W: UP,
-  ArrowDown: [-UP[0], -UP[1]], s: [-UP[0], -UP[1]], S: [-UP[0], -UP[1]],
-  ArrowRight: RIGHT, d: RIGHT, D: RIGHT,
-  ArrowLeft: [-RIGHT[0], -RIGHT[1]], a: [-RIGHT[0], -RIGHT[1]], A: [-RIGHT[0], -RIGHT[1]],
-};
-
 /** The nearest point on any path to p. */
 function snap(p: Pt): Pt {
   const g = campusGraph();
@@ -59,9 +53,8 @@ function snap(p: Pt): Pt {
   return best;
 }
 
-export function You({ c, cams, pos, reduced, onGate, onCaught, onNear, onWalk }: Props) {
+export function You({ c, cams, pos, reduced, tag, onGate, onCaught, onNear, onWalk }: Props) {
   const body = useRef<THREE.Group>(null);
-  const held = useRef(new Set<string>());
   const route = useRef<Pt[]>([]);
   const seen = useRef(new Set<number>());
   const frozenUntil = useRef(0);
@@ -74,24 +67,10 @@ export function You({ c, cams, pos, reduced, onGate, onCaught, onNear, onWalk }:
   const look = useMemo(() => new THREE.Vector3(), []);
   const want = useMemo(() => new THREE.Vector3(), []);
 
-  // Keys walk only here, and never while typing in a form control.
-  useEffect(() => {
-    const isField = (t: EventTarget | null) => t instanceof HTMLElement && !!t.closest('input, select, textarea, [contenteditable="true"]');
-    const down = (e: KeyboardEvent) => {
-      if (!(e.key in KEYS) || isField(e.target) || e.ctrlKey || e.metaKey || e.altKey) return;
-      e.preventDefault();
-      held.current.add(e.key);
-      route.current = [];
-    };
-    const up = (e: KeyboardEvent) => held.current.delete(e.key);
-    window.addEventListener('keydown', down);
-    window.addEventListener('keyup', up);
-    window.addEventListener('blur', () => held.current.clear());
-    return () => {
-      window.removeEventListener('keydown', down);
-      window.removeEventListener('keyup', up);
-    };
-  }, []);
+  // Keys walk only here; a key walk cancels a tapped route.
+  const held = useHeldKeys(() => {
+    route.current = [];
+  });
 
   /** A tap on the ground: walk the shortest path there (or appear there, with reduced motion). */
   const goTo = (p: Pt) => {
@@ -193,6 +172,14 @@ export function You({ c, cams, pos, reduced, onGate, onCaught, onNear, onWalk }:
           <sphereGeometry args={[0.135, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2]} />
           <meshStandardMaterial color={c.hair} roughness={0.8} />
         </mesh>
+        {tag && (
+          <Html position={[0, 1.45, 0]} center zIndexRange={[20, 0]} style={{ pointerEvents: 'none' }}>
+            <span aria-hidden="true" className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-sheet px-3.5 py-1.5 text-[15px] font-semibold tabular-nums text-sheet-ink shadow-[0_12px_32px_rgb(5_12_50/0.45)] motion-safe:animate-[feed-in_.2s_ease-out_both]">
+              <span className="size-2 rounded-full bg-alarm" />
+              {tag}
+            </span>
+          </Html>
+        )}
       </group>
     </group>
   );

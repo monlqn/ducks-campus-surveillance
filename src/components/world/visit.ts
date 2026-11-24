@@ -57,3 +57,38 @@ export function visitReducer(s: VisitState, a: VisitAction): VisitState {
 export function shiftStartClock(s: VisitState): number {
   return Math.max(s.walkClock, GATE_TIME);
 }
+
+/** A link marked `seat=walk` (Play again, or a reload on foot) walks again, with the rules it carries. */
+export function opensOnFoot(search: string): boolean {
+  return new URLSearchParams(search).get('seat') === 'walk';
+}
+
+export interface Passerby {
+  id: string;
+  name: string;
+  place: string;
+}
+
+/** Minutes either side of a person's moment in the day that they are out on campus, while You walk. */
+const AROUND = 10;
+
+/**
+ * The named people out on campus while You walk: those whose moment in the day is near the walk's clock, at the place
+ * it happens. You are never among them (You are the figure walking), nor anyone in the vendor's cloud.
+ */
+export function peopleAround(day: { time: string; place: string; who: { id: string; name: string }[] }[], clock: number): Passerby[] {
+  const out = new Map<string, Passerby>();
+  for (const e of day) {
+    const [h, m] = e.time.split(':').map(Number);
+    if (Math.abs(h * 60 + m - clock) > AROUND || e.place === 'Vendor cloud') continue;
+    for (const p of e.who) if (p.id !== 'you' && !out.has(p.id)) out.set(p.id, { id: p.id, name: p.name, place: e.place });
+  }
+  return [...out.values()];
+}
+
+/** What a screen reader hears for the 3D campus, in each seat. */
+export function worldLabel(view: 'top' | 'follow', cameras: number, place?: string): string {
+  return view === 'follow'
+    ? `Fictional campus, on foot: you walk in from the Main gate. ${cameras} cameras are watching.`
+    : `Fictional campus seen from above: ${cameras} cameras active${place ? `; showing ${place}` : ''}.`;
+}

@@ -264,3 +264,87 @@ describe('two seats (with WebGL; the 3D world stubbed)', () => {
   });
 });
 
+
+describe('two seats: the walk and the switch (the 3D world stubbed)', () => {
+  const withWorld = async (World: (p: Record<string, unknown>) => React.ReactNode) => {
+    vi.resetModules();
+    vi.doMock('@/components/world/webgl', () => ({ hasWebGL: () => true, tier: () => 'low' }));
+    vi.doMock('@/components/world/World', () => ({ default: World }));
+    vi.doMock('@/components/world/LiveFeed', () => ({ default: () => null }));
+    return (await import('./Console')).Console;
+  };
+  afterEach(() => {
+    vi.doUnmock('@/components/world/webgl');
+    vi.doUnmock('@/components/world/World');
+    vi.doUnmock('@/components/world/LiveFeed');
+  });
+
+  test('while the campus loads on foot, the page says so', async () => {
+    const Fresh = await withWorld(() => {
+      throw new Promise(() => {});
+    });
+    render(<Fresh />);
+    expect(screen.getByText(/loading the campus/i)).toBeInTheDocument();
+  });
+
+  test('a camera that catches You puts its tag over You in the world; the page only announces it', async () => {
+    vi.useRealTimers(); // the stubbed world loads lazily
+    const Fresh = await withWorld((p) => {
+      const you = p.you as { onCaught?: (n: number) => void } | undefined;
+      return (
+        <div role="img" aria-label="stub" data-tag={(p.tag as string) ?? ''}>
+          {you && <button type="button" onClick={() => you.onCaught?.(3)}>catch</button>}
+        </div>
+      );
+    });
+    render(<Fresh />);
+    fireEvent.click(await screen.findByRole('button', { name: 'catch' }));
+    expect(screen.getByRole('img', { name: 'stub' })).toHaveAttribute('data-tag', 'Identified · 0.88');
+    expect(screen.getByText('Identified · 0.88').closest('.sr-only')).not.toBeNull();
+  });
+
+  test('the desk opens where You stood, so the view moves from your walk to the desk', async () => {
+    vi.useRealTimers();
+    const Fresh = await withWorld((p) => {
+      const pos = p.youPos as { current: [number, number] } | undefined;
+      return (
+        <div role="img" aria-label={p.view === 'follow' ? 'walk stub' : 'desk stub'} data-start={JSON.stringify(p.start ?? null)}>
+          {p.view === 'follow' && <button type="button" onClick={() => { if (pos) pos.current = [30, 10]; }}>stand</button>}
+        </div>
+      );
+    });
+    render(<Fresh />);
+    fireEvent.click(await screen.findByRole('button', { name: 'stand' }));
+    fireEvent.click(screen.getByRole('button', { name: /skip to the desk/i }));
+    expect(await screen.findByRole('img', { name: 'desk stub' })).toHaveAttribute('data-start', '[30,10]');
+  });
+
+  test('walking again from a link keeps its rules in the address bar, marked on foot, so a reload walks again', async () => {
+    const Fresh = await withWorld(() => <div role="img" aria-label="stub" />);
+    visit('?purpose=watchlist&matching=one-to-many&review=spot');
+    const { unmount } = render(<Fresh />);
+    fireEvent.click(screen.getByRole('button', { name: /walk the campus/i }));
+    expect(window.location.search).toMatch(/seat=walk/);
+    expect(window.location.search).toMatch(/review=spot/);
+    unmount();
+    render(<Fresh />);
+    expect(screen.getByText('Monday. You have IS 201 at 08:00.')).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'Setup', hidden: true })).not.toHaveValue('operator-shift');
+  });
+
+  test('a first visit on foot keeps a bare address bar', async () => {
+    const Fresh = await withWorld(() => <div role="img" aria-label="stub" />);
+    render(<Fresh />);
+    expect(window.location.search).toBe('');
+  });
+
+  test('your call on the student who entered at 07:15 reads as a sentence in the record', async () => {
+    const Fresh = await withWorld(() => <div role="img" aria-label="stub" />);
+    wide(true);
+    render(<Fresh />);
+    fireEvent.click(screen.getByRole('button', { name: /skip to the desk/i }));
+    fireEvent.click(within(screen.getByRole('group', { name: 'Your call' })).getByRole('button', { name: 'Dismiss' }));
+    expect(document.body.textContent).toMatch(/the alert on the student who entered at 07:15/);
+    expect(document.body.textContent).not.toMatch(/on The student/);
+  });
+});

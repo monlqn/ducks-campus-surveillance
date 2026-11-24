@@ -1,4 +1,4 @@
-// Seat 1's words, in HTML over the 3D world: the morning, how to move, the tag when a camera catches You, and the
+// Seat 1's words, in HTML over the 3D world: the morning, how to move, the tag announced when a camera catches You, and the
 // two ways to the desk. The tag never says who You were taken for: only the verdict does.
 import { ArrowRight, SkipForward } from 'lucide-react';
 import type { Config } from '@/model/types';
@@ -34,13 +34,9 @@ export function WalkHud({ tag, nearOffice, onTakeDesk, onSkip, clock }: Props) {
         </button>
       </div>
 
-      <p role="status" aria-live="polite" className="mx-auto mt-6 empty:hidden">
-        {tag && (
-          <span className="inline-flex items-center gap-2 rounded-full bg-sheet px-4 py-2 text-[16px] font-semibold tabular-nums text-sheet-ink shadow-[0_12px_32px_rgb(5_12_50/0.45)] motion-safe:animate-[feed-in_.2s_ease-out_both]">
-            <span aria-hidden="true" className="size-2 rounded-full bg-alarm" />
-            {tag}
-          </span>
-        )}
+      {/* The tag itself is drawn over You in the world; here it is only announced. */}
+      <p role="status" aria-live="polite" className="sr-only">
+        {tag}
       </p>
 
       {nearOffice && (

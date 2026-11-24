@@ -24,3 +24,12 @@ describe('webgl', () => {
     expect(tier({ cores: 8, dpr: 2 })).toBe('high');
   });
 });
+
+describe('webgl probe', () => {
+  test('the test context is released once the answer is known', () => {
+    const loseContext = vi.fn();
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({ getExtension: () => ({ loseContext }) } as unknown as RenderingContext);
+    expect(hasWebGL()).toBe(true);
+    expect(loseContext).toHaveBeenCalled();
+  });
+});

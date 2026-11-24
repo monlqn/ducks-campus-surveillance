@@ -4,7 +4,10 @@ export function hasWebGL(): boolean {
   if (typeof document === 'undefined') return false;
   try {
     const c = document.createElement('canvas');
-    return !!(c.getContext('webgl2') || c.getContext('webgl'));
+    const gl = (c.getContext('webgl2') || c.getContext('webgl')) as WebGLRenderingContext | null;
+    // the probe's context is released at once: browsers allow only a few, and the world needs its own
+    gl?.getExtension('WEBGL_lose_context')?.loseContext();
+    return !!gl;
   } catch {
     return false;
   }

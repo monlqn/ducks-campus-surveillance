@@ -2,13 +2,12 @@
 // at every alert the operator must decide; the operator's calls change what happens and, at the end, the scores.
 // Rules -> scores (evaluate) and the day (simulateDay); calls -> outcomes (resolveCall); the record shows it all.
 import { Check, Link as LinkIcon, Pin, PinOff } from 'lucide-react';
-import { Suspense, lazy, useEffect, useMemo, useReducer, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { FiredRules } from '@/components/sim/FiredRules';
 import { Flags } from '@/components/sim/Flags';
 import { Drawer, DrawerContent, DrawerTitle } from '@/components/ui/drawer';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { callsNeeded, diffDays, operatorMode, resolveCall, simulateDay } from '@/model/day';
-import { cameraFor } from './campus';
 import { applyDecisions, evaluate } from '@/model/engine';
 import { model, OPERATOR_SHIFT } from '@/model/model';
 import type { Config, DayEvent, Preset, VariableId } from '@/model/types';
@@ -27,14 +26,15 @@ import { SettingsRail, sameConfig } from './SettingsRail';
 import { StressToggle } from './StressToggle';
 import { Verdict } from './Verdict';
 import { hasWebGL } from '@/components/world/webgl';
-import { GATE_TIME, WALK_START, initialVisit, shiftStartClock, visitReducer } from '@/components/world/visit';
+import { GATE_TIME, WALK_START, initialVisit, opensOnFoot, peopleAround, shiftStartClock, visitReducer } from '@/components/world/visit';
 import { WalkHud, tagFor } from '@/components/world/WalkHud';
 import { Boundary } from '@/components/world/Boundary';
+import { PLACE, cameraFor, type Pt } from './campus';
+import { DAY_END, DAY_START, featuredEvent, prefersReducedMotion, toMinutes, useDay } from './useDay';
 
 // The 3D campus is loaded only here, and only where WebGL works; the flat map stands in while it loads, and for good without WebGL.
 const World = lazy(() => import('@/components/world/World'));
 const LiveFeed = lazy(() => import('@/components/world/LiveFeed'));
-import { DAY_END, DAY_START, featuredEvent, prefersReducedMotion, toMinutes, useDay } from './useDay';
 
 const readUrl = () => (typeof window === 'undefined' ? '' : window.location.search);
 // break-ui stress data: read only in dev, so production always runs the real day.
@@ -50,6 +50,12 @@ const CALL_VERB = { confirm: 'confirmed', review: 'sent for review', dismiss: 'd
 const unnamed = (e: DayEvent): DayEvent =>
   e.alert?.id === 'you' ? { ...e, who: e.who.map((p) => ({ ...p, name: `The student who entered at ${e.time}` })) } : e;
 
+/** The person, as a sentence names them after its first word: "the student who entered at 07:15", not "The student". */
+const mid = (e: DayEvent): string => {
+  const name = e.who[0]?.name ?? 'someone';
+  return e.alert?.id === 'you' ? name.replace(/^The /, 'the ') : name;
+};
+
 /** An alert still waiting on the operator, as the page may show it: who and where, never the system's verdict. */
 const pending = (e: DayEvent): DayEvent => ({
   ...e,
@@ -61,7 +67,7 @@ const pending = (e: DayEvent): DayEvent => ({
 /** An alert you decided, before the verdict: your call, not what it led to (that would tell you whether it was right). */
 const decided = (e: DayEvent, choice: keyof typeof CALL_VERB): DayEvent => ({
   ...e,
-  line: `You ${CALL_VERB[choice]} the alert on ${e.who[0]?.name ?? 'someone'} at ${e.place}. What it meant comes out at the end of the shift.`,
+  line: `You ${CALL_VERB[choice]} the alert on ${mid(e)} at ${e.place}. What it meant comes out at the end of the shift.`,
   stamp: 'YOUR CALL',
   outcome: 'neutral',
 });
@@ -69,7 +75,7 @@ const decided = (e: DayEvent, choice: keyof typeof CALL_VERB): DayEvent => ({
 /** An alert the system actioned without you, before the verdict: no outcome yet, for the same reason. */
 const automatic = (e: DayEvent): DayEvent => ({
   ...e,
-  line: `Actioned automatically: ${e.who[0]?.name ?? 'someone'} at ${e.place}, with no one at the desk deciding. What it meant comes out at the end of the shift.`,
+  line: `Actioned automatically: ${mid(e)} at ${e.place}, with no one at the desk deciding. What it meant comes out at the end of the shift.`,
   stamp: 'AUTOMATIC',
   outcome: 'neutral',
 });
@@ -88,8 +94,14 @@ export function Console() {
   const [notice, setNotice] = useState<string | null>(null);
   const wide = useMediaQuery('(min-width: 1024px)');
   const [webgl] = useState(() => hasWebGL());
-  // Two seats: on foot first (a bare first visit, where 3D works), then the desk. A link with rules opens at the desk.
-  const [visit, visitDispatch] = useReducer(visitReducer, undefined, () => initialVisit(!webgl || carriesRules(readUrl(), model)));
+  // Two seats: on foot first (a bare first visit, where 3D works), then the desk. A link with rules opens at the desk,
+  // unless it is marked on foot (Play again, or a reload while walking).
+  const [visit, visitDispatch] = useReducer(visitReducer, undefined, () =>
+    initialVisit(!webgl || (carriesRules(readUrl(), model) && !opensOnFoot(readUrl()))),
+  );
+  // Where You stand, shared with the world on foot; the desk's view opens from there.
+  const youAt = useRef<Pt>([...PLACE['Main gate']] as Pt);
+  const [deskFrom, setDeskFrom] = useState<Pt | undefined>();
   const [tag, setTag] = useState<string | null>(null);
   const [nearOffice, setNearOffice] = useState(false);
   useEffect(() => {
@@ -112,6 +124,8 @@ export function Console() {
   const day = useMemo(() => stressDay(stress, config), [config]);
   const baseDay = useMemo(() => (pinned ? simulateDay(pinned) : previous ? simulateDay(previous) : null), [pinned, previous]);
   const needed = useMemo(() => callsNeeded(day, config), [day, config]);
+  const minute = Math.round(visit.walkClock);
+  const around = useMemo(() => peopleAround(day, minute), [day, minute]);
   const mode = operatorMode(config);
   const { clock, status, calls, waitingOn, walk, playing, ended, start, pause, decide, showAll, restart, restartAt } = useDay(day, needed, { open: 'ready', from: GATE_TIME });
 
@@ -134,10 +148,11 @@ export function Console() {
   const callCount = Object.keys(calls).length;
 
   useEffect(() => {
-    // On foot (a first visit), the address bar stays bare, so a reload starts the walk again.
-    if (visit.seat === 'walk') return;
-    // All seven rules, so a reload or a copied link reopens exactly this setup.
-    const search = configToSearch(config, model, pinned, true);
+    // All seven rules, so a reload or a copied link reopens exactly this setup. On foot, the link is marked so a reload
+    // walks again; a first visit on the opening setup keeps a bare address bar.
+    const bare = visit.seat === 'walk' && !pinned && sameConfig(config, operatorShift.config);
+    const rules = bare ? '' : configToSearch(config, model, pinned, true);
+    const search = visit.seat === 'walk' && rules ? `${rules}&seat=walk` : rules;
     const keep = stress === 'demo' ? '' : `${search ? '&' : '?'}data=${stress}`;
     window.history.replaceState(null, '', `${window.location.pathname}${search}${keep}`);
   }, [config, pinned, visit.seat]);
@@ -201,6 +216,7 @@ export function Console() {
   /** Sit down at the desk: the shift starts where the walk left the clock, and runs. */
   const takeDesk = () => {
     visitDispatch({ type: 'takeDesk' });
+    setDeskFrom([...youAt.current] as Pt);
     setNearOffice(false);
     setTag(null);
     restartAt(shiftStartClock({ ...visit, gatePassed: true }), GATE_TIME);
@@ -256,7 +272,7 @@ export function Console() {
   const mapClock = selected ? toMinutes(selected.time) : !ended ? clock : focus ? toMinutes(focus.time) : undefined;
   const mapFollow = playing || !!waiting || !!selected;
   const flatMap = <CampusScene config={config} focus={focus} follow={mapFollow} walk={walk} feed={!waiting} clock={mapClock} />;
-  const threeD = webgl && visit.seat === 'desk' ? <World config={config} focus={focus} follow={mapFollow} walk={walk} clock={mapClock} view="top" reduced={prefersReducedMotion()} /> : null;
+  const threeD = webgl && visit.seat === 'desk' ? <World config={config} focus={focus} follow={mapFollow} walk={walk} clock={mapClock} view="top" reduced={prefersReducedMotion()} start={deskFrom} /> : null;
   // An alert the system actioned without you (review None, or not sampled by a spot check) shows for a while too,
   // calls disabled and the reason given, without stopping the shift: the operator sees what passed them by.
   const passed = !waiting && (status === 'running' || status === 'paused')
@@ -470,7 +486,11 @@ export function Console() {
       {visit.seat === 'walk' && (
         <div className="fixed inset-0 z-40 bg-scene">
           <Boundary fallback={null}>
-          <Suspense fallback={null}>
+          <Suspense
+            fallback={
+              <p className="grid h-full place-items-center text-[15px] font-medium text-scene-muted motion-safe:animate-pulse">Loading the campus…</p>
+            }
+          >
             <World
               config={config}
               follow={false}
@@ -478,6 +498,9 @@ export function Console() {
               ambient
               clock={visit.walkClock}
               view="follow"
+              tag={tag}
+              youPos={youAt}
+              people={around}
               you={{
                 reduced: prefersReducedMotion(),
                 onGate: () => visitDispatch({ type: 'gate' }),

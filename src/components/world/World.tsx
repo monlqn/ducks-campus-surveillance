@@ -12,6 +12,7 @@ import { readPalette, type Palette } from './palette';
 import { You, type YouEvents } from './You';
 import { tier } from './webgl';
 import { sunFor } from './sky';
+import { worldLabel, type Passerby } from './visit';
 
 export interface WorldProps {
   config: Config;
@@ -27,6 +28,14 @@ export interface WorldProps {
   ambient?: boolean;
   /** Reduced motion: no camera glides, no pulsing. */
   reduced?: boolean;
+  /** On foot: the tag a camera just put on You, drawn over You. */
+  tag?: string | null;
+  /** On foot: where You stand, shared with the page (the desk's view opens from there). */
+  youPos?: React.MutableRefObject<[number, number]>;
+  /** On foot: the named people out on campus right now. */
+  people?: Passerby[];
+  /** At the desk: where You last stood. The view opens there, then moves to what the desk shows. */
+  start?: [number, number];
 }
 
 const OUTCOME_KEY = { harm: 'alarm', help: 'relief', gain: 'gain', neutral: 'sheet' } as const;
@@ -95,6 +104,35 @@ function Marker({ event, c, reduced }: { event: DayEvent; c: Palette; reduced?: 
   );
 }
 
+/** Named people out on campus while You walk: a figure at their place, and their name. No outcome, no ring. */
+function Passersby({ people, c }: { people: Passerby[]; c: Palette }) {
+  return (
+    <group>
+      {people.map((p, i) => {
+        const spot = PLACE[p.place];
+        if (!spot) return null;
+        // spread along the path inside the gate, so two people at one place (and their names) never overlap
+        const [x, z] = W([spot[0] + 1.2 + i * 1.1, spot[1] + (i % 2 ? 0.7 : -0.7)]);
+        return (
+          <group key={p.id} position={[x, 0, z]}>
+            <mesh position={[0, 0.36, 0]} castShadow>
+              <capsuleGeometry args={[0.14, 0.34, 4, 10]} />
+              <meshStandardMaterial color={c.sheet} roughness={0.7} />
+            </mesh>
+            <mesh position={[0, 0.78, 0]} castShadow>
+              <sphereGeometry args={[0.12, 14, 10]} />
+              <meshStandardMaterial color={c['skin-3']} roughness={0.7} />
+            </mesh>
+            <Html position={[0, 1.15, 0]} center zIndexRange={[10, 0]} style={{ pointerEvents: 'none' }}>
+              <span className="whitespace-nowrap rounded-md bg-sheet-ink/85 px-2 py-0.5 text-[13px] font-semibold text-white">{p.name}</span>
+            </Html>
+          </group>
+        );
+      })}
+    </group>
+  );
+}
+
 /** The bigger buildings' names, as HTML tags over their roofs. */
 function Labels() {
   return (
@@ -111,12 +149,19 @@ function Labels() {
   );
 }
 
-export default function World({ config, focus, follow, walk, you, clock, ambient, reduced }: WorldProps) {
+export default function World({ config, focus, follow, walk, you, clock, ambient, reduced, tag, youPos: shared, people, start, view = 'top' }: WorldProps) {
   const [c, setC] = useState<Palette | null>(null);
   useEffect(() => setC(readPalette()), []);
   const quality = useMemo(() => tier(), []);
   const controls = useRef<OrbitControlsImpl | null>(null);
-  const youPos = useRef<[number, number]>([...PLACE['Main gate']] as [number, number]);
+  const own = useRef<[number, number]>([...PLACE['Main gate']] as [number, number]);
+  const youPos = shared ?? own;
+  // Where the view opens: over where You last stood (from the walk), or the whole campus.
+  const [opening] = useState(() => {
+    if (!start) return { camera: OVERVIEW.toArray() as [number, number, number], target: [0, 0, 0] as [number, number, number] };
+    const [x, z] = W(start);
+    return { camera: [x + 8, 9.5, z + 8] as [number, number, number], target: [x, 0, z] as [number, number, number] };
+  });
   const walkRef = useRef(walk);
   walkRef.current = walk;
   const cams = useMemo(() => camerasFor(config), [config]);
@@ -126,7 +171,7 @@ export default function World({ config, focus, follow, walk, you, clock, ambient
   const sun = useMemo(() => sunFor(clock === undefined ? undefined : Math.round(clock)), [clock === undefined ? -1 : Math.round(clock)]);
   const sunColor = useMemo(() => (c ? new THREE.Color(c.sheet).lerp(new THREE.Color(c.sunlight), sun.warmth * 0.8) : undefined), [c, sun.warmth]);
   const sky = useMemo(() => (c ? new THREE.Color(c.scene).lerp(new THREE.Color(c['scene-edge-dark']), sun.lights ? 0.85 : 0) : undefined), [c, sun.lights]);
-  const label = `Fictional campus seen from above: ${cams.length} cameras active${focus ? `; showing ${focus.place}` : ''}.`;
+  const label = worldLabel(you || view === 'follow' ? 'follow' : 'top', cams.length, focus?.place);
 
   return (
     <div role="img" aria-label={label} className="relative h-full w-full touch-none select-none">
@@ -134,7 +179,7 @@ export default function World({ config, focus, follow, walk, you, clock, ambient
         <Canvas
           shadows={quality === 'high'}
           dpr={[1, quality === 'high' ? 2 : 1.25]}
-          camera={{ position: OVERVIEW.toArray() as [number, number, number], fov: 30, near: 0.5, far: 400 }}
+          camera={{ position: opening.camera, fov: 30, near: 0.5, far: 400 }}
           gl={{ antialias: true }}
         >
           <color attach="background" args={[sky!]} />
@@ -158,11 +203,12 @@ export default function World({ config, focus, follow, walk, you, clock, ambient
           <Crowd c={c} walk={walkRef} count={quality === 'high' ? 96 : 48} ambient={ambient} />
           {focus && !you && <Marker event={focus} c={c} reduced={reduced} />}
           <Labels />
-          {you && <You c={c} cams={cams} pos={youPos} {...you} />}
+          {you && people && <Passersby people={people} c={c} />}
+          {you && <You c={c} cams={cams} pos={youPos} tag={tag ?? null} {...you} />}
           {!you && <OrbitControls
             ref={controls}
             makeDefault
-            target={[0, 0, 0]}
+            target={opening.target}
             enableDamping
             minDistance={10}
             maxDistance={90}

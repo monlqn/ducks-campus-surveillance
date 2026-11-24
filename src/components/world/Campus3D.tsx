@@ -6,7 +6,7 @@ import { useFrame } from '@react-three/fiber';
 import { memo, useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import {
-  ACACIAS, BOUNDS, BUILDINGS, LAGOON, OVAL, ROUTE_LENGTHS, ROUTES, SPOKES, along, type Cam, type Pt,
+  ACACIAS, BOUNDS, BUILDINGS, LAGOON, OVAL, ROUTE_LENGTHS, ROUTE_SEGS, ROUTES, SPOKES, alongInto, type Cam, type Pt,
 } from '@/components/console/campus';
 import type { Palette } from './palette';
 
@@ -234,9 +234,10 @@ export function Crowd({ c, walk, count, ambient = false }: { c: Palette; walk: {
   const own = useRef(0);
   const body = useRef<THREE.InstancedMesh>(null);
   const head = useRef<THREE.InstancedMesh>(null);
-  const shirts = [c.sheet, c.sheet, c.sheet, c['wall-left'], c.relief, c.sheet, c['canopy-lit'], c['water-lit']];
-  const skins = [c['skin-1'], c['skin-2'], c['skin-3']];
+  const at = useMemo<[number, number]>(() => [0, 0], []);
   useLayoutEffect(() => {
+    const shirts = [c.sheet, c.sheet, c.sheet, c['wall-left'], c.relief, c.sheet, c['canopy-lit'], c['water-lit']];
+    const skins = [c['skin-1'], c['skin-2'], c['skin-3']];
     const col = new THREE.Color();
     for (let i = 0; i < count; i++) {
       body.current!.setColorAt(i, col.set(shirts[i % shirts.length]));
@@ -244,15 +245,17 @@ export function Crowd({ c, walk, count, ambient = false }: { c: Palette; walk: {
     }
     body.current!.instanceColor!.needsUpdate = true;
     head.current!.instanceColor!.needsUpdate = true;
-  }, [count]);
+  }, [count, c]);
+  // Every frame, for every person: no arrays made here (a phone would collect them as garbage, and stutter).
   useFrame((_, dt) => {
     if (ambient) own.current += Math.min(dt, 0.1) * 0.04;
     const w = ambient ? own.current : walk.current;
     for (let i = 0; i < count; i++) {
       const r = i % ROUTES.length;
       const f = i * 0.131 + w * (0.5 + (i % 5) * 0.1);
-      const [gx, gy] = along(ROUTES[r], f);
-      const [x, z] = W([gx + ((i % 3) - 1) * 0.2, gy + ((i % 4) - 1.5) * 0.14]);
+      alongInto(at, ROUTES[r], ROUTE_SEGS[r], f);
+      const x = at[0] + ((i % 3) - 1) * 0.2 - OVAL.cx;
+      const z = at[1] + ((i % 4) - 1.5) * 0.14 - OVAL.cy;
       const bob = Math.abs(Math.sin(((f * ROUTE_LENGTHS[r]) / 0.45) * Math.PI)) * 0.03;
       dummy.position.set(x, 0.24 + bob, z);
       dummy.scale.set(1, 1, 1);

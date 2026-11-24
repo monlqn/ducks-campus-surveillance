@@ -72,7 +72,7 @@ export function Headline({ clock, event, ended }: Props) {
       </h1>
       {/* Screen readers hear each new event once, not the clock ticking. */}
       <p aria-live="polite" className="sr-only">
-        {event ? `${event.who[0] ? `${event.who[0].name}. ` : ''}${event.line}${event.stamp ? ` Marked: ${event.stamp.toLowerCase()}.` : ''}` : ''}
+        {event ? `${event.who[0] && !event.line.includes(event.who[0].name) ? `${event.who[0].name}. ` : ''}${event.line}${event.stamp ? ` Marked: ${event.stamp.toLowerCase()}.` : ''}` : ''}
       </p>
     </div>
   );

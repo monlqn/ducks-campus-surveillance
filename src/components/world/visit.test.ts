@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'vitest';
 import { initialShift } from '@/components/console/shift';
-import { GATE_TIME, WALK_START, WALK_STOP, initialVisit, shiftStartClock, visitReducer, type VisitState } from './visit';
+import { GATE_TIME, WALK_START, WALK_STOP, initialVisit, opensOnFoot, peopleAround, shiftStartClock, visitReducer, worldLabel, type VisitState } from './visit';
+import { simulateDay } from '@/model/day';
+import { model } from '@/model/model';
 
 const at = (h: number, m: number) => h * 60 + m;
 
@@ -48,5 +50,25 @@ describe('the visit: two seats', () => {
 
   test('a shift can start at a given clock', () => {
     expect(initialShift(false, GATE_TIME)).toMatchObject({ clock: GATE_TIME, status: 'ready' });
+  });
+});
+
+describe('on foot: who else is about, and the world described', () => {
+  const day = simulateDay(model.presets.find((p) => p.id === 'operator-shift')!.config);
+  test('the named people whose moment is near the walk clock are out on campus; You never among them', () => {
+    expect(peopleAround(day, at(7, 12)).map((p) => p.name)).toContain('Ana R.');
+    expect(peopleAround(day, at(7, 22)).map((p) => p.name)).toContain('Dani S.');
+    expect(peopleAround(day, at(7, 22)).map((p) => p.name)).toContain('Ben T.');
+    for (const t of [at(7, 10), at(7, 20), at(7, 29)]) expect(peopleAround(day, t).map((p) => p.id)).not.toContain('you');
+    expect(peopleAround(day, at(7, 12)).every((p) => p.place !== 'Vendor cloud')).toBe(true);
+  });
+  test('on foot, the world is not described as seen from above', () => {
+    expect(worldLabel('follow', 20)).not.toMatch(/above/);
+    expect(worldLabel('follow', 20)).toMatch(/on foot/i);
+    expect(worldLabel('top', 20, 'Gate 2')).toBe('Fictional campus seen from above: 20 cameras active; showing Gate 2.');
+  });
+  test('a link marked on foot walks again, with its rules', () => {
+    expect(opensOnFoot('?purpose=watchlist&seat=walk')).toBe(true);
+    expect(opensOnFoot('?purpose=watchlist')).toBe(false);
   });
 });
