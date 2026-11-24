@@ -8,7 +8,7 @@ import { Flags } from '@/components/sim/Flags';
 import { Drawer, DrawerContent, DrawerTitle } from '@/components/ui/drawer';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { callsNeeded, diffDays, operatorMode, resolveCall, simulateDay } from '@/model/day';
-import { evaluate } from '@/model/engine';
+import { applyDecisions, evaluate } from '@/model/engine';
 import { model, OPERATOR_SHIFT } from '@/model/model';
 import type { Config, DayEvent, Preset, VariableId } from '@/model/types';
 import { stressDay, stressModeFromUrl, stressResult } from '@/model/stress';
@@ -24,6 +24,7 @@ import { RulesSummary } from './RulesSummary';
 import { ScoreBar } from './ScoreBar';
 import { SettingsRail, sameConfig } from './SettingsRail';
 import { StressToggle } from './StressToggle';
+import { Verdict } from './Verdict';
 import { DAY_END, DAY_START, featuredEvent, toMinutes, useDay } from './useDay';
 
 const readUrl = () => (typeof window === 'undefined' ? '' : window.location.search);
@@ -64,6 +65,20 @@ export function Console() {
   const { clock, status, calls, waitingOn, walk, playing, ended, start, pause, decide, showAll, restart } = useDay(day, needed, { open: 'ready' });
 
   const waiting = status === 'waiting' && waitingOn ? day.find((e) => e.id === waitingOn) : undefined;
+  // The operator's calls count only once the shift ends: before then a score change would give the truth away.
+  const scored = useMemo(
+    () => applyDecisions(result, Object.entries(calls).flatMap(([id, choice]) => {
+      const a = day.find((e) => e.id === id)?.alert;
+      return a ? [{ choice, truth: a.truth }] : [];
+    }), model),
+    [result, calls, day],
+  );
+  const shown = ended ? scored : result;
+  const [verdictOpen, setVerdictOpen] = useState(true);
+  useEffect(() => {
+    if (ended) setVerdictOpen(true);
+  }, [ended]);
+  const hasAlerts = day.some((e) => e.alert);
   const locked = waiting ? LOCKED : undefined;
   const callCount = Object.keys(calls).length;
 
@@ -110,6 +125,11 @@ export function Console() {
   const activeCase = model.presets.find((p) => sameConfig(p.config, config));
   const startShift = () => {
     setSelectedId(undefined);
+    start();
+  };
+  const again = () => {
+    setSelectedId(undefined);
+    restart();
     start();
   };
 
@@ -211,6 +231,16 @@ export function Console() {
               />
               {/* the alert lies over the top of the map, so the campus keeps its size behind it */}
               {wide && alertCard && <div className="absolute inset-x-3 top-3 z-20 max-w-[760px]">{alertCard}</div>}
+              {ended && hasAlerts && verdictOpen && (
+                <div className="absolute inset-3 z-20 flex max-w-[640px] flex-col">
+                  <Verdict day={day} calls={calls} config={config} before={result} after={scored} onAgain={again} onClose={() => setVerdictOpen(false)} />
+                </div>
+              )}
+              {ended && hasAlerts && !verdictOpen && (
+                <button type="button" onClick={() => setVerdictOpen(true)} className="absolute left-3 top-3 z-20 inline-flex h-9 items-center rounded-full bg-sheet px-4 text-[13px] font-semibold text-sheet-ink shadow-[0_8px_24px_rgb(5_12_50/0.35)] focus-visible:outline-2 focus-visible:outline-alarm">
+                  Show the verdict
+                </button>
+              )}
             </div>
             {/* The day track: each event at its time. An alert shows no colour until it is decided. */}
             <div className="pt-3">
@@ -238,7 +268,7 @@ export function Console() {
           <div className="flex min-h-0 flex-col gap-4">
             <section aria-labelledby="audit-h" className="shrink-0 rounded-[var(--r-lg)] bg-scene-edge/60 p-4">
               <h2 id="audit-h" className="sr-only">Audit</h2>
-              <Audit result={result} pinned={pinnedResult} />
+              <Audit result={shown} pinned={pinnedResult} />
               {callCount > 0 && !ended && (
                 <p className="mt-3 rounded-[10px] bg-white/[0.06] px-3 py-2 text-[13px] font-medium text-white">
                   {callCount} {callCount === 1 ? 'call' : 'calls'} pending · scored when the shift ends
@@ -309,7 +339,7 @@ export function Console() {
       <div className="bg-scene pb-20 pt-4">
         <div id="rules" className="wrap scroll-mt-[calc(var(--nav)+24px)]">
           <div className="paper grid gap-12 rounded-[var(--r-lg)] px-6 py-10 md:px-14 md:py-14 lg:grid-cols-2 lg:gap-16">
-            <FiredRules fired={result.fired} />
+            <FiredRules fired={shown.fired} />
             <Flags flags={result.flags} />
           </div>
         </div>

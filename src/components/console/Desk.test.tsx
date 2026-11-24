@@ -4,7 +4,8 @@ import '@testing-library/jest-dom/vitest';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { evaluate } from '@/model/engine';
+import { callsNeeded, simulateDay } from '@/model/day';
+import { applyDecisions, evaluate } from '@/model/engine';
 import { model } from '@/model/model';
 import { Console } from './Console';
 
@@ -96,6 +97,22 @@ describe('the operator desk', () => {
     fireEvent.click(screen.getByRole('button', { name: /start shift/i }));
     await runFrames(60);
     expect(screen.queryByRole('group', { name: 'Your call' })).toBeNull();
+  });
+
+  test('at the end of the shift the verdict reveals the truth and the audit adds your calls', () => {
+    wide(true); // step mode: the shift jumps from alert to alert
+    render(<Console />);
+    const shift = model.presets.find((p) => p.id === 'operator-shift')!.config;
+    const day = simulateDay(shift);
+    const needed = callsNeeded(day, shift);
+    fireEvent.click(screen.getByRole('button', { name: /start shift/i }));
+    for (const _ of needed) fireEvent.click(within(screen.getByRole('group', { name: 'Your call' })).getByRole('button', { name: 'Confirm' }));
+    expect(screen.getByRole('heading', { name: /you made \d+ calls/i })).toBeInTheDocument();
+    const after = applyDecisions(evaluate(model, shift), needed.map((id) => ({ choice: 'confirm' as const, truth: day.find((e) => e.id === id)!.alert!.truth })), model);
+    expect(screen.getByRole('meter', { name: model.indicators[0].name })).toHaveAttribute('aria-valuenow', String(after.scores.EQ));
+    fireEvent.click(screen.getByRole('button', { name: /play the shift again/i }));
+    expect(screen.queryByRole('heading', { name: /you made/i })).toBeNull();
+    expect(screen.getByRole('meter', { name: model.indicators[0].name })).toHaveAttribute('aria-valuenow', String(evaluate(model, shift).scores.EQ));
   });
 
   test('a shared link with rules only shows exactly the rule scores', () => {
