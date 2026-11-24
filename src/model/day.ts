@@ -219,3 +219,17 @@ export function simulateDay(config: Config, rules: EventRule[] = eventRules): Da
     .map(({ who, when: _when, ...rest }) => ({ ...rest, who: who.map((id) => people.get(id)).filter((p): p is Person => !!p) }))
     .sort((a, b) => a.time.localeCompare(b.time));
 }
+
+/**
+ * What changed between two days. added: ids now present that were not before, in the new day's order.
+ * removed: events that were present before and are gone now, in the old day's order.
+ * The console passes the previous config's day as prev, or the pinned day when one is pinned.
+ */
+export function diffDays(prev: DayEvent[], next: DayEvent[]): { added: string[]; removed: DayEvent[] } {
+  const before = new Set(prev.map((e) => e.id));
+  const after = new Set(next.map((e) => e.id));
+  return {
+    added: next.filter((e) => !before.has(e.id)).map((e) => e.id),
+    removed: prev.filter((e) => !after.has(e.id)),
+  };
+}

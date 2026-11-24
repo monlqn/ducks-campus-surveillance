@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { eventRules, simulateDay } from './day';
+import { diffDays, eventRules, simulateDay } from './day';
 import { ruleAnchor } from './engine';
 import { model } from './model';
 import { references } from './references';
@@ -78,5 +78,20 @@ describe('event rules', () => {
       expect(r.line, r.id).not.toMatch(/skin|dark|race|ethnic|%/i);
       expect(r.detail, r.id).not.toMatch(/%/);
     }
+  });
+});
+
+describe('diffDays', () => {
+  test('diff of identical days is empty', () => {
+    const day = simulateDay(model.defaults);
+    expect(diffDays(day, day)).toEqual({ added: [], removed: [] });
+  });
+
+  test('switching review none to all-appeal', () => {
+    const prev = { ...model.defaults, matching: 'one-to-many', review: 'none' };
+    const next = { ...prev, review: 'all-appeal' };
+    const d = diffDays(simulateDay(prev), simulateDay(next));
+    expect(d.added).toEqual(expect.arrayContaining(['ben-cleared', 'carla-corrected']));
+    expect(d.removed.map((e) => e.id)).toEqual(expect.arrayContaining(['ben-stands', 'carla-absent', 'gain-no-checking']));
   });
 });
