@@ -1,4 +1,4 @@
-import type { Condition, Config, Effects, FiredRule, IndicatorKey, Model, Result, VariableId } from './types';
+import type { Choice, Condition, Config, DecisionRule, Effects, FiredRule, IndicatorKey, Model, Result, Truth, VariableId } from './types';
 
 export function clampScore(n: number): number {
   return Math.max(0, Math.min(100, n));
@@ -41,3 +41,30 @@ export function evaluate(model: Model, config: Config): Result {
   const flags = model.flags.filter((f) => matches(f.when, config));
   return { raw, scores, fired, flags };
 }
+
+/**
+ * Adds the operator's calls to a result: each call adds its decision rule's effects, and each rule used is listed once
+ * in `fired` with its summed effects ("label ×n" when used more than once). No calls returns the result unchanged.
+ */
+export function applyDecisions(result: Result, calls: { choice: Choice; truth: Truth }[], model: Model): Result {
+  if (calls.length === 0) return result;
+  const raw = { ...result.raw };
+  const used = new Map<string, { rule: DecisionRule; n: number }>();
+  for (const c of calls) {
+    const rule = model.decisions.find((d) => d.choice === c.choice && d.truth === c.truth);
+    if (!rule) continue;
+    for (const [k, n] of Object.entries(rule.effects) as [IndicatorKey, number][]) raw[k] += n;
+    const u = used.get(rule.id);
+    used.set(rule.id, { rule, n: (u?.n ?? 0) + 1 });
+  }
+  const sum = (e: Effects, n: number) => Object.fromEntries(Object.entries(e).map(([k, v]) => [k, (v as number) * n])) as Effects;
+  const fired: FiredRule[] = [...used.values()].map(({ rule, n }) => ({
+    kind: 'decision',
+    id: rule.id,
+    label: n > 1 ? `${rule.label} ×${n}` : rule.label,
+    effects: sum(rule.effects, n),
+  }));
+  const scores = Object.fromEntries(Object.entries(raw).map(([k, n]) => [k, clampScore(n)])) as Record<IndicatorKey, number>;
+  return { ...result, raw, scores, fired: [...result.fired, ...fired] };
+}
+

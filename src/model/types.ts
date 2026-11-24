@@ -70,6 +70,22 @@ export interface Interaction {
   rationale: Rationale;
 }
 
+/** An operator's call on an alert. */
+export type Choice = 'confirm' | 'review' | 'dismiss';
+/** Whether an alert was right: hidden from the operator until the end-of-day verdict. */
+export type Truth = 'true' | 'false';
+
+/** The effect of one operator call on one kind of alert (a true or a false one). */
+export interface DecisionRule {
+  /** `decision-${choice}-${truth}` */
+  id: string;
+  choice: Choice;
+  truth: Truth;
+  label: string;
+  effects: Effects;
+  rationale: Rationale;
+}
+
 export interface Flag {
   id: string;
   when: Condition;
@@ -91,14 +107,16 @@ export interface Model {
   indicators: Indicator[];
   variables: Variable[];
   interactions: Interaction[];
+  /** The operator's calls, scored at the end of the shift. */
+  decisions: DecisionRule[];
   flags: Flag[];
   presets: Preset[];
   defaults: Config;
 }
 
 export interface FiredRule {
-  kind: 'option' | 'interaction';
-  /** `${variableId}-${optionId}` for options; the interaction id for interactions. */
+  kind: 'option' | 'interaction' | 'decision';
+  /** `${variableId}-${optionId}` for options; the interaction id for interactions; the rule id for decisions. */
   id: string;
   label: string;
   effects: Effects;

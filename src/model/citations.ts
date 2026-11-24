@@ -11,6 +11,7 @@ export function citedByModel(model: Model): Set<string> {
   const keys = new Set<string>();
   for (const v of model.variables) for (const o of v.options) o.rationale.evidence.forEach((k) => keys.add(k));
   for (const i of model.interactions) i.rationale.evidence.forEach((k) => keys.add(k));
+  for (const d of model.decisions) d.rationale.evidence.forEach((k) => keys.add(k));
   for (const f of model.flags) f.evidence.forEach((k) => keys.add(k));
   return keys;
 }
@@ -36,6 +37,7 @@ export function citingRules(model: Model): Map<string, Citing[]> {
   };
   for (const v of model.variables) for (const o of v.options) add(o.rationale.evidence, { label: `${v.label}: ${o.label}`, anchor: `${v.id}-${o.id}` });
   for (const i of model.interactions) add(i.rationale.evidence, { label: `${i.id}. ${i.title}`, anchor: i.id });
+  for (const d of model.decisions) add(d.rationale.evidence, { label: d.label, anchor: d.id });
   for (const f of model.flags) add(f.evidence, { label: f.title, anchor: `note-${f.id}` });
   return by;
 }
