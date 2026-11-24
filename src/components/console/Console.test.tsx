@@ -8,6 +8,10 @@ import { model } from '@/model/model';
 import { describeEffects } from '@/components/sim/format';
 import { Console } from './Console';
 
+// jsdom has no pointer capture; vaul's phone drawer (the narrow-width tests) calls it on drag start.
+Element.prototype.setPointerCapture ??= () => {};
+Element.prototype.releasePointerCapture ??= () => {};
+
 const setMotion = (reduce: boolean) => {
   window.matchMedia = vi.fn().mockImplementation((q: string) => ({
     matches: (reduce && q.includes('reduce')) || q.includes('min-width: 1024px'), media: q, addEventListener: () => {}, removeEventListener: () => {},
