@@ -1,29 +1,82 @@
 ---
+// Sources, in the dossier treatment. The band shows how every source was checked (one bar, from the real statuses);
+// the sheet keeps the single APA 7 list in alphabetical order, and beside each entry names where it is used: the
+// model's rules and notes (citingRules) and the reading pages ([text](ref:key) in their Markdown).
 import Base from '@/layouts/Base.astro';
-import { sortedReferences } from '@/model/citations';
 import { href } from '@/lib/paths';
+import { citingRules, sortedReferences } from '@/model/citations';
+import { model } from '@/model/model';
+import type { ReferenceStatus } from '@/model/references';
 
 const list = sortedReferences();
-const statusNote = {
-  VERIFIED: null,
-  'VERIFIED (secondary)': 'Primary source could not be opened; fact confirmed through this secondary source.',
-  'Course lesson': 'IS 201 course material, or a source cited in the IS 201 lessons.',
-} as const;
+const byRule = citingRules(model);
+const pageOf: Record<string, { label: string; path: string }> = {
+  overview: { label: 'Case', path: 'overview/' },
+  ethics: { label: 'Ethics', path: 'ethics/' },
+  team: { label: 'Team', path: 'team/' },
+};
+const prose = import.meta.glob('/src/content/pages/*.md', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+const byPage = new Map<string, { label: string; path: string }[]>();
+for (const [file, text] of Object.entries(prose)) {
+  const page = pageOf[file.split('/').pop()!.replace('.md', '')];
+  if (!page) continue;
+  for (const m of text.matchAll(/\]\(ref:([A-Za-z0-9]+)\)/g)) {
+    const pages = byPage.get(m[1]) ?? [];
+    if (!pages.includes(page)) pages.push(page);
+    byPage.set(m[1], pages);
+  }
+}
+const statuses: { status: ReferenceStatus; word: string; note: string; fill: string }[] = [
+  { status: 'VERIFIED', word: 'Verified', note: 'opened and checked against the original', fill: 'bg-relief' },
+  { status: 'VERIFIED (secondary)', word: 'Verified through a secondary source', note: 'the original could not be opened', fill: 'bg-white' },
+  { status: 'Course lesson', word: 'Course lesson', note: 'IS 201 material, or a source its lessons cite', fill: 'bg-wall-right' },
+];
+const counts = statuses.map((s) => ({ ...s, n: list.filter(([, r]) => r.status === s.status).length }));
+const wordOf = Object.fromEntries(statuses.map((s) => [s.status, s.word]));
 ---
-<Base title="References" description="Sources behind the simulator's rules, in APA 7 style.">
-  <div class="py-10">
-    <h1 class="text-3xl font-bold md:text-4xl">References</h1>
-    <p class="mt-3 max-w-2xl text-lg text-muted-foreground">
-      Every source cited by a rule or page, in APA 7 style. Each was opened and checked before it was used; the <a class="underline underline-offset-4" href={href("team/")}>Team &amp; AI use</a> page says who checked what.
+<Base title="Sources" description="Every source behind the simulator's rules and pages, in APA 7 style, with where each one is used.">
+  <div slot="header">
+    <h1 class="text-[clamp(38px,4.4vw,64px)] font-medium leading-[1.02] tracking-[-0.035em]">Sources</h1>
+    <p class="mt-5 max-w-[60ch] text-lg leading-relaxed text-scene-muted md:text-xl">
+      All {list.length} sources cited by a rule or a page, in APA 7 style. Each was opened before it was used; the <a class="link text-white" href={href('team/')}>Team page</a> says who checked what.
     </p>
-    <ol class="mt-10 max-w-3xl space-y-5">
-      {list.map(([key, r]) => (
-        <li id={key} class="scroll-mt-6 rounded-md py-1 pl-8 -indent-8 target:bg-accent">
-          <span>{r.apa} </span>
-          <a class="break-all text-primary underline underline-offset-4" href={r.url} rel="noopener noreferrer">{r.url}</a>
-          {statusNote[r.status] && <span class="mt-1 block indent-0 text-sm text-muted-foreground">{statusNote[r.status]}</span>}
-        </li>
-      ))}
-    </ol>
+    <figure class="mt-10 max-w-[56rem]" aria-label={`How the ${list.length} sources were checked`}>
+      <div class="flex h-4 gap-1 overflow-hidden rounded-full" aria-hidden="true">
+        {counts.map((c) => <span class:list={['h-full', c.fill]} style={`flex:${c.n} 1 0`} />)}
+      </div>
+      <ul class="mt-4 grid gap-x-6 gap-y-3 sm:grid-cols-3">
+        {counts.map((c) => (
+          <li class="flex gap-3">
+            <span aria-hidden="true" class:list={['mt-1.5 size-2.5 shrink-0 rounded-full', c.fill]} />
+            <span><span class="text-[22px] font-medium tabular-nums">{c.n}</span> <span class="text-[15px] font-medium">{c.word}</span><span class="block text-[14px] text-scene-muted">{c.note}</span></span>
+          </li>
+        ))}
+      </ul>
+    </figure>
   </div>
+
+  <ol class="divide-y divide-border">
+    {list.map(([key, r]) => {
+      const rules = byRule.get(key) ?? [];
+      const pages = byPage.get(key) ?? [];
+      return (
+        <li id={key} class="grid scroll-mt-[calc(var(--nav)+24px)] gap-x-6 gap-y-3 py-6 first:pt-0 last:pb-0 target:shadow-[inset_3px_0_0_var(--alarm)] target:pl-5 md:grid-cols-12">
+          <div class="md:col-span-8">
+            <p class="pl-8 -indent-8 text-[16px] leading-relaxed">{r.apa}</p>
+            <p class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 pl-8 text-[14px]">
+              <a class="break-all font-medium text-primary underline decoration-1 underline-offset-4 hover:decoration-2" href={r.url} rel="noopener noreferrer">{r.url}</a>
+              <span class:list={['rounded-sm px-1.5 py-px text-[13px] font-medium', r.status === 'VERIFIED' ? 'bg-relief text-sheet-ink' : 'bg-muted text-muted-foreground']}>{wordOf[r.status]}</span>
+            </p>
+          </div>
+          <div class="pl-8 md:col-span-4 md:pl-0">
+            <p class="text-[13px] font-medium text-muted-foreground">Cited by</p>
+            <ul class="mt-1 space-y-1 text-[14px] leading-snug">
+              {rules.map((c) => <li><a class="link" href={`${href('model/')}#${c.anchor}`}>{c.label}</a></li>)}
+              {pages.map((p) => <li><a class="link" href={href(p.path)}>{p.label} page</a></li>)}
+            </ul>
+          </div>
+        </li>
+      );
+    })}
+  </ol>
 </Base>
