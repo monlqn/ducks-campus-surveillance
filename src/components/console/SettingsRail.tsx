@@ -41,7 +41,7 @@ export function SettingsRail({ config, onChange, onPreset }: Props) {
               type="button"
               aria-pressed={!!active && active.id === p.id}
               onClick={() => onPreset(p)}
-              className="rounded-md border-[1.5px] border-white/25 px-2 py-1.5 text-left text-xs font-bold text-white transition-colors hover:border-white aria-pressed:border-alarm aria-pressed:bg-alarm focus-visible:outline-3 focus-visible:outline-offset-1 focus-visible:outline-white"
+              className="rounded-md border-[1.5px] border-white/25 px-2 py-1.5 text-left text-xs font-bold text-white transition-colors hover:border-white aria-pressed:border-alarm aria-pressed:bg-alarm aria-pressed:text-on-alarm focus-visible:outline-3 focus-visible:outline-offset-1 focus-visible:outline-white"
             >
               {PRESET_SHORT[p.id] ?? p.label}
             </button>

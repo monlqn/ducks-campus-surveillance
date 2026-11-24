@@ -48,13 +48,14 @@ function ResultCard() {
       <ol className="mt-2 space-y-1.5 text-[14px]">
         {STEPS.map((s, i) => (
           <li key={s} className={'flex items-center gap-2 transition-opacity duration-300 ' + (shown > i ? 'opacity-100' : 'opacity-0')}>
-            <span aria-hidden="true" className="grid size-5 place-items-center rounded-full bg-alarm text-[11px] font-medium text-white">{i + 1}</span>
+            <span aria-hidden="true" className="grid size-5 place-items-center rounded-full bg-alarm text-[11px] font-medium text-on-alarm">{i + 1}</span>
             {s}
           </li>
         ))}
       </ol>
-      <p className={'mt-3 inline-block -rotate-2 rounded-[4px] border-2 border-alarm px-2 py-0.5 text-[13px] font-medium tracking-[0.08em] text-alarm transition-opacity duration-300 ' + (shown > STEPS.length ? 'opacity-100' : 'opacity-0')}>
-        False match
+      <p className={'mt-3 flex items-center gap-2 border-t border-sheet-rule pt-3 text-[15px] font-medium transition-opacity duration-300 ' + (shown > STEPS.length ? 'opacity-100' : 'opacity-0')}>
+        <span aria-hidden="true" className="size-2.5 rounded-full bg-alarm" />
+        Result: a false match
       </p>
     </div>
   );

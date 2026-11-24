@@ -55,7 +55,7 @@ export function Record({ rows, selectedId, onSelect, baseline }: Props) {
                   {e.stamp && (
                     <span className="-rotate-2 rounded-[3px] border-[1.5px] border-stamp px-1.5 text-[10px] font-black tracking-[0.12em] text-stamp">{e.stamp}</span>
                   )}
-                  {change === 'new' && <span className="rounded-full bg-alarm px-1.5 text-[10px] font-black text-white">NEW</span>}
+                  {change === 'new' && <span className="rounded-full bg-alarm px-1.5 text-[10px] font-black text-on-alarm">NEW</span>}
                   {change === 'gone' && <span className="rounded-full bg-sheet-muted px-1.5 text-[10px] font-black text-white">GONE</span>}
                   <span className="sr-only">{OUTCOME_WORD[e.outcome]}.</span>
                 </span>

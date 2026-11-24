@@ -26,7 +26,7 @@ export function EffectChips({ effects, max, onLight }: Props) {
           key={i.key}
           className={cn(
             'rounded-sm px-1.5 py-px text-[11px] font-bold tabular-nums',
-            n < 0 ? 'bg-alarm text-white' : onLight ? 'bg-lawn text-white' : 'bg-relief text-sheet-ink',
+            n < 0 ? 'bg-alarm text-on-alarm' : onLight ? 'bg-lawn text-white' : 'bg-relief text-sheet-ink',
           )}
         >
           {i.short} {signed(n)}

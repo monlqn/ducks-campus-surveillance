@@ -113,11 +113,11 @@ export function Console() {
           </div>
           <div className="flex gap-2">
                 {playing ? (
-                  <button type="button" onClick={pause} className="flex items-center gap-2 whitespace-nowrap rounded-full bg-alarm px-4 py-2.5 text-sm font-extrabold sm:px-5 text-white focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white">
+                  <button type="button" onClick={pause} className="flex items-center gap-2 whitespace-nowrap rounded-full bg-alarm px-4 py-2.5 text-sm font-extrabold sm:px-5 text-on-alarm focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white">
                     <Pause className="size-4" aria-hidden="true" /> Pause
                   </button>
                 ) : (
-                  <button type="button" onClick={startPlay} className="flex items-center gap-2 whitespace-nowrap rounded-full bg-alarm px-4 py-2.5 text-sm font-extrabold sm:px-5 text-white focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white">
+                  <button type="button" onClick={startPlay} className="flex items-center gap-2 whitespace-nowrap rounded-full bg-alarm px-4 py-2.5 text-sm font-extrabold sm:px-5 text-on-alarm focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white">
                     <Play className="size-4" aria-hidden="true" /> {clock < DAY_END && clock > DAY_START ? 'Resume the day' : 'Play the day'}
                   </button>
                 )}
