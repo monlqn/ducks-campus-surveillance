@@ -114,12 +114,15 @@ describe('the operator desk', () => {
     expect(screen.getByText(/rules changed: the shift starts again/i)).toBeInTheDocument();
   });
 
-  test('locked out (review None): the alert is actioned automatically and the shift does not stop', async () => {
+  test('locked out (review None): the alert shows with its calls disabled and the reason, and the shift does not stop', async () => {
     visit('?purpose=watchlist&matching=one-to-many&review=none');
     render(<Console />);
     fireEvent.click(screen.getByRole('button', { name: /start shift/i }));
     await runFrames(60);
-    expect(screen.queryByRole('group', { name: 'Your call' })).toBeNull();
+    const call = screen.getByRole('group', { name: 'Your call' });
+    for (const name of ['Confirm', 'Send for review', 'Dismiss']) expect(within(call).getByRole('button', { name })).toBeDisabled();
+    expect(screen.getByText(/actioned automatically: no human review/i)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /waiting for your call/i })).toBeNull();
   });
 
   test('at the end of the shift the verdict reveals the truth and the audit adds your calls', () => {

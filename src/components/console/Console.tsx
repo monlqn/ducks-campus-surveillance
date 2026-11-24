@@ -185,7 +185,24 @@ export function Console() {
   };
 
   const progress = ((Math.min(clock, DAY_END) - DAY_START) / (DAY_END - DAY_START)) * 100;
-  const alertCard = waiting && <AlertCard event={waiting} config={config} mode={mode} onDecide={decide} />;
+  // An alert the system actioned without you (review None, or not sampled by a spot check) shows for a while too,
+  // calls disabled and the reason given, without stopping the shift: the operator sees what passed them by.
+  const passed = !waiting && (status === 'running' || status === 'paused')
+    ? [...seen].reverse().find((e) => e.alert && !needed.includes(e.id) && clock - toMinutes(e.time) <= 45)
+    : undefined;
+  const alertCard = waiting ? (
+    <AlertCard event={waiting} config={config} mode={mode} onDecide={decide} />
+  ) : passed ? (
+    <AlertCard
+      key={passed.id}
+      event={passed}
+      config={config}
+      mode="locked"
+      focus={false}
+      reason={mode === 'locked' ? undefined : 'Actioned automatically: spot checks sample every second alert, and this one is not one of yours.'}
+      onDecide={() => {}}
+    />
+  ) : null;
   const rulesPanel = (
     <SettingsRail config={config} onChange={choose} onPreset={applyPreset} openId={openId} onOpenIdChange={setOpenId} disabled={locked} />
   );
@@ -257,6 +274,7 @@ export function Console() {
               />
               {/* the alert lies over the top of the map, so the campus keeps its size behind it */}
               {wide && alertCard && <div className="absolute inset-x-3 top-3 z-20 max-w-[760px]">{alertCard}</div>}
+              {!wide && passed && alertCard && <div className="absolute inset-x-2 top-2 z-20">{alertCard}</div>}
               {ended && hasAlerts && verdictOpen && (
                 <div className="absolute inset-3 z-20 flex max-w-[640px] flex-col">
                   <Verdict day={day} calls={calls} config={config} before={result} after={scored} onAgain={again} onClose={() => setVerdictOpen(false)} />
@@ -357,7 +375,7 @@ export function Console() {
         <Drawer open={!!waiting} dismissible={false} direction="bottom">
           <DrawerContent className="max-h-[92svh]! overflow-y-auto overscroll-contain bg-scene! px-3 pt-3 pb-[calc(16px+env(safe-area-inset-bottom,0px))] text-white">
             <DrawerTitle className="sr-only">Alert: your call</DrawerTitle>
-            {alertCard}
+            {waiting && alertCard}
           </DrawerContent>
         </Drawer>
       )}

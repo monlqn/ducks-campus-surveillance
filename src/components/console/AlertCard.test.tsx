@@ -54,6 +54,14 @@ describe('AlertCard', () => {
     expect(onDecide).not.toHaveBeenCalled();
   });
 
+  test('an alert actioned without you can say why (spot checks), with the calls disabled and focus left alone', () => {
+    const onDecide = vi.fn();
+    render(<AlertCard event={hector} config={shift} mode="locked" reason="Actioned automatically: not one of yours." focus={false} onDecide={onDecide} />);
+    expect(screen.getByText('Actioned automatically: not one of yours.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Confirm' })).toBeDisabled();
+    expect(screen.getByRole('heading', { name: /hector l\./i })).not.toHaveFocus();
+  });
+
   test('the card never reveals whether the alert is right', () => {
     const { container } = render(<AlertCard event={hector} config={shift} mode="all" onDecide={() => {}} />);
     expect(container.textContent).not.toMatch(/\b(true|false|wrong|right|correct)\b/i);

@@ -11,6 +11,10 @@ interface Props {
   config: Config;
   mode: 'locked' | 'sample' | 'all';
   onDecide: (choice: Choice) => void;
+  /** Why the calls are disabled, when it is not "no human review" (e.g. a spot check passed this one over). */
+  reason?: string;
+  /** Move focus to the question on mount (yes for an alert that waits; no for one shown in passing). */
+  focus?: boolean;
 }
 
 const KIND = { attendance: 'Attendance', identity: 'Identity match', watchlist: 'Watchlist match' } as const;
@@ -25,7 +29,7 @@ const quiet =
   'inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-white/30 px-5 text-[15px] font-medium text-white transition-colors hover:border-white/80 disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-alarm';
 const kbd = 'rounded border border-current/40 px-1 text-[11px] font-semibold opacity-70 max-sm:hidden';
 
-export function AlertCard({ event, config, mode, onDecide }: Props) {
+export function AlertCard({ event, config, mode, onDecide, reason, focus = true }: Props) {
   const heading = useRef<HTMLHeadingElement>(null);
   const alert = event.alert!;
   const person = event.who[0];
@@ -33,7 +37,9 @@ export function AlertCard({ event, config, mode, onDecide }: Props) {
   const locked = mode === 'locked';
 
   // Focus the question, not a button: a stray Enter must never make a call.
-  useEffect(() => heading.current?.focus(), [event.id]);
+  useEffect(() => {
+    if (focus) heading.current?.focus();
+  }, [event.id, focus]);
 
   useEffect(() => {
     if (locked) return;
@@ -72,7 +78,7 @@ export function AlertCard({ event, config, mode, onDecide }: Props) {
       </div>
 
       {locked ? (
-        <p className="mt-4 text-[14px] font-medium text-white">Actioned automatically: no human review. The rules set review to None, so nobody can stop this.</p>
+        <p className="mt-4 text-[14px] font-medium text-white">{reason ?? 'Actioned automatically: no human review. The rules set review to None, so nobody can stop this.'}</p>
       ) : null}
       <div role="group" aria-label="Your call" className="mt-4 flex flex-wrap gap-2 max-sm:grid max-sm:grid-cols-1">
         <button type="button" disabled={locked} onClick={() => onDecide('confirm')} aria-keyshortcuts="C" className="btn btn--primary h-11 disabled:cursor-not-allowed disabled:opacity-45">
