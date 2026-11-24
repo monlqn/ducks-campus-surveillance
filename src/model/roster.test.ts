@@ -1,0 +1,42 @@
+import { describe, expect, test } from 'vitest';
+import { crowdSize, roster } from './roster';
+
+describe('roster', () => {
+  test('roster has 28–32 people', () => {
+    expect(roster.length).toBeGreaterThanOrEqual(28);
+    expect(roster.length).toBeLessThanOrEqual(32);
+  });
+
+  test('ids are unique', () => {
+    expect(new Set(roster.map((p) => p.id)).size).toBe(roster.length);
+  });
+
+  test('named cast', () => {
+    const named = Object.fromEntries(roster.filter((p) => p.named).map((p) => [p.id, p]));
+    expect(Object.keys(named).sort()).toEqual(['ana', 'ben', 'carla', 'dani', 'eli', 'gino', 'hector', 'ines']);
+    expect(named.ana.role).toBe('student');
+    expect(named.ana.traits).toEqual({});
+    expect(named.ben).toMatchObject({ role: 'student', traits: { masked: true } });
+    expect(named.carla).toMatchObject({ role: 'student', traits: { higherErrorGroup: true } });
+    expect(named.dani).toMatchObject({ role: 'student', traits: { optedOut: true } });
+    expect(named.eli.role).toBe('student');
+    expect(named.gino).toMatchObject({ role: 'visitor', traits: { minor: true } });
+    expect(named.hector.role).toBe('visitor');
+    expect(named.ines.role).toBe('faculty');
+  });
+
+  test('names are first name plus initial', () => {
+    for (const p of roster) expect(p.name, p.id).toMatch(/^[A-Z][a-z]+ [A-Z]\.$/);
+  });
+
+  test('no person carries more than one sensitive trait', () => {
+    for (const p of roster.filter((x) => x.named)) {
+      const n = [p.traits.masked, p.traits.minor, p.traits.higherErrorGroup, p.traits.optedOut].filter(Boolean).length;
+      expect(n, p.id).toBeLessThanOrEqual(1);
+    }
+  });
+
+  test('crowdSize equals unnamed count', () => {
+    expect(crowdSize()).toBe(roster.filter((p) => !p.named).length);
+  });
+});

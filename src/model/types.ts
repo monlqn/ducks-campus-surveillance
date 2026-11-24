@@ -112,3 +112,52 @@ export interface Result {
   fired: FiredRule[];
   flags: Flag[];
 }
+
+// ---- The simulated day (see docs/superpowers/specs/2026-11-24-console-redesign-design.md) ----
+
+/** harm and help happen to people; gain is a benefit to the institution. */
+export type Outcome = 'harm' | 'help' | 'gain' | 'neutral';
+
+export type Role = 'student' | 'faculty' | 'staff' | 'visitor';
+
+/** A fictional person on campus. Never a real person; never a face or photo. */
+export interface Person {
+  id: string;
+  /** Filipino first name plus last initial, e.g. "Ben T." */
+  name: string;
+  role: Role;
+  /** true: carries events in the log; false: counted in the crowd only. */
+  named: boolean;
+  /** Only traits the evidence ties to outcomes. Internal data: never rendered as a label. */
+  traits: { masked?: boolean; minor?: boolean; higherErrorGroup?: boolean; optedOut?: boolean };
+}
+
+/** What an event illustrates. rules: option anchors ("review-none") or interaction ids ("I1"). */
+export interface Cites {
+  rules: string[];
+  flags?: string[];
+  refs?: string[];
+}
+
+/** One thing that happens during the day when its condition matches the settings. */
+export interface EventRule {
+  id: string;
+  /** "HH:MM", 24-hour. */
+  time: string;
+  place: string;
+  when: Condition;
+  /** Person ids from roster.ts. */
+  who: string[];
+  outcome: Outcome;
+  /** Short stamp shown on the entry, e.g. "FALSE MATCH". */
+  stamp?: string;
+  /** One sentence for the log. */
+  line: string;
+  /** What the cited rule describes, and why this is illustrative. */
+  detail: string;
+  cites: Cites;
+}
+
+export interface DayEvent extends Omit<EventRule, 'who' | 'when'> {
+  who: Person[];
+}
