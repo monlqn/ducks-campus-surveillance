@@ -29,6 +29,7 @@ export function Console() {
   const [pinned, setPinned] = useState<Config | null>(() => searchToCompare(readUrl(), model));
   const [previous, setPrevious] = useState<Config | null>(null);
   const [selectedId, setSelectedId] = useState<string | undefined>();
+  const [openId, setOpenId] = useState<VariableId | null>(null);
   const [copy, setCopy] = useState<'idle' | 'copied' | 'failed'>('idle');
   const { clock, playing, walk, play, pause, showAll, ended } = useDay();
 
@@ -108,7 +109,7 @@ export function Console() {
           {/* settings */}
           <aside aria-label="System settings" className="order-3 min-h-0 overflow-y-auto overscroll-contain bg-scene-deep/50 px-5 py-4 [scrollbar-width:thin] lg:order-none">
             <h2 className="mb-3 text-lg font-extrabold">System settings</h2>
-            <SettingsRail config={config} onChange={choose} onPreset={applyPreset} />
+            <SettingsRail config={config} onChange={choose} onPreset={applyPreset} openId={openId} onOpenIdChange={setOpenId} />
           </aside>
 
           {/* stage */}
