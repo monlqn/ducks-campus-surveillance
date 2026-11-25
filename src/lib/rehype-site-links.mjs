@@ -1,6 +1,6 @@
-// Lets the group write site links in Markdown without knowing the GitHub Pages base path:
-//   [the simulator](/simulator/)   ->  /ducks-campus-surveillance/simulator/
-//   [NIST, 2019](ref:nist8280)     ->  /ducks-campus-surveillance/references/#nist8280
+// Lets the group write site links in Markdown without knowing the site's base path. With base '/docs':
+//   [the simulator](/simulator/)   ->  /docs/simulator/
+//   [NIST, 2019](ref:nist8280)     ->  /docs/references/#nist8280
 export function rehypeSiteLinks({ base }) {
   const prefix = base.replace(/\/$/, '');
   const fix = (href) => {

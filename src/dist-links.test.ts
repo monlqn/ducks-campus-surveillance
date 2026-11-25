@@ -1,10 +1,10 @@
 // Crawls the built site (dist/). Runs after `pnpm build`; skipped when dist/ does not exist.
-// Catches links that would 404 on GitHub Pages, where the site lives under /ducks-campus-surveillance/.
+// Catches links that would 404 once deployed. BASE is the site's base path from astro.config.mjs, without its slash.
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
 
-const BASE = '/ducks-campus-surveillance';
+const BASE = '';
 const dist = join(process.cwd(), 'dist');
 const hasDist = existsSync(dist);
 

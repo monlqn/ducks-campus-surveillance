@@ -1,4 +1,4 @@
-/** Prefix an internal path with the site base (GitHub Pages serves under /ducks-campus-surveillance/). */
+/** Prefix an internal path with the site base (astro.config.mjs; '/' on Vercel). */
 export function href(path = ''): string {
   const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   const clean = path.replace(/^\//, '');

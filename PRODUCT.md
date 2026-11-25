@@ -22,7 +22,7 @@ The home screen presents itself as a **prototype of the surveillance system itse
 
 ## Operating Context
 
-- Static site on GitHub Pages under `/ducks-campus-surveillance/`; no database, no accounts. State lives in the URL (share and compare links).
+- Static site on Vercel (private GitHub repo), served from the root; no database, no accounts. State lives in the URL (share and compare links).
 - Built with Astro + React, Tailwind v4, shadcn/ui primitives, lucide icons.
 - Single source of truth for the model: `src/model/model.ts`; references in `src/model/references.ts`; prose in `src/content/pages/`.
 - Group members of mixed technical skill edit Markdown content; the model and site are checked by automated tests.

@@ -4,11 +4,12 @@ import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
 import { rehypeSiteLinks } from './src/lib/rehype-site-links.mjs';
 
-const base = '/ducks-campus-surveillance';
+// Served from the root of its own address on Vercel. To serve it under a sub-path instead (GitHub Pages), set base
+// to that path: every internal link goes through it.
+const base = '/';
 
-// Served from GitHub Pages at https://monlqn.github.io/ducks-campus-surveillance/
 export default defineConfig({
-  site: 'https://monlqn.github.io',
+  site: 'https://ducks-campus-surveillance.vercel.app',
   base,
   trailingSlash: 'always',
   vite: {

@@ -2,7 +2,7 @@
 
 You do not need to be a programmer to contribute. Most of the work is reading, checking sources, and rewriting text in your own words.
 
-**Live site:** https://monlqn.github.io/ducks-campus-surveillance/
+**Live site:** https://ducks-campus-surveillance.vercel.app/
 Every change pushed to `main` is tested and, if the tests pass, published within a couple of minutes. If a test fails, nothing is published and the live site stays as it was.
 
 ## 1. Pick your section
