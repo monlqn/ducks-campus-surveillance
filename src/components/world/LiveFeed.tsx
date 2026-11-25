@@ -53,7 +53,7 @@ export default function LiveFeed({ cam, place, walk }: Props) {
   const key = useMemo(() => `${cam.x},${cam.y},${place}`, [cam, place]);
   if (!c) return null;
   return (
-    <div className="relative aspect-[248/132] w-full overflow-hidden bg-scene-edge-dark">
+    <div className="relative aspect-[248/132] w-full overflow-hidden bg-world-scene-edge-dark">
       <Canvas key={key} dpr={0.6} camera={{ fov: 55, near: 0.1, far: 80 }} gl={{ antialias: false }}>
         <color attach="background" args={[c['scene-edge']]} />
         <hemisphereLight args={[c.sheet, c['scene-deep'], 1.1]} />

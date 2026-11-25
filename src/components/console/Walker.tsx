@@ -3,7 +3,7 @@
 import { cn } from '@/lib/utils';
 
 /** Shirts, weighted towards the white uniform. */
-const SHIRTS = ['fill-sheet', 'fill-sheet', 'fill-sheet', 'fill-wall-left', 'fill-relief', 'fill-sheet', 'fill-canopy-lit', 'fill-water-lit'];
+const SHIRTS = ['fill-world-sheet', 'fill-world-sheet', 'fill-world-sheet', 'fill-wall-left', 'fill-relief', 'fill-world-sheet', 'fill-canopy-lit', 'fill-water-lit'];
 const SKIN = ['fill-skin-1', 'fill-skin-2', 'fill-skin-3'];
 
 /**
@@ -43,9 +43,9 @@ export function Walker({ x, y, step, facing, look, size = 1, className }: Props)
   const { shirt, skin } = looks(look);
   return (
     <g data-part="figure" transform={`translate(${x} ${y}) scale(${facing * size} ${size})`} className={className}>
-      <ellipse cx={0} cy={0} rx={4.2} ry={1.6} className="fill-scene-edge/55" />
+      <ellipse cx={0} cy={0} rx={4.2} ry={1.6} className="fill-world-scene-edge/55" />
       {[1, -1].map((side) => (
-        <rect key={side} data-part="leg" x={-0.9} y={0} width={1.8} height={6.6} rx={0.9} transform={`translate(${side * 1.1} -6.6) rotate(${side * a})`} className="fill-sheet-ink" />
+        <rect key={side} data-part="leg" x={-0.9} y={0} width={1.8} height={6.6} rx={0.9} transform={`translate(${side * 1.1} -6.6) rotate(${side * a})`} className="fill-world-sheet-ink" />
       ))}
       <g transform={`translate(0 ${-bob})`}>
         <rect data-part="bag" x={-4.7} y={-13} width={2.6} height={5.2} rx={1} className="fill-avenue" />

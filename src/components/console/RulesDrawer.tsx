@@ -52,17 +52,17 @@ export function RulesDrawer({ open, onOpenChange, openId, onOpenIdChange, return
         <SheetContent
           side="right"
           showCloseButton={false}
-          overlayClassName="bg-scene-edge/25! backdrop-blur-none!"
+          overlayClassName="bg-ground/25! backdrop-blur-none!"
           onOpenAutoFocus={onOpenAutoFocus}
           onCloseAutoFocus={onCloseAutoFocus}
-          className="w-[420px]! max-w-[calc(100vw-2rem)]! gap-0 border-white/10 bg-scene-deep text-white shadow-[-24px_0_48px_rgb(5_12_50/0.4)] data-open:duration-[240ms] data-open:ease-out data-closed:duration-200 motion-reduce:data-[side=right]:data-open:slide-in-from-right-0 motion-reduce:data-[side=right]:data-closed:slide-out-to-right-0"
+          className="w-[420px]! max-w-[calc(100vw-2rem)]! gap-0 border-ink/10 bg-surface text-ink shadow-[-24px_0_48px_rgb(5_12_50/0.4)] data-open:duration-[240ms] data-open:ease-out data-closed:duration-200 motion-reduce:data-[side=right]:data-open:slide-in-from-right-0 motion-reduce:data-[side=right]:data-closed:slide-out-to-right-0"
         >
-          <SheetHeader className="flex-row items-start justify-between gap-4 border-b border-white/10 px-6 pb-4 pt-5">
+          <SheetHeader className="flex-row items-start justify-between gap-4 border-b border-ink/10 px-6 pb-4 pt-5">
             <div>
-              <SheetTitle className="text-[20px] font-medium tracking-[-0.01em] text-white">{TITLE}</SheetTitle>
-              <SheetDescription className="mt-1 text-[13px] text-scene-muted">{DESCRIPTION}</SheetDescription>
+              <SheetTitle className="text-[20px] font-medium tracking-[-0.01em] text-ink">{TITLE}</SheetTitle>
+              <SheetDescription className="mt-1 text-[13px] text-ink-muted">{DESCRIPTION}</SheetDescription>
             </div>
-            <SheetClose className="grid size-9 shrink-0 place-items-center rounded-full text-white transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-alarm">
+            <SheetClose className="grid size-9 shrink-0 place-items-center rounded-full text-ink transition-colors hover:bg-ink/10 focus-visible:outline-2 focus-visible:outline-action">
               <X aria-hidden="true" className="size-4" />
               <span className="sr-only">Close</span>
             </SheetClose>
@@ -79,11 +79,11 @@ export function RulesDrawer({ open, onOpenChange, openId, onOpenIdChange, return
       <DrawerContent
         onOpenAutoFocus={onOpenAutoFocus}
         onCloseAutoFocus={onCloseAutoFocus}
-        className="max-h-[85svh]! rounded-t-[var(--r-lg)]! border-white/10 bg-scene-deep text-white"
+        className="max-h-[85svh]! rounded-t-[var(--r-lg)]! border-ink/10 bg-surface text-ink"
       >
         <DrawerHeader className="px-5 pb-3 pt-3 text-left!">
-          <DrawerTitle className="text-[18px] font-medium text-white">{TITLE}</DrawerTitle>
-          <DrawerDescription className="text-[13px] text-scene-muted">{DESCRIPTION}</DrawerDescription>
+          <DrawerTitle className="text-[18px] font-medium text-ink">{TITLE}</DrawerTitle>
+          <DrawerDescription className="text-[13px] text-ink-muted">{DESCRIPTION}</DrawerDescription>
         </DrawerHeader>
         <div className="scroll-quiet min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))]">{body}</div>
       </DrawerContent>

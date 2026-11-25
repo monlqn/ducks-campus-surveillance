@@ -209,14 +209,14 @@ export function CampusScene({ config, focus, follow: followWanted, walk, control
   const groundLayer = useMemo(() => (
     <>
           {/* ground slab with grid */}
-          <polygon points={raw([[x0, y0], [x1, y0], [x1, y1], [x0, y1]])} className="fill-scene-deep" />
-          <polygon points={raw([[x0, y1], [x1, y1], [x1, y1, -0.6], [x0, y1, -0.6]])} className="fill-scene-edge" />
-          <polygon points={raw([[x1, y0], [x1, y1], [x1, y1, -0.6], [x1, y0, -0.6]])} className="fill-scene-edge-dark" />
+          <polygon points={raw([[x0, y0], [x1, y0], [x1, y1], [x0, y1]])} className="fill-world-scene-deep" />
+          <polygon points={raw([[x0, y1], [x1, y1], [x1, y1, -0.6], [x0, y1, -0.6]])} className="fill-world-scene-edge" />
+          <polygon points={raw([[x1, y0], [x1, y1], [x1, y1, -0.6], [x1, y0, -0.6]])} className="fill-world-scene-edge-dark" />
           {Array.from({ length: Math.ceil(x1 - x0) }, (_, i) => (
-            <polyline key={'gx' + i} points={raw([[x0 + i, y0], [x0 + i, y1]])} className="fill-none stroke-scene-grid" />
+            <polyline key={'gx' + i} points={raw([[x0 + i, y0], [x0 + i, y1]])} className="fill-none stroke-world-scene-grid" />
           ))}
           {Array.from({ length: Math.ceil(y1 - y0) }, (_, i) => (
-            <polyline key={'gy' + i} points={raw([[x0, y0 + i], [x1, y0 + i]])} className="fill-none stroke-scene-grid" />
+            <polyline key={'gy' + i} points={raw([[x0, y0 + i], [x1, y0 + i]])} className="fill-none stroke-world-scene-grid" />
           ))}
 
           {/* avenue and the campus line */}
@@ -254,9 +254,9 @@ export function CampusScene({ config, focus, follow: followWanted, walk, control
             const [tx, ty] = iso(FLAGPOLE[0], FLAGPOLE[1], 2.6);
             return (
               <g>
-                <ellipse cx={bx} cy={by} rx="9" ry="4" className="fill-scene-edge/50" />
-                <line x1={bx} y1={by} x2={tx} y2={ty} strokeWidth="2.5" className="stroke-sheet" />
-                <rect x={tx + 1} y={ty} width="22" height="13" rx="1.5" className="fill-sheet" />
+                <ellipse cx={bx} cy={by} rx="9" ry="4" className="fill-world-scene-edge/50" />
+                <line x1={bx} y1={by} x2={tx} y2={ty} strokeWidth="2.5" className="stroke-world-sheet" />
+                <rect x={tx + 1} y={ty} width="22" height="13" rx="1.5" className="fill-world-sheet" />
               </g>
             );
           })()}
@@ -266,7 +266,7 @@ export function CampusScene({ config, focus, follow: followWanted, walk, control
             const [sx, sy] = iso(x, y);
             return (
               <g key={'t' + i}>
-                <rect x={sx - 1.6} y={sy - 18} width="3.2" height="18" className="fill-scene-edge" />
+                <rect x={sx - 1.6} y={sy - 18} width="3.2" height="18" className="fill-world-scene-edge" />
                 <ellipse cx={sx} cy={sy - 20} rx="30" ry="11" className="fill-canopy" />
                 <ellipse cx={sx - 7} cy={sy - 24} rx="17" ry="6" className="fill-canopy-lit" />
                 <ellipse cx={sx + 10} cy={sy - 22} rx="9" ry="4" className="fill-canopy-lit opacity-70" />
@@ -329,19 +329,19 @@ export function CampusScene({ config, focus, follow: followWanted, walk, control
                 {Array.from({ length: floors }, (_, f) => {
                   const [z1, z2] = band(f);
                   return (
-                    <g key={f} className="fill-scene-deep/35">
+                    <g key={f} className="fill-world-scene-deep/35">
                       <polygon points={raw([[x + 0.25, y + d, z1], [x + w - 0.25, y + d, z1], [x + w - 0.25, y + d, z2], [x + 0.25, y + d, z2]])} />
                       <polygon points={raw([[x + w, y + 0.25, z1], [x + w, y + d - 0.25, z1], [x + w, y + d - 0.25, z2], [x + w, y + 0.25, z2]])} />
                     </g>
                   );
                 })}
-                {big && <polygon points={raw([[x + w / 2 - 0.3, y + d], [x + w / 2 + 0.3, y + d], [x + w / 2 + 0.3, y + d, 0.5], [x + w / 2 - 0.3, y + d, 0.5]])} className="fill-scene-edge" />}
+                {big && <polygon points={raw([[x + w / 2 - 0.3, y + d], [x + w / 2 + 0.3, y + d], [x + w / 2 + 0.3, y + d, 0.5], [x + w / 2 - 0.3, y + d, 0.5]])} className="fill-world-scene-edge" />}
                 <polygon points={raw([[x, y, h], [x + w, y, h], [x + w, y + d, h], [x, y + d, h]])} className="fill-roof" />
                 {big && <polygon points={raw([[x + 0.2, y + 0.2, h], [x + w - 0.2, y + 0.2, h], [x + w - 0.2, y + d - 0.2, h], [x + 0.2, y + d - 0.2, h]])} className="fill-wall-left/35" />}
                 {b.name === 'Canteen' && (
                   <polygon points={ptz([[b.x + 0.2, b.y + b.d, 0.95], [b.x + b.w - 0.2, b.y + b.d, 0.95], [b.x + b.w - 0.2, b.y + b.d + 0.55, 0.72], [b.x + 0.2, b.y + b.d + 0.55, 0.72]])} strokeWidth="1.5" className="fill-roof stroke-wall-right" />
                 )}
-                {b.name === 'Clock tower' && <circle cx={lx} cy={ly + 22} r="6" className="fill-sheet-ink" />}
+                {b.name === 'Clock tower' && <circle cx={lx} cy={ly + 22} r="6" className="fill-world-sheet-ink" />}
               </g>
             );
           })}
@@ -351,8 +351,8 @@ export function CampusScene({ config, focus, follow: followWanted, walk, control
             const [sx, sy] = iso(c.x, c.y, 0.8);
             return (
               <g key={'k' + i}>
-                <line x1={sx} y1={sy} x2={sx} y2={sy + 0.8 * S} strokeWidth="2" className="stroke-sheet-ink" />
-                <rect x={sx - 8} y={sy - 6} width="16" height="10" rx="2.5" strokeWidth="1.5" className="fill-sheet-ink stroke-sheet" />
+                <line x1={sx} y1={sy} x2={sx} y2={sy + 0.8 * S} strokeWidth="2" className="stroke-world-sheet-ink" />
+                <rect x={sx - 8} y={sy - 6} width="16" height="10" rx="2.5" strokeWidth="1.5" className="fill-world-sheet-ink stroke-world-sheet" />
                 <circle cx={sx + 4} cy={sy - 1} r="2.6" className="fill-alarm" />
               </g>
             );
@@ -370,9 +370,9 @@ export function CampusScene({ config, focus, follow: followWanted, walk, control
             const [sx, sy] = iso(...JEEPNEY_STOP);
             return (
               <g transform={tag(sx, sy)}>
-                <rect x={-2} y={-26} width="4" height="26" className="fill-sheet" />
-                <rect x={-40} y={-44} width="80" height="19" rx="4" className="fill-sheet" />
-                <text x={0} y={-30.5} className="fill-sheet-ink text-[11px] font-medium" textAnchor="middle">Jeepney stop</text>
+                <rect x={-2} y={-26} width="4" height="26" className="fill-world-sheet" />
+                <rect x={-40} y={-44} width="80" height="19" rx="4" className="fill-world-sheet" />
+                <text x={0} y={-30.5} className="fill-world-sheet-ink text-[11px] font-medium" textAnchor="middle">Jeepney stop</text>
               </g>
             );
           })()}
@@ -383,8 +383,8 @@ export function CampusScene({ config, focus, follow: followWanted, walk, control
             const tw = b.name.length * 6.6 + 16;
             return (
               <g key={'l' + b.name} transform={tag(lx, ly)}>
-                <rect x={-tw / 2} y={-10} width={tw} height="20" rx="5" className="fill-sheet" />
-                <text x={0} y={4} textAnchor="middle" className="fill-sheet-ink text-[12px] font-medium">{b.name}</text>
+                <rect x={-tw / 2} y={-10} width={tw} height="20" rx="5" className="fill-world-sheet" />
+                <text x={0} y={4} textAnchor="middle" className="fill-world-sheet-ink text-[12px] font-medium">{b.name}</text>
               </g>
             );
           })}
@@ -394,8 +394,8 @@ export function CampusScene({ config, focus, follow: followWanted, walk, control
             const [sx, sy] = iso(...VENDOR_CLOUD);
             return (
               <g transform={tag(sx, sy)} className={config.processing === 'cloud' ? '' : 'opacity-30'}>
-                <rect x={-62} y={-18} width="124" height="34" rx="17" className="fill-sheet" />
-                <text x={0} y={4} textAnchor="middle" className="fill-sheet-ink text-[13px] font-medium">Vendor cloud</text>
+                <rect x={-62} y={-18} width="124" height="34" rx="17" className="fill-world-sheet" />
+                <text x={0} y={4} textAnchor="middle" className="fill-world-sheet-ink text-[13px] font-medium">Vendor cloud</text>
               </g>
             );
           })()}
@@ -404,7 +404,7 @@ export function CampusScene({ config, focus, follow: followWanted, walk, control
   ), [rot, config, k, s >= ALL_NAMES_AT]);
 
   const label = `Fictional campus seen from above: ${cams.length} cameras active${focus ? `; showing ${focus.place}` : ''}.`;
-  const tool = 'grid size-9 place-items-center rounded-full text-white transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-alarm';
+  const tool = 'grid size-9 place-items-center rounded-full text-white transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-action';
 
   return (
     <div className="relative h-full min-h-0">
@@ -425,7 +425,7 @@ export function CampusScene({ config, focus, follow: followWanted, walk, control
 
           {/* the jeepney on the oval */}
           <g>
-            <rect x={jeep[0] - 14} y={jeep[1] - 15} width="28" height="13" rx="3" className="fill-sheet" />
+            <rect x={jeep[0] - 14} y={jeep[1] - 15} width="28" height="13" rx="3" className="fill-world-sheet" />
             <rect x={jeep[0] - 14} y={jeep[1] - 9} width="28" height="3" className="fill-alarm" />
             <rect x={jeep[0] - 10} y={jeep[1] - 18} width="20" height="4" rx="2" className="fill-gain" />
           </g>
@@ -452,7 +452,7 @@ export function CampusScene({ config, focus, follow: followWanted, walk, control
         {/* the light of the hour: warm at sunrise and sunset, dark at night. One rect each over the whole view, set
             by attribute (cheap), drawn in screen space so it never moves with the camera. */}
         <rect x={VB.x - VB.w} y={VB.y - VB.h} width={VB.w * 3} height={VB.h * 3} fillOpacity={light.warm} className="pointer-events-none fill-sunlight" />
-        <rect x={VB.x - VB.w} y={VB.y - VB.h} width={VB.w * 3} height={VB.h * 3} fillOpacity={light.night} className="pointer-events-none fill-scene-edge-dark" />
+        <rect x={VB.x - VB.w} y={VB.y - VB.h} width={VB.w * 3} height={VB.h * 3} fillOpacity={light.night} className="pointer-events-none fill-world-scene-edge-dark" />
 
         <g ref={labelRef} data-part="camera-labels">
           {labelsLayer}
@@ -467,7 +467,7 @@ export function CampusScene({ config, focus, follow: followWanted, walk, control
                   <g className="motion-safe:animate-[person-arrive_.45s_cubic-bezier(.2,.8,.2,1)_both]">
                     <Walker x={marker[0]} y={marker[1]} step={0} facing={1} look={lookOf(focus.who[0].id)} size={2.2} />
                   </g>
-                  <text x={marker[0] + 16} y={marker[1] - 48} className="fill-white stroke-sheet-ink text-[15px] font-semibold [paint-order:stroke] [stroke-width:4px]">
+                  <text x={marker[0] + 16} y={marker[1] - 48} className="fill-white stroke-world-sheet-ink text-[15px] font-semibold [paint-order:stroke] [stroke-width:4px]">
                     {focus.who[0].name}
                   </text>
                 </>
@@ -484,7 +484,7 @@ export function CampusScene({ config, focus, follow: followWanted, walk, control
       )}
 
       {controls && (
-        <div role="toolbar" aria-label="Map" onKeyDown={onToolbarKey} className="absolute bottom-3 left-3 flex items-center gap-0.5 rounded-full bg-scene-edge/85 p-1 shadow-[0_8px_24px_rgb(5_12_50/0.35)] backdrop-blur">
+        <div role="toolbar" aria-label="Map" onKeyDown={onToolbarKey} className="absolute bottom-3 left-3 flex items-center gap-0.5 rounded-full bg-world-scene-edge/85 p-1 shadow-[0_8px_24px_rgb(5_12_50/0.35)] backdrop-blur">
           {[
             { label: 'Zoom in', icon: Plus, run: () => { setFollow(false); setZoom((z) => Math.min(MAX_ZOOM, z * 1.25)); } },
             { label: 'Zoom out', icon: Minus, run: () => { setFollow(false); setZoom((z) => Math.max(MIN_ZOOM, z / 1.25)); } },
@@ -495,7 +495,7 @@ export function CampusScene({ config, focus, follow: followWanted, walk, control
             </button>
           ))}
           <span aria-hidden="true" className="mx-1 h-5 w-px bg-white/20" />
-          <button type="button" aria-label="Follow events" title="Follow events" aria-pressed={follow} onClick={() => setFollow((f) => !f)} className={cn(tool, 'aria-pressed:bg-white aria-pressed:text-scene-edge aria-pressed:hover:bg-white')}>
+          <button type="button" aria-label="Follow events" title="Follow events" aria-pressed={follow} onClick={() => setFollow((f) => !f)} className={cn(tool, 'aria-pressed:bg-white aria-pressed:text-world-scene-edge aria-pressed:hover:bg-white')}>
             <Crosshair className="size-4" aria-hidden="true" />
           </button>
           <button type="button" aria-label="Reset view" title="Reset view" onClick={() => { setZoom(START_ZOOM); setPan([0, 0]); setRot(0); setFollow(true); }} className={tool}>

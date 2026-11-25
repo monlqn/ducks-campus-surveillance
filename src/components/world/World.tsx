@@ -96,7 +96,7 @@ function Marker({ event, c, reduced }: { event: DayEvent; c: Palette; reduced?: 
             <meshStandardMaterial color={c['skin-1']} roughness={0.7} />
           </mesh>
           <Html position={[0, 1.15, 0]} center zIndexRange={[10, 0]} style={{ pointerEvents: 'none' }}>
-            <span className="whitespace-nowrap rounded-md bg-sheet-ink/85 px-2 py-0.5 text-[13px] font-semibold text-white">{event.who[0].name}</span>
+            <span className="whitespace-nowrap rounded-md bg-world-sheet-ink/85 px-2 py-0.5 text-[13px] font-semibold text-white">{event.who[0].name}</span>
           </Html>
         </>
       )}
@@ -124,7 +124,7 @@ function Passersby({ people, c }: { people: Passerby[]; c: Palette }) {
               <meshStandardMaterial color={c['skin-3']} roughness={0.7} />
             </mesh>
             <Html position={[0, 1.15, 0]} center zIndexRange={[10, 0]} style={{ pointerEvents: 'none' }}>
-              <span className="whitespace-nowrap rounded-md bg-sheet-ink/85 px-2 py-0.5 text-[13px] font-semibold text-white">{p.name}</span>
+              <span className="whitespace-nowrap rounded-md bg-world-sheet-ink/85 px-2 py-0.5 text-[13px] font-semibold text-white">{p.name}</span>
             </Html>
           </group>
         );
@@ -141,7 +141,7 @@ function Labels() {
         const [x, z] = W([b.x + b.w / 2, b.y + b.d / 2]);
         return (
           <Html key={b.name} position={[x, b.h + 0.5, z]} center zIndexRange={[5, 0]} style={{ pointerEvents: 'none' }}>
-            <span className="whitespace-nowrap rounded-[5px] bg-sheet px-2 py-0.5 text-[12px] font-medium text-sheet-ink shadow-sm">{b.name}</span>
+            <span className="whitespace-nowrap rounded-[5px] bg-world-sheet px-2 py-0.5 text-[12px] font-medium text-world-sheet-ink shadow-sm">{b.name}</span>
           </Html>
         );
       })}

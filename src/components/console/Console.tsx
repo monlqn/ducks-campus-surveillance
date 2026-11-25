@@ -39,7 +39,7 @@ const LiveFeed = lazy(() => import('@/components/world/LiveFeed'));
 const readUrl = () => (typeof window === 'undefined' ? '' : window.location.search);
 // break-ui stress data: read only in dev, so production always runs the real day.
 const stress = import.meta.env.DEV ? stressModeFromUrl(readUrl()) : 'demo';
-const quietAction = 'inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium text-white transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-alarm';
+const quietAction = 'inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium text-ink transition-colors hover:bg-ink/10 focus-visible:outline-2 focus-visible:outline-action';
 const byTimeDesc = (a: DayEvent, b: DayEvent) => toMinutes(b.time) - toMinutes(a.time);
 const operatorShift = model.presets.find((p) => p.id === OPERATOR_SHIFT)!;
 const LOCKED = 'Decide the alert first: the rules are locked while it waits.';
@@ -306,22 +306,22 @@ export function Console() {
   return (
     <div>
       <div inert={visit.seat === 'walk' ? true : undefined}>
-      <div className="bg-scene text-white lg:flex lg:h-[calc(100dvh-var(--nav))] lg:min-h-[680px] lg:flex-col">
+      <div className="bg-ground text-ink lg:flex lg:h-[calc(100dvh-var(--nav))] lg:min-h-[680px] lg:flex-col">
         {/* Phone: scores stay in view while scrolling. The labelled meters are in the audit panel. */}
-        <div aria-hidden="true" className="sticky top-[var(--nav)] z-30 grid grid-cols-6 gap-1 border-b border-white/10 bg-scene-edge/95 px-3 py-1.5 backdrop-blur lg:hidden">
+        <div aria-hidden="true" className="sticky top-[var(--nav)] z-30 grid grid-cols-6 gap-1 border-b border-ink/10 bg-ground/95 px-3 py-1.5 backdrop-blur lg:hidden">
           {model.indicators.map((i) => {
             const v = shown.scores[i.key];
             return (
               <span key={i.key} className="flex flex-col items-center leading-none">
-                <span className="text-base font-semibold text-white">{v}</span>
+                <span className="text-base font-semibold text-ink">{v}</span>
                 <ScoreBar score={v} className="mt-1 w-full" />
-                <span className="mt-1 text-[9px] font-medium text-scene-muted">{i.short}</span>
+                <span className="mt-1 text-[9px] font-medium text-ink-muted">{i.short}</span>
               </span>
             );
           })}
         </div>
 
-        <div className="shrink-0 border-b border-white/10 bg-scene-edge">
+        <div className="shrink-0 border-b border-ink/10 bg-ground">
           <div className="px-4 pb-2 pt-4 lg:px-6 lg:pb-4">
             <ConsoleBar
               config={config}
@@ -340,18 +340,18 @@ export function Console() {
             <RulesSummary config={config} onOpen={(id, t) => openRules(t, id)} disabled={locked} />
           </div>
           {activeCase && !wide && (
-            <p className="px-4 pb-3 text-[13px] leading-snug text-scene-muted" title={`${activeCase.inspiredBy}. ${activeCase.note}`}>
-              <span className="line-clamp-2"><span className="font-medium text-white">{activeCase.inspiredBy}.</span> {activeCase.note}</span>
+            <p className="px-4 pb-3 text-[13px] leading-snug text-ink-muted" title={`${activeCase.inspiredBy}. ${activeCase.note}`}>
+              <span className="line-clamp-2"><span className="font-medium text-ink">{activeCase.inspiredBy}.</span> {activeCase.note}</span>
             </p>
           )}
         </div>
-        <p role="status" aria-live="polite" className="px-4 text-[13px] font-medium text-white empty:hidden lg:px-6 lg:pt-3">{notice}</p>
+        <p role="status" aria-live="polite" className="px-4 text-[13px] font-medium text-ink empty:hidden lg:px-6 lg:pt-3">{notice}</p>
 
         <div className="grid min-h-0 flex-1 gap-4 p-4 lg:grid-cols-[300px_minmax(0,1fr)_minmax(300px,360px)] lg:gap-5 lg:p-5">
           {/* The rules, always in reach on the desk (a drawer on smaller screens). */}
           {wide && (
-            <aside aria-label="Rules" className="flex min-h-0 flex-col rounded-[var(--r-lg)] bg-scene-edge/60">
-              <div className="border-b border-white/10 px-4 pb-3 pt-4">
+            <aside aria-label="Rules" className="flex min-h-0 flex-col rounded-[var(--r-lg)] bg-ground/60">
+              <div className="border-b border-ink/10 px-4 pb-3 pt-4">
                 <h2 className="text-[17px] font-semibold">Rules</h2>
               </div>
               <div className="min-h-0 flex-1 scroll-quiet overflow-y-auto overscroll-contain p-4">{rulesPanel}</div>
@@ -361,7 +361,7 @@ export function Console() {
           {/* The campus and what is happening on it; the alert sits over it while it waits. */}
           <section aria-label="Campus" className="flex min-h-0 flex-col">
             <Headline clock={clock} event={focus} ended={ended} />
-            <div className="relative mt-3 aspect-square min-h-0 overflow-hidden rounded-[var(--r-lg)] bg-scene-edge/40 sm:aspect-[4/3] lg:aspect-auto lg:flex-1">
+            <div className="relative mt-3 aspect-square min-h-0 overflow-hidden rounded-[var(--r-lg)] bg-ground/40 sm:aspect-[4/3] lg:aspect-auto lg:flex-1">
               {!threeD ? flatMap : <Boundary fallback={flatMap}><Suspense fallback={flatMap}>{threeD}</Suspense></Boundary>}
               {/* the alert lies over the top of the map, so the campus keeps its size behind it */}
               {wide && alertCard && <div className="absolute inset-x-3 top-3 z-20 max-w-[760px]">{alertCard}</div>}
@@ -372,15 +372,15 @@ export function Console() {
                 </div>
               )}
               {ended && hasAlerts && !verdictOpen && (
-                <button type="button" onClick={() => setVerdictOpen(true)} className="absolute left-3 top-3 z-20 inline-flex h-9 items-center rounded-full bg-sheet px-4 text-[13px] font-semibold text-sheet-ink shadow-[0_8px_24px_rgb(5_12_50/0.35)] focus-visible:outline-2 focus-visible:outline-alarm">
+                <button type="button" onClick={() => setVerdictOpen(true)} className="absolute left-3 top-3 z-20 inline-flex h-9 items-center rounded-full bg-ground px-4 text-[13px] font-semibold text-ink shadow-[0_8px_24px_rgb(5_12_50/0.35)] focus-visible:outline-2 focus-visible:outline-action">
                   Show the verdict
                 </button>
               )}
             </div>
             {/* The day track: each event at its time. An alert shows no colour until it is decided. */}
             <div className="pt-3">
-              <div aria-hidden="true" className="relative h-1.5 rounded-full bg-white/15">
-                <div className="absolute inset-y-0 left-0 rounded-full bg-white" style={{ width: `${progress}%` }} />
+              <div aria-hidden="true" className="relative h-1.5 rounded-full bg-ink/15">
+                <div className="absolute inset-y-0 left-0 rounded-full bg-ink" style={{ width: `${progress}%` }} />
                 {day.filter((e) => e.outcome !== 'neutral' || e.alert).map((e) => {
                   const v = view(e);
                   // an alert stays uncoloured until the verdict: its colour would tell whether it was right
@@ -390,7 +390,7 @@ export function Console() {
                       key={e.id}
                       className={
                         'absolute -top-1 h-3.5 w-1 -translate-x-1/2 rounded-full ' +
-                        (open ? 'bg-scene-edge ring-1 ring-white/70' : v.outcome === 'harm' ? 'bg-alarm' : v.outcome === 'help' ? 'bg-relief' : 'bg-gain')
+                        (open ? 'bg-ground ring-1 ring-ink/70' : v.outcome === 'harm' ? 'bg-alarm' : v.outcome === 'help' ? 'bg-relief' : 'bg-ink/30')
                       }
                       style={{ left: `${((toMinutes(e.time) - DAY_START) / (DAY_END - DAY_START)) * 100}%` }}
                     />
@@ -402,17 +402,17 @@ export function Console() {
 
           {/* The scores, then the record. */}
           <div className="flex min-h-0 flex-col gap-4">
-            <section aria-labelledby="audit-h" className="shrink-0 rounded-[var(--r-lg)] bg-scene-edge/60 p-4">
+            <section aria-labelledby="audit-h" className="shrink-0 rounded-[var(--r-lg)] bg-ground/60 p-4">
               <h2 id="audit-h" className="sr-only">Audit</h2>
               <Audit result={shown} pinned={pinnedResult} />
               {callCount > 0 && !ended && (
-                <p className="mt-3 rounded-[10px] bg-white/[0.06] px-3 py-2 text-[13px] font-medium text-white">
+                <p className="mt-3 rounded-[10px] bg-ink/[0.06] px-3 py-2 text-[13px] font-medium text-ink">
                   {callCount} {callCount === 1 ? 'call' : 'calls'} pending · scored when the shift ends
                 </p>
               )}
-              <p className="mt-3 text-[12px] leading-snug text-scene-muted">
+              <p className="mt-3 text-[12px] leading-snug text-ink-muted">
                 Scores 0–100 from the rules: hypothetical, not predictions. People are fictional.{' '}
-                <a href="#rules" className="link font-medium text-white">
+                <a href="#rules" className="link font-medium text-ink">
                   {result.flags.length} compliance {result.flags.length === 1 ? 'warning' : 'warnings'} and every rule
                 </a>
               </p>
@@ -431,7 +431,7 @@ export function Console() {
                   {copy === 'copied' ? 'Link copied' : 'Copy link'}
                 </button>
               </div>
-              <p className="text-xs text-scene-muted empty:hidden" aria-live="polite">
+              <p className="text-xs text-ink-muted empty:hidden" aria-live="polite">
                 {copy === 'failed' && 'Could not copy automatically. The link to this setup is in your address bar.'}
               </p>
             </section>
@@ -465,7 +465,7 @@ export function Console() {
       )}
       {!wide && (
         <Drawer open={!!waiting} dismissible={false} direction="bottom">
-          <DrawerContent className="scroll-quiet max-h-[92svh]! overflow-y-auto overscroll-contain bg-scene! px-3 pt-3 pb-[calc(16px+env(safe-area-inset-bottom,0px))] text-white">
+          <DrawerContent className="scroll-quiet max-h-[92svh]! overflow-y-auto overscroll-contain bg-ground! px-3 pt-3 pb-[calc(16px+env(safe-area-inset-bottom,0px))] text-ink">
             <DrawerTitle className="sr-only">Alert: your call</DrawerTitle>
             {waiting && alertCard}
           </DrawerContent>
@@ -473,7 +473,7 @@ export function Console() {
       )}
 
       {/* Below the console, on paper: the dossier treatment used on /model/. */}
-      <div className="bg-scene pb-20 pt-4">
+      <div className="bg-ground pb-20 pt-4">
         <div id="rules" className="wrap scroll-mt-[calc(var(--nav)+24px)]">
           <div className="paper grid gap-12 rounded-[var(--r-lg)] px-6 py-10 md:px-14 md:py-14 lg:grid-cols-2 lg:gap-16">
             <FiredRules fired={shown.fired} />
@@ -484,11 +484,11 @@ export function Console() {
       </div>
       {/* Seat 1: You, on foot, in the 3D campus. The desk waits underneath, inert. */}
       {visit.seat === 'walk' && (
-        <div className="fixed inset-0 z-40 bg-scene">
+        <div className="fixed inset-0 z-40 bg-ground">
           <Boundary fallback={null}>
           <Suspense
             fallback={
-              <p className="grid h-full place-items-center text-[15px] font-medium text-scene-muted motion-safe:animate-pulse">Loading the campus…</p>
+              <p className="grid h-full place-items-center text-[15px] font-medium text-ink-muted motion-safe:animate-pulse">Loading the campus…</p>
             }
           >
             <World

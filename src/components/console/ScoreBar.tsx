@@ -10,8 +10,8 @@ interface Props {
 }
 
 const FILL: Record<'dark' | 'light', Record<Band, string>> = {
-  dark: { low: 'bg-alarm', mid: 'bg-white/70', high: 'bg-relief' },
-  light: { low: 'bg-alarm', mid: 'bg-sheet-muted', high: 'bg-lawn' },
+  dark: { low: 'bg-alarm', mid: 'bg-ink/30', high: 'bg-relief' },
+  light: { low: 'bg-alarm', mid: 'bg-ink-muted', high: 'bg-lawn' },
 };
 
 /**
@@ -20,7 +20,7 @@ const FILL: Record<'dark' | 'light', Record<Band, string>> = {
  */
 export function ScoreBar({ score, onLight, className }: Props) {
   return (
-    <span aria-hidden="true" className={cn('block h-1 overflow-hidden rounded-full', onLight ? 'bg-sheet-rule' : 'bg-white/15', className)}>
+    <span aria-hidden="true" className={cn('block h-1 overflow-hidden rounded-full', onLight ? 'bg-surface' : 'bg-ink/15', className)}>
       <span className={cn('block h-full rounded-full', FILL[onLight ? 'light' : 'dark'][band(score)])} style={{ width: `${Math.max(score, 4)}%` }} />
     </span>
   );

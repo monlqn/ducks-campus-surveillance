@@ -37,21 +37,21 @@ const h2 = 'scroll-mt-[calc(var(--nav)+24px)] text-[clamp(26px,2.4vw,34px)] font
 <Base title="How the model works" description="Every rule in the simulator, why it exists, the evidence behind it, and its limits.">
   <div slot="header">
     <h1 class="max-w-[16ch] text-[clamp(38px,4.4vw,64px)] font-medium leading-[1.02] tracking-[-0.035em]">How the model works</h1>
-    <p class="mt-5 max-w-[60ch] text-lg leading-relaxed text-scene-muted md:text-xl">
+    <p class="mt-5 max-w-[60ch] text-lg leading-relaxed text-ink-muted md:text-xl">
       The simulator is a set of written rules, not an AI. Every score is one sum, and every part of it is below with its reason, its evidence and its limits.
     </p>
     <ol class="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label="How a score is made">
       {sum.map((s, i) => (
         <li class="relative">
-          <a href={s.to} class="lift flex h-full flex-col rounded-[16px] bg-scene-deep px-5 py-4">
+          <a href={s.to} class="lift flex h-full flex-col rounded-[16px] bg-surface px-5 py-4">
             <span class="text-[clamp(30px,2.6vw,40px)] font-medium leading-none tracking-[-0.02em] tabular-nums">{s.value}</span>
-            <span class="mt-2 text-[15px] text-scene-muted">{s.label}</span>
+            <span class="mt-2 text-[15px] text-ink-muted">{s.label}</span>
           </a>
           {i < sum.length - 1 && <span aria-hidden="true" class="absolute -right-3 top-1/2 z-10 hidden size-6 -translate-y-1/2 translate-x-1/2 place-items-center rounded-full bg-alarm text-[15px] font-medium text-on-alarm lg:grid">{i === sum.length - 2 ? '=' : '+'}</span>}
         </li>
       ))}
     </ol>
-    <p class="mt-5 text-[15px] text-scene-muted">Hypothetical values: reasoned judgments on a fixed scale, grounded in the cited evidence, not measurements or predictions.</p>
+    <p class="mt-5 text-[15px] text-ink-muted">Hypothetical values: reasoned judgments on a fixed scale, grounded in the cited evidence, not measurements or predictions.</p>
   </div>
 
   <div class="grid gap-12 lg:grid-cols-[minmax(0,1fr)_14rem]">
@@ -187,7 +187,7 @@ const h2 = 'scroll-mt-[calc(var(--nav)+24px)] text-[clamp(26px,2.4vw,34px)] font
     </div>
 
     <nav aria-label="On this page" class="hidden lg:block">
-      <div class="sticky top-[calc(var(--nav)+32px)] border-l-2 border-alarm pl-5">
+      <div class="sticky top-[calc(var(--nav)+32px)] border-t-2 border-ink pt-4">
         <p class="text-[13px] font-medium text-muted-foreground">On this page</p>
         <ul class="mt-3 space-y-2 text-[15px]">
           {toc.map((t) => <li class:list={[t.sub && 'pl-3 text-[14px]']}><a class:list={['link', t.sub ? 'text-muted-foreground' : 'text-foreground']} href={`#${t.to}`}>{t.text}</a></li>)}

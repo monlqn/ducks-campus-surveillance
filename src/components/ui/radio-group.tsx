@@ -50,7 +50,7 @@ function RadioGroupCard({
     <RadioGroupPrimitive.Item
       data-slot="radio-group-card"
       className={cn(
-        "group/card flex w-full items-start gap-2.5 rounded-md px-2.5 py-2 text-left text-white outline-none transition-colors hover:bg-white/10 focus-visible:ring-3 focus-visible:ring-alarm data-[state=checked]:bg-white data-[state=checked]:text-scene-edge data-[state=checked]:hover:bg-white",
+        "group/card flex w-full items-start gap-2.5 rounded-md px-2.5 py-2 text-left text-ink outline-none transition-colors hover:bg-ink/10 focus-visible:ring-3 focus-visible:ring-action data-[state=checked]:bg-ink data-[state=checked]:text-ground data-[state=checked]:hover:bg-ink",
         className
       )}
       {...props}

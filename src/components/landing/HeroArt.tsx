@@ -38,10 +38,10 @@ function ResultCard() {
   };
 
   return (
-    <div onPointerEnter={restart} className="absolute bottom-8 left-8 z-10 hidden w-[300px] rounded-[16px] bg-sheet p-4 text-sheet-ink shadow-[0_18px_40px_rgb(5_12_50/0.35)] lg:block">
+    <div onPointerEnter={restart} className="absolute left-6 top-14 z-10 hidden w-[300px] rounded-[16px] border border-line bg-ground p-4 text-ink shadow-[0_18px_40px_rgb(17_17_17/0.14)] lg:block">
       <div className="flex items-center justify-between">
-        <p className="text-[13px] font-medium text-sheet-muted">07:30 · Gate 2</p>
-        <button type="button" onClick={() => setPaused((p) => !p)} aria-label={paused ? 'Play the card' : 'Pause the card'} className="grid size-7 place-items-center rounded-full bg-sheet-rule text-sheet-ink focus-visible:outline-2 focus-visible:outline-alarm">
+        <p className="text-[13px] font-medium text-ink-muted">07:30 at Gate 2</p>
+        <button type="button" onClick={() => setPaused((p) => !p)} aria-label={paused ? 'Play the card' : 'Pause the card'} className="grid size-7 place-items-center rounded-full bg-surface text-ink focus-visible:outline-2 focus-visible:outline-action">
           {paused ? <Play className="size-3.5" aria-hidden="true" /> : <Pause className="size-3.5" aria-hidden="true" />}
         </button>
       </div>
@@ -54,7 +54,7 @@ function ResultCard() {
           </li>
         ))}
       </ol>
-      <p className={'mt-3 flex items-center gap-2 border-t border-sheet-rule pt-3 text-[15px] font-medium transition-opacity duration-300 ' + (shown > STEPS.length ? 'opacity-100' : 'opacity-0')}>
+      <p className={'mt-3 flex items-center gap-2 border-t border-line pt-3 text-[15px] font-medium transition-opacity duration-300 ' + (shown > STEPS.length ? 'opacity-100' : 'opacity-0')}>
         <span aria-hidden="true" className="size-2.5 rounded-full bg-alarm" />
         Result: a false match
       </p>
@@ -78,15 +78,15 @@ export function HeroArt() {
   }, []);
 
   return (
-    <div className="relative h-full overflow-hidden rounded-[var(--r-lg)] bg-scene">
-      {/* the console's window, cut by the frame's right and bottom edges */}
-      <div className="absolute left-8 right-[-28px] top-8 bottom-[-28px] overflow-hidden rounded-[16px] border border-white/15 bg-scene-deep max-lg:inset-4 max-lg:right-4 max-lg:bottom-4">
-        <div className="flex h-10 items-center gap-2 border-b border-white/10 px-4 text-[13px] text-scene-muted">
+    <div className="relative h-full overflow-hidden">
+      {/* the console's window, rising out of the hero's foot (the centred hero cuts it at the section's edge) */}
+      <div className="absolute inset-x-0 top-0 bottom-[-28px] overflow-hidden rounded-t-[16px] border border-line bg-ground shadow-[0_-1px_0_var(--line),0_24px_60px_rgb(17_17_17/0.08)]">
+        <div className="flex h-10 items-center gap-2 border-b border-line px-4 text-[13px] text-ink-muted">
           <span aria-hidden="true" className="size-2.5 rounded-full bg-alarm" />
-          <span className="font-medium text-white">CampusID</span>
-          <span>· Monday · {camerasFor(lockport).length} cameras · Lockport setup</span>
+          <span className="font-medium text-ink">CampusID</span>
+          <span className="min-w-0 truncate max-sm:hidden">Monday under Lockport's rules, {camerasFor(lockport).length} cameras</span>
         </div>
-        <div className="h-[calc(100%-40px)] pr-10">
+        <div className="h-[calc(100%-40px)] bg-world-scene-edge">
           <CampusScene config={lockport} focus={ben} follow={false} walk={walk} controls={false} initialZoom={1.5} />
         </div>
       </div>

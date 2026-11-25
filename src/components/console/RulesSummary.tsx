@@ -26,14 +26,14 @@ export function RulesSummary({ config, onOpen, disabled }: Props) {
           const short = SHORT_OPTION[config[id]] ?? config[id];
           return (
             <li key={id} className="flex items-center">
-              {i > 0 && <span aria-hidden="true" className="mx-1 h-4 w-px bg-white/15" />}
+              {i > 0 && <span aria-hidden="true" className="mx-1 h-4 w-px bg-ink/15" />}
               <button
                 type="button"
                 aria-label={`Change ${v.label.toLowerCase()}, now ${short}`}
                 disabled={!!disabled}
                 title={disabled}
                 onClick={(e) => onOpen(id, e.currentTarget)}
-                className="whitespace-nowrap rounded-full px-3 py-1.5 text-[14px] text-white/90 transition-colors disabled:cursor-not-allowed disabled:opacity-50 hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-alarm"
+                className="whitespace-nowrap rounded-full px-3 py-1.5 text-[14px] text-ink/90 transition-colors disabled:cursor-not-allowed disabled:opacity-50 hover:bg-ink/10 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-action"
               >
                 {short}
               </button>

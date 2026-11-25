@@ -32,12 +32,12 @@ const fullTitle = title === 'Faces on Campus' ? 'Faces on Campus: an ethics simu
     <title>{fullTitle}</title>
   </head>
   <!-- The simulator is the console itself: no site menu (its bar links back), so the console's --nav offsets are 0. -->
-  <body class:list={['min-h-screen bg-scene-edge', frame === 'app' && '[--nav:0px]']}>
+  <body class:list={['min-h-screen bg-ground', frame === 'app' && '[--nav:0px]']}>
     {frame !== 'app' && <SiteNav />}
-    <main id="main" class:list={[frame === 'page' && 'pt-[var(--nav)] bg-scene']}>
+    <main id="main" class:list={[frame === 'page' && 'pt-[var(--nav)] bg-ground']}>
       {frame === 'page' ? (
         <>
-          <div class="wrap pb-10 pt-14 text-white md:pt-20"><slot name="header" /></div>
+          <div class="wrap pb-10 pt-14 text-ink md:pt-20"><slot name="header" /></div>
           <div class="wrap pb-20">
             <div class="paper rounded-[var(--r-lg)] px-6 py-10 md:px-14 md:py-14"><slot /></div>
           </div>

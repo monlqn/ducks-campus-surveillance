@@ -18,7 +18,7 @@ const toc = headings.filter((h) => h.depth === 2);
   <div slot="header" class="grid gap-6 md:grid-cols-12">
     <div class="md:col-span-8">
       <h1 class="text-[clamp(38px,4.4vw,64px)] font-medium leading-[1.02] tracking-[-0.035em]">{heading ?? entry.data.title}</h1>
-      <p class="mt-5 max-w-[56ch] text-lg leading-relaxed text-scene-muted md:text-xl">{entry.data.summary}</p>
+      <p class="mt-5 max-w-[56ch] text-lg leading-relaxed text-ink-muted md:text-xl">{entry.data.summary}</p>
     </div>
   </div>
   <slot name="hero" />
@@ -28,7 +28,7 @@ const toc = headings.filter((h) => h.depth === 2);
     </article>
     {toc.length >= 3 && (
       <nav aria-label="On this page" class="hidden lg:block">
-        <div class="border-l-2 border-alarm pl-5">
+        <div class="border-t-2 border-ink pt-4">
           <p class="text-[13px] font-medium text-muted-foreground">On this page</p>
           <ul class="mt-3 space-y-2 text-[15px]">
             {toc.map((h) => <li><a class="link text-foreground" href={`#${h.slug}`}>{h.text}</a></li>)}

@@ -22,9 +22,9 @@ interface Props {
 
 const tone = {
   harm: { box: 'stroke-alarm', tag: 'fill-alarm', ink: 'fill-on-alarm' },
-  help: { box: 'stroke-relief', tag: 'fill-relief', ink: 'fill-sheet-ink' },
-  gain: { box: 'stroke-sheet', tag: 'fill-sheet', ink: 'fill-sheet-ink' },
-  neutral: { box: 'stroke-sheet', tag: 'fill-sheet', ink: 'fill-sheet-ink' },
+  help: { box: 'stroke-relief', tag: 'fill-relief', ink: 'fill-world-sheet-ink' },
+  gain: { box: 'stroke-world-sheet', tag: 'fill-world-sheet', ink: 'fill-world-sheet-ink' },
+  neutral: { box: 'stroke-world-sheet', tag: 'fill-world-sheet', ink: 'fill-world-sheet-ink' },
 } as const;
 
 const verdict = (e: DayEvent) => e.stamp ?? (e.outcome === 'help' ? 'VERIFIED' : e.outcome === 'harm' ? 'FLAGGED' : 'MATCHED');
@@ -47,11 +47,11 @@ export function CameraFeed({ event, number, reader, tag, live, className }: Prop
       role="img"
       aria-label={label}
       className={cn(
-        'pointer-events-none w-[248px] overflow-hidden rounded-[12px] border border-white/20 bg-scene-edge-dark shadow-[0_12px_32px_rgb(5_12_50/0.45)] max-sm:w-[172px] motion-safe:animate-[feed-in_.28s_cubic-bezier(.2,.8,.2,1)_both]',
+        'pointer-events-none w-[248px] overflow-hidden rounded-[12px] border border-white/20 bg-world-scene-edge-dark shadow-[0_12px_32px_rgb(5_12_50/0.45)] max-sm:w-[172px] motion-safe:animate-[feed-in_.28s_cubic-bezier(.2,.8,.2,1)_both]',
         className,
       )}
     >
-      <figcaption aria-hidden="true" className="flex items-center gap-1.5 border-b border-white/10 px-2.5 py-1.5 text-[11px] font-medium tabular-nums text-scene-muted">
+      <figcaption aria-hidden="true" className="flex items-center gap-1.5 border-b border-white/10 px-2.5 py-1.5 text-[11px] font-medium tabular-nums text-world-scene-muted">
         <span className="size-1.5 rounded-full bg-alarm motion-safe:animate-[rec-blink_1.6s_steps(2)_infinite]" />
         <span className="text-white">{reader ? 'READER' : cam}</span>
         <span className="truncate">· {event.place}</span>
@@ -61,17 +61,17 @@ export function CameraFeed({ event, number, reader, tag, live, className }: Prop
       {live && !reader ? (
         <div className="relative">
           {live}
-          <span aria-hidden="true" className="absolute left-1/2 top-2 -translate-x-1/2 whitespace-nowrap rounded-[3px] bg-sheet px-1.5 text-[10px] font-semibold text-sheet-ink">
+          <span aria-hidden="true" className="absolute left-1/2 top-2 -translate-x-1/2 whitespace-nowrap rounded-[3px] bg-world-sheet px-1.5 text-[10px] font-semibold text-world-sheet-ink">
             {tagName} · {said}
           </span>
-          <span aria-hidden="true" className="absolute left-1/2 top-1/2 size-16 -translate-x-1/2 -translate-y-1/2 border-2 border-sheet [clip-path:polygon(0_0,30%_0,30%_6%,6%_6%,6%_30%,0_30%,0_70%,6%_70%,6%_94%,30%_94%,30%_100%,70%_100%,70%_94%,94%_94%,94%_70%,100%_70%,100%_30%,94%_30%,94%_6%,70%_6%,70%_0,100%_0,100%_100%,0_100%)] motion-safe:animate-[lock-on_.4s_cubic-bezier(.2,.8,.2,1)_both]" />
+          <span aria-hidden="true" className="absolute left-1/2 top-1/2 size-16 -translate-x-1/2 -translate-y-1/2 border-2 border-world-sheet [clip-path:polygon(0_0,30%_0,30%_6%,6%_6%,6%_30%,0_30%,0_70%,6%_70%,6%_94%,30%_94%,30%_100%,70%_100%,70%_94%,94%_94%,94%_70%,100%_70%,100%_30%,94%_30%,94%_6%,70%_6%,70%_0,100%_0,100%_100%,0_100%)] motion-safe:animate-[lock-on_.4s_cubic-bezier(.2,.8,.2,1)_both]" />
         </div>
       ) : reader ? (
         <div aria-hidden="true" className="grid h-[132px] place-items-center px-4 text-center max-sm:h-[96px]">
           <div>
             <CreditCard className="mx-auto size-7 text-relief" />
             <p className="mt-2 text-[12px] leading-snug text-white">Template checked on the card</p>
-            <p className="text-[11px] text-scene-muted">Nothing stored on campus</p>
+            <p className="text-[11px] text-world-scene-muted">Nothing stored on campus</p>
           </div>
         </div>
       ) : (
@@ -82,7 +82,7 @@ export function CameraFeed({ event, number, reader, tag, live, className }: Prop
             </pattern>
           </defs>
           {/* a corridor seen from above the gate: back wall, floor lines to a vanishing point */}
-          <rect width="248" height="46" className="fill-scene-edge" />
+          <rect width="248" height="46" className="fill-world-scene-edge" />
           {[-150, -70, 0, 70, 150].map((dx) => (
             <line key={dx} x1={124 + dx * 0.25} y1="46" x2={124 + dx * 1.4} y2="132" strokeWidth="1" className="stroke-white/10" />
           ))}
@@ -100,18 +100,18 @@ export function CameraFeed({ event, number, reader, tag, live, className }: Prop
           <path d="M104 66 Q106 44 124 45 Q142 44 144 66 Q138 55 124 55 Q110 55 104 66 Z" className="fill-hair" />
           {person?.traits.masked && (
             <g data-part="mask">
-              <rect x="108" y="72" width="32" height="16" rx="6" className="fill-sheet" />
-              <line x1="104" y1="70" x2="109" y2="76" strokeWidth="1.5" className="stroke-sheet" />
-              <line x1="144" y1="70" x2="139" y2="76" strokeWidth="1.5" className="stroke-sheet" />
+              <rect x="108" y="72" width="32" height="16" rx="6" className="fill-world-sheet" />
+              <line x1="104" y1="70" x2="109" y2="76" strokeWidth="1.5" className="stroke-world-sheet" />
+              <line x1="144" y1="70" x2="139" y2="76" strokeWidth="1.5" className="stroke-world-sheet" />
             </g>
           )}
           {/* the detection box locks on: corner brackets round the head */}
-          <g className={cn('fill-none [transform-box:fill-box] [transform-origin:center] motion-safe:animate-[lock-on_.4s_cubic-bezier(.2,.8,.2,1)_both]', tag ? 'stroke-sheet' : t.box)} strokeWidth="2.5">
+          <g className={cn('fill-none [transform-box:fill-box] [transform-origin:center] motion-safe:animate-[lock-on_.4s_cubic-bezier(.2,.8,.2,1)_both]', tag ? 'stroke-world-sheet' : t.box)} strokeWidth="2.5">
             <path d="M94 52 v-12 h12 M142 40 h12 v12 M154 88 v12 h-12 M106 100 h-12 v-12" />
           </g>
           <g transform="translate(94 22)">
-            <rect width={Math.min(154, 14 + (tagName?.length ?? 0) * 6.2 + said.length * 6.4)} height="16" rx="3" className={tag ? 'fill-sheet' : t.tag} />
-            <text x="6" y="11.5" className={cn('text-[10px] font-semibold', tag ? 'fill-sheet-ink' : t.ink)}>
+            <rect width={Math.min(154, 14 + (tagName?.length ?? 0) * 6.2 + said.length * 6.4)} height="16" rx="3" className={tag ? 'fill-world-sheet' : t.tag} />
+            <text x="6" y="11.5" className={cn('text-[10px] font-semibold', tag ? 'fill-world-sheet-ink' : t.ink)}>
               {tagName} · {said}
             </text>
           </g>

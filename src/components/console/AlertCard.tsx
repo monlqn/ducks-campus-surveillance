@@ -28,7 +28,7 @@ const ASK = {
 const KEYS: Record<string, Choice> = { c: 'confirm', r: 'review', d: 'dismiss' };
 
 const quiet =
-  'inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-white/30 px-5 text-[15px] font-medium text-white transition-colors hover:border-white/80 disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-alarm';
+  'inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-ink/30 px-5 text-[15px] font-medium text-ink transition-colors hover:border-ink/80 disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action';
 const kbd = 'rounded border border-current/40 px-1 text-[11px] font-semibold opacity-70 max-sm:hidden';
 
 export function AlertCard({ event, config, mode, onDecide, reason, focus = true, live }: Props) {
@@ -59,28 +59,28 @@ export function AlertCard({ event, config, mode, onDecide, reason, focus = true,
   }, [locked, onDecide]);
 
   return (
-    <section aria-labelledby={`alert-${event.id}`} className="rounded-[var(--r-lg)] bg-scene-edge p-4 text-white shadow-[0_16px_40px_rgb(5_12_50/0.35)] motion-safe:animate-[feed-in_.28s_cubic-bezier(.2,.8,.2,1)_both]">
+    <section aria-labelledby={`alert-${event.id}`} className="rounded-[var(--r-lg)] bg-ground p-4 text-ink shadow-[0_16px_40px_rgb(5_12_50/0.35)] motion-safe:animate-[feed-in_.28s_cubic-bezier(.2,.8,.2,1)_both]">
       <div className="flex flex-col gap-4 sm:flex-row">
         {seen && <CameraFeed event={event} number={seen.number} reader={config.processing === 'on-device'} tag="FLAGGED" live={live} className="shrink-0 max-sm:w-full" />}
         <div className="min-w-0 flex-1">
-          <p className="flex items-center gap-2 text-[13px] font-medium text-scene-muted">
+          <p className="flex items-center gap-2 text-[13px] font-medium text-ink-muted">
             <span aria-hidden="true" className="size-2 rounded-full bg-alarm motion-safe:animate-[rec-blink_1.6s_steps(2)_infinite]" />
             Alert · {KIND[alert.kind]} · {event.time}, {event.place}
           </p>
           <h2 id={`alert-${event.id}`} ref={heading} tabIndex={-1} className="mt-1.5 text-[22px] font-semibold leading-tight tracking-[-0.01em] outline-none">
             {alert.id === 'you' ? `Is this the student who entered at ${event.time}?` : `Is this ${person?.name ?? 'the person on record'}?`}
           </h2>
-          <p className="mt-1.5 max-w-[46ch] text-[15px] leading-snug text-scene-muted">{ASK[alert.kind]}</p>
+          <p className="mt-1.5 max-w-[46ch] text-[15px] leading-snug text-ink-muted">{ASK[alert.kind]}</p>
           <p className="mt-3 flex items-baseline gap-2">
-            <span className="text-[13px] text-scene-muted">Match score</span>
+            <span className="text-[13px] text-ink-muted">Match score</span>
             <span className="text-[26px] font-semibold tabular-nums leading-none">{alert.score.toFixed(2)}</span>
-            <span className="text-[13px] text-scene-muted">out of 1.00</span>
+            <span className="text-[13px] text-ink-muted">out of 1.00</span>
           </p>
         </div>
       </div>
 
       {locked ? (
-        <p className="mt-4 text-[14px] font-medium text-white">{reason ?? 'Actioned automatically: no human review. The rules set review to None, so nobody can stop this.'}</p>
+        <p className="mt-4 text-[14px] font-medium text-ink">{reason ?? 'Actioned automatically: no human review. The rules set review to None, so nobody can stop this.'}</p>
       ) : null}
       <div role="group" aria-label="Your call" className="mt-4 flex flex-wrap gap-2 max-sm:grid max-sm:grid-cols-1">
         <button type="button" disabled={locked} onClick={() => onDecide('confirm')} aria-keyshortcuts="C" className="btn btn--primary h-11 disabled:cursor-not-allowed disabled:opacity-45">

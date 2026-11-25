@@ -28,7 +28,7 @@ const MAIN = {
 } as const;
 
 const quiet =
-  'inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-full border border-white/25 px-4 text-[14px] font-medium text-white transition-colors hover:border-white/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-alarm';
+  'inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-full border border-ink/25 px-4 text-[14px] font-medium text-ink transition-colors hover:border-ink/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action';
 
 /**
  * The console's one row of controls: which system this is, which setup is loaded, the way into the rules, and the day.
@@ -43,15 +43,15 @@ export function ConsoleBar({ config, onPreset, onOpenRules, status, onPlay, onPa
         <a
           href={href('')}
           aria-label="Back to Faces on Campus"
-          className="-ml-2 mr-1 inline-flex h-10 items-center gap-1.5 rounded-full px-2 text-[13px] font-medium text-scene-muted transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-alarm"
+          className="-ml-2 mr-1 inline-flex h-10 items-center gap-1.5 rounded-full px-2 text-[13px] font-medium text-ink-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-action"
         >
           <ArrowLeft aria-hidden="true" className="size-4" />
           <span className="max-sm:hidden">Faces on Campus</span>
         </a>
-        <span aria-hidden="true" className="mr-1 h-5 w-px bg-white/20" />
+        <span aria-hidden="true" className="mr-1 h-5 w-px bg-ink/20" />
         <span aria-hidden="true" className="size-2.5 rounded-full bg-alarm shadow-[0_0_0_4px_var(--color-alarm-soft)] motion-safe:animate-[rec-blink_1.6s_steps(2)_infinite]" />
         <span className="text-[17px] font-semibold tracking-[-0.01em]">CampusID</span>
-        <span className="text-[13px] text-scene-muted">fictional system</span>
+        <span className="text-[13px] text-ink-muted">fictional system</span>
       </div>
 
       <label className="relative inline-flex items-center">
@@ -65,14 +65,14 @@ export function ConsoleBar({ config, onPreset, onOpenRules, status, onPlay, onPa
             const p = model.presets.find((x) => x.id === e.target.value);
             if (p) onPreset(p);
           }}
-          className="h-10 appearance-none rounded-full disabled:cursor-not-allowed disabled:opacity-50 max-sm:max-w-[132px] border border-white/25 bg-transparent pl-4 pr-9 text-[16px] font-medium text-white transition-colors hover:border-white/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-alarm lg:text-[14px] [&>option]:bg-scene-deep [&>option]:text-white"
+          className="h-10 appearance-none rounded-full disabled:cursor-not-allowed disabled:opacity-50 max-sm:max-w-[132px] border border-ink/25 bg-transparent pl-4 pr-9 text-[16px] font-medium text-ink transition-colors hover:border-ink/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action lg:text-[14px] [&>option]:bg-surface [&>option]:text-ink"
         >
           <option value="own" disabled>Your own</option>
           {model.presets.map((p) => (
             <option key={p.id} value={p.id}>{PRESET_SHORT[p.id] ?? p.label}</option>
           ))}
         </select>
-        <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-3 size-4 text-scene-muted" />
+        <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-3 size-4 text-ink-muted" />
       </label>
 
       <button type="button" disabled={!!locked} title={locked} onClick={(e) => onOpenRules(e.currentTarget)} className={`${quiet} disabled:cursor-not-allowed disabled:opacity-50 max-sm:w-10 max-sm:justify-center max-sm:px-0 lg:hidden`}>

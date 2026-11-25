@@ -1,10 +1,12 @@
 ---
-// Landing page (design-taste-frontend, kind: software). Deal, recorded here as the skill asks:
-// hero collage · moments counter-rolls (cases) + iris-opens (lenses) · nav-mega (plain for the draft)
-// · footer-dark with close-word · rhythm dark-band · buttons tonal (rendered as solid+outline for the draft) · mark stack.
-// Palette: the owner's approved cobalt world (brand colours), not a dealt palette.
+// Landing page (tasteskill 2.5.1, kind: software). The deal, recorded here as the skill asks (2026-11-25):
+// palette white-link-blue · type instrument · hero centred · moments marquee-row (the seven rules) + liquid-type (the
+// close word) · nav-centre · footer-columns · close-word · rhythm dark-band (the close and footer) · buttons pill ·
+// mark initial. The campus keeps its own world colours: it is the product's screen, not the page.
 // Every [data-ui] fragment below is drawn from the real model and the real day, never placeholder data.
 import Base from '@/layouts/Base.astro';
+import { CameraFeed } from '@/components/console/CameraFeed';
+import { cameraFor } from '@/components/console/campus';
 import { EffectChips } from '@/components/console/EffectChips';
 import { SHORT_OPTION } from '@/components/console/labels';
 import { HeroArt } from '@/components/landing/HeroArt';
@@ -22,7 +24,7 @@ const cases = model.presets.filter((p) => p.id !== OPERATOR_SHIFT).map((p) => ({
 const lockport = cases.find((c) => c.p.id === 'lockport')!;
 const lockportDay = simulateDay(lockport.p.config);
 const entries = ['ben-stands', 'carla-absent'].map((id) => lockportDay.find((e) => e.id === id)!);
-const band = (v: number) => (v < 35 ? 'bg-alarm' : v < 65 ? 'bg-white/70' : 'bg-relief');
+const band = (v: number) => (v < 35 ? 'bg-alarm' : v < 65 ? 'bg-ink/30' : 'bg-relief');
 const caseName: Record<string, string> = { lockport: 'Lockport', skelleftea: 'Skellefteå', 'privacy-first': 'Privacy-first', 'security-max': 'Security-max' };
 const caseLine: Record<string, string> = {
   lockport: 'A New York district scanned students against a watchlist; the state later banned it.',
@@ -30,52 +32,70 @@ const caseLine: Record<string, string> = {
   'privacy-first': 'Our most protective setup. See what it costs in effectiveness.',
   'security-max': 'Our widest coverage. Several indicators fall off the scale.',
 };
+// Each real case carries its own evidence; each extreme says what it is for. Figures from the cited sources.
+const caseFacts: Record<string, { figure: string; label: string }[]> = {
+  lockport: [{ figure: '$1.4M', label: 'spent on the cameras' }],
+  skelleftea: [
+    { figure: '22', label: 'students in the trial' },
+    { figure: '200,000', label: 'kronor fine for the school board' },
+  ],
+};
+const realCases = cases.filter((c) => caseFacts[c.p.id]);
+const extremeCases = cases.filter((c) => !caseFacts[c.p.id]);
+// One rule, read through the four lenses: the Ethics page's "Security against privacy", in its own words.
+const rule = matching.options.find((o) => o.id === 'one-to-many')!;
+const ben = entries[0];
+const benCam = cameraFor(lockport.p.config, ben.place);
 const lenses = [
-  { name: 'Consequences', q: 'Does catching a rare intruder outweigh misidentifying students every day?' },
-  { name: 'Duties and rights', q: 'Can a student who cannot refuse their school give real consent?' },
-  { name: 'Virtue', q: 'Would a careful institution watch its own students this closely?' },
-  { name: 'Justice', q: 'Who carries the errors when the system misreads some groups more often?' },
+  { name: 'Consequences', reading: 'More coverage may catch more intruders, but most school attackers were current students, whom a watchlist of outsiders would not catch.' },
+  { name: 'Duties and rights', reading: 'Students have a right not to be identified without need. The Data Privacy Act asks whether the data is adequate and not excessive.' },
+  { name: 'Virtue', reading: 'Would a careful, honest institution watch its own students this closely?' },
+  { name: 'Justice', reading: 'False matches fall unevenly across groups, so the burden of a wrongful flag is not shared equally.' },
 ];
 ---
 <Base frame="landing" title="Faces on Campus" description="An ethics simulator for campus face recognition: set seven rules for a fictional university's camera system and watch one day show who gains and who pays.">
   <!-- 1. Hero: collage. The .wrap holds the text and one picture, nothing else. -->
-  <section class="screen bg-scene-edge text-white max-sm:[--padt:80px]" data-enter aria-labelledby="hero-h">
+  <section class="screen bg-ground text-ink max-sm:[--padt:88px]" data-enter aria-labelledby="hero-h">
     <div class="wrap h-full">
-      <div class="hero-text grid h-full grid-rows-[auto_1fr] gap-6 sm:gap-8 lg:grid-cols-12 lg:grid-rows-1 lg:gap-6">
-      <div class="lg:col-span-5">
-        <h1 id="hero-h" class="text-[clamp(38px,4.45vw,64px)] font-medium leading-[1.02] tracking-[-0.035em]">An ethics simulator for campus face recognition</h1>
-        <p class="mt-6 max-w-[34rem] text-lg leading-[1.6] text-scene-muted md:text-xl">Set the seven rules of a fictional university's camera system, then watch one Monday show who is misidentified, marked absent or protected.</p>
-        <div class="mt-8 flex flex-wrap gap-3">
+      <div class="hero-text flex h-full flex-col">
+      <div class="mx-auto flex max-w-[880px] flex-col items-center text-center">
+        <h1 id="hero-h" class="max-w-[16ch] text-[clamp(40px,5vw,72px)] font-medium leading-[1.02] tracking-[-0.036em]">An ethics simulator for campus face recognition</h1>
+        <p class="mt-5 max-w-[52ch] text-lg leading-[1.55] text-ink-muted md:text-xl">Set the seven rules of a fictional university's camera system, then watch one Monday show who is misidentified, marked absent or protected.</p>
+        <div class="mt-7 flex flex-wrap justify-center gap-3 max-sm:w-full max-sm:flex-col">
           <a href={sim} class="btn btn--primary">Open the simulator</a>
           <a href={href('overview/')} class="btn btn--secondary">Read the case</a>
         </div>
-        <p class="mt-6 text-[15px] text-scene-muted">7 decisions, 6 indicators, {sourceCount} cited sources. Scores are hypothetical.</p>
+        <p class="mt-5 text-[15px] text-ink-muted">7 decisions, 6 indicators, {sourceCount} cited sources. Scores are hypothetical.</p>
       </div>
-      <div class="min-h-[200px] lg:col-span-6 lg:col-start-7 lg:h-[min(716px,100%)]" role="img" aria-label="The simulator's campus under the Lockport setup: twelve cameras, and Ben T. falsely matched at Gate 2.">
-        <HeroArt client:only="react" />
+      <!-- the product window: the console in a frame across the wrap, fading over the frame's last 18% -->
+      <div class="relative mt-10 h-[360px] w-full overflow-hidden rounded-[var(--r-lg)] bg-surface [mask-image:linear-gradient(to_bottom,#000_82%,transparent)] max-sm:mt-6 max-sm:h-[232px] lg:h-auto lg:min-h-[240px] lg:flex-1" role="img" aria-label="The simulator's campus under the Lockport setup, and Ben T. falsely matched at Gate 2.">
+        <div class="absolute inset-x-4 bottom-0 top-4 sm:inset-x-8 sm:top-8 lg:left-1/2 lg:right-auto lg:w-[min(960px,calc(100%-64px))] lg:-translate-x-1/2">
+          <HeroArt client:only="react" />
+        </div>
       </div>
       </div>
     </div>
   </section>
 
   <!-- 2. How the simulator works: each step carries the piece of the console it describes. -->
-  <section id="how" class="screen bg-scene text-white" aria-labelledby="how-h">
+  <section id="how" class="screen bg-ground text-ink" aria-labelledby="how-h">
     <div class="wrap">
       <h2 id="how-h" class="text-[clamp(30px,3.4vw,48px)] font-medium leading-[1.05] tracking-[-0.03em]">How the simulator works</h2>
-      <p class="mt-4 max-w-[46ch] text-lg leading-relaxed text-scene-muted">Every step runs on the same written rules, each with its source.</p>
-      <ol class="mt-7 grid gap-4 sm:mt-12 sm:gap-6 lg:grid-cols-3">
-        <li class="flex flex-col rounded-[var(--r-lg)] bg-scene-deep p-6">
-          <p class="text-[13px] font-medium text-scene-muted">Step 1</p>
-          <h3 class="mt-1 text-xl font-medium">Set seven rules</h3>
-          <p class="mt-2 text-[16px] leading-relaxed text-scene-muted">Purpose, matching, consent, review, storage, retention and oversight.</p>
-          <div data-ui aria-hidden="true" class="mt-6 flex flex-1 flex-col gap-2 rounded-[12px] bg-scene-edge p-3 lg:min-h-[248px]">
-            <p class="px-1 text-[13px] font-medium text-scene-muted">How it sees · {matching.label}</p>
+      <p class="mt-4 max-w-[46ch] text-lg leading-relaxed text-ink-muted">Every step runs on the same written rules, each with its source.</p>
+      <!-- moment marquee-row: the seven rules the visitor sets, by name -->
+      <!-- No cards around the steps: each step's own piece of the console sits on the page, under its number. -->
+      <ol class="mt-8 grid gap-12 sm:mt-10 lg:grid-cols-3 lg:gap-8">
+        <li class="flex flex-col">
+          <div class="flex items-baseline gap-3"><span aria-hidden="true" class="t-stat text-[44px] leading-none tracking-[-0.04em] text-ink-muted tabular-nums">1</span><h3 class="text-xl font-medium">Seven rules for the campus</h3></div>
+          <p class="mt-3 text-[16px] leading-relaxed text-ink-muted">Purpose, matching, consent, review, storage, retention and oversight.</p>
+          <div data-ui aria-hidden="true" class="mt-6 flex flex-1 flex-col justify-center gap-2 rounded-[var(--r-lg)] bg-surface p-3 lg:min-h-[228px]">
+            <p class="px-1 text-[13px] font-medium text-ink-muted">{matching.label}</p>
             {matching.options.map((o) => {
               const on = o.id === 'one-to-many';
               return (
-                <div class:list={['rounded-[10px] px-3 py-2.5', on ? 'bg-sheet text-sheet-ink' : 'border border-white/15']}>
+                <div class:list={['rounded-[10px] px-3 py-2.5', on ? 'bg-ground text-ink' : 'border border-ink/15']}>
                   <div class="flex items-center gap-2">
-                    <span class:list={['grid size-4 shrink-0 place-items-center rounded-full border-2', on ? 'border-alarm' : 'border-white/40']}>{on && <span class="size-1.5 rounded-full bg-alarm" />}</span>
+                    <span class:list={['grid size-4 shrink-0 place-items-center rounded-full border-2', on ? 'border-alarm' : 'border-ink/40']}>{on && <span class="size-1.5 rounded-full bg-alarm" />}</span>
                     <span class="text-[14px] font-medium">{SHORT_OPTION[o.id] ?? o.label}</span>
                   </div>
                   <div class="mt-2 pl-6"><EffectChips effects={o.effects} max={3} onLight={on} /></div>
@@ -84,32 +104,47 @@ const lenses = [
             })}
           </div>
         </li>
-        <li class="flex flex-col rounded-[var(--r-lg)] bg-scene-deep p-6">
-          <p class="text-[13px] font-medium text-scene-muted">Step 2</p>
-          <h3 class="mt-1 text-xl font-medium">Play one Monday</h3>
-          <p class="mt-2 text-[16px] leading-relaxed text-scene-muted">The day plays out on campus and the system writes down what it did.</p>
-          <div data-ui aria-hidden="true" class="mt-6 flex flex-1 flex-col gap-2 rounded-[12px] bg-sheet p-3 text-sheet-ink lg:min-h-[248px]">
-            {entries.map((e) => (
-              <div class="rounded-[8px] border-l-[3px] border-alarm bg-sheet-rule/50 px-3 py-2.5">
-                <p class="text-[12px] font-medium text-sheet-muted">{e.time} · {e.place}</p>
-                <p class="mt-0.5 flex items-center gap-1.5 text-[15px] font-medium"><span class="size-2 rounded-full bg-alarm" />{e.who[0].name}</p>
-                <p class="mt-0.5 text-[13px] leading-snug">{e.line}</p>
-              </div>
-            ))}
+        <li class="flex flex-col">
+          <div class="flex items-baseline gap-3"><span aria-hidden="true" class="t-stat text-[44px] leading-none tracking-[-0.04em] text-ink-muted tabular-nums">2</span><h3 class="text-xl font-medium">One Monday on campus</h3></div>
+          <p class="mt-3 text-[16px] leading-relaxed text-ink-muted">The day plays out on campus and the system writes down what it did.</p>
+          <!-- A small copy of the console's record: time, the spine with a dot per entry, and the stamp the system writes. -->
+          <div data-ui aria-hidden="true" class="mt-6 flex flex-1 flex-col rounded-[var(--r-lg)] border border-line bg-ground text-ink lg:min-h-[228px]">
+            <div class="border-b border-line px-4 pb-2.5 pt-3.5">
+              <p class="text-[16px] font-medium tracking-[-0.01em]">The record</p>
+              <p class="text-[12px] text-ink-muted">Monday, under Lockport's rules</p>
+            </div>
+            <ol class="px-2 py-1.5">
+              {entries.map((e) => (
+                <li class="group grid grid-cols-[40px_12px_minmax(0,1fr)] gap-x-2 px-2 py-2.5">
+                  <span class="pt-px text-[12px] font-medium tabular-nums text-ink-muted">{e.time}</span>
+                  <span class="relative flex justify-center">
+                    <span class="absolute -bottom-2.5 -top-2.5 w-px bg-surface group-first:top-2 group-last:bottom-auto group-last:h-3" />
+                    <span class="relative mt-1 size-2.5 rounded-full bg-alarm" />
+                  </span>
+                  <span class="min-w-0">
+                    <span class="flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <span class="text-[14px] font-semibold">{e.who[0].name}</span>
+                      <span class="rounded-[3px] border-[1.5px] border-ink px-1.5 text-[10px] font-semibold tracking-[0.1em] text-ink">{e.stamp}</span>
+                    </span>
+                    <span class="mt-0.5 block text-[13px] leading-snug">{e.line}</span>
+                    <span class="mt-1 block text-[12px] text-ink-muted">{e.place}</span>
+                  </span>
+                </li>
+              ))}
+            </ol>
           </div>
         </li>
-        <li class="flex flex-col rounded-[var(--r-lg)] bg-scene-deep p-6">
-          <p class="text-[13px] font-medium text-scene-muted">Step 3</p>
-          <h3 class="mt-1 text-xl font-medium">Read the audit</h3>
-          <p class="mt-2 text-[16px] leading-relaxed text-scene-muted">Six scores move with every rule, and each links to its evidence.</p>
-          <div data-ui aria-hidden="true" class="mt-6 flex flex-1 flex-col justify-center gap-3 rounded-[12px] bg-scene-edge p-4 lg:min-h-[248px]">
-            <p class="text-[13px] font-medium text-scene-muted">Audit · Lockport setup</p>
+        <li class="flex flex-col">
+          <div class="flex items-baseline gap-3"><span aria-hidden="true" class="t-stat text-[44px] leading-none tracking-[-0.04em] text-ink-muted tabular-nums">3</span><h3 class="text-xl font-medium">The campus audit</h3></div>
+          <p class="mt-3 text-[16px] leading-relaxed text-ink-muted">Six scores move with every rule, and each links to its evidence.</p>
+          <div data-ui aria-hidden="true" class="mt-6 flex flex-1 flex-col justify-center gap-3 rounded-[var(--r-lg)] bg-surface p-4 lg:min-h-[228px]">
+            <p class="text-[13px] font-medium text-ink-muted">Lockport's six scores</p>
             {model.indicators.map((i) => {
               const v = lockport.r.scores[i.key];
               return (
                 <div class="grid grid-cols-[92px_1fr_28px] items-center gap-2">
-                  <span class="text-[12px] text-scene-muted">{i.short}</span>
-                  <span class="h-2 overflow-hidden rounded-full bg-white/10"><span class:list={['block h-full rounded-full', band(v)]} style={`width:${Math.max(v, 3)}%`} /></span>
+                  <span class="text-[12px] text-ink-muted">{i.short}</span>
+                  <span class="h-2 overflow-hidden rounded-full bg-ink/10"><span class:list={['block h-full rounded-full', band(v)]} style={`width:${Math.max(v, 3)}%`} /></span>
                   <span class="text-right text-[13px] font-medium tabular-nums">{v}</span>
                 </div>
               );
@@ -117,62 +152,137 @@ const lenses = [
           </div>
         </li>
       </ol>
-    </div>
-  </section>
-
-  <!-- 3. Real cases: dark band, counter-rolls. Each card carries its setup's six scores. -->
-  <section id="cases" class="screen bg-scene-edge text-white max-sm:[--hm:2]" aria-labelledby="cases-h">
-    <div class="wrap">
-      <h2 id="cases-h" class="text-[clamp(30px,3.4vw,48px)] font-medium leading-[1.05] tracking-[-0.03em]">Four cases to load</h2>
-      <p class="mt-4 max-w-[52ch] text-lg leading-relaxed text-scene-muted">Two come from real schools, two are our own extremes. Each opens the simulator with its settings.</p>
-      <div class="mt-8 grid grid-cols-2 gap-6 sm:mt-10 md:grid-cols-4" data-moment="counter-rolls">
-        <div><p class="t-stat text-[clamp(28px,2.6vw,38px)] font-medium tabular-nums">22</p><p class="text-[14px] text-scene-muted">students in Skellefteå's camera trial</p></div>
-        <div><p class="t-stat text-[clamp(28px,2.6vw,38px)] font-medium tabular-nums">200,000</p><p class="text-[14px] text-scene-muted">Swedish kronor fine for the school board</p></div>
-        <div><p class="t-stat text-[clamp(28px,2.6vw,38px)] font-medium tabular-nums">$1.4M</p><p class="text-[14px] text-scene-muted">spent on Lockport's cameras</p></div>
-        <div><p class="t-stat text-[clamp(28px,2.6vw,38px)] font-medium tabular-nums">72</p><p class="text-[14px] text-scene-muted">hours to report a breach to the NPC</p></div>
+      <!-- moment marquee-row: the seven rules the visitor sets, by name; the section's last row, inside the wrap; data-edge-free: the moving track crosses the lines by design -->
+      <!-- the kit's moment CSS reads the system's --muted, --t-lead, --font-display and --s-*: set here to this site's tokens -->
+      <div class="mt-8" data-edge-free data-moment="marquee-row" data-moment-opts='{"speed": 32}' style="--muted: var(--ink-muted); --t-lead: clamp(15px, 1.55vw, 22px); --mo-gap: 36px; --font-display: var(--font-sans); --s-3: 8px; --s-4: 8px;">
+        <ul class="mo-mq__track">{model.variables.map((v) => <li>{v.label}</li>)}</ul>
       </div>
-      <ul class="mt-6 grid gap-4 sm:mt-10 sm:gap-6 sm:grid-cols-2 lg:grid-cols-4">
-        {cases.map(({ p, url, r }) => (
-          <li>
-            <a href={url} class="lift flex h-full flex-col rounded-[var(--r-lg)] bg-scene p-4 sm:p-5">
-              <span class="text-lg font-medium">{caseName[p.id]}</span>
-              <span class="mt-1.5 flex-1 text-[15px] leading-snug text-scene-muted">{caseLine[p.id]}</span>
-              <span data-ui aria-hidden="true" class="mt-4 grid grid-cols-6 items-end gap-1.5 rounded-[12px] bg-scene-edge px-3 pb-2 pt-3">
-                {model.indicators.map((i) => {
-                  const v = r.scores[i.key];
-                  return (
-                    <span class="flex flex-col items-center gap-1">
-                      <span class="text-[11px] font-medium tabular-nums">{v}</span>
-                      <span class="flex h-10 w-full items-end rounded-[4px] bg-white/10 sm:h-16"><span class:list={['block w-full rounded-[4px]', band(v)]} style={`height:${Math.max(v, 4)}%`} /></span>
-                      <span class="text-[10px] text-scene-muted">{i.short.slice(0, 3)}</span>
-                    </span>
-                  );
-                })}
-              </span>
-              <span class="mt-3 text-[15px] font-medium text-white sm:mt-4">Load {caseName[p.id]}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
     </div>
   </section>
 
-  <!-- 4. Four lenses: iris-opens onto the sheet. The .wrap sits above the moment's layer (z 1). -->
-  <section id="lenses" class="screen bg-sheet text-sheet-ink" data-moment="iris-opens" data-moment-opts='{"from": "base"}' style="--p-bg: var(--scene-edge); --accent: var(--alarm);" aria-labelledby="lenses-h">
-    <div class="wrap relative z-[1]">
-      <h2 id="lenses-h" class="text-[clamp(30px,3.4vw,48px)] font-medium leading-[1.05] tracking-[-0.03em]">Four lenses on one camera</h2>
-      <p class="mt-4 max-w-[52ch] text-lg leading-relaxed text-sheet-muted">The course reads every trade-off through four ethical lenses. They often disagree, and the simulator shows where.</p>
-      <ul class="mt-12 grid gap-x-6 gap-y-8 md:grid-cols-2">
-        {lenses.map((l) => (
-          <li class="border-t border-sheet-rule pt-5">
-            <h3 class="text-xl font-medium">{l.name}</h3>
-            <p class="mt-2 text-[17px] leading-relaxed text-sheet-muted">{l.q}</p>
-          </li>
-        ))}
-      </ul>
-      <div class="mt-12 flex flex-wrap items-center gap-x-6 gap-y-4">
-        <a href={sim} class="btn btn--primary">Open the simulator</a>
-        <a href={href('ethics/')} class="link text-[17px] text-sheet-ink">Read the five trade-offs</a>
+  <!-- 3. Cases: dark band. Real schools with their evidence, our extremes with their purpose; each card its six scores. -->
+  <section id="cases" class="screen bg-ground text-ink max-sm:[--hm:2]" aria-labelledby="cases-h">
+    <div class="wrap">
+      <h2 id="cases-h" class="text-[clamp(30px,3.4vw,48px)] font-medium leading-[1.05] tracking-[-0.03em]">Four ready-made cases</h2>
+      <p class="mt-4 max-w-[52ch] text-lg leading-relaxed text-ink-muted">Two come from real schools, two are our own extremes. Each opens the simulator with its settings.</p>
+      <!-- Two groups, said as such: the real schools carry their evidence, the extremes what they are for. -->
+      <!-- One grid so all four cards share a height; each group's heading spans its two cards. -->
+      <div class="mt-6 grid gap-x-6 gap-y-3 sm:mt-12 sm:grid-cols-2 sm:gap-y-4 lg:grid-cols-4">
+        <p class="text-[15px] font-medium text-ink-muted sm:col-span-2 lg:col-start-1 lg:row-start-1">From real schools</p>
+        <ul class="contents">
+          {realCases.map(({ p, url, r }) => (
+              <li>
+                <a href={url} class="lift flex h-full flex-col rounded-[var(--r-lg)] bg-surface p-4 sm:p-5">
+                  <span class="text-lg font-medium">{caseName[p.id]}</span>
+                  <span class="mt-1.5 text-[15px] leading-snug text-ink-muted">{caseLine[p.id]}</span>
+                  {caseFacts[p.id] && (
+                    <span class="mt-4 flex flex-wrap gap-x-6 gap-y-2">
+                      {caseFacts[p.id].map((f) => (
+                        <span class="flex flex-col">
+                          <span class="t-stat text-[28px] font-medium leading-none tabular-nums">{f.figure}</span>
+                          <span class="mt-1 text-[13px] text-ink-muted">{f.label}</span>
+                        </span>
+                      ))}
+                    </span>
+                  )}
+                  <span class="flex-1" />
+                  <span data-ui aria-hidden="true" class="mt-4 grid grid-cols-6 items-end gap-1.5 rounded-[12px] bg-ground px-3 pb-2 pt-3">
+                    {model.indicators.map((i) => {
+                      const v = r.scores[i.key];
+                      return (
+                        <span class="flex flex-col items-center gap-1">
+                          <span class="text-[11px] font-medium tabular-nums">{v}</span>
+                          <span class="flex h-8 w-full items-end rounded-[4px] bg-ink/10 sm:h-16"><span class:list={['block w-full rounded-[4px]', band(v)]} style={`height:${Math.max(v, 4)}%`} /></span>
+                          <span class="text-[10px] text-ink-muted">{i.short.slice(0, 3)}</span>
+                        </span>
+                      );
+                    })}
+                  </span>
+                  <span class="mt-3 text-[15px] font-medium text-action sm:mt-4">Load {caseName[p.id]}</span>
+                </a>
+              </li>
+            ))}
+        </ul>
+        <p class="mt-4 text-[15px] font-medium text-ink-muted sm:col-span-2 lg:col-start-3 lg:row-start-1 lg:mt-0">Our own extremes</p>
+        <ul class="contents">
+          {extremeCases.map(({ p, url, r }) => (
+              <li>
+                <a href={url} class="lift flex h-full flex-col rounded-[var(--r-lg)] bg-surface p-4 sm:p-5">
+                  <span class="text-lg font-medium">{caseName[p.id]}</span>
+                  <span class="mt-1.5 text-[15px] leading-snug text-ink-muted">{caseLine[p.id]}</span>
+                  {caseFacts[p.id] && (
+                    <span class="mt-4 flex flex-wrap gap-x-6 gap-y-2">
+                      {caseFacts[p.id].map((f) => (
+                        <span class="flex flex-col">
+                          <span class="t-stat text-[28px] font-medium leading-none tabular-nums">{f.figure}</span>
+                          <span class="mt-1 text-[13px] text-ink-muted">{f.label}</span>
+                        </span>
+                      ))}
+                    </span>
+                  )}
+                  <span class="flex-1" />
+                  <span data-ui aria-hidden="true" class="mt-4 grid grid-cols-6 items-end gap-1.5 rounded-[12px] bg-ground px-3 pb-2 pt-3">
+                    {model.indicators.map((i) => {
+                      const v = r.scores[i.key];
+                      return (
+                        <span class="flex flex-col items-center gap-1">
+                          <span class="text-[11px] font-medium tabular-nums">{v}</span>
+                          <span class="flex h-8 w-full items-end rounded-[4px] bg-ink/10 sm:h-16"><span class:list={['block w-full rounded-[4px]', band(v)]} style={`height:${Math.max(v, 4)}%`} /></span>
+                          <span class="text-[10px] text-ink-muted">{i.short.slice(0, 3)}</span>
+                        </span>
+                      );
+                    })}
+                  </span>
+                  <span class="mt-3 text-[15px] font-medium text-action sm:mt-4">Load {caseName[p.id]}</span>
+                </a>
+              </li>
+            ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Four lenses: one rule from the simulator, read through each lens. -->
+  <section id="lenses" class="screen bg-ground text-ink max-sm:[--hm:2]" aria-labelledby="lenses-h">
+    <div class="wrap">
+      <h2 id="lenses-h" class="text-[clamp(30px,3.4vw,48px)] font-medium leading-[1.05] tracking-[-0.03em]">Four lenses on the campus cameras</h2>
+      <p class="mt-4 max-w-[52ch] text-lg leading-relaxed text-ink-muted">The course reads every trade-off through four ethical lenses. Here is one rule from the simulator, read through each.</p>
+      <!-- Split: the rule and its four readings on the left; on the right, the alert that rule raises in the console. -->
+      <div class="mt-10 grid gap-10 lg:grid-cols-12 lg:gap-6">
+        <div class="lg:col-span-6">
+          <div aria-hidden="true" data-ui class="flex w-fit max-w-full flex-wrap items-center gap-x-3 gap-y-2 rounded-[10px] bg-surface px-3 py-2.5">
+            <span class="grid size-4 shrink-0 place-items-center rounded-full border-2 border-alarm"><span class="size-1.5 rounded-full bg-alarm" /></span>
+            <span class="text-[15px] font-medium">{SHORT_OPTION[rule.id] ?? rule.label}</span>
+            <EffectChips effects={rule.effects} max={3} onLight />
+          </div>
+          <p class="mt-3 text-[15px] text-ink-muted">Every face on campus is checked against a watchlist.</p>
+          <ul class="mt-8 grid gap-x-6 gap-y-7 sm:grid-cols-2">
+            {lenses.map((l) => (
+              <li class="border-t-2 border-ink pt-4">
+                <p class="text-xl font-medium tracking-[-0.02em]">{l.name}</p>
+                <p class="mt-2 text-[16px] leading-relaxed text-ink-muted">{l.reading}</p>
+              </li>
+            ))}
+          </ul>
+          <div class="mt-10 flex flex-wrap items-center gap-x-6 gap-y-4">
+            <a href={sim} class="btn btn--primary">Open the simulator</a>
+            <a href={href('ethics/#security-against-privacy')} class="link inline-flex min-h-[44px] items-center text-[17px] text-ink">Read this trade-off in full</a>
+          </div>
+        </div>
+        <!-- The console's alert for this rule, as a still fragment: the camera's picture, the flag, the two calls. -->
+        <div data-ui aria-hidden="true" class="flex flex-col gap-4 self-start rounded-[var(--r-lg)] bg-surface p-5 lg:col-span-6">
+          {benCam && <CameraFeed event={ben} number={benCam.number} reader={false} tag="FALSE MATCH" className="w-full max-sm:w-full" />}
+          <div>
+            <p class="text-[13px] font-medium text-ink-muted">{ben.time} at {ben.place}</p>
+            <p class="mt-1 text-lg font-medium tracking-[-0.02em]">{ben.who[0].name} is flagged against the watchlist</p>
+            <p class="mt-1 text-[15px] leading-snug text-ink-muted max-sm:hidden">{ben.line}</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <span class="rounded-full bg-action px-3.5 py-1.5 text-[14px] font-medium text-on-action">Confirm</span>
+            <span class="rounded-full border-[1.5px] border-ink/30 px-3.5 py-1.5 text-[14px] font-medium">Send for review</span>
+            <span class="rounded-full border-[1.5px] border-ink/30 px-3.5 py-1.5 text-[14px] font-medium">Dismiss</span>
+          </div>
+        </div>
       </div>
     </div>
   </section>

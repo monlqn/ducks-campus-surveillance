@@ -43,18 +43,18 @@ export function Audit({ result, pinned }: Props) {
             className="flex min-w-0 flex-col"
           >
             <span className="flex items-baseline gap-1.5">
-              <span className="text-[28px] font-semibold leading-none text-white">{score}</span>
+              <span className="text-[28px] font-semibold leading-none text-ink">{score}</span>
               {delta !== null && delta !== 0 && (
-                <span className="flex items-center text-xs font-medium tabular-nums text-white/85">
+                <span className="flex items-center text-xs font-medium tabular-nums text-ink/85">
                   {delta < 0 ? <ArrowDown aria-hidden="true" className="size-3" /> : <ArrowUp aria-hidden="true" className="size-3" />}
                   {Math.abs(delta)}
                 </span>
               )}
             </span>
             <ScoreBar score={score} className="mt-1.5" />
-            <span className="mt-1 text-[12px] leading-tight text-scene-muted">
-              {i.short} · <span className="text-white">{bandWord[b]}</span>
-              {beyond && <span className="block text-white">beyond scale ({signed(raw)})</span>}
+            <span className="mt-1 text-[12px] leading-tight text-ink-muted">
+              {i.short} · <span className="text-ink">{bandWord[b]}</span>
+              {beyond && <span className="block text-ink">beyond scale ({signed(raw)})</span>}
             </span>
           </div>
         );

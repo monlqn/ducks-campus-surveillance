@@ -9,5 +9,7 @@ export type Palette = Record<PaletteKey, string>;
 
 export function readPalette(): Palette {
   const css = getComputedStyle(document.documentElement);
-  return Object.fromEntries(PALETTE_KEYS.map((k) => [k, css.getPropertyValue(`--${k}`).trim() || '#ffffff'])) as Palette;
+  // the world's own tokens (world-*) first; keys with no world twin (lawn, roof, alarm, ...) are shared names
+  const read = (k: string) => css.getPropertyValue(`--world-${k}`).trim() || css.getPropertyValue(`--${k}`).trim();
+  return Object.fromEntries(PALETTE_KEYS.map((k) => [k, read(k) || '#ffffff'])) as Palette;
 }

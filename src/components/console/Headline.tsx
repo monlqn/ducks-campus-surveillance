@@ -10,7 +10,7 @@ interface Props {
 }
 
 /** Harm sits on an alarm fill with ink (orange text on cobalt is 2.9:1); help and gain are light text on cobalt. */
-const toneText = { harm: 'bg-alarm text-on-alarm border-alarm', help: 'text-relief border-relief', gain: 'text-gain border-gain', neutral: 'text-gain border-gain' } as const;
+const toneText = { harm: 'bg-alarm text-on-alarm border-alarm', help: 'text-relief-ink border-relief-ink', gain: 'text-ink-muted border-ink-muted', neutral: 'text-ink-muted border-ink-muted' } as const;
 
 /** Type sizes from largest to smallest; the headline takes the largest one its content fits at. */
 const SIZES = ['text-[clamp(26px,2.9vw,44px)]', 'text-[clamp(22px,2.3vw,34px)]', 'text-[clamp(20px,1.9vw,28px)]', 'text-[clamp(17px,1.5vw,22px)]'];
@@ -53,10 +53,10 @@ export function Headline({ clock, event, ended }: Props) {
       }
     >
       {/* The meta line carries the stamp, so the line itself keeps the band's height for its words. */}
-      <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px] font-medium text-scene-muted">
+      <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px] font-medium text-ink-muted">
         <span>
           {ended || clock >= DAY_END ? 'Monday, the whole day' : `Monday ${formatClock(clock)}`}
-          {event && <span className="text-white/80"> · {ended || clock >= DAY_END ? 'featured: ' : ''}{event.time}, {event.place}</span>}
+          {event && <span className="text-ink/80"> · {ended || clock >= DAY_END ? 'featured: ' : ''}{event.time}, {event.place}</span>}
         </span>
         {event?.stamp && (
           <span
@@ -67,7 +67,7 @@ export function Headline({ clock, event, ended }: Props) {
           </span>
         )}
       </p>
-      <h1 className={`mt-1.5 font-semibold leading-[1.06] tracking-[-0.025em] text-balance text-white ${size}`}>
+      <h1 className={`mt-1.5 font-semibold leading-[1.06] tracking-[-0.025em] text-balance text-ink ${size}`}>
         {event ? event.line : 'The campus wakes up. The cameras are already on.'}
       </h1>
       {/* Screen readers hear each new event once, not the clock ticking. */}

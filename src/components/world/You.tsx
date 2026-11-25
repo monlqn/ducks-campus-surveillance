@@ -174,7 +174,7 @@ export function You({ c, cams, pos, reduced, tag, onGate, onCaught, onNear, onWa
         </mesh>
         {tag && (
           <Html position={[0, 1.45, 0]} center zIndexRange={[20, 0]} style={{ pointerEvents: 'none' }}>
-            <span aria-hidden="true" className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-sheet px-3.5 py-1.5 text-[15px] font-semibold tabular-nums text-sheet-ink shadow-[0_12px_32px_rgb(5_12_50/0.45)] motion-safe:animate-[feed-in_.2s_ease-out_both]">
+            <span aria-hidden="true" className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-world-sheet px-3.5 py-1.5 text-[15px] font-semibold tabular-nums text-world-sheet-ink shadow-[0_12px_32px_rgb(5_12_50/0.45)] motion-safe:animate-[feed-in_.2s_ease-out_both]">
               <span className="size-2 rounded-full bg-alarm" />
               {tag}
             </span>

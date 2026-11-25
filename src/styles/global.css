@@ -1,21 +1,38 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/atkinson-hyperlegible-next";
+@import "@fontsource-variable/instrument-sans/wdth.css";
+@import "@fontsource/dm-mono/400.css";
+@import "@fontsource/dm-mono/500.css";
 
 /*
-  Design tokens: "a policy form with an instrument beside it".
-  - Cool paper and ink, with ballpoint blue for what the visitor has chosen.
-  - Score bands carry meaning only (low / mixed / high) and always come with a word, never colour alone.
-  - One typeface: Atkinson Hyperlegible Next, designed for low-vision readers (fits an equity project).
+  Design tokens, dealt by tasteskill 2.5.1 (palette white-link-blue, type instrument; 2026-11-25):
+  - The site: a white ground, a light grey surface, near-black ink, one action blue. One dark band (inv-*).
+  - Alarm orange means harm, a flag, a low score, and nothing else; relief green means a gain. Never colour alone.
+  - The campus keeps its own world (world-*): the cobalt site plan is the product's screen, not the page.
+  - Type: Instrument Sans (display 500, tight tracking), DM Mono for figures.
   Markup uses these tokens only; no raw palette classes or hex values in components.
 */
 
-@custom-variant dark (@media (prefers-color-scheme: dark));
 
 @theme inline {
-  --font-sans: 'Atkinson Hyperlegible Next Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Instrument Sans Variable', ui-sans-serif, system-ui, sans-serif;
   --font-heading: var(--font-sans);
+  --font-mono: 'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  /* The site (chrome) */
+  --color-ground: var(--ground);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-line: var(--line);
+  --color-action: var(--action);
+  --color-on-action: var(--on-action);
+  --color-relief-ink: var(--relief-ink);
+  --color-inv: var(--inv);
+  --color-inv-surface: var(--inv-surface);
+  --color-inv-ink: var(--inv-ink);
+  --color-inv-muted: var(--inv-muted);
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -46,13 +63,13 @@
   --color-track: var(--track);
 
 
-  /* Console scene: one committed world, identical in light and dark */
-  --color-scene: var(--scene);
-  --color-scene-deep: var(--scene-deep);
-  --color-scene-edge: var(--scene-edge);
-  --color-scene-edge-dark: var(--scene-edge-dark);
-  --color-scene-grid: var(--scene-grid);
-  --color-scene-muted: var(--scene-muted);
+  /* The campus world: its own colours, identical in light and dark (the 3D and flat maps read these) */
+  --color-world-scene: var(--world-scene);
+  --color-world-scene-deep: var(--world-scene-deep);
+  --color-world-scene-edge: var(--world-scene-edge);
+  --color-world-scene-edge-dark: var(--world-scene-edge-dark);
+  --color-world-scene-grid: var(--world-scene-grid);
+  --color-world-scene-muted: var(--world-scene-muted);
   --color-roof: var(--roof);
   --color-wall-left: var(--wall-left);
   --color-wall-right: var(--wall-right);
@@ -75,11 +92,10 @@
   --color-on-alarm: var(--on-alarm);
   --color-relief: var(--relief);
   --color-gain: var(--gain);
-  --color-sheet: var(--sheet);
-  --color-sheet-ink: var(--sheet-ink);
-  --color-sheet-muted: var(--sheet-muted);
-  --color-sheet-rule: var(--sheet-rule);
-  --color-stamp: var(--stamp);
+  --color-world-sheet: var(--world-sheet);
+  --color-world-sheet-ink: var(--world-sheet-ink);
+  --color-world-sheet-muted: var(--world-sheet-muted);
+  --color-world-sheet-rule: var(--world-sheet-rule);
 
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
@@ -90,24 +106,24 @@
 :root {
   --radius: 0.375rem;
 
-  --background: oklch(0.973 0.004 247);   /* cool paper */
-  --foreground: oklch(0.235 0.025 255);   /* ink */
-  --card: oklch(1 0 0);
-  --card-foreground: var(--foreground);
-  --popover: oklch(1 0 0);
-  --popover-foreground: var(--foreground);
-  --primary: oklch(0.42 0.17 268);        /* ballpoint blue */
-  --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.94 0.008 250);
-  --secondary-foreground: var(--foreground);
-  --muted: oklch(0.94 0.008 250);
-  --muted-foreground: oklch(0.47 0.025 255);
-  --accent: oklch(0.93 0.03 270);         /* blue wash for chosen options */
-  --accent-foreground: oklch(0.33 0.14 268);
+  --background: var(--ground);
+  --foreground: var(--ink);
+  --card: var(--ground);
+  --card-foreground: var(--ink);
+  --popover: var(--ground);
+  --popover-foreground: var(--ink);
+  --primary: var(--action);
+  --primary-foreground: var(--on-action);
+  --secondary: var(--surface);
+  --secondary-foreground: var(--ink);
+  --muted: var(--surface);
+  --muted-foreground: var(--ink-muted);
+  --accent: color-mix(in oklab, var(--action) 9%, var(--ground));   /* blue wash for chosen options */
+  --accent-foreground: var(--action);
   --destructive: oklch(0.52 0.19 27);
-  --border: oklch(0.88 0.012 250);
-  --input: oklch(0.82 0.015 250);
-  --ring: oklch(0.42 0.17 268);
+  --border: var(--line);
+  --input: #c9c9c9;
+  --ring: var(--action);
 
   --score-low: oklch(0.53 0.18 30);
   --score-low-soft: oklch(0.94 0.035 30);
@@ -118,13 +134,27 @@
   --baseline: oklch(0.235 0.025 255 / 0.55);
   --track: oklch(0.92 0.008 250);
 
-  /* Console scene (see @theme). Cobalt site plan, white buildings, hot-orange surveillance. */
-  --scene: #1C3AB5;
-  --scene-deep: #142A86;
-  --scene-edge: #0E1F66;
-  --scene-edge-dark: #0B1957;
-  --scene-grid: #1F3BAE;
-  --scene-muted: #DCE4FF; /* 7:1 on --scene, so muted leads still read as body text */
+  /* The site, dealt: white-link-blue */
+  --ground: #ffffff;
+  --surface: #f4f4f4;
+  --ink: #111111;
+  --ink-muted: #545454;   /* 7.6:1 on ground, 7:1 on surface: body text in muted ink still reads (the dealt #6b6b6b is 5.3:1) */
+  --line: #e2e2e2;
+  --action: #1a4be0;
+  --on-action: #ffffff;
+  --relief-ink: #0B7A50;  /* relief green as text or a rule on white: 5.4:1 (the relief fill itself is for fills only) */
+  --inv: #111111;
+  --inv-surface: #1e1e1e;
+  --inv-ink: #ffffff;
+  --inv-muted: #a3a3a3;
+
+  /* The campus world (see @theme). Cobalt site plan, white buildings, hot-orange surveillance. */
+  --world-scene: #1C3AB5;
+  --world-scene-deep: #142A86;
+  --world-scene-edge: #0E1F66;
+  --world-scene-edge-dark: #0B1957;
+  --world-scene-grid: #1F3BAE;
+  --world-scene-muted: #DCE4FF; /* 7:1 on --scene, so muted leads still read as body text */
   --roof: #E9EEFF;
   --wall-left: #AFC0FF;
   --wall-right: #8CA3F5;
@@ -147,40 +177,10 @@
   --on-alarm: #0D1640; /* ink on an alarm fill: 5.6:1, where white was 3.1:1 */
   --relief: #7CF2C1;
   --gain: #C7D3FF;
-  --sheet: #FFFFFF;
-  --sheet-ink: #0D1640;
-  --sheet-muted: #4B557A;
-  --sheet-rule: #E2E6F3;
-  --stamp: #6A3E9E;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: oklch(0.2 0.022 255);
-    --foreground: oklch(0.93 0.01 250);
-    --card: oklch(0.245 0.024 255);
-    --popover: oklch(0.245 0.024 255);
-    --primary: oklch(0.74 0.12 270);
-    --primary-foreground: oklch(0.2 0.05 268);
-    --secondary: oklch(0.29 0.024 255);
-    --muted: oklch(0.29 0.024 255);
-    --muted-foreground: oklch(0.72 0.02 250);
-    --accent: oklch(0.32 0.06 268);
-    --accent-foreground: oklch(0.88 0.06 270);
-    --destructive: oklch(0.7 0.16 27);
-    --border: oklch(0.35 0.022 255);
-    --input: oklch(0.42 0.022 255);
-    --ring: oklch(0.74 0.12 270);
-
-    --score-low: oklch(0.7 0.15 30);
-    --score-low-soft: oklch(0.32 0.06 30);
-    --score-mid: oklch(0.78 0.12 80);
-    --score-mid-soft: oklch(0.33 0.05 80);
-    --score-high: oklch(0.74 0.12 155);
-    --score-high-soft: oklch(0.31 0.05 155);
-    --baseline: oklch(0.93 0.01 250 / 0.6);
-    --track: oklch(0.31 0.022 255);
-  }
+  --world-sheet: #FFFFFF;
+  --world-sheet-ink: #0D1640;
+  --world-sheet-muted: #4B557A;
+  --world-sheet-rule: #E2E6F3;
 }
 
 @layer base {
@@ -189,16 +189,18 @@
   }
   html {
     @apply font-sans;
-    font-size: 106.25%; /* 17px: Atkinson sets small; this keeps body text comfortable */
+    font-size: 100%;
     -webkit-text-size-adjust: 100%;
   }
   body {
     @apply bg-background text-foreground antialiased;
     line-height: 1.6;
+    overflow-x: clip; /* nothing makes the page scroll sideways (a moving row runs past its frame by design) */
   }
   h1, h2, h3, h4 {
-    line-height: 1.15;
-    letter-spacing: -0.01em;
+    line-height: 1.1;
+    letter-spacing: -0.028em;
+    font-stretch: 96%;
     text-wrap: balance;
   }
   p, li {
@@ -292,12 +294,14 @@
 
 /* Console motion. All of it is skipped under prefers-reduced-motion (motion-safe: variants). */
 @keyframes record-in { from { background: color-mix(in oklab, var(--alarm) 14%, transparent); } to { background: transparent; } }
-@keyframes stamp-in { from { transform: scale(1.6) rotate(-6deg); opacity: 0; } to { transform: scale(1) rotate(-2deg); opacity: 1; } }
+@keyframes stamp-in { from { transform: scale(1.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 @keyframes marker-pulse { from { transform: scale(0.5); opacity: 0.6; } to { transform: scale(1.6); opacity: 0; } }
 @keyframes person-arrive { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: none; } }
 @keyframes feed-in { from { opacity: 0; transform: translateY(-6px) scale(0.98); } to { opacity: 1; transform: none; } }
 @keyframes lock-on { from { opacity: 0; transform: scale(1.35); } to { opacity: 1; transform: none; } }
 @keyframes rec-blink { 50% { opacity: 0.25; } }
+
+.t-stat { font-family: var(--font-mono); font-weight: 500; letter-spacing: -0.02em; }
 
 /* ---- Site frame (design-taste-frontend layout spec): fixed header, one wrap, screens ---- */
 :root { --nav: 72px; --gut: 80px; --padt: 120px; --padb: 72px; --r-lg: 20px; }
@@ -320,16 +324,17 @@
 @layer components {
   .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding-inline: 24px; border-radius: 999px; font-size: 16px; font-weight: 500; white-space: nowrap; transition: transform .18s ease, background-color .18s ease, border-color .18s ease; }
   .btn:active { transform: translateY(0) scale(.98); }
-  .btn--primary { background: var(--alarm); color: var(--on-alarm); }
-  .btn--secondary { border: 1.5px solid rgb(255 255 255 / 0.55); color: #fff; }
-  .btn:focus-visible, .link:focus-visible, .lift:focus-visible { outline: 2px solid var(--alarm); outline-offset: 3px; }
+  .btn--primary { background: var(--action); color: var(--on-action); }
+  .btn--secondary { border: 1.5px solid color-mix(in oklab, var(--ink) 30%, transparent); color: var(--ink); }
+  .btn:focus-visible, .link:focus-visible, .lift:focus-visible { outline: 2px solid var(--action); outline-offset: 3px; }
   .lift { transition: transform .2s ease; }
   .lift:active { transform: scale(.99); }
   .link { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat; transition: background-size .25s ease; font-weight: 500; }
   /* Hover only where a precise pointer can hover: on a phone a tap would leave it stuck on. Press feedback (:active) works everywhere. */
   @media (hover: hover) and (pointer: fine) {
     .btn:hover { transform: translateY(-1px); }
-    .btn--secondary:hover { border-color: #fff; }
+    .btn--primary:hover { background: color-mix(in oklab, var(--action) 88%, var(--ink)); }
+    .btn--secondary:hover { border-color: var(--ink); }
     .lift:hover { transform: translateY(-2px); }
     .link:hover { background-size: 100% 1.5px; }
   }
@@ -337,7 +342,7 @@
 }
 
 /*
- * Scrollbars belong to the surface they scroll. The page: a pill thumb in muted blue on the scene's edge blue. A panel
+ * Scrollbars belong to the surface they scroll. The page: a pill thumb in faint ink on the white ground. A panel
  * (.scroll-quiet): a slim pill floating in the panel, no track, brighter while the pointer is over the panel. On paper
  * the thumb is ink. No arrow buttons anywhere. A stable gutter, so content never shifts when a list grows long enough.
  *
@@ -346,14 +351,14 @@
  * properties live only in the @supports-not branch). Firefox gets the standard properties: colour and thin, its own shape.
  */
 html {
-  --sb-thumb: color-mix(in oklab, var(--scene-muted) 45%, transparent);
-  --sb-thumb-hover: color-mix(in oklab, var(--scene-muted) 75%, transparent);
-  --sb-track: var(--scene-edge);
+  --sb-thumb: color-mix(in oklab, var(--ink) 22%, transparent);
+  --sb-thumb-hover: color-mix(in oklab, var(--ink) 42%, transparent);
+  --sb-track: var(--ground);
   --sb-size: 12px;
 }
 .scroll-quiet {
-  --sb-thumb: color-mix(in oklab, var(--scene-muted) 38%, transparent);
-  --sb-thumb-hover: color-mix(in oklab, var(--scene-muted) 70%, transparent);
+  --sb-thumb: color-mix(in oklab, var(--ink) 20%, transparent);
+  --sb-thumb-hover: color-mix(in oklab, var(--ink) 40%, transparent);
   --sb-track: transparent;
   --sb-size: 10px;
   scrollbar-gutter: stable;
@@ -361,8 +366,8 @@ html {
 .paper.scroll-quiet,
 .paper .scroll-quiet,
 .scroll-quiet.on-sheet {
-  --sb-thumb: color-mix(in oklab, var(--sheet-ink) 28%, transparent);
-  --sb-thumb-hover: color-mix(in oklab, var(--sheet-ink) 50%, transparent);
+  --sb-thumb: color-mix(in oklab, var(--ink) 20%, transparent);
+  --sb-thumb-hover: color-mix(in oklab, var(--ink) 40%, transparent);
 }
 @media (hover: hover) and (pointer: fine) {
   .scroll-quiet:hover { --sb-thumb: var(--sb-thumb-hover); }
@@ -394,28 +399,22 @@ html {
   .scroll-quiet { scrollbar-width: thin; scrollbar-color: var(--sb-thumb) var(--sb-track); }
 }
 
-/* The dossier sheet is paper in every colour scheme: it re-declares the light tokens for its subtree. */
+/* The dealt rhythm's one dark band (the close and footer): the site's tokens, inverted, for its subtree. */
+.inv {
+  --ground: var(--inv);
+  --surface: var(--inv-surface);
+  --ink: var(--inv-ink);
+  --ink-muted: var(--inv-muted);
+  --line: #2e2e2e;
+  /* the action stays the one blue: one button style on the whole page */
+  color-scheme: dark;
+}
+
+/* The dossier sheet: the light tokens for its subtree (the site is light now; kept for the class's users). */
 .paper {
   color-scheme: light;
-  --background: var(--sheet);
-  --foreground: var(--sheet-ink);
-  --card: oklch(1 0 0);
-  --card-foreground: var(--sheet-ink);
-  --primary: oklch(0.42 0.17 268);
-  --primary-foreground: oklch(0.99 0 0);
-  --muted: oklch(0.95 0.01 265);
-  --muted-foreground: var(--sheet-muted);
-  --accent: oklch(0.93 0.03 270);
-  --accent-foreground: oklch(0.33 0.14 268);
-  --border: var(--sheet-rule);
-  --score-low: oklch(0.53 0.18 30);
-  --score-low-soft: oklch(0.94 0.035 30);
-  --score-mid: oklch(0.6 0.13 75);
-  --score-mid-soft: oklch(0.95 0.04 85);
-  --score-high: oklch(0.52 0.11 155);
-  --score-high-soft: oklch(0.94 0.04 155);
-  background: var(--sheet);
-  color: var(--sheet-ink);
+  background: var(--ground);
+  color: var(--ink);
 }
 
 /* Phone platform layer (mobile-native): no grey flash on tap (every control has its own :active), no 300ms double-tap
@@ -425,3 +424,16 @@ html { -webkit-tap-highlight-color: transparent; }
 a, button, [role="button"], summary, label { touch-action: manipulation; }
 button, [role="button"], .btn { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 footer.closing > .wrap { padding-bottom: env(safe-area-inset-bottom, 0px); }
+
+/* The kit's pause button for a loop (its rules live in system.css, which this site does not load): a solid 32px disc
+   in the page colours with a 44px hit area, and the site's focus ring. */
+.loop-pause {
+  position: absolute; right: 12px; bottom: 12px; z-index: 6; display: grid; place-items: center;
+  width: 32px; height: 32px; margin: 0; padding: 0; border-radius: 50%; cursor: pointer;
+  border: 1px solid color-mix(in oklab, var(--ink) 16%, transparent); background: var(--ground); color: var(--ink);
+  box-shadow: 0 1px 2px rgb(0 0 0 / .12), 0 4px 12px -4px rgb(0 0 0 / .28);
+}
+.loop-pause::before { content: ""; position: absolute; inset: -6px; border-radius: 50%; }
+.loop-pause svg { width: 14px; height: 14px; fill: currentColor; }
+.loop-pause:focus-visible { outline: 2px solid var(--action); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .loop-pause { display: none; } }
