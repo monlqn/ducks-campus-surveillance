@@ -244,6 +244,7 @@
     font-weight: 500;
     margin-top: 1.8em;
   }
+  .doc > :first-child { margin-top: 0; }
   .doc h2 + *, .doc h3 + * {
     margin-top: 0.6em;
   }

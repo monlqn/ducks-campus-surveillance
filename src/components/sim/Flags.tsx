@@ -19,7 +19,7 @@ export function Flags({ flags }: { flags: Flag[] }) {
                 {f.title}
               </p>
               <p className="mt-2 text-[15px] leading-relaxed">{f.body}</p>
-              <a href={modelHref(`note-${f.id}`)} className="link mt-3 inline-block text-[14px]">Read the note and its sources</a>
+              <a href={modelHref(`note-${f.id}`)} className="link mt-3 inline-block text-[14px] text-action">Read the note and its sources</a>
             </li>
           ))}
         </ul>

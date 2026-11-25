@@ -248,7 +248,7 @@ const lenses = [
       <h2 id="lenses-h" class="text-[clamp(30px,3.4vw,48px)] font-medium leading-[1.05] tracking-[-0.03em]">Four lenses on the campus cameras</h2>
       <p class="mt-4 max-w-[52ch] text-lg leading-relaxed text-ink-muted">The course reads every trade-off through four ethical lenses. Here is one rule from the simulator, read through each.</p>
       <!-- Split: the rule and its four readings on the left; on the right, the alert that rule raises in the console. -->
-      <div class="mt-10 grid gap-10 lg:grid-cols-12 lg:gap-6">
+      <div class="mt-10 grid gap-10 max-sm:mt-8 max-sm:gap-8 lg:grid-cols-12 lg:gap-6">
         <div class="lg:col-span-6">
           <div aria-hidden="true" data-ui class="flex w-fit max-w-full flex-wrap items-center gap-x-3 gap-y-2 rounded-[10px] bg-surface px-3 py-2.5">
             <span class="grid size-4 shrink-0 place-items-center rounded-full border-2 border-alarm"><span class="size-1.5 rounded-full bg-alarm" /></span>
@@ -264,7 +264,7 @@ const lenses = [
               </li>
             ))}
           </ul>
-          <div class="mt-10 flex flex-wrap items-center gap-x-6 gap-y-4">
+          <div class="mt-10 flex flex-wrap items-center gap-x-6 gap-y-4 max-sm:mt-8">
             <a href={sim} class="btn btn--primary">Open the simulator</a>
             <a href={href('ethics/#security-against-privacy')} class="link inline-flex min-h-[44px] items-center text-[17px] text-ink">Read this trade-off in full</a>
           </div>

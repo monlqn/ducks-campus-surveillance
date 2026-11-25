@@ -472,10 +472,10 @@ export function Console() {
         </Drawer>
       )}
 
-      {/* Below the console, on paper: the dossier treatment used on /model/. */}
+      {/* Below the console: the reading treatment of the doc pages (a rule, then the text on the wrap). */}
       <div className="bg-ground pb-20 pt-4">
         <div id="rules" className="wrap scroll-mt-[calc(var(--nav)+24px)]">
-          <div className="paper grid gap-12 rounded-[var(--r-lg)] px-6 py-10 md:px-14 md:py-14 lg:grid-cols-2 lg:gap-16">
+          <div className="paper grid gap-12 border-t border-line pt-10 md:pt-14 lg:grid-cols-2 lg:gap-16">
             <FiredRules fired={shown.fired} />
             <Flags flags={result.flags} />
           </div>
