@@ -32,9 +32,156 @@
   <main id="main">
     <p class="eyebrow">Page 3 · How the Model Works</p>
     <h1>How the model works</h1>
-    <p class="lede">Every score comes from written rules: IF a decision takes a value, THEN an indicator changes, BECAUSE of stated evidence or reasoning.</p>
-    <p class="todo">Formula, effect-size scale, the full rule table, interactions, course concepts, assumptions and limitations (to come; generated from js/model.js).</p>
+    <p class="lede">Every score comes from written rules: IF a decision takes a value, THEN an indicator changes, BECAUSE of stated evidence or reasoning. Nothing is scored by an AI, and nothing is hidden. Everything below is generated from the same file the simulator uses.</p>
 
+    <nav class="toc" aria-label="On this page">
+      <ol>
+        <li><a href="#calc-h">How a score is calculated</a></li>
+        <li><a href="#weights-h">How the weights were set</a></li>
+        <li><a href="#indicators-h">The seven indicators</a></li>
+        <li><a href="#rules-h">Decision rules</a></li>
+        <li><a href="#interactions-h">Interactions between decisions</a></li>
+        <li><a href="#flags-h">Warnings</a></li>
+        <li><a href="#presets-h">Presets</a></li>
+        <li><a href="#concepts-h">Course concepts in the model</a></li>
+        <li><a href="#lenses-h">The trade-offs through the four lenses</a></li>
+        <li><a href="#limits-h">Assumptions and limitations of the whole model</a></li>
+      </ol>
+    </nav>
+
+    <section aria-labelledby="calc-h" class="prose">
+      <h2 id="calc-h">1. How a score is calculated</h2>
+      <p class="formula">score = clamp(0, 100, 50 + effects of the seven chosen options + effects of every interaction that fires)</p>
+      <ul>
+        <li><strong>Baseline 50.</strong> Every indicator starts at 50, a neutral reference point. Above 50 means the setup is better than neutral for that dimension; below 50, worse. Higher is always better.</li>
+        <li><strong>Option effects.</strong> Each of the seven decisions has one chosen option, and each option adds or subtracts points on some indicators.</li>
+        <li><strong>Interactions.</strong> Some pairs of decisions change each other’s consequences. For each interaction, the first branch whose condition matches adds its effects; at most one branch per interaction fires.</li>
+        <li><strong>Clamp.</strong> Totals below 0 are shown as 0 and totals above 100 as 100. The simulator shows the unclamped total too, so nothing is hidden.</li>
+        <li><strong>No total score.</strong> The seven indicators are never added together. Weighing equity against effectiveness is the ethical judgment the simulator asks you to make, not one we make for you.</li>
+      </ul>
+      <div id="example" class="card"></div>
+    </section>
+
+    <section aria-labelledby="weights-h" class="prose">
+      <h2 id="weights-h">2. How the weights were set</h2>
+      <p>No study measures, in points, how much a consent policy changes equity on a Philippine campus. So we did not pretend to precision. Every effect is one of four sizes on a coarse scale, chosen by how strong and how direct the evidence is. Each rule below states why it got its size.</p>
+      <div id="scale" class="table-wrap"></div>
+      <p><strong>All values are hypothetical.</strong> They are reasoned judgments by the group, checked against the sources, not measurements or predictions. Their job is to show the <em>direction</em> and <em>relative size</em> of trade-offs.</p>
+      <p>Checks we run on every change (automated tests):</p>
+      <ul>
+        <li>Every effect is on the scale; every rule cites at least one source we have opened.</li>
+        <li>Each indicator is moved by at least three different decisions.</li>
+        <li>Every interaction uses a different pair of decisions, and every branch can actually fire.</li>
+        <li><strong>No configuration wins.</strong> We score all 1,458 possible combinations: none is best on all seven indicators, and none beats every other on every indicator.</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="indicators-h">
+      <h2 id="indicators-h">3. The seven indicators</h2>
+      <p class="muted prose-w">Equity, Governance and Sustainability are the course’s three required areas. Privacy, Surveillance &amp; Autonomy, and Cybersecurity apply the course topics on privacy, ethical frameworks and cybersecurity; the AI topic shapes the human-review and accuracy rules. Effectiveness is the university’s side of the scale, so the trade-offs are real.</p>
+      <div id="indicator-table" class="table-wrap"></div>
+    </section>
+
+    <section aria-labelledby="rules-h">
+      <h2 id="rules-h">4. Decision rules</h2>
+      <p class="muted prose-w">One rule per option. Each states what it does (IF / THEN), why (BECAUSE), its sources, how its weight was set, the course concepts it applies, and its assumptions and limitations.</p>
+      <div id="rules"></div>
+    </section>
+
+    <section aria-labelledby="interactions-h">
+      <h2 id="interactions-h">5. Interactions between decisions</h2>
+      <p class="muted prose-w">An interaction is a rule whose effect depends on two decisions together: the combination does something neither option does alone. Each uses a different pair of decisions.</p>
+      <div id="interaction-summary" class="table-wrap"></div>
+      <div id="interactions"></div>
+    </section>
+
+    <section aria-labelledby="flags-h">
+      <h2 id="flags-h">6. Warnings</h2>
+      <p class="muted prose-w">Warnings do not change any score. They mark where a combination meets a law, a regulator’s guidance or an ethical principle, because what is legal is not always ethical, and the reverse.</p>
+      <div id="flag-table" class="table-wrap"></div>
+    </section>
+
+    <section aria-labelledby="presets-h">
+      <h2 id="presets-h">7. Presets</h2>
+      <p class="muted prose-w">Starting points in the simulator. Lockport-style is a foreign comparison whose undocumented settings are our assumptions; the others are our own hypothetical designs. Scores are calculated live from the rules above.</p>
+      <div id="preset-table" class="table-wrap"></div>
+    </section>
+
+    <section aria-labelledby="concepts-h">
+      <h2 id="concepts-h">8. Course concepts in the model</h2>
+      <p class="muted prose-w">Each rule names the IS 201 concepts it applies (<a href="./references.html#ref-topic1" data-ref="topic1">Pugoy, 2026a</a>–<a href="./references.html#ref-topic6" data-ref="topic6">f</a>). This index is built from those tags. Topics 7–9 (Equity; Governance and Responsible Innovation; Sustainability) were not yet published when we built the model, so their concepts enter through the evidence instead.</p>
+      <div id="concepts" class="table-wrap"></div>
+    </section>
+
+    <section aria-labelledby="lenses-h" class="prose">
+      <h2 id="lenses-h">9. The trade-offs through the four lenses</h2>
+      <p>Topic 2 teaches four lenses: Consequences, Duties and Rights, Virtue and Character, and Justice and Fairness. They often disagree, and frameworks give no automatic answers (<a href="./references.html#ref-topic2" data-ref="topic2">Pugoy, 2026b</a>). That is why the model has no winning setup. These are the main trade-offs it makes visible.</p>
+
+      <h3>Coverage against autonomy</h3>
+      <p>Cameras in every classroom give the most attendance and security coverage, and the biggest loss of autonomy.</p>
+      <ul>
+        <li><strong>Consequences.</strong> More coverage may catch more intruders, but most school attackers in New York’s data were current students (<a href="./references.html#ref-nyIts2023" data-ref="nyIts2023">NY ITS, 2023</a>). The security gain is smaller than it looks; the cost falls on everyone.</li>
+        <li><strong>Duties and rights.</strong> The Constitution says “academic freedom shall be enjoyed in all institutions of higher learning” (<a href="./references.html#ref-constitution1987" data-ref="constitution1987">Phil. Const., 1987</a>). A classroom where every face is identified is a different place to speak and question.</li>
+        <li><strong>Justice.</strong> False matches fall unevenly across groups (<a href="./references.html#ref-nist8280" data-ref="nist8280">Grother et al., 2019</a>). In the Philippines, monitoring on campus is also politically sensitive: the 2021 end of the UP–DND accord was contested by UP as a threat to its campuses (<a href="./references.html#ref-upDnd2021" data-ref="upDnd2021">Regidor, 2021</a>).</li>
+      </ul>
+
+      <h3>Human oversight against privacy and cost</h3>
+      <ul>
+        <li><strong>Duties and rights.</strong> UNESCO’s principle of human oversight and the ACM Code’s avenue for redress both call for a person who can override the machine (<a href="./references.html#ref-unesco2021" data-ref="unesco2021">UNESCO, 2021</a>; <a href="./references.html#ref-acm2018" data-ref="acm2018">ACM, 2018</a>).</li>
+        <li><strong>Consequences.</strong> People are imperfect checkers: passport officers accepted 14% of fraudulent photos (<a href="./references.html#ref-white2014" data-ref="white2014">White et al., 2014</a>), and under heavy volume reviewers drift into accepting what the machine says (<a href="./references.html#ref-goddard2012" data-ref="goddard2012">Goddard et al., 2012</a>).</li>
+        <li><strong>The cost.</strong> More reviewers means more people who see students’ faces and match results, and more salaries in a publicly funded university.</li>
+      </ul>
+
+      <h3>Measuring fairness against collecting sensitive data</h3>
+      <ul>
+        <li><strong>Justice.</strong> You cannot show a system treats groups fairly without measuring its errors per group; an independent audit is how hidden gaps are found.</li>
+        <li><strong>Duties and rights.</strong> Measuring per group means recording which group each person belongs to, which is itself a privacy intrusion.</li>
+        <li><strong>Virtue.</strong> Piloting before a full rollout, with a way back, is what a responsible developer does (<a href="./references.html#ref-topic6" data-ref="topic6">Pugoy, 2026f</a>).</li>
+      </ul>
+
+      <h3>Control against sustainability</h3>
+      <ul>
+        <li><strong>Consequences.</strong> Campus servers keep the faces under the university’s control, but mean buying, powering and eventually discarding hardware; only 22.3% of e-waste was formally recycled in 2022 (<a href="./references.html#ref-ewaste2024" data-ref="ewaste2024">ITU &amp; UNITAR, 2024</a>). A cloud vendor scales easily and the government’s Cloud First policy points that way (<a href="./references.html#ref-dictCloud2020" data-ref="dictCloud2020">Mercurio, 2020</a>), but continuous video sent to data centres adds to fast-rising electricity demand (<a href="./references.html#ref-iea2025" data-ref="iea2025">IEA, 2025</a>).</li>
+        <li><strong>Justice.</strong> In a state university, tuition is free and funded through the national budget (<a href="./references.html#ref-ra10931" data-ref="ra10931">RA 10931, 2017</a>). Money spent running a surveillance system is public money not spent elsewhere.</li>
+      </ul>
+
+      <h3>Consent is not a way out</h3>
+      <p>It is tempting to settle every trade-off with a consent form. Regulators in Sweden and France rejected student consent for facial recognition because a student cannot freely refuse their own school (<a href="./references.html#ref-swedishDpa2019" data-ref="swedishDpa2019">Swedish Authority for Privacy Protection, 2019</a>; <a href="./references.html#ref-cnil2019" data-ref="cnil2019">CNIL, 2019</a>), and a court in Marseille annulled the decision behind school face-scanning gates (<a href="./references.html#ref-marseille2020" data-ref="marseille2020">Le Monde Informatique, 2020</a>). Philippine law asks for the same test: consent must be “freely given, specific, informed” (<a href="./references.html#ref-dpa2012" data-ref="dpa2012">RA 10173, 2012</a>). In the model, opt-in helps, but campus-wide cameras cancel much of it (interaction <a href="#I1">I1</a>).</p>
+
+      <h3>Legal is not the same as ethical</h3>
+      <p>The EU bans emotion recognition in schools (<a href="./references.html#ref-euAiAct2024" data-ref="euAiAct2024">EU AI Act, 2024</a>); no Philippine law does. That gap is what Moor called a policy vacuum (<a href="./references.html#ref-topic1" data-ref="topic1">Pugoy, 2026a</a>). In Europe, biometric data used to identify people is a special category, prohibited by default (<a href="./references.html#ref-gdprArt9" data-ref="gdprArt9">GDPR, 2016</a>). Laws also shift: in Australia, a tribunal later allowed limited use of a retailer’s facial recognition that the privacy commissioner had found in breach of privacy law (<a href="./references.html#ref-oaic2024" data-ref="oaic2024">OAIC, 2024</a>). The warnings in the simulator name laws, but none of them change a score.</p>
+
+      <h3>Professional responsibility</h3>
+      <p>The people who build and run this system have duties of their own. The ACM Code asks computing professionals to avoid harm, to be fair, to collect only the personal information needed, and to take extra care with machine learning systems (<a href="./references.html#ref-acm2018" data-ref="acm2018">ACM, 2018</a>). A developer asked to deploy a black box with no human review faces exactly the accountability vacuum of interaction <a href="#I7">I7</a>. Attacking such a system would be a crime under the Cybercrime Prevention Act (<a href="./references.html#ref-ra10175" data-ref="ra10175">RA 10175, 2012</a>), but the developer’s duty of care comes first (<a href="./references.html#ref-topic4" data-ref="topic4">Pugoy, 2026d</a>).</p>
+    </section>
+
+    <section aria-labelledby="limits-h" class="prose">
+      <h2 id="limits-h">10. Assumptions and limitations of the whole model</h2>
+      <h3>What the model simplifies</h3>
+      <ul>
+        <li><strong>Additive and linear.</strong> Effects simply add up, except for the eight interactions we wrote down. Real consequences can multiply, cancel or appear only past a threshold.</li>
+        <li><strong>A coarse, judged scale.</strong> Sizes of 5, 10, 15 and 20 express how strong the evidence is, not a measured quantity. Two people could reasonably set some of them one step differently.</li>
+        <li><strong>No probabilities, no time, no money.</strong> The model does not estimate how often errors or breaches happen, how effects change over the years, or what anything costs in pesos.</li>
+        <li><strong>The baseline is a reference point, not a real campus.</strong> 50 does not mean a campus with no cameras scores 50; it is the neutral point the rules are measured from.</li>
+        <li><strong>“Do not deploy” is not an option.</strong> The decisions assume the university proceeds in some form. Not deploying at all, as UCLA chose (<a href="./references.html#ref-ucla2020" data-ref="ucla2020">Hatmaker, 2020</a>) and New York required of its schools (<a href="./references.html#ref-nysed2023" data-ref="nysed2023">Bond, Schoeneck &amp; King, 2023</a>), is a legitimate answer the simulator leaves outside its scope.</li>
+        <li><strong>Overlapping indicators.</strong> Privacy, Autonomy and Cybersecurity are related; we kept them separate by what they measure (the data, the watching, the breach), but some evidence touches more than one.</li>
+        <li><strong>Technology details left out.</strong> For example, spoofing: no presentation-attack detector in a NIST test caught every attack type (<a href="./references.html#ref-nist8491" data-ref="nist8491">NIST, 2023</a>). Children’s faces change, which matters for senior high school students on some campuses (<a href="./references.html#ref-nyIts2023" data-ref="nyIts2023">NY ITS, 2023</a>).</li>
+      </ul>
+      <h3>Where the evidence comes from</h3>
+      <ul>
+        <li>We found no documented, institution-wide facial recognition attendance system at a Philippine university. Most case evidence is from the United States, Europe and Australia (for example Lockport, where a civil liberties group sued over a school system’s approval: <a href="./references.html#ref-nyclu2020" data-ref="nyclu2020">NYCLU, 2020</a>). We assume their mechanisms carry over; the size of effects may not.</li>
+        <li>The accuracy evidence comes from tests of algorithms, not of a deployed campus system.</li>
+        <li>Several sources could only be confirmed through reputable secondary reports; the reference list marks them.</li>
+      </ul>
+      <h3>Whose perspectives it may miss</h3>
+      <ul>
+        <li>We did not interview or survey anyone. Students in Mindanao and the Bangsamoro region, Indigenous students, students with disabilities, security guards employed through agencies, faculty unions and parents of minor students are described through published evidence, not their own voices.</li>
+        <li>The model is written by students, from a student’s point of view; an administrator or a vendor would likely weigh effectiveness and cost differently.</li>
+        <li>The national ID system collects a “front facing photograph” of every registered person (<a href="./references.html#ref-ra11055" data-ref="ra11055">RA 11055, 2018</a>). The model does not consider links between a campus system and national databases, which could widen every harm here.</li>
+      </ul>
+      <h3>What is hypothetical</h3>
+      <p><strong>Every number on this site</strong>: all effects, all scores and all presets. The university is fictional, and so is the “Typical PH state-university proposal”. The laws, cases and studies cited are real.</p>
+    </section>
   </main>
   <footer class="site-footer">
     <div class="inner">
@@ -42,5 +189,6 @@
       <p>A student project. Not affiliated with any vendor, and not official university material. No real faces, camera feeds or visitor data are used.</p>
     </div>
   </footer>
+  <script type="module" src="./js/model-page.js"></script>
 </body>
 </html>
