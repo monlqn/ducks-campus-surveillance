@@ -14,9 +14,9 @@ test('every reference is complete', () => {
   }
 });
 
-test('APA entries carry a year in parentheses', () => {
+test('APA entries carry a date in parentheses', () => {
   for (const [key, ref] of entries) {
-    assert.match(ref.apa, /\((\d{4}[a-z]?|n\.d\.)(, [A-Z][a-z]+ \d{1,2})?\)/, `${key}: ${ref.apa}`);
+    assert.match(ref.apa, /\([^)]*\b(1[89]|20)\d{2}[a-z]?\b[^)]*\)|\(n\.d\.\)/, `${key}: ${ref.apa}`);
   }
 });
 

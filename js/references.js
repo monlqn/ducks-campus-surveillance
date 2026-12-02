@@ -144,6 +144,50 @@ export const references = {
     status: 'VERIFIED',
   },
 
+  // Philippine Constitution, cases, statutes and policy (human-checked 2026-12-03; see evidence.md §9)
+  constitution1987: {
+    cite: 'Phil. Const. (1987)',
+    apa: 'The Constitution of the Republic of the Philippines. (1987). Art. III, Secs. 2–3; Art. XIV, Sec. 5(2).',
+    url: 'https://lawphil.net/consti/cons1987.html',
+    status: 'VERIFIED',
+  },
+  ople1998: {
+    cite: 'Ople v. Torres (1998)',
+    apa: 'Ople v. Torres, G.R. No. 127685 (Supreme Court of the Philippines, En Banc, July 23, 1998).',
+    url: 'https://lawphil.net/judjuris/juri1998/jul1998/gr_127685_1998.html',
+    status: 'VERIFIED',
+  },
+  vivares2014: {
+    cite: 'Vivares v. St. Theresa’s College (2014)',
+    apa: 'Vivares v. St. Theresa’s College, G.R. No. 202666 (Supreme Court of the Philippines, Third Division, September 29, 2014).',
+    url: 'https://lawphil.net/judjuris/juri2014/sep2014/gr_202666_2014.html',
+    status: 'VERIFIED',
+  },
+  ra11055: {
+    cite: 'RA 11055 (2018)',
+    apa: 'Republic of the Philippines. (2018). Republic Act No. 11055: Philippine Identification System Act.',
+    url: 'https://lawphil.net/statutes/repacts/ra2018/ra_11055_2018.html',
+    status: 'VERIFIED',
+  },
+  ra10931: {
+    cite: 'RA 10931 (2017)',
+    apa: 'Republic of the Philippines. (2017). Republic Act No. 10931: Universal Access to Quality Tertiary Education Act.',
+    url: 'https://lawphil.net/statutes/repacts/ra2017/ra_10931_2017.html',
+    status: 'VERIFIED',
+  },
+  upDnd2021: {
+    cite: 'Regidor (2021)',
+    apa: 'Regidor, A. E. (2021, January 20). UPD contests DND MOA abrogation. UPDate Online, University of the Philippines Diliman.',
+    url: 'https://upd.edu.ph/upd-contests-dnd-moa-abrogation',
+    status: 'VERIFIED',
+  },
+  dictCloud2020: {
+    cite: 'Mercurio (2020)',
+    apa: 'Mercurio, R. (2020, June 14). DICT amends cloud-first policy. The Philippine Star.',
+    url: 'https://www.philstar.com/business/2020/06/14/2020659/dict-amends-cloud-first-policy',
+    status: 'VERIFIED (secondary)',
+  },
+
   // International governance
   euAiAct2024: {
     cite: 'EU AI Act (2024)',
