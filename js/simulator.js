@@ -1,0 +1,329 @@
+// The Simulator page. Everything shown here is computed from js/model.js by js/engine.js: no hidden scoring.
+import { evaluate } from './engine.js';
+import { model } from './model.js';
+import { configToSearch, searchToConfig } from './url.js';
+import { citeLinks, effectChips, h, signed } from './dom.js';
+
+const $ = (id) => document.getElementById(id);
+const byKey = Object.fromEntries(model.indicators.map((i) => [i.key, i]));
+const sameConfig = (a, b) => model.variables.every((v) => a[v.id] === b[v.id]);
+
+let config = searchToConfig(location.search, model);
+let previous = null;
+
+const band = (n) => (n < 40 ? 'Low' : n <= 60 ? 'Middle' : 'High');
+const bandClass = (n) => (n < 40 ? 'low' : n <= 60 ? 'mid' : 'high');
+
+// ---------------------------------------------------------------- Decisions (built once)
+
+function buildDecisions() {
+  const form = $('decisions');
+  for (const v of model.variables) {
+    form.append(
+      h(
+        'fieldset',
+        { class: 'decision' },
+        h('legend', {}, h('span', { class: 'decision-label' }, v.label), h('span', { class: 'decision-q' }, v.question)),
+        h(
+          'div',
+          { class: 'options' },
+          v.options.map((o) => {
+            const id = `opt-${v.id}-${o.id}`;
+            const input = h('input', { type: 'radio', name: v.id, value: o.id, id, 'aria-describedby': `${id}-d` });
+            input.checked = config[v.id] === o.id;
+            return h(
+              'label',
+              { class: 'option', for: id },
+              input,
+              h('span', { class: 'option-text' }, h('span', { class: 'option-label' }, o.label), h('span', { class: 'option-detail', id: `${id}-d` }, o.detail)),
+            );
+          }),
+        ),
+      ),
+    );
+  }
+  form.addEventListener('change', (e) => {
+    if (e.target.name in config) {
+      config = { ...config, [e.target.name]: e.target.value };
+      render();
+    }
+  });
+  form.addEventListener('submit', (e) => e.preventDefault());
+}
+
+function syncRadios() {
+  for (const v of model.variables) {
+    const input = document.getElementById(`opt-${v.id}-${config[v.id]}`);
+    if (input) input.checked = true;
+  }
+}
+
+// ---------------------------------------------------------------- Presets
+
+function buildPresets() {
+  const wrap = $('presets');
+  for (const p of model.presets) {
+    const b = h('button', { type: 'button', class: 'preset', 'data-preset': p.id, 'aria-pressed': 'false' }, p.label);
+    b.addEventListener('click', () => {
+      config = { ...p.config };
+      syncRadios();
+      render();
+    });
+    wrap.append(b);
+  }
+}
+
+function renderPresets() {
+  const match = model.presets.find((p) => sameConfig(p.config, config));
+  for (const b of document.querySelectorAll('.preset')) {
+    b.setAttribute('aria-pressed', String(b.dataset.preset === match?.id));
+  }
+  const note = $('preset-note');
+  note.replaceChildren(
+    match
+      ? h(
+          'p',
+          {},
+          h('strong', {}, `${match.label}. `),
+          h('span', { class: 'muted' }, `${match.inspiredBy}. `),
+          match.note,
+          match.evidence ? [' ', citeLinks(match.evidence)] : null,
+        )
+      : h('p', { class: 'muted' }, 'Your own combination. Pick a preset to compare with a documented case or one of our designs.'),
+  );
+}
+
+// ---------------------------------------------------------------- Indicators
+
+function contributions(result, key) {
+  return result.fired.filter((f) => f.effects[key]).map((f) => ({ f, n: f.effects[key] }));
+}
+
+function variableOf(fired) {
+  return model.variables.find((v) => fired.id.startsWith(`${v.id}-`));
+}
+
+function ruleName(f) {
+  if (f.kind === 'interaction') {
+    const i = model.interactions.find((x) => x.id === f.id);
+    return `${f.id} ${i.title}: ${f.label}`;
+  }
+  return `${variableOf(f).label}: ${f.label}`;
+}
+
+function renderIndicators(result) {
+  const list = $('indicators');
+  list.replaceChildren(
+    ...model.indicators.map((ind) => {
+      const score = result.scores[ind.key];
+      const raw = result.raw[ind.key];
+      const fromBase = score - model.baseline;
+      const was = previous?.scores[ind.key];
+      const moved = was !== undefined && was !== score ? score - was : 0;
+      const parts = contributions(result, ind.key);
+      return h(
+        'li',
+        { class: `indicator ${bandClass(score)}` },
+        h(
+          'div',
+          { class: 'ind-head' },
+          h('span', { class: 'ind-name' }, ind.name),
+          h(
+            'span',
+            { class: 'ind-score' },
+            h('span', { class: 'num big' }, score),
+            h('span', { class: 'muted' }, ' / 100 · '),
+            h('span', { class: 'band' }, band(score)),
+            moved ? h('span', { class: `moved ${moved > 0 ? 'up' : 'down'}` }, ` ${moved > 0 ? '▲' : '▼'} ${signed(moved)}`) : null,
+          ),
+        ),
+        h(
+          'div',
+          { class: 'track', 'aria-hidden': 'true' },
+          h('div', { class: 'fill', style: `width:${score}%` }),
+          h('div', { class: 'base', style: `left:${model.baseline}%` }),
+        ),
+        h(
+          'details',
+          { class: 'calc' },
+          h('summary', {}, `How ${score} is calculated (${signed(fromBase)} from the baseline)`),
+          h('p', { class: 'muted small' }, ind.measures),
+          h(
+            'table',
+            { class: 'calc-table' },
+            h('caption', { class: 'visually-hidden' }, `Calculation of ${ind.name}`),
+            h('tbody', {}, [
+              h('tr', {}, h('td', {}, 'Baseline (every indicator starts here)'), h('td', { class: 'num' }, model.baseline)),
+              ...parts.map(({ f, n }) =>
+                h('tr', {}, h('td', {}, h('a', { href: `./model.html#${f.id}` }, ruleName(f))), h('td', { class: `num ${n > 0 ? 'up' : 'down'}` }, signed(n))),
+              ),
+              parts.length === 0 ? h('tr', {}, h('td', { class: 'muted' }, 'No rule changes this indicator in this setup.'), h('td')) : null,
+              h('tr', { class: 'total' }, h('th', { scope: 'row' }, 'Total'), h('td', { class: 'num' }, raw < 0 ? `−${-raw}` : raw)),
+              raw !== score
+                ? h('tr', {}, h('td', {}, `Shown as ${score}: scores are capped at 0–100.`), h('td', { class: 'num' }, score))
+                : null,
+            ]),
+          ),
+        ),
+      );
+    }),
+  );
+
+  // Compact strip for small screens, so the scores stay in view while choosing.
+  $('mini').replaceChildren(
+    ...model.indicators.map((ind) =>
+      h('span', { class: `mini-item ${bandClass(result.scores[ind.key])}` }, h('span', {}, ind.short), h('b', { class: 'num' }, result.scores[ind.key])),
+    ),
+  );
+}
+
+// ---------------------------------------------------------------- Why the scores changed
+
+function renderWhy(result) {
+  const options = result.fired.filter((f) => f.kind === 'option');
+  const interactions = result.fired.filter((f) => f.kind === 'interaction');
+
+  const optionItems = options.map((f) => {
+    const v = variableOf(f);
+    const o = v.options.find((x) => `${v.id}-${x.id}` === f.id);
+    return h(
+      'li',
+      { class: 'rule' },
+      h('div', { class: 'rule-head' }, h('span', {}, h('span', { class: 'muted' }, `${v.label}: `), h('strong', {}, o.label)), effectChips(f.effects, model.indicators)),
+      h(
+        'details',
+        {},
+        h('summary', {}, 'Because…'),
+        h('p', {}, o.rationale.why),
+        h('p', { class: 'small' }, citeLinks(o.rationale.evidence), ' · ', h('a', { href: `./model.html#${f.id}` }, 'Full rule')),
+      ),
+    );
+  });
+
+  const unchanged = model.variables.filter((v) => !options.some((f) => f.id.startsWith(`${v.id}-`)));
+
+  const interactionItems = interactions.map((f) => {
+    const i = model.interactions.find((x) => x.id === f.id);
+    return h(
+      'li',
+      { class: 'rule interaction' },
+      h('div', { class: 'rule-head' }, h('span', {}, h('span', { class: 'tag' }, i.id), ' ', h('strong', {}, i.title)), effectChips(f.effects, model.indicators)),
+      h('p', { class: 'small muted' }, `IF ${f.label.toLowerCase()} THEN the effects shown, BECAUSE:`),
+      h('p', {}, i.rationale.why),
+      h('p', { class: 'small' }, citeLinks(i.rationale.evidence), ' · ', h('a', { href: `./model.html#${i.id}` }, 'Full rule')),
+    );
+  });
+
+  $('why').replaceChildren(
+    h('h3', {}, 'Your decisions'),
+    h('ul', { class: 'rules' }, optionItems),
+    unchanged.length
+      ? h('p', { class: 'muted small' }, `No effect from: ${unchanged.map((v) => `${v.label} (${v.options.find((o) => o.id === config[v.id]).label})`).join(', ')}.`)
+      : null,
+    h('h3', {}, `Interactions between decisions (${interactions.length} of ${model.interactions.length} active)`),
+    interactionItems.length
+      ? h('ul', { class: 'rules' }, interactionItems)
+      : h('p', { class: 'muted' }, 'No interaction is active: none of the combinations that change each other’s effects is selected.'),
+  );
+}
+
+// ---------------------------------------------------------------- Flags
+
+function renderFlags(result) {
+  const box = $('flags');
+  box.replaceChildren(
+    result.flags.length
+      ? h(
+          'ul',
+          { class: 'flags' },
+          result.flags.map((f) =>
+            h(
+              'li',
+              { class: 'flag' },
+              h('span', { class: 'flag-icon', 'aria-hidden': 'true' }, '!'),
+              h('div', {}, h('strong', {}, h('span', { class: 'visually-hidden' }, 'Warning: '), f.title), h('p', {}, f.body), h('p', { class: 'small' }, citeLinks(f.evidence))),
+            ),
+          ),
+        )
+      : h('p', { class: 'muted' }, 'No legal or ethical warning is triggered by this combination. That does not make it right: check the scores.'),
+  );
+  $('flag-count').textContent = String(result.flags.length);
+}
+
+// ---------------------------------------------------------------- Who gains, who loses
+
+function renderTradeoffs(result) {
+  const s = result.scores;
+  const ranked = [...model.indicators].sort((a, b) => s[b.key] - s[a.key]);
+  const gains = ranked.filter((i) => s[i.key] > model.baseline);
+  const losses = ranked.filter((i) => s[i.key] < model.baseline).reverse();
+  const item = (i) => h('li', {}, h('strong', {}, `${i.name} ${s[i.key]}`), ` — ${i.who.charAt(0).toUpperCase()}${i.who.slice(1)}.`);
+  const names = (list) => list.map((i) => i.short.toLowerCase()).join(' and ');
+
+  let summary;
+  if (gains.length && losses.length) {
+    summary = `In this setup, ${names(gains.slice(0, 2))} ${gains.length > 1 ? 'are' : 'is'} bought at the cost of ${names(losses.slice(0, 2))}.`;
+  } else if (losses.length) {
+    summary = `Nothing rises above the baseline of ${model.baseline}; ${names(losses.slice(0, 2))} fall furthest.`;
+  } else {
+    summary = `Nothing falls below the baseline of ${model.baseline}.`;
+  }
+
+  $('tradeoffs').replaceChildren(
+    h('p', { class: 'callout' }, summary),
+    h(
+      'div',
+      { class: 'grid two' },
+      h('div', { class: 'card gains' }, h('h3', {}, 'Who gains (above 50)'), gains.length ? h('ul', {}, gains.map(item)) : h('p', { class: 'muted' }, 'No one: no indicator is above the baseline.')),
+      h('div', { class: 'card losses' }, h('h3', {}, 'Who pays (below 50)'), losses.length ? h('ul', {}, losses.map(item)) : h('p', { class: 'muted' }, 'No one: no indicator is below the baseline.')),
+    ),
+    h('p', { class: 'muted small' }, 'Generated from the scores: each indicator names the people it affects most. Indicators at exactly 50 are not listed.'),
+  );
+}
+
+// ---------------------------------------------------------------- Share and announce
+
+function renderShare() {
+  const url = new URL(location.href);
+  url.search = configToSearch(config, model);
+  history.replaceState(null, '', url);
+  $('share-url').value = url.href;
+}
+
+function announce(result) {
+  if (!previous) return;
+  const changed = model.indicators
+    .filter((i) => previous.scores[i.key] !== result.scores[i.key])
+    .map((i) => `${i.short} ${result.scores[i.key]} (${result.scores[i.key] > previous.scores[i.key] ? 'up' : 'down'} ${Math.abs(result.scores[i.key] - previous.scores[i.key])})`);
+  const flagsNow = result.flags.length;
+  $('live').textContent = `${changed.length ? `Scores updated: ${changed.join(', ')}.` : 'No score changed.'} ${flagsNow} warning${flagsNow === 1 ? '' : 's'}.`;
+}
+
+// ---------------------------------------------------------------- Main
+
+function render() {
+  const result = evaluate(model, config);
+  renderIndicators(result);
+  renderWhy(result);
+  renderFlags(result);
+  renderTradeoffs(result);
+  renderPresets();
+  renderShare();
+  announce(result);
+  previous = result;
+}
+
+buildPresets();
+buildDecisions();
+render();
+
+$('copy').addEventListener('click', async () => {
+  const status = $('copy-status');
+  try {
+    await navigator.clipboard.writeText($('share-url').value);
+    status.textContent = 'Link copied.';
+  } catch {
+    $('share-url').select();
+    status.textContent = 'Press Ctrl+C (⌘C on a Mac) to copy the selected link.';
+  }
+});

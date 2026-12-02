@@ -32,9 +32,63 @@
   <main id="main">
     <p class="eyebrow">Page 2 · Simulator</p>
     <h1>Simulator</h1>
-    <p class="lede">Choose an option for each of the seven decisions. The seven indicators update as you go; every change is explained below them.</p>
-    <p class="todo">Decision controls, indicator bars, “why the scores changed”, who gains and who loses, flags, presets and the share link (to come).</p>
+    <p class="lede">You are on the committee of a fictional state university in the Philippines. Choose an option for each of the seven decisions; the seven indicators update as you go, and every change is explained.</p>
 
+    <noscript><p class="callout">The simulator needs JavaScript to calculate the scores. The rules themselves are listed on <a href="./model.html">How the Model Works</a>.</p></noscript>
+
+    <section class="presets-wrap" aria-labelledby="presets-h">
+      <h2 id="presets-h" class="h-small">Start from a preset</h2>
+      <div id="presets" class="presets" role="group" aria-labelledby="presets-h"></div>
+      <div id="preset-note" class="preset-note"></div>
+    </section>
+
+    <div class="sim">
+      <section class="sim-decisions" aria-labelledby="decisions-h">
+        <h2 id="decisions-h">Your decisions</h2>
+        <form id="decisions" class="decisions"></form>
+      </section>
+
+      <section class="sim-results" aria-labelledby="results-h">
+        <div class="sticky">
+          <h2 id="results-h">Consequences</h2>
+          <p class="scale-note">Hypothetical scores, 0–100. Higher is better for that dimension. Every indicator starts at <span class="num">50</span> (marked on each bar). Open any indicator to see its calculation.</p>
+          <ol id="indicators" class="indicators"></ol>
+          <p class="small"><a href="#flags-h">Warnings: <span id="flag-count" class="num">0</span></a> · <a href="#why-h">Why the scores changed</a> · <a href="#tradeoffs-h">Who gains, who loses</a></p>
+        </div>
+      </section>
+    </div>
+
+    <p id="live" class="visually-hidden" aria-live="polite"></p>
+
+    <section aria-labelledby="flags-h">
+      <h2 id="flags-h">Legal and ethical warnings</h2>
+      <p class="muted">These do not change the scores. They mark where a combination runs into a law, a regulator’s guidance, or an ethical principle.</p>
+      <div id="flags"></div>
+    </section>
+
+    <section aria-labelledby="tradeoffs-h">
+      <h2 id="tradeoffs-h">Who gains, who loses</h2>
+      <div id="tradeoffs"></div>
+    </section>
+
+    <section aria-labelledby="why-h">
+      <h2 id="why-h">Why the scores changed</h2>
+      <p class="muted">Every rule that is active for your choices, with its effect on each indicator. Each one is IF a decision takes a value, THEN indicators change, BECAUSE of the stated evidence.</p>
+      <div id="why"></div>
+    </section>
+
+    <section aria-labelledby="share-h">
+      <h2 id="share-h">Share these settings</h2>
+      <p class="muted">The address of this page always holds your seven choices. Nothing about you is stored.</p>
+      <div class="share">
+        <label for="share-url" class="visually-hidden">Link to these settings</label>
+        <input id="share-url" type="text" readonly>
+        <button id="copy" type="button" class="button">Copy link</button>
+        <span id="copy-status" class="small" role="status"></span>
+      </div>
+    </section>
+
+    <div id="mini" class="mini" aria-hidden="true"></div>
   </main>
   <footer class="site-footer">
     <div class="inner">
@@ -42,5 +96,6 @@
       <p>A student project. Not affiliated with any vendor, and not official university material. No real faces, camera feeds or visitor data are used.</p>
     </div>
   </footer>
+  <script type="module" src="./js/simulator.js"></script>
 </body>
 </html>

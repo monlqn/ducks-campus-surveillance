@@ -46,6 +46,7 @@ export const model = {
       area: 'Required: Equity',
       measures:
         'Who bears the errors and burdens: gaps in false matches between demographic groups, students who cover their faces (niqab, medical masks), students with disabilities or facial differences, and whether an equal alternative exists.',
+      who: 'students the system misreads most: those who cover their faces (niqab, medical masks), students with disabilities or facial differences, and demographic groups with higher error rates',
     },
     {
       key: 'GV',
@@ -54,6 +55,7 @@ export const model = {
       area: 'Required: Governance',
       measures:
         'Legality, accountability, human oversight, transparency, and whether a student can contest a decision; whether the system was assessed before launch.',
+      who: 'any student who needs to contest a wrong absence or flag, and the National Privacy Commission, which needs someone to hold to account',
     },
     {
       key: 'SU',
@@ -62,6 +64,7 @@ export const model = {
       area: 'Required: Sustainability',
       measures:
         'Energy and carbon of cameras, computing and storage; hardware that becomes e-waste; and the long-term running cost to a publicly funded university.',
+      who: 'the university’s budget (public money in a state university, which also funds free tuition under RA 10931) and the environment that absorbs the energy and e-waste',
     },
     {
       key: 'PR',
@@ -70,6 +73,7 @@ export const model = {
       area: 'Applied topic: privacy, data and digital rights',
       measures:
         'What happens to the biometric data itself: lawful basis, purpose limitation, how long it is kept, and who holds it.',
+      who: 'every student and staff member whose face is enrolled',
     },
     {
       key: 'SA',
@@ -78,6 +82,7 @@ export const model = {
       area: 'Applied topic: ethical frameworks (rights), surveillance',
       measures:
         'How much of campus life is watched and identified, and the chilling effect on movement, assembly, expression and academic freedom.',
+      who: 'students and faculty who meet, organise, speak and teach on campus, including student organisations',
     },
     {
       key: 'CS',
@@ -86,6 +91,7 @@ export const model = {
       area: 'Applied topic: cybersecurity',
       measures:
         'Exposure of face templates to breach or misuse (confidentiality, integrity, availability). A leaked face cannot be reset like a password.',
+      who: 'everyone whose face template is stored, since a leaked face cannot be changed',
     },
     {
       key: 'EF',
@@ -94,6 +100,7 @@ export const model = {
       area: 'Benefit to the university',
       measures:
         'Value to the university: attendance accuracy and coverage, usefulness for campus security, and speed. The counterweight that makes the trade-offs real.',
+      who: 'university administrators, security guards, and faculty who take attendance',
     },
   ],
 
