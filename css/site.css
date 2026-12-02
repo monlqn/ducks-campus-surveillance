@@ -146,11 +146,11 @@ ol {
 }
 
 .site-header {
-  border-bottom: 1px solid var(--line);
   background: var(--ground);
 }
 
-.site-header .inner {
+
+.site-header > .inner {
   max-width: var(--page);
   margin: 0 auto;
   padding: 0.9rem 1.25rem;
@@ -214,6 +214,7 @@ ol {
 
 .banner {
   background: var(--mid-soft);
+  border-top: 1px solid var(--line);
   border-bottom: 1px solid #ecd9a8;
   color: var(--ink);
   font-size: 0.92rem;

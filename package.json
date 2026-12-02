@@ -3,8 +3,11 @@
   "private": true,
   "description": "Group DUCKS, IS 201: a rule-based ethics simulator in plain HTML, CSS and JavaScript. Nothing to install or build.",
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
-    "test": "node --test \"test/*.test.js\""
+    "test": "node --test \"test/*.test.js\"",
+    "check-links": "node scripts/check-links.mjs"
   }
 }
