@@ -58,12 +58,40 @@
 
     <section aria-labelledby="scenario-h" class="prose">
       <h2 id="scenario-h">The scenario</h2>
-      <p class="todo">Context and societal significance (to come in a later commit).</p>
+      <p>A public (state) university in the Philippines is offered a facial recognition system. Cameras would recognise students’ faces to take class attendance automatically and to help campus security spot people who should not be on campus. A committee must decide how the system would work: who must enrol, where the cameras go, how long data is kept, who checks the machine’s decisions, where the data is stored, what it may be used for, and how it is held to account.</p>
+      <p>The university is fictional. We found no documented, institution-wide deployment at a Philippine university, so this is a decision a committee could face before there is any local experience to learn from.</p>
+
+      <h3>Why it matters</h3>
+      <ul>
+        <li><strong>Faces cannot be changed.</strong> A leaked password can be reset; a leaked face cannot. Large biometric databases have already leaked (<a href="./references.html#ref-biostar2019" data-ref="biostar2019">O’Neill, 2019</a>), and a facial recognition company’s client list was stolen (<a href="./references.html#ref-clearview2020" data-ref="clearview2020">Bonifacic, 2020</a>).</li>
+        <li><strong>The errors are not shared equally.</strong> The largest independent test found false-match rates differing by 10 to over 100 times between demographic groups (<a href="./references.html#ref-nist8280" data-ref="nist8280">Grother et al., 2019</a>), and face coverings such as masks pushed error rates of the best algorithms to between 5% and 50% (<a href="./references.html#ref-nist8311" data-ref="nist8311">NIST, 2020</a>).</li>
+        <li><strong>Campuses are places of free inquiry.</strong> The Constitution guarantees academic freedom in higher education (<a href="./references.html#ref-constitution1987" data-ref="constitution1987">Phil. Const., 1987</a>), and people change what they say and read when they believe they are watched (<a href="./references.html#ref-penney2016" data-ref="penney2016">Penney, 2016</a>).</li>
+        <li><strong>Other countries have already said no.</strong> Sweden fined a school for taking attendance by camera (<a href="./references.html#ref-swedishDpa2019" data-ref="swedishDpa2019">Swedish Authority for Privacy Protection, 2019</a>); France’s regulator found school face-scanning gates neither necessary nor proportionate (<a href="./references.html#ref-cnil2019" data-ref="cnil2019">CNIL, 2019</a>); New York concluded the risks in schools “may outweigh the benefits” (<a href="./references.html#ref-nyIts2023" data-ref="nyIts2023">NY ITS, 2023</a>).</li>
+      </ul>
+
+      <h3>The Philippine setting</h3>
+      <p>The Data Privacy Act requires transparency, a legitimate purpose and proportionality, and consent that is “freely given, specific, informed” (<a href="./references.html#ref-dpa2012" data-ref="dpa2012">RA 10173, 2012</a>). The National Privacy Commission treats facial recognition as video analytics, expects a privacy impact assessment, and asks whether a purpose could be met by less intrusive means (<a href="./references.html#ref-npcCctv2024" data-ref="npcCctv2024">NPC, 2024</a>). The Supreme Court struck down a national biometric ID order in 1998, warning of “a devastating dossier against unsuspecting citizens” (<a href="./references.html#ref-ople1998" data-ref="ople1998">Ople v. Torres, 1998</a>), and it has held that the writ of habeas data reaches schools that collect data on students (<a href="./references.html#ref-vivares2014" data-ref="vivares2014">Vivares v. St. Theresa’s College, 2014</a>). No Philippine law bans emotion recognition in schools, as the EU does (<a href="./references.html#ref-euAiAct2024" data-ref="euAiAct2024">EU AI Act, 2024</a>).</p>
     </section>
 
     <section aria-labelledby="stakeholders-h">
       <h2 id="stakeholders-h">Who is affected</h2>
-      <p class="todo">Stakeholders (to come).</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Stakeholder</th><th scope="col">What they want</th><th scope="col">What they risk</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Students</th><td>Fair attendance records, a safe campus, freedom to move and speak</td><td>Wrong absences and false flags; a lasting record of where they were and with whom</td></tr>
+            <tr><th scope="row">Students the system misreads most</th><td>Equal treatment</td><td>More errors: students who wear the niqab or a mask, students with disabilities or facial differences, groups with higher error rates</td></tr>
+            <tr><th scope="row">Student organisations</th><td>Freedom to meet and organise</td><td>A chilling effect on assembly and dissent</td></tr>
+            <tr><th scope="row">Faculty</th><td>Less time on roll calls; academic freedom in class</td><td>Disputes over records they did not make; teaching under cameras</td></tr>
+            <tr><th scope="row">Security guards and administrators</th><td>Faster, cheaper attendance and security</td><td>False alarms, over-reliance on the machine, legal exposure</td></tr>
+            <tr><th scope="row">IT office and Data Protection Officer</th><td>A system they can secure and defend</td><td>Answering for a breach of data that can never be replaced</td></tr>
+            <tr><th scope="row">The vendor</th><td>A contract</td><td>Reputation if the system fails or leaks</td></tr>
+            <tr><th scope="row">Parents</th><td>Their children’s safety and data protection</td><td>Data about their children held by a third party</td></tr>
+            <tr><th scope="row">National Privacy Commission</th><td>Compliance with the Data Privacy Act</td><td>A precedent for every other school</td></tr>
+            <tr><th scope="row">CHED and DICT</th><td>Good governance of universities; government use of cloud services</td><td>Policies that push adoption ahead of safeguards</td></tr>
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <section aria-labelledby="question-h" class="prose">
@@ -73,7 +101,15 @@
 
     <section aria-labelledby="how-h" class="prose">
       <h2 id="how-h">How to use the simulator</h2>
-      <p class="todo">Steps (to come).</p>
+      <ol>
+        <li><strong>Pick a preset</strong> or start from the Balanced setup.</li>
+        <li><strong>Change any of the seven decisions.</strong> The seven indicators (0–100, higher is better, 50 is the neutral starting point) update at once.</li>
+        <li><strong>Open an indicator</strong> to see exactly how its score was calculated, rule by rule.</li>
+        <li><strong>Read the warnings, who gains and who pays, and why the scores changed.</strong> Look for interactions: pairs of decisions that change each other’s effects.</li>
+        <li><strong>Try to find a setup that wins on everything.</strong> You will not: that is the point. Then copy the link to share the setup you would defend.</li>
+      </ol>
+      <p>Every rule, its evidence and its limits are on <a href="./model.html">How the Model Works</a>. All values are hypothetical: the simulator shows trade-offs, it does not predict outcomes.</p>
+      <p><a class="button" href="./simulator.html">Open the simulator</a></p>
     </section>
 
   </main>

@@ -973,3 +973,64 @@ h2[id],
 h3[id] {
   scroll-margin-top: 1rem;
 }
+
+/* =====================================================================
+   References page
+   ===================================================================== */
+
+.references {
+  padding-left: 0;
+  list-style: none;
+  max-width: 60rem;
+}
+
+.references li {
+  padding: 0.75rem 0 0.75rem 2em;
+  text-indent: -2em; /* APA hanging indent */
+  border-bottom: 1px solid var(--line);
+  scroll-margin-top: 1rem;
+}
+
+.references li:target {
+  background: #f2f5fe;
+}
+
+.references p {
+  margin: 0;
+}
+
+.references .apa a {
+  overflow-wrap: anywhere;
+}
+
+.ref-meta {
+  text-indent: 0;
+  margin-top: 0.3rem !important;
+}
+
+.status {
+  font-size: 0.8rem;
+  padding: 0.05rem 0.45rem;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+}
+
+.status.ok {
+  color: var(--relief);
+  border-color: #b9dfcb;
+  background: var(--relief-soft);
+}
+
+.status.note {
+  color: var(--mid);
+  border-color: #ecd9a8;
+  background: var(--mid-soft);
+}
+
+.status.ok::before {
+  content: '✓ ';
+}
+
+.todo-inline {
+  color: var(--ink-muted);
+}

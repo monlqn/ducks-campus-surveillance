@@ -32,19 +32,74 @@
   <main id="main">
     <p class="eyebrow">Page 4 · References, AI Use, and Contributions</p>
     <h1>References, AI use, and contributions</h1>
+    <p class="lede">Where every rule’s evidence comes from, how we used AI and checked its work, and who did what.</p>
+
+    <nav class="toc" aria-label="On this page">
+      <ol>
+        <li><a href="#refs-h">References</a></li>
+        <li><a href="#ai-h">Declaration of AI use</a></li>
+        <li><a href="#who-h">Who did what</a></li>
+      </ol>
+    </nav>
+
     <section aria-labelledby="refs-h">
       <h2 id="refs-h">References</h2>
-      <p class="todo">APA 7 reference list (to come; generated from js/references.js).</p>
-    </section>
-    <section aria-labelledby="ai-h">
-      <h2 id="ai-h">Declaration of AI use</h2>
-      <p class="todo">Which AI tools we used, for what, and how we verified their output (to come).</p>
-    </section>
-    <section aria-labelledby="who-h">
-      <h2 id="who-h">Who did what</h2>
-      <p class="todo">Contributions table (to come; generated from js/team.js).</p>
+      <div class="prose-w">
+        <p>All <span id="ref-count" class="num">0</span> sources cited on this site, in APA 7th edition style, listed alphabetically. Each entry shows how it was checked and which rules use it.</p>
+        <ul class="small">
+          <li><strong>How a source got in.</strong> Each source was opened and its claim, link and date recorded in our evidence log before it could be cited; the Philippine sources were opened by a group member on 3 December 2026. Sources we could not confirm were left out.</li>
+          <li><strong>Philippine sources first.</strong> Philippine law, Supreme Court decisions and National Privacy Commission issuances are the law that would apply; foreign regulators and cases are used as comparisons.</li>
+          <li><strong>Every number in the model is hypothetical.</strong> The sources support the direction of each rule, not an exact size.</li>
+        </ul>
+      </div>
+      <noscript><p class="callout">The reference list is built by JavaScript from the same file the simulator uses. Please enable JavaScript to see it.</p></noscript>
+      <div id="reference-list"></div>
     </section>
 
+    <section aria-labelledby="ai-h" class="prose">
+      <h2 id="ai-h">Declaration of AI use</h2>
+      <p>The course allows generative AI for research, coding and debugging, provided the group verifies sources, justifies the model and validates results. This is our record.</p>
+
+      <h3>Tools</h3>
+      <ul>
+        <li><strong>Claude</strong> (Anthropic), used through Claude Code, an AI coding assistant, in November and December 2026.</li>
+      </ul>
+
+      <h3>What the AI did</h3>
+      <ul>
+        <li><strong>Coding and testing.</strong> Wrote the website’s HTML, CSS and JavaScript, and automated tests that check the model, for example that no combination of decisions scores best on every indicator.</li>
+        <li><strong>Debugging.</strong> Found and fixed layout and logic errors, and flagged sentences that claimed more than their source said.</li>
+      </ul>
+
+      <h3>What the group did</h3>
+      <ul>
+        <li>Chose the scenario and wrote the specification the AI worked from: the seven decisions, the seven indicators, the candidate interactions, the effect-size scale and the evidence rules.</li>
+        <li>Decided the Philippine focus, approved the plan, and made the design calls (for example, dropping the Skellefteå preset because the simulator cannot represent an attendance-only system).</li>
+        <li>Opened every Philippine source before it entered the reference list (checked 3 December 2026).</li>
+        <li class="todo-inline">Re-opened the other sources in the evidence log and confirmed each cited claim. <em>(To be completed by the group: who checked which, and when.)</em></li>
+        <li class="todo-inline">Each member: which rules and pages you reviewed and rewrote in your own words, which sources you opened, and what you changed. <em>(To be completed by the group.)</em></li>
+      </ul>
+
+      <h3>How we verified the AI’s output</h3>
+      <ul>
+        <li><strong>Sources.</strong> No citation enters the site until it has been opened and logged; Philippine sources were also opened by a group member. Where a primary source could not be opened, the reference list says so. Sources that could not be confirmed were dropped.</li>
+        <li><strong>The model.</strong> Every rule cites at least one checked source and states its assumptions and limits; members defend their assigned rules on video.</li>
+        <li><strong>The results.</strong> Automated tests check every one of the 1,458 combinations, every rule’s citations, the effect-size scale and the preset scores on every change.</li>
+      </ul>
+
+      <h3>What the AI did not do</h3>
+      <ul>
+        <li>It does not score anything when you use the site. The scores come from written rules in a file anyone can read, shown in full on <a href="./model.html">How the Model Works</a>. No AI is called at run time, and nothing about visitors is collected.</li>
+        <li>The scale, the weights, the trade-offs and the final wording are the group’s responsibility.</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="who-h">
+      <h2 id="who-h">Who did what</h2>
+      <p class="prose-w">Each member owns part of the site, reviews it, rewrites it in their own words, checks its sources and presents it in the video. The rules each member reviewed come from the model itself, so this table and the model page always agree.</p>
+      <div id="contributions" class="table-wrap"></div>
+      <p id="unassigned" class="muted small"></p>
+    </section>
   </main>
   <footer class="site-footer">
     <div class="inner">
@@ -52,5 +107,6 @@
       <p>A student project. Not affiliated with any vendor, and not official university material. No real faces, camera feeds or visitor data are used.</p>
     </div>
   </footer>
+  <script type="module" src="./js/references-page.js"></script>
 </body>
 </html>
