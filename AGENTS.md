@@ -1,22 +1,23 @@
+## This branch
+
+A plain HTML, CSS and JavaScript site for GitHub Pages: no framework, no build step (the course brief forbids one).
+The old Astro + React app lives on `main`; read its files with `git show main:<path>` when porting.
+
 ## Development
 
-When starting the dev server, use background mode:
+Serve the repo root with any static server, for example:
 
 ```
-astro dev --background
+python3 -m http.server 8000
 ```
 
-Manage the background server with `astro dev stop`, `astro dev status`, and `astro dev logs`.
+then open http://localhost:8000/. ES modules do not load from `file://`.
 
-## Documentation
+Run the checks with `node --test` (Node 20+, no dependencies to install).
 
-Full documentation: https://docs.astro.build
+## Rules
 
-Consult these guides before working on related tasks:
-
-- [Adding pages, dynamic routes, or middleware](https://docs.astro.build/en/guides/routing/)
-- [Working with Astro components](https://docs.astro.build/en/basics/astro-components/)
-- [Using React, Vue, Svelte, or other framework components](https://docs.astro.build/en/guides/framework-components/)
-- [Adding or managing content](https://docs.astro.build/en/guides/content-collections/)
-- [Adding styles or using Tailwind](https://docs.astro.build/en/guides/styling/)
-- [Supporting multiple languages](https://docs.astro.build/en/guides/internationalization/)
+- Four pages only: `index.html`, `simulator.html`, `model.html`, `references.html`.
+- Links are relative (`./model.html`), never root-absolute (`/model.html`), so the site works under `user.github.io/<repo>/`.
+- The model lives in `js/model.js`, sources in `js/references.js`. Pages are generated from them; do not copy rule text into HTML.
+- All scores are hypothetical; never present them as predictions.

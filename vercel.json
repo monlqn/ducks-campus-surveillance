@@ -1,8 +1,0 @@
-{
-  "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": "astro",
-  "installCommand": "pnpm install --frozen-lockfile",
-  "buildCommand": "pnpm check && pnpm build && pnpm test",
-  "outputDirectory": "dist",
-  "trailingSlash": true
-}
