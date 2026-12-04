@@ -16,14 +16,44 @@ const bandClass = (n) => (n < 40 ? 'low' : n <= 60 ? 'mid' : 'high');
 
 // ---------------------------------------------------------------- Decisions (built once)
 
+// The seven decisions are an accordion: one open at a time (<details name>), each closed row showing
+// the current choice, so the whole setup can be read at a glance. "Open all" lifts the one-at-a-time rule.
+const ACCORDION = 'decision';
+let allOpen = false;
+
+function openDecision(d, { focus = false } = {}) {
+  d.open = true;
+  if (focus) {
+    const summary = d.querySelector('summary');
+    summary.focus({ preventScroll: true });
+    summary.scrollIntoView({ block: 'nearest', behavior: smooth() });
+  }
+}
+
 function buildDecisions() {
   const form = $('decisions');
-  for (const v of model.variables) {
-    form.append(
+  const n = model.variables.length;
+  model.variables.forEach((v, i) => {
+    const next = model.variables[i + 1];
+    const d = h(
+      'details',
+      { class: 'decision', name: ACCORDION, id: `decision-${v.id}`, 'data-var': v.id },
+      h(
+        'summary',
+        {},
+        h('span', { class: 'decision-n num', 'aria-hidden': 'true' }, i + 1),
+        h(
+          'span',
+          { class: 'decision-sum' },
+          h('span', { class: 'decision-label' }, v.label),
+          h('span', { class: 'visually-hidden' }, ': '),
+          h('span', { class: 'decision-choice', id: `choice-${v.id}` }),
+        ),
+      ),
       h(
         'fieldset',
-        { class: 'decision' },
-        h('legend', {}, h('span', { class: 'decision-label' }, v.label), h('span', { class: 'decision-q' }, v.question)),
+        { class: 'decision-body' },
+        h('legend', {}, h('span', { class: 'visually-hidden' }, `${v.label}. `), h('span', { class: 'decision-q' }, v.question)),
         h(
           'div',
           { class: 'options' },
@@ -39,9 +69,48 @@ function buildDecisions() {
             );
           }),
         ),
+        h(
+          'div',
+          { class: 'decision-nav' },
+          h('span', { class: 'muted small' }, `Decision ${i + 1} of ${n}`),
+          next
+            ? h('button', { type: 'button', class: 'next-button', 'data-next': next.id }, `Next: ${next.label}`)
+            : h('a', { class: 'next-button', href: '#explain-h' }, 'Read what your setup means'),
+        ),
       ),
     );
-  }
+    form.append(d);
+  });
+  form.firstElementChild.open = true;
+
+  form.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-next]');
+    if (!btn) return;
+    const d = $(`decision-${btn.dataset.next}`);
+    if (allOpen) btn.closest('details').open = false;
+    openDecision(d, { focus: true });
+  });
+
+  const toggle = $('expand-all');
+  toggle.hidden = false;
+  toggle.addEventListener('click', () => {
+    allOpen = !allOpen;
+    toggle.setAttribute('aria-pressed', String(allOpen));
+    toggle.textContent = allOpen ? 'One at a time' : 'Open all';
+    const items = [...form.querySelectorAll('details.decision')];
+    if (allOpen) {
+      for (const d of items) {
+        d.removeAttribute('name');
+        d.open = true;
+      }
+    } else {
+      const keep = items.find((d) => d.contains(document.activeElement)) ?? items[0];
+      for (const d of items) {
+        d.open = d === keep;
+        d.setAttribute('name', ACCORDION);
+      }
+    }
+  });
   form.addEventListener('change', (e) => {
     if (e.target.name in config) {
       config = { ...config, [e.target.name]: e.target.value };
@@ -56,6 +125,90 @@ function syncRadios() {
     const input = document.getElementById(`opt-${v.id}-${config[v.id]}`);
     if (input) input.checked = true;
   }
+}
+
+function renderChoices() {
+  for (const v of model.variables) {
+    $(`choice-${v.id}`).textContent = v.options.find((o) => o.id === config[v.id]).label;
+  }
+}
+
+// ---------------------------------------------------------------- Tabs (warnings, trade-offs, rules, share)
+
+const TABS = ['flags', 'tradeoffs', 'why', 'share'];
+// From 75rem (1200px) the page is three columns and every panel is shown at once, so the tabs go away.
+// The width must match the media query in css/site.css.
+const WIDE = matchMedia('(min-width: 75rem)');
+const smooth = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
+let currentTab = 'flags';
+
+function selectTab(name, { focus = false } = {}) {
+  currentTab = name;
+  if (WIDE.matches) return;
+  for (const t of TABS) {
+    const on = t === name;
+    const tab = $(`tab-${t}`);
+    tab.setAttribute('aria-selected', String(on));
+    tab.tabIndex = on ? 0 : -1;
+    $(`panel-${t}`).hidden = !on;
+  }
+  if (focus) $(`tab-${name}`).focus();
+}
+
+function layoutTabs() {
+  $('tabs').hidden = WIDE.matches;
+  for (const t of TABS) {
+    const panel = $(`panel-${t}`);
+    if (WIDE.matches) {
+      panel.hidden = false;
+      panel.removeAttribute('role');
+      panel.removeAttribute('aria-labelledby');
+      panel.removeAttribute('tabindex');
+    } else {
+      panel.setAttribute('role', 'tabpanel');
+      panel.setAttribute('aria-labelledby', `tab-${t}`);
+      panel.tabIndex = 0;
+    }
+  }
+  selectTab(currentTab);
+}
+
+function buildTabs() {
+  const list = $('tabs');
+  list.addEventListener('click', (e) => {
+    const tab = e.target.closest('[role="tab"]');
+    if (tab) selectTab(tab.id.slice(4));
+  });
+  list.addEventListener('keydown', (e) => {
+    const i = TABS.indexOf(document.activeElement.id.slice(4));
+    if (i < 0) return;
+    const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: TABS.length - 1 }[e.key];
+    if (to === undefined) return;
+    e.preventDefault();
+    selectTab(TABS[(to + TABS.length) % TABS.length], { focus: true });
+  });
+
+  // Links to a section inside a panel (the quick links under the scores, or an address with #why-h):
+  // with tabs, open that tab first; in three columns, scroll the third column to it.
+  const panelOf = (hash) => {
+    const target = hash.length > 1 ? document.getElementById(hash.slice(1)) : null;
+    const panel = target?.closest('.tab-panel');
+    return panel ? { target, name: panel.id.slice(6) } : null;
+  };
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href^="#"]');
+    const hit = a && panelOf(a.getAttribute('href'));
+    if (!hit) return;
+    e.preventDefault();
+    history.replaceState(null, '', location.pathname + location.search);
+    selectTab(hit.name);
+    (WIDE.matches ? hit.target : $('explain-h')).scrollIntoView({ block: 'start', behavior: smooth() });
+  });
+
+  const fromHash = panelOf(location.hash);
+  if (fromHash) currentTab = fromHash.name;
+  layoutTabs();
+  WIDE.addEventListener('change', layoutTabs);
 }
 
 // ---------------------------------------------------------------- Presets
@@ -215,12 +368,12 @@ function renderWhy(result) {
   });
 
   $('why').replaceChildren(
-    h('h3', {}, 'Your decisions'),
+    h('h4', {}, 'Your decisions'),
     h('ul', { class: 'rules' }, optionItems),
     unchanged.length
       ? h('p', { class: 'muted small' }, `No effect from: ${unchanged.map((v) => `${v.label} (${v.options.find((o) => o.id === config[v.id]).label})`).join(', ')}.`)
       : null,
-    h('h3', {}, `Interactions between decisions (${interactions.length} of ${model.interactions.length} active)`),
+    h('h4', {}, `Interactions between decisions (${interactions.length} of ${model.interactions.length} active)`),
     interactionItems.length
       ? h('ul', { class: 'rules' }, interactionItems)
       : h('p', { class: 'muted' }, 'No interaction is active: none of the combinations that change each other’s effects is selected.'),
@@ -248,6 +401,8 @@ function renderFlags(result) {
       : h('p', { class: 'muted' }, 'No legal or ethical warning is triggered by this combination. That does not make it right: check the scores.'),
   );
   $('flag-count').textContent = String(result.flags.length);
+  $('flag-count-tab').textContent = String(result.flags.length);
+  $('tab-flags').classList.toggle('has-flags', result.flags.length > 0);
 }
 
 // ---------------------------------------------------------------- Who gains, who loses
@@ -274,8 +429,8 @@ function renderTradeoffs(result) {
     h(
       'div',
       { class: 'grid two' },
-      h('div', { class: 'card gains' }, h('h3', {}, 'Who gains (above 50)'), gains.length ? h('ul', {}, gains.map(item)) : h('p', { class: 'muted' }, 'No one: no indicator is above the baseline.')),
-      h('div', { class: 'card losses' }, h('h3', {}, 'Who pays (below 50)'), losses.length ? h('ul', {}, losses.map(item)) : h('p', { class: 'muted' }, 'No one: no indicator is below the baseline.')),
+      h('div', { class: 'card gains' }, h('h4', {}, 'Who gains (above 50)'), gains.length ? h('ul', {}, gains.map(item)) : h('p', { class: 'muted' }, 'No one: no indicator is above the baseline.')),
+      h('div', { class: 'card losses' }, h('h4', {}, 'Who pays (below 50)'), losses.length ? h('ul', {}, losses.map(item)) : h('p', { class: 'muted' }, 'No one: no indicator is below the baseline.')),
     ),
     h('p', { class: 'muted small' }, 'Generated from the scores: each indicator names the people it affects most. Indicators at exactly 50 are not listed.'),
   );
@@ -303,6 +458,7 @@ function announce(result) {
 
 function render() {
   const result = evaluate(model, config);
+  renderChoices();
   renderIndicators(result);
   renderWhy(result);
   renderFlags(result);
@@ -315,6 +471,7 @@ function render() {
 
 buildPresets();
 buildDecisions();
+buildTabs();
 render();
 
 $('copy').addEventListener('click', async () => {

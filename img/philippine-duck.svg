@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" role="img" aria-labelledby="t">
+  <title id="t">Drawing of a Philippine duck: cinnamon head with a dark crown and eye-stripe, bluish-grey bill, grey-brown body and a green wing patch</title>
+  <rect width="240" height="180" fill="#e9e1d2"/>
+  <circle cx="58" cy="44" r="22" fill="#f3e3c9"/>
+  <g fill="none" stroke="#c9baa3" stroke-width="2" stroke-linecap="round">
+    <path d="M14 152h52M84 160h70M170 150h56M30 168h40"/>
+  </g>
+  <path d="M42 126 18 108c9 4 18 7 27 8z" fill="#5f5142"/>
+  <path d="M40 122c0-25 32-38 72-36 30 2 50 8 62 16 9 7 10 19 4 28-8 12-36 17-76 17-36 0-62-8-62-25z" fill="#8b7a66"/>
+  <path d="M54 132c26 8 74 10 112 2-8 8-36 13-66 13-22 0-38-5-46-15z" fill="#7a6a57"/>
+  <path d="M68 106c26-13 68-14 94-1-9 14-46 22-82 18-9-2-14-9-12-17z" fill="#6c5d4c"/>
+  <path d="M100 109l44-3 2 12-44 3z" fill="#fff"/>
+  <path d="M101 111l43-3 1 8-43 3z" fill="#17110c"/>
+  <path d="M102 112.5l42-3 .5 5-42 3z" fill="#0e7466"/>
+  <path d="M150 98c6-16 10-26 10-38 0-16 12-26 26-24 12 2 18 12 16 22-2 8-10 12-18 16-6 6-8 16-8 30z" fill="#d08a4c"/>
+  <path d="M160 56c2-14 14-22 26-20 10 1 16 8 17 16-13-6-29-5-43 4z" fill="#2b1d14"/>
+  <path d="M162 64c12-5 27-7 41-6" fill="none" stroke="#2b1d14" stroke-width="3.2" stroke-linecap="round"/>
+  <circle cx="186" cy="59" r="3.4" fill="#2b1d14"/>
+  <circle cx="187" cy="58" r="1" fill="#fbf8f2"/>
+  <path d="M200 53c14-2 26 2 30 8 1 4-5 6-16 6-6 0-11-2-14-4z" fill="#8ea3b6"/>
+  <path d="M226 58c3 1 4 2 4 3 0 1.6-1.6 2.4-4 2.8z" fill="#3c4b5a"/>
+  <path d="M40 138c30 12 108 14 138-6" fill="none" stroke="#b5a68f" stroke-width="2" stroke-linecap="round"/>
+</svg>

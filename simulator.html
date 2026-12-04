@@ -8,7 +8,7 @@
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./css/site.css">
 </head>
-<body>
+<body class="wide">
   <a class="skip" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="inner">
@@ -44,8 +44,14 @@
 
     <div class="sim">
       <section class="sim-decisions" aria-labelledby="decisions-h">
-        <h2 id="decisions-h">Your decisions</h2>
-        <form id="decisions" class="decisions"></form>
+        <div class="col-scroll">
+          <div class="decisions-head">
+            <h2 id="decisions-h">Your decisions</h2>
+            <button id="expand-all" type="button" class="link-button" aria-pressed="false" hidden>Open all</button>
+          </div>
+          <p class="scale-note">Seven decisions. Open one to change it; each row shows what you have chosen.</p>
+          <form id="decisions" class="decisions"></form>
+        </div>
       </section>
 
       <section class="sim-results" aria-labelledby="results-h">
@@ -53,40 +59,54 @@
           <h2 id="results-h">Consequences</h2>
           <p class="scale-note">Hypothetical scores, 0–100. Higher is better for that dimension. Every indicator starts at <span class="num">50</span> (marked on each bar). Open any indicator to see its calculation.</p>
           <ol id="indicators" class="indicators"></ol>
-          <p class="small"><a href="#flags-h">Warnings: <span id="flag-count" class="num">0</span></a> · <a href="#why-h">Why the scores changed</a> · <a href="#tradeoffs-h">Who gains, who loses</a></p>
+          <p class="small jump"><a href="#flags-h">Warnings: <span id="flag-count" class="num">0</span></a> · <a href="#tradeoffs-h">Who gains, who pays</a> · <a href="#why-h">Why the scores changed</a></p>
+        </div>
+      </section>
+
+      <section class="explain" aria-labelledby="explain-h">
+        <div class="col-scroll">
+          <h2 id="explain-h">What your setup means</h2>
+          <div id="tabs" class="tabs" role="tablist" aria-labelledby="explain-h" hidden>
+            <button type="button" role="tab" id="tab-flags" aria-controls="panel-flags">Warnings <span id="flag-count-tab" class="count num">0</span></button>
+            <button type="button" role="tab" id="tab-tradeoffs" aria-controls="panel-tradeoffs">Who gains, who pays</button>
+            <button type="button" role="tab" id="tab-why" aria-controls="panel-why">Why the scores changed</button>
+            <button type="button" role="tab" id="tab-share" aria-controls="panel-share">Share</button>
+          </div>
+
+          <div id="panel-flags" class="tab-panel" role="tabpanel" aria-labelledby="tab-flags">
+            <h3 id="flags-h">Legal and ethical warnings</h3>
+            <p class="muted">These do not change the scores. They mark where a combination runs into a law, a regulator’s guidance, or an ethical principle.</p>
+            <div id="flags"></div>
+          </div>
+
+          <div id="panel-tradeoffs" class="tab-panel" role="tabpanel" aria-labelledby="tab-tradeoffs">
+            <h3 id="tradeoffs-h">Who gains, who loses</h3>
+            <div id="tradeoffs"></div>
+          </div>
+
+          <div id="panel-why" class="tab-panel" role="tabpanel" aria-labelledby="tab-why">
+            <h3 id="why-h">Why the scores changed</h3>
+            <p class="muted">Every rule that is active for your choices, with its effect on each indicator. Each one is IF a decision takes a value, THEN indicators change, BECAUSE of the stated evidence.</p>
+            <div id="why"></div>
+          </div>
+
+          <div id="panel-share" class="tab-panel" role="tabpanel" aria-labelledby="tab-share">
+            <h3 id="share-h">Share these settings</h3>
+            <p class="muted">The address of this page always holds your seven choices. Nothing about you is stored.</p>
+            <div class="share">
+              <label for="share-url" class="visually-hidden">Link to these settings</label>
+              <input id="share-url" type="text" readonly>
+              <button id="copy" type="button" class="button">Copy link</button>
+              <span id="copy-status" class="small" role="status"></span>
+            </div>
+          </div>
         </div>
       </section>
     </div>
 
     <p id="live" class="visually-hidden" aria-live="polite"></p>
 
-    <section aria-labelledby="flags-h">
-      <h2 id="flags-h">Legal and ethical warnings</h2>
-      <p class="muted">These do not change the scores. They mark where a combination runs into a law, a regulator’s guidance, or an ethical principle.</p>
-      <div id="flags"></div>
-    </section>
 
-    <section aria-labelledby="tradeoffs-h">
-      <h2 id="tradeoffs-h">Who gains, who loses</h2>
-      <div id="tradeoffs"></div>
-    </section>
-
-    <section aria-labelledby="why-h">
-      <h2 id="why-h">Why the scores changed</h2>
-      <p class="muted">Every rule that is active for your choices, with its effect on each indicator. Each one is IF a decision takes a value, THEN indicators change, BECAUSE of the stated evidence.</p>
-      <div id="why"></div>
-    </section>
-
-    <section aria-labelledby="share-h">
-      <h2 id="share-h">Share these settings</h2>
-      <p class="muted">The address of this page always holds your seven choices. Nothing about you is stored.</p>
-      <div class="share">
-        <label for="share-url" class="visually-hidden">Link to these settings</label>
-        <input id="share-url" type="text" readonly>
-        <button id="copy" type="button" class="button">Copy link</button>
-        <span id="copy-status" class="small" role="status"></span>
-      </div>
-    </section>
 
     <div id="mini" class="mini" aria-hidden="true"></div>
   </main>
