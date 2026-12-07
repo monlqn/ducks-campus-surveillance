@@ -15,17 +15,11 @@
   (+/−) or an icon. Every text pair is at least 4.5:1 (WCAG AA): test/palette.test.js checks them.
 */
 
+/* Quicksand (SIL OFL, fonts/OFL-Quicksand.txt): one variable file, weights 300 to 700. */
 @font-face {
-  font-family: 'Chivo';
-  src: url('../fonts/chivo-latin.woff2') format('woff2');
-  font-weight: 100 900;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'Chivo Mono';
-  src: url('../fonts/chivo-mono-latin.woff2') format('woff2');
-  font-weight: 100 900;
+  font-family: 'Quicksand';
+  src: url('../fonts/quicksand-latin.woff2') format('woff2');
+  font-weight: 300 700;
   font-display: swap;
 }
 
@@ -79,10 +73,12 @@
   --inv-low: #ffa585;
   --inv-high: #9fdc8f;
 
-  --font-sans: 'Chivo', system-ui, sans-serif;
-  --font-serif: 'Chivo', system-ui, sans-serif; /* one family: headlines are Chivo at 400, set by size and tracking */
-  --font-mono: 'Chivo Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
-  --display-tracking: -0.03em;
+  /* One family for everything. --font-serif and --font-mono are kept as names for the roles they play
+     (headlines; labels and figures) but both are Quicksand. It has no tabular figures, so right-align numbers. */
+  --font-sans: 'Quicksand', system-ui, sans-serif;
+  --font-serif: 'Quicksand', system-ui, sans-serif;
+  --font-mono: 'Quicksand', system-ui, sans-serif;
+  --display-tracking: -0.02em;
 
   --measure: 68ch;
   --page: 74rem;
@@ -127,6 +123,7 @@ body {
   color: var(--ink);
   font-family: var(--font-sans);
   font-size: 1.0625rem;
+  font-weight: 500; /* Quicksand's 400 is too pale for reading text */
   line-height: 1.6;
 }
 
@@ -164,8 +161,8 @@ h3,
 h4 {
   font-family: var(--font-serif);
   line-height: 1.12;
-  letter-spacing: -0.015em;
-  font-weight: 400;
+  letter-spacing: -0.01em;
+  font-weight: 600;
   margin: 0 0 0.6em;
   text-wrap: balance;
 }
@@ -298,7 +295,7 @@ li {
 
 .brand-word {
   font-family: var(--font-sans);
-  font-weight: 500;
+  font-weight: 600;
   font-size: 1.05rem;
   letter-spacing: 0.28em;
 }
@@ -336,7 +333,7 @@ li {
   color: var(--ink);
   text-decoration: none;
   font-size: 0.93rem;
-  font-weight: 500;
+  font-weight: 600;
   white-space: nowrap;
 }
 
@@ -485,7 +482,7 @@ blockquote.callout {
   text-decoration: none;
   padding: 0.75rem 1.35rem;
   border-radius: 999px;
-  font-weight: 600;
+  font-weight: 700;
   box-shadow: 0 1px 0 rgb(0 0 0 / 0.1), 0 4px 14px rgb(11 95 85 / 0.22);
   transition: background-color 0.15s ease, transform 0.15s ease;
 }
@@ -538,7 +535,7 @@ tbody tr:last-child > * {
 }
 
 th {
-  font-weight: 650;
+  font-weight: 700;
   background: var(--surface);
 }
 
@@ -799,7 +796,7 @@ main.home > section.hero > .wrap {
 }
 
 .hero-notice strong {
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .hero-notice strong::before {
@@ -815,8 +812,8 @@ main.home > section.hero > .wrap {
 
 .hero h1 {
   font-size: clamp(2.667rem, 5vw, 4.8rem);
-  line-height: 1.02;
-  letter-spacing: -0.04em;
+  line-height: 1.04;
+  letter-spacing: -0.025em;
   margin: 0 0 1.6rem;
 }
 
@@ -825,6 +822,7 @@ main.home > section.hero > .wrap {
   line-height: 1.5 !important;
   color: var(--ink);
   max-width: 42ch;
+  text-wrap: balance;
   margin: 0 0 2.1rem;
 }
 
@@ -855,7 +853,7 @@ main.home > section.hero > .wrap {
 .hero-facts strong {
   font-size: 2.533rem;
   line-height: 1.1;
-  font-weight: 400;
+  font-weight: 500;
   letter-spacing: var(--display-tracking);
   color: var(--ink);
 }
@@ -890,12 +888,12 @@ main.home > section.hero > .wrap {
 }
 
 .sim-title {
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .sim-tag {
   font-size: 0.867rem;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--mid);
   background: var(--mid-soft);
   border-radius: 999px;
@@ -924,7 +922,7 @@ main.home > section.hero > .wrap {
 
 .sim-field legend {
   font-size: 0.867rem;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--ink-muted);
   margin-bottom: 0.4rem;
 }
@@ -1049,12 +1047,12 @@ main.home > section.hero > .wrap {
 
 .sim-flag strong {
   color: var(--harm);
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .sim-open,
 .trace-open {
-  font-weight: 500;
+  font-weight: 600;
   font-size: 0.933rem;
 }
 
@@ -1221,7 +1219,7 @@ a.button--quiet::after {
 
 main.home .team-word {
   font-family: var(--font-sans);
-  font-weight: 500;
+  font-weight: 600;
   font-size: 1.333rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -1305,7 +1303,7 @@ main.home .team-word {
 .fact h3 {
   font-family: var(--font-sans);
   font-size: 1.133rem !important;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .fact > p:last-child {
@@ -1354,7 +1352,7 @@ main.home .team-word {
 }
 
 .fx-btn {
-  font-weight: 500;
+  font-weight: 600;
   font-size: 0.8rem;
   color: var(--on-action);
   background: var(--action);
@@ -1412,7 +1410,7 @@ main.home .team-word {
 
 .fx-tag {
   font-size: 0.8rem;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--roof-deep);
 }
 
@@ -1429,7 +1427,7 @@ main.home .team-word {
 }
 
 .decisions .hub span {
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .decisions .hub small {
@@ -1465,7 +1463,7 @@ main.home .team-word {
 }
 
 .branches strong {
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .branches span {
@@ -1636,7 +1634,7 @@ main.home .g-row > h2 {
 .stake h4 {
   font-family: var(--font-sans);
   font-size: 1.067rem;
-  font-weight: 500;
+  font-weight: 600;
   margin: 0;
 }
 
@@ -1653,7 +1651,7 @@ main.home .g-row > h2 {
 
 .stake p span {
   font-size: 0.867rem;
-  font-weight: 500;
+  font-weight: 600;
   padding-top: 0.1em;
 }
 
@@ -1695,18 +1693,18 @@ main.home .g-row > h2 {
   justify-content: space-between;
   gap: 0.5rem 1.5rem;
   margin: 0;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .ledger-head a {
-  font-weight: 500;
+  font-weight: 600;
   font-size: 0.933rem;
 }
 
 .ledger-col h4 {
   font-family: var(--font-sans);
   font-size: 0.933rem;
-  font-weight: 500;
+  font-weight: 600;
   margin: 0 0 0.5rem;
 }
 
@@ -1803,7 +1801,7 @@ main.home .home-question h2 {
 
 .steps li strong {
   color: var(--ink);
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .how-note {
@@ -1815,7 +1813,7 @@ main.home .home-question h2 {
   align-items: baseline;
   justify-content: space-between;
   margin: 0 0 1rem;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .trace-score {
@@ -1888,8 +1886,8 @@ main.home .home-question h2 {
 
 .close-line {
   font-size: clamp(3rem, 7.2vw, 7.2rem);
-  line-height: 0.98;
-  letter-spacing: -0.045em;
+  line-height: 1;
+  letter-spacing: -0.03em;
   color: var(--lake-ink);
   max-width: 12ch;
   margin: 0;
@@ -2213,7 +2211,7 @@ details > summary:hover {
 .preset {
   font: inherit;
   font-size: 0.95rem;
-  font-weight: 500;
+  font-weight: 600;
   padding: 0.5rem 1rem;
   border-radius: 999px;
   border: 1px solid var(--line-strong);
@@ -2458,7 +2456,7 @@ body.wide .lede {
 .link-button {
   font: inherit;
   font-size: 0.9rem;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--action);
   background: none;
   border: 0;
@@ -2553,13 +2551,13 @@ body.wide .lede {
 .decision-choice {
   color: var(--action);
   font-size: 0.9rem;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.35;
 }
 
 .decision[open] .decision-choice {
   color: var(--ink-muted);
-  font-weight: 400;
+  font-weight: 500;
 }
 
 .decision-body {
@@ -2584,7 +2582,7 @@ body.wide .lede {
   display: block;
   color: var(--ink);
   font-size: 0.98rem;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .options {
@@ -2604,7 +2602,7 @@ body.wide .lede {
 .next-button {
   font: inherit;
   font-size: 0.92rem;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--action);
   background: var(--action-soft);
   border: 1px solid #b9d6cd;
@@ -2644,7 +2642,7 @@ body.wide .lede {
   gap: 0.45rem;
   font: inherit;
   font-size: 0.95rem;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--ink-muted);
   background: none;
   border: 0;
@@ -2769,7 +2767,7 @@ body.wide .lede {
 }
 
 .option-label {
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .option-detail {
@@ -2820,7 +2818,7 @@ body.wide .lede {
 }
 
 .ind-name {
-  font-weight: 650;
+  font-weight: 700;
 }
 
 .ind-score .big {
@@ -2830,7 +2828,7 @@ body.wide .lede {
 
 .band {
   font-size: 0.85rem;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .indicator.low .band {
@@ -2848,7 +2846,7 @@ body.wide .lede {
 .moved {
   font-family: var(--font-mono);
   font-size: 0.8rem;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .track {
@@ -2915,7 +2913,7 @@ body.wide .lede {
 .calc-table .total th,
 .calc-table .total td {
   border-top: 2px solid var(--ink);
-  font-weight: 650;
+  font-weight: 700;
 }
 
 .sim-results .sticky > p.small {
@@ -3036,7 +3034,7 @@ body.wide .lede {
 button.button {
   border: 0;
   font: inherit;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
 }
 
@@ -3134,7 +3132,7 @@ button.button {
 
 .variable .q {
   font-family: var(--font-sans);
-  font-weight: 400;
+  font-weight: 500;
   font-size: 1rem;
 }
 
@@ -3185,7 +3183,7 @@ button.button {
 }
 
 .rationale dt {
-  font-weight: 600;
+  font-weight: 700;
   color: var(--ink-muted);
 }
 

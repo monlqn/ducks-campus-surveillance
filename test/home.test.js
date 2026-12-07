@@ -23,12 +23,13 @@ test('hero motion rests for reduced motion', () => {
   assert.match(blocks, /\[data-enter\][\s\S]*?animation: none/, 'the entrance rests');
 });
 
-test('the dealt typefaces are self-hosted with their licences', () => {
-  for (const f of ['fonts/chivo-latin.woff2', 'fonts/chivo-mono-latin.woff2', 'fonts/OFL-Chivo.txt']) {
+test('the one typeface is self-hosted with its licence', () => {
+  for (const f of ['fonts/quicksand-latin.woff2', 'fonts/OFL-Quicksand.txt']) {
     assert.ok(existsSync(new URL(`../${f}`, import.meta.url)), `${f} missing`);
   }
-  assert.match(css, /@font-face \{[^}]*font-family: 'Chivo';[^}]*url\('\.\.\/fonts\/chivo-latin\.woff2'\)/);
-  assert.match(css, /--font-sans: 'Chivo'/);
+  assert.match(css, /@font-face \{[^}]*font-family: 'Quicksand';[^}]*url\('\.\.\/fonts\/quicksand-latin\.woff2'\)/);
+  for (const role of ['sans', 'serif', 'mono']) assert.match(css, new RegExp(`--font-${role}: 'Quicksand'`));
+  assert.equal((css.match(/@font-face/g) || []).length, 1, 'one family only');
 });
 
 test('Home sections come in the agreed order', () => {
