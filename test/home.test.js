@@ -49,3 +49,21 @@ test('the four facts lead with their figures', () => {
   const figs = [...home.matchAll(/<p class="fact-figure">([^<]+)<\/p>/g)].map((m) => m[1].replace(/ /g, ' ').trim());
   assert.deepEqual(figs, ['Can’t be reset', '10–100×', 'Free inquiry', 'Sweden · France · New York']);
 });
+
+// The hero's words sit on a photograph: the veil must stay dark across the whole copy, not only behind its start.
+const heroCss = readFileSync(new URL('../css/site.css', import.meta.url), 'utf8');
+const veilStops = (gradient) => [...gradient.matchAll(/\/\s*([\d.]+)\)\s*([\d.]+)%/g)].map((m) => [Number(m[1]), Number(m[2])]);
+const reachAt = (stops, alpha) => Math.max(...stops.filter(([a]) => a >= alpha).map(([, p]) => p));
+
+test('the hero eyebrow is in full-contrast ink', () => {
+  assert.match(heroCss, /\.hero-lake \.eyebrow \{\s*color: var\(--lake-ink\);/);
+});
+
+test('the hero veils stay dark behind the whole copy', () => {
+  const grads = [...heroCss.matchAll(/\.hero-lake::before \{[^}]*?background: (linear-gradient\([^;]+\));/g)].map((m) => m[1]);
+  assert.equal(grads.length, 3, 'a desktop, a tablet and a phone veil');
+  const [desk, tablet, phone] = grads.map(veilStops);
+  assert.ok(reachAt(tablet, 0.7) >= 60, `tablet veil holds 0.7 only to ${reachAt(tablet, 0.7)}%`);
+  assert.ok(reachAt(desk, 0.6) >= 48, `desktop veil holds 0.6 only to ${reachAt(desk, 0.6)}%`);
+  assert.ok(reachAt(phone, 0.7) >= 70, `phone veil holds 0.7 only to ${reachAt(phone, 0.7)}%`);
+});

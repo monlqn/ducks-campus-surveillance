@@ -606,7 +606,7 @@ main.home > section:not(.hero-lake) {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(90deg, rgb(16 41 44 / 0.84) 0%, rgb(16 41 44 / 0.62) 34%, rgb(16 41 44 / 0) 64%);
+  background: linear-gradient(90deg, rgb(16 41 44 / 0.86) 0%, rgb(16 41 44 / 0.74) 38%, rgb(16 41 44 / 0.62) 50%, rgb(16 41 44 / 0) 78%);
 }
 
 .hero-overlay {
@@ -662,7 +662,7 @@ main.home > section:not(.hero-lake) {
 }
 
 .hero-lake .eyebrow {
-  color: var(--lake-muted);
+  color: var(--lake-ink);
 }
 
 .hero-lake .eyebrow::before {
@@ -699,6 +699,13 @@ main.home > section:not(.hero-lake) {
   color: #ffffff;
 }
 
+/* Tablets and small laptops: the copy runs past the middle, so the veil reaches further right. */
+@media (min-width: 40.01rem) and (max-width: 72rem) {
+  .hero-lake::before {
+    background: linear-gradient(90deg, rgb(16 41 44 / 0.86) 0%, rgb(16 41 44 / 0.74) 60%, rgb(16 41 44 / 0.5) 82%, rgb(16 41 44 / 0.1) 100%);
+  }
+}
+
 /* Phones: the words sit on the water at the bottom; the veil rises from below. */
 @media (max-width: 40rem) {
   .hero-lake {
@@ -707,7 +714,7 @@ main.home > section:not(.hero-lake) {
   }
 
   .hero-lake::before {
-    background: linear-gradient(0deg, rgb(16 41 44 / 0.92) 0%, rgb(16 41 44 / 0.7) 42%, rgb(16 41 44 / 0) 72%);
+    background: linear-gradient(0deg, rgb(16 41 44 / 0.92) 0%, rgb(16 41 44 / 0.8) 48%, rgb(16 41 44 / 0.7) 72%, rgb(16 41 44 / 0) 94%);
   }
 
   .hero-copy {
