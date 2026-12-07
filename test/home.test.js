@@ -46,6 +46,6 @@ test('all ten stakeholders appear once, each as a card heading', () => {
 });
 
 test('the four facts lead with their figures', () => {
-  const figs = [...home.matchAll(/<p class="fact-figure">([^<]+)<\/p>/g)].map((m) => m[1].trim());
+  const figs = [...home.matchAll(/<p class="fact-figure">([^<]+)<\/p>/g)].map((m) => m[1].replace(/ /g, ' ').trim());
   assert.deepEqual(figs, ['Can’t be reset', '10–100×', 'Free inquiry', 'Sweden · France · New York']);
 });
