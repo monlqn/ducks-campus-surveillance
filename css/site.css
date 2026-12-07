@@ -1,71 +1,69 @@
 /*
   Faces on Campus: one stylesheet for all four pages.
 
-  Theme: the Philippine duck (Anas luzonica), drawn like a field-guide plate.
-    cinnamon head      → the brand accent (decoration only; --cinnamon-deep when it carries text)
-    dark crown & stripe → the ink, the current page, the inverse panels
-    grey-brown body    → the warm grounds, surfaces and lines
-    green speculum     → the one action colour (links, buttons, your choices), and the
-                          black-and-white-bordered stripe under the header
-    bluish-grey bill   → quiet secondary marks
+  Theme: a lake in the late afternoon, where ducks live. The far shore holds a campus; the water
+  carries the ripples of each decision.
+    warm horizon        → the page ground and surfaces
+    deep lake water     → the ink, the hero water, the dark bands and the footer
+    teal shallows       → the one action colour (links, buttons, your choices)
+    terracotta roofs    → the warm accent (decoration only; --roof-deep when it carries text)
+    the logo's scan line → --scan, a thin glowing teal used once per screen at most
+    the gate camera     → --alarm, its blinking light and nothing else
 
   Meaning colours stay as they were: orange-red means harm, a flag or a low score; green means a gain;
   ochre is the middle band. Never use colour alone: every coloured thing also has a word, a sign
-  (+/−) or an icon. All text pairs below are at least 5:1 (WCAG AA); checked 2026-12-05.
+  (+/−) or an icon. Every text pair is at least 4.5:1 (WCAG AA): test/palette.test.js checks them.
 */
 
 :root {
-  /* Body: warm, paddy-field light */
-  --ground: #fbf8f2;
-  --surface: #f3ede3;
-  --surface-2: #ece4d6;
-  --line: #e2d7c5;
-  --line-strong: #c9baa3;
+  /* Ground: the warm horizon */
+  --ground: #f8f3ea;
+  --surface: #efe7da;
+  --surface-2: #e6dccb;
+  --line: #ddd1bd;
+  --line-strong: #c3b49c;
 
-  /* Crown and eye-stripe */
-  --ink: #241a13; /* 16:1 on ground */
-  --ink-muted: #5b4e44; /* 7.6:1 on ground */
+  /* Ink: deep lake water */
+  --ink: #13262a;
+  --ink-muted: #4b5a5c;
 
-  /* Speculum */
-  --action: #0b5f55; /* 7.1:1 on ground; white on it 7.5:1 */
+  /* Action: the teal shallows */
+  --action: #0b5f55;
   --action-hover: #084a42;
-  --action-soft: #e6f0ec;
+  --action-soft: #e3efeb;
   --on-action: #ffffff;
 
-  /* Head and bill */
-  --cinnamon: #d08a4c; /* decorative only */
-  --cinnamon-deep: #8a461b; /* 6.7:1 on ground */
-  --bill: #4f6378; /* 5.9:1 on ground */
+  /* The lake */
+  --lake: #3f7f86; /* decorative only */
+  --lake-deep: #10292c;
+  --lake-ink: #f3ede2;
+  --lake-muted: #a9bcbc;
+
+  /* The campus across the water */
+  --roof: #c0673f; /* decorative only */
+  --roof-deep: #9a4523;
+  --scan: #36c1c4; /* the logo's scan line; decorative only */
+  --alarm: #e5392a; /* the gate camera's light only */
 
   /* Meaning */
-  --harm: #a13d1a; /* 6.2:1 on ground */
+  --harm: #a13d1a;
   --harm-soft: #f8e6dc;
   --harm-line: #ecc3b0;
-  --relief: #2e6b26; /* 6.1:1 on ground */
+  --relief: #2e6b26;
   --relief-soft: #e8f1e1;
   --relief-line: #bfd8b3;
-  --mid: #7d5408; /* 6.3:1 on ground */
+  --mid: #7d5408;
   --mid-soft: #f8eed6;
   --mid-line: #e7d3a2;
   --mid-fill: #c08a1e;
   --track: #e6ddcf;
 
-  /* Inverse panels: the dark crown */
-  --inv: #241a13;
-  --inv-ink: #fbf8f2;
-  --inv-muted: #b9aa9a; /* 7.5:1 on inv */
+  /* Inverse panels: the deep lake */
+  --inv: #10292c;
+  --inv-ink: #f8f3ea;
+  --inv-muted: #a9bcbc;
   --inv-low: #ffa585;
   --inv-high: #9fdc8f;
-
-  /* The wing patch: white, black, green, black, white */
-  --speculum: linear-gradient(
-    to bottom,
-    #ffffff 0 16%,
-    #17110c 16% 30%,
-    #0e7466 30% 70%,
-    #17110c 70% 84%,
-    #ffffff 84% 100%
-  );
 
   --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, ui-serif, serif;
@@ -76,7 +74,7 @@
   --radius: 12px;
   --radius-sm: 8px;
   --gap: 1.5rem;
-  --shadow: 0 1px 2px rgb(36 26 19 / 0.06), 0 4px 16px rgb(36 26 19 / 0.06);
+  --shadow: 0 1px 2px rgb(16 41 44 / 0.06), 0 4px 16px rgb(16 41 44 / 0.06);
 }
 
 *,
@@ -158,14 +156,14 @@ h2 {
   margin-top: 2.4em;
 }
 
-/* A short cinnamon rule above each section heading, like a plate number. */
+/* A short terracotta rule above each section heading. */
 main h2::before {
   content: '';
   display: block;
   width: 2.25rem;
   height: 4px;
   border-radius: 2px;
-  background: var(--cinnamon);
+  background: var(--roof);
   margin-bottom: 0.7rem;
 }
 
@@ -235,12 +233,12 @@ li {
   background: var(--ground);
 }
 
-/* The speculum stripe closes the header on every page. */
+/* A deep-lake line closes the header on every page. */
 .site-header::after {
   content: '';
   display: block;
-  height: 7px;
-  background: var(--speculum);
+  height: 3px;
+  background: var(--lake-deep);
 }
 
 .site-header > .inner {
@@ -380,17 +378,16 @@ main {
   font-size: 0.78rem;
   text-transform: uppercase;
   letter-spacing: 0.1em;
-  color: var(--cinnamon-deep);
+  color: var(--roof-deep);
   margin-bottom: 0.75rem;
 }
 
 .eyebrow::before {
   content: '';
   width: 1.4rem;
-  height: 0.55rem;
-  border-radius: 2px;
-  background: var(--speculum);
-  box-shadow: 0 0 0 1px var(--line);
+  height: 2px;
+  border-radius: 1px;
+  background: var(--action);
 }
 
 .card {
@@ -407,7 +404,7 @@ main {
 }
 
 .callout {
-  border-left: 4px solid var(--cinnamon);
+  border-left: 4px solid var(--roof);
   background: var(--surface);
   padding: 1rem 1.25rem;
   border-radius: 0 var(--radius) var(--radius) 0;
@@ -638,7 +635,7 @@ thead th {
   width: 1.9rem;
   height: 1.9rem;
   border-radius: 50%;
-  background: var(--cinnamon);
+  background: var(--roof);
   color: var(--ink);
   font-family: var(--font-mono);
   font-size: 0.85rem;
@@ -658,7 +655,7 @@ thead th {
 .prose ol > li::marker {
   font-family: var(--font-mono);
   font-weight: 700;
-  color: var(--cinnamon-deep);
+  color: var(--roof-deep);
 }
 
 /* ---- Footer ---- */
@@ -673,7 +670,7 @@ thead th {
   content: '';
   display: block;
   height: 7px;
-  background: var(--speculum);
+  background: var(--lake-deep);
 }
 
 .site-footer .inner {
@@ -1136,7 +1133,7 @@ body.wide .lede {
   width: 1.85rem;
   height: 1.85rem;
   border-radius: 50%;
-  background: var(--cinnamon);
+  background: var(--roof);
   color: var(--ink);
   font-size: 0.85rem;
   font-weight: 700;
@@ -1664,7 +1661,7 @@ button.button {
   color: var(--inv-ink);
   padding: 0.55rem 0.75rem calc(0.55rem + env(safe-area-inset-bottom, 0px));
   font-size: 0.75rem;
-  box-shadow: 0 -4px 16px rgb(36 26 19 / 0.18);
+  box-shadow: 0 -4px 16px rgb(16 41 44 / 0.18);
 }
 
 .mini::before {
@@ -1674,7 +1671,7 @@ button.button {
   right: 0;
   top: 0;
   height: 4px;
-  background: var(--speculum);
+  background: var(--lake-deep);
 }
 
 .mini-item {
@@ -1711,7 +1708,7 @@ button.button {
 .toc {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-left: 4px solid var(--cinnamon);
+  border-left: 4px solid var(--roof);
   border-radius: var(--radius);
   padding: 1rem 1.25rem;
   max-width: 34rem;
@@ -1726,7 +1723,7 @@ button.button {
 
 .toc li::marker {
   font-family: var(--font-mono);
-  color: var(--cinnamon-deep);
+  color: var(--roof-deep);
 }
 
 .formula {
@@ -1784,7 +1781,7 @@ button.button {
   font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.05em;
-  color: var(--cinnamon-deep);
+  color: var(--roof-deep);
 }
 
 .rationale {
