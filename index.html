@@ -31,18 +31,31 @@
       <div class="inner"><strong>All scores are hypothetical.</strong> This simulator illustrates ethical trade-offs; it does not predict real outcomes. The university in it is fictional.</div>
     </div>
   </header>
-  <main id="main">
-    <div class="hero">
-      <div>
+  <main id="main" class="home">
+    <section class="hero-lake" aria-labelledby="home-h">
+      <picture>
+        <source media="(max-width: 40rem)" srcset="./img/hero-lake-900.jpg">
+        <img class="hero-img" src="./img/hero-lake.jpg" alt="" width="1536" height="864" fetchpriority="high">
+      </picture>
+      <!-- Same box and crop as the picture (object-position: right; xMaxYMid slice), so the rings sit on the water and the light on the camera. -->
+      <svg class="hero-overlay" viewBox="0 0 1536 864" preserveAspectRatio="xMaxYMid slice" aria-hidden="true" focusable="false">
+        <g class="hero-ripples">
+          <ellipse cx="520" cy="712" rx="120" ry="12"></ellipse>
+          <ellipse cx="520" cy="712" rx="120" ry="12"></ellipse>
+          <ellipse cx="1010" cy="790" rx="150" ry="15"></ellipse>
+        </g>
+        <circle class="hero-camlight" cx="1377" cy="355" r="3.2"></circle>
+      </svg>
+      <div class="hero-copy">
         <p class="eyebrow">IS 201 Final Project · Scenario 01</p>
-        <h1>Faces on Campus</h1>
+        <h1 id="home-h">Faces on Campus</h1>
         <p class="lede">A public university in the Philippines is asked to use facial recognition for attendance and campus security. Make the decisions it would face, and see who gains and who pays.</p>
         <div class="hero-actions">
           <a class="button" href="./simulator.html">Open the simulator</a>
-          <a href="./model.html">How the model works</a>
+          <a class="hero-link" href="./model.html">How the model works</a>
         </div>
       </div>
-    </div>
+    </section>
 
     <section aria-labelledby="video-h">
       <h2 id="video-h">Our presentation (10–12 minutes)</h2>

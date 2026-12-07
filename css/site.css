@@ -551,59 +551,167 @@ thead th {
 
 /* ---- Home ---- */
 
-.hero {
-  display: grid;
-  gap: 2rem;
+/* Home runs full width; every section but the hero keeps the page width. */
+main.home {
+  max-width: none;
+  padding: 0 0 4.5rem;
+}
+
+main.home > section:not(.hero-lake) {
+  max-width: var(--page);
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+}
+
+/* Hero: the lake. The picture is cropped from the right (the campus and its camera stay in view);
+   the overlay SVG uses the same crop, so its rings sit on the water and its light on the camera. */
+.hero-lake {
+  position: relative;
+  isolation: isolate;
+  display: flex;
   align-items: center;
-  padding-bottom: 1rem;
+  min-height: min(90svh, 50rem);
+  margin: 0 0 3.5rem;
+  overflow: hidden;
+  background: var(--lake-deep);
+  color: var(--lake-ink);
 }
 
-@media (min-width: 56rem) {
-  .hero {
-    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-  }
+.hero-lake picture,
+.hero-img,
+.hero-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 
-.hero h1 {
-  margin-bottom: 0.4em;
+.hero-img {
+  z-index: -2;
+  object-fit: cover;
+  object-position: right center;
+}
+
+/* The veil: deep lake water behind the words, clearing toward the campus. */
+.hero-lake::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, rgb(16 41 44 / 0.84) 0%, rgb(16 41 44 / 0.62) 34%, rgb(16 41 44 / 0) 64%);
+}
+
+.hero-overlay {
+  pointer-events: none;
+}
+
+.hero-ripples ellipse {
+  fill: none;
+  stroke: var(--lake-ink);
+  stroke-width: 1.3;
+  vector-effect: non-scaling-stroke;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hero-ripple 7.5s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+}
+
+.hero-ripples ellipse:nth-child(2) {
+  animation-delay: 2.5s;
+}
+
+.hero-ripples ellipse:nth-child(3) {
+  animation-delay: 4.6s;
+}
+
+@keyframes hero-ripple {
+  0% { transform: scale(0.12); opacity: 0; }
+  14% { opacity: 0.6; }
+  100% { transform: scale(1.7); opacity: 0; }
+}
+
+.hero-camlight {
+  fill: var(--alarm);
+  filter: drop-shadow(0 0 3px var(--alarm));
+  animation: hero-blink 2.2s steps(1, end) infinite;
+}
+
+@keyframes hero-blink {
+  0%, 68% { opacity: 1; }
+  69%, 100% { opacity: 0.15; }
+}
+
+.hero-copy {
+  position: relative;
+  width: 100%;
+  max-width: var(--page);
+  margin: 0 auto;
+  padding: 4.5rem 1.25rem;
+}
+
+.hero-copy > * {
+  max-width: 34rem;
+}
+
+.hero-lake .eyebrow {
+  color: var(--lake-muted);
+}
+
+.hero-lake .eyebrow::before {
+  background: var(--scan);
+}
+
+.hero-lake h1 {
+  color: var(--lake-ink);
+  font-size: clamp(3rem, 7.2vw, 5.75rem);
+  line-height: 0.95;
+  letter-spacing: -0.015em;
+  margin: 0.1em 0 0.3em;
+}
+
+.hero-lake .lede {
+  color: var(--lake-ink);
+  font-size: 1.2rem;
 }
 
 .hero-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.75rem 1.25rem;
-  margin-top: 1.5rem;
+  gap: 0.75rem 1.5rem;
+  margin-top: 1.75rem;
 }
 
-.hero-plate {
-  justify-self: center;
-  width: min(100%, 20rem);
-  margin: 0;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 1.25rem 1.25rem 1rem;
-  box-shadow: var(--shadow);
+.hero-link {
+  color: var(--lake-ink);
+  text-underline-offset: 0.2em;
 }
 
-.hero-plate img {
-  display: block;
-  width: 100%;
-  height: auto;
-  border-radius: var(--radius-sm);
+.hero-link:hover {
+  color: #ffffff;
 }
 
-.hero-plate figcaption {
-  margin-top: 0.75rem;
-  font-size: 0.85rem;
-  color: var(--ink-muted);
-  line-height: 1.45;
+/* Phones: the words sit on the water at the bottom; the veil rises from below. */
+@media (max-width: 40rem) {
+  .hero-lake {
+    align-items: flex-end;
+    min-height: 88svh;
+  }
+
+  .hero-lake::before {
+    background: linear-gradient(0deg, rgb(16 41 44 / 0.92) 0%, rgb(16 41 44 / 0.7) 42%, rgb(16 41 44 / 0) 72%);
+  }
+
+  .hero-copy {
+    padding-bottom: 2.5rem;
+  }
 }
 
-.hero-plate figcaption i {
-  font-family: var(--font-serif);
-  color: var(--ink);
+@media (prefers-reduced-motion: reduce) {
+  .hero-ripples ellipse,
+  .hero-camlight {
+    animation: none;
+  }
 }
 
 /* Members as name cards */
