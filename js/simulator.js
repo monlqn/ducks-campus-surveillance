@@ -322,10 +322,17 @@ function renderIndicators(result) {
     }),
   );
 
-  // Compact strip for small screens, so the scores stay in view while choosing.
+  // Compact strip for small screens, so the scores stay in view while choosing. Seven columns
+  // fit a 320px phone only with three-letter codes (EQU, GOV, SUS, PRI, AUT, SEC, EFF); the
+  // full name stays on the <abbr> for screen readers and on hover.
   $('mini').replaceChildren(
     ...model.indicators.map((ind) =>
-      h('span', { class: `mini-item ${bandClass(result.scores[ind.key])}` }, h('span', {}, ind.short), h('b', { class: 'num' }, result.scores[ind.key])),
+      h(
+        'span',
+        { class: `mini-item ${bandClass(result.scores[ind.key])}` },
+        h('abbr', { title: ind.short }, ind.short.slice(0, 3).toUpperCase()),
+        h('b', { class: 'num' }, result.scores[ind.key]),
+      ),
     ),
   );
 }

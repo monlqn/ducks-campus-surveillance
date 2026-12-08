@@ -317,13 +317,10 @@ li {
 .site-nav ul {
   list-style: none;
   margin: 0;
-  padding: 0.25rem;
+  padding: 0;
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 999px;
 }
 
 .site-nav a {
@@ -363,7 +360,8 @@ li {
   text-underline-offset: 0.45em;
 }
 
-/* Phones: one row of pills that scrolls sideways instead of stacking three deep. */
+/* Phones: the short labels keep the four links on one row; it can still scroll sideways
+   on the narrowest screens instead of stacking. */
 @media (max-width: 46rem) {
   .site-nav {
     width: 100%;
@@ -378,6 +376,14 @@ li {
   .site-nav ul {
     flex-wrap: nowrap;
     width: max-content;
+    gap: 0;
+    /* the first word lines up with the logo above, not the link's padding */
+    margin-inline-start: -0.6rem;
+  }
+
+  /* 44px tall to tap; narrower sides so the four short labels fit a 320px phone. */
+  .site-nav a {
+    padding: 0.75rem 0.6rem;
   }
 }
 
@@ -1935,12 +1941,6 @@ main.home .home-question h2 {
   }
 }
 
-.site-header--over .site-nav ul {
-  background: transparent;
-  border: 0;
-  padding: 0;
-}
-
 .site-footer.site-footer--close::before {
   display: none;
 }
@@ -3028,6 +3028,12 @@ button.button {
   min-width: 0;
   font-size: 0.68rem;
   color: var(--inv-muted);
+}
+
+.mini-item abbr {
+  text-decoration: none;
+  font-weight: 600;
+  letter-spacing: 0.08em;
 }
 
 .mini-item b {
