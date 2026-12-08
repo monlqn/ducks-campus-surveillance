@@ -595,39 +595,35 @@ thead th {
   margin: 0.4rem 0 0;
 }
 
-/* ---- Home: one section per screen on the shared edge (taste-skill layout, dealt split hero) ----
-   At 1024 and up every section is exactly one or two screens: the h2 120px under its top, the
-   content ending 72px above its foot. Below 1024 a section is at least its screens and grows with
-   what it holds. The hero shares the first screen with the header only. */
+/* ---- Home: sections on the shared edge, each as tall as what it holds ----
+   One rhythm: the same padding above and below every section (--pad), so the gap between any two
+   sections is the same 2 x --pad. The statement bands (the guiding question, the close) take --pad-band.
+   This replaces the one-screen-per-section layout of 5bf8f24, which left dead space under short sections. */
 
 main.home {
   width: auto;
   max-width: none;
   padding: 0;
-  --padt: 120px;
-  --padb: 72px;
+  --pad: 96px;
+  --pad-band: 136px;
 }
 
 main.home > section {
   position: relative;
-  min-height: calc(var(--h, 1) * 100svh);
-  padding: var(--padt) 0 var(--padb);
+  padding: var(--pad) 0;
 }
 
-@media (min-width: 1024px) {
-  main.home > section {
-    height: calc(var(--h, 1) * 100svh);
+@media (max-width: 1023px) {
+  main.home {
+    --pad: 80px;
+    --pad-band: 104px;
   }
 }
 
 @media (max-width: 639px) {
   main.home {
-    --padt: 96px;
-    --padb: 48px;
-  }
-
-  main.home > section:is(.home-why, .home-context, .home-setting, .home-how) {
-    --hm: 2;
+    --pad: 64px;
+    --pad-band: 80px;
   }
 
   /* Phones keep the two pictured facts that carry figures; the document and the list read as text there. */
@@ -681,10 +677,6 @@ main.home > section {
 
   .stake {
     padding: 0.6rem 0;
-  }
-
-  main.home > section {
-    min-height: calc(var(--hm, 1) * 100lvh);
   }
 }
 
@@ -755,17 +747,7 @@ main.home .panel {
 /* ---- 1. The hero: the words left, the live simulator right ---- */
 
 main.home > section.hero {
-  height: 100svh;
-  min-height: 0;
-  padding: calc(var(--head) + 48px) 0 64px;
-}
-
-main.home > section.hero > .wrap {
-  height: 100%;
-}
-
-.hero-text {
-  height: 100%;
+  padding: calc(var(--head) + 64px) 0 var(--pad);
 }
 
 @media (min-width: 1024px) {
@@ -773,6 +755,7 @@ main.home > section.hero > .wrap {
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
     column-gap: 24px;
+    align-items: center;
   }
 
   .hero-copy {
@@ -783,7 +766,6 @@ main.home > section.hero > .wrap {
 
   .hero-sim {
     grid-column: 7 / span 6;
-    height: 100%;
   }
 }
 
@@ -834,7 +816,7 @@ main.home > section.hero > .wrap {
 
 .hero-facts {
   list-style: none;
-  margin: auto 0 0;
+  margin: 3.5rem 0 0;
   padding: 1.5rem 0 0;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1076,10 +1058,6 @@ main.home > section.hero > .wrap {
 }
 
 @media (max-width: 639px) {
-  main.home > section.hero {
-    height: auto;
-    min-height: calc(100svh - var(--head));
-  }
 
   .hero-sim .sim-controls,
   .hero-actions .button--quiet {
@@ -1524,26 +1502,15 @@ main.home .team-word {
   color: var(--roof-deep);
 }
 
-/* ---- 6. Who is affected: two screens; every person on the left line, what they want and risk on the split line ---- */
+/* ---- 6. Who is affected: every person on the left line, what they want and risk on the split line;
+   the three groups one rhythm apart, then the live gains-and-pays ledger set further off as the summary ---- */
 
-main.home > section.home-affected {
-  --h: 2;
-  --hm: 2;
+.g-row + .g-row {
+  margin-top: 2rem;
 }
 
-@media (min-width: 1024px) {
-  .home-affected > .wrap {
-    display: grid;
-    grid-template-rows: calc(100svh - var(--padt) - var(--padb)) calc(100svh - var(--padt) - var(--padb));
-    row-gap: calc(var(--padt) + var(--padb));
-    height: 100%;
-  }
-}
-
-@media (max-width: 1023px) {
-  .g-row + .g-row {
-    margin-top: 2.5rem;
-  }
+.g-row > .ledger {
+  margin-top: 2.5rem;
 }
 
 .g-row {
@@ -1742,6 +1709,7 @@ main.home .g-row > h2 {
 main.home > section.home-question {
   background: var(--lake-deep);
   color: var(--lake-ink);
+  padding: var(--pad-band) 0;
 }
 
 main.home .home-question h2 {
@@ -1859,22 +1827,10 @@ main.home .home-question h2 {
 .site-footer--close > .wrap {
   width: min(100% - 2 * var(--gut), var(--wrap));
   margin: 0 auto;
-  min-height: 100svh;
-  padding: 120px 0 72px;
+  padding: 136px 0 64px;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 4rem;
-}
-
-@media (min-width: 1024px) {
-  .site-footer--close {
-    height: 100svh;
-  }
-
-  .site-footer--close > .wrap {
-    height: 100%;
-  }
+  gap: 6rem;
 }
 
 .site-footer--close .close {
