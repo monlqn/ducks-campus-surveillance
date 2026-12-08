@@ -1,5 +1,23 @@
 # Design: Home redesign, "the lake" (2026-12-07)
 
+> **Status (2026-12-08): built on `home-redesign`, not yet merged to `main`.** The build departed from this design in the ways listed under "As built"; where the two disagree, "As built" is what the site does. The rest of this document is the original design, kept as the record of the decision.
+
+## As built (2026-12-08)
+- **Hero: the live simulator, not the lake picture.** The AI lake picture (and its ripples and camera light) was built, then replaced in `5bf8f24`: the first screen is the title, lede, two actions and three figures (7 decisions, 7 indicators, 44 sources) on the left, and a working mini-simulator on the right (three of the seven decisions, all seven scores, the warnings, a link that opens the same setup in the simulator). On phones the mini-simulator shows the scores only. `img/hero-lake*.jpg` are deleted, so the AI-use declaration names only the logo.
+- **Hypothetical notice on Home** sits inside the hero, above the title, instead of the shared banner strip; the other three pages keep the strip.
+- **Home's header** is its own fixed bar with short nav labels on phones (Home, Simulator, Model, Sources); the other three pages keep the pill nav with full labels.
+- **Typeface: Quicksand**, self-hosted (`fonts/quicksand-latin.woff2`, OFL licence in `fonts/`), one variable file for headings, text and figures. This replaces "system fonts only": a local font file is not an external stylesheet, so test/site.test.js still holds. (Chivo and Chivo Mono were tried in between and removed in `ed5ab68`.)
+- **Home order as built:** hero → Our presentation + Group DUCKS → Why face data on campus matters (four cards, each a small diagram over its figure) → The scenario (with "the committee decides seven things" panel) → The Philippine setting (with a 1987–2024 timeline), as its own section → The people affected (three groups as rows of wants and risks, collapsible on phones, then a live "who gains and who pays at the starting setup" panel) → Guiding question (deep-lake band, words light up as it scrolls in) → How to use the simulator (five steps beside an "Equity, rule by rule" worked example) → closing band "Find the setup you would defend." with the main button, running into the footer.
+- **Rhythm:** each section is as tall as its content, with one even gap between sections (`86e882b`).
+- **Motion:** the entrance and reveal on scroll and the guiding question's word highlight; the lake ripples and camera light left with the picture.
+
+## Open after the build (seen 2026-12-08)
+- Simulator page at phone width: the bottom score bar's seven labels run into each other ("Governance", "Sustainability", "Security", "Effectiveness").
+- The other three pages' nav is cut off at phone width (scrolls sideways inside its pill) while Home's fits; their headers have not taken Home's new bar.
+- Home ends on two "Open the simulator" buttons one screen apart (end of How to use, and the closing band).
+- Content, not design: members in `js/team.js` are still placeholders; the video slot still says "Video coming soon".
+- Layouts for the other three pages remain the next pass (see Non-goals).
+
 ## Intent
 Home looks plain and generic: one column, every section the same (tick, serif heading, text), the right half empty, and a duck drawing in a corner. Redesign Home so the first screen grabs attention and each section has its own layout, then carry the new styles to the other three pages. The group's name, DUCKS, signs the work; the mood comes from where ducks live, a lake: water, a far shore, a mountain in the haze, late-afternoon light. The setting is a fictional lakeshore state university (inspired by Los Baños, not UPOU itself).
 
@@ -20,7 +38,7 @@ Home looks plain and generic: one column, every section the same (tick, serif he
 - Breaking test/site.test.js: shared nav, banner and "Group DUCKS" on every page; relative links only; no external scripts or styles; the `<ul id="members"><li>name</li>` list; every citation kept.
 
 ## Constraints
-Plain HTML, CSS and JS; no build step; GitHub Pages from `main`; system fonts only (no external stylesheet allowed); due 2026-12-20.
+Plain HTML, CSS and JS; no build step; GitHub Pages from `main`; no external stylesheet allowed (originally "system fonts only"; superseded by the self-hosted Quicksand, see As built); due 2026-12-20.
 
 ## Approaches
 - **A. Redesign Home on the current system (chosen).** New structure for Home, lake colours and a flat SVG scene, then the shared parts carry to the other pages. Fixes "every section the same".
