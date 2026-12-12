@@ -129,7 +129,7 @@ export const model = {
         {
           id: 'optout',
           label: 'Opt-out',
-          detail: 'Every student is enrolled unless they file a request to be removed.',
+          detail: 'Every student is enrolled unless they request removal. Opting out prevents enrolled identification but may not prevent incidental scanning by campus cameras.',
           effects: { EQ: 5, PR: 5, SU: -5, EF: -5 },
           rationale: {
             why: 'An exit exists, so students who are misread or who object can leave. But staying silent is not consent that is “freely given, specific, informed”, and regulators in Sweden and France rejected student consent because of the “clear imbalance” between a school and its students. So the gains are small.',
@@ -222,7 +222,7 @@ export const model = {
         {
           id: 'term',
           label: '1 term',
-          detail: 'Deleted at the end of each term, after appeals have closed.',
+          detail: 'Temporary facial images and matching logs are deleted at the end of the term after appeals close. Enrolled biometric templates remain while the student participates in the system.',
           effects: { PR: 5, CS: 5, GV: 5, EF: -5 },
           rationale: {
             why: 'The Data Privacy Act says personal data is kept only as long as necessary for its purpose. One term leaves time to settle disputes and audit errors, with a defined end, as the ACM Code asks (“retention and disposal periods… clearly defined”). Data that no longer exists cannot leak.',
@@ -281,7 +281,7 @@ export const model = {
           rationale: {
             why: 'UNESCO’s principle of human oversight and the ACM Code’s “avenue for redress” both call for people who can question and override the system, and NIST notes that “what matters then is the human response”. It protects most the students the system misreads. Costs: more staff see students’ faces and match results, and reviewing takes time and salary. Reviewers make mistakes too: passport officers accepted 14% of fraudulent photos in one study.',
             evidence: ['unesco2021', 'acm2018', 'nist8280', 'white2014'],
-            weight: 'Moderate (+10) governance and equity: every error can be caught. Moderate (−10) effectiveness: slower and costly. Minor (−5) privacy (more eyes) and sustainability (staff cost).',
+            weight: 'Moderate (+10) governance and equity: human review creates opportunities to identify and correct errors, although not every error will necessarily be detected. Moderate (−10) effectiveness: slower and costly. Minor (−5) privacy (more eyes) and sustainability (staff cost).',
             concepts: ['T5 Human oversight and determination', 'T5 Responsibility and accountability', 'T2 Justice and fairness lens'],
             assumptions: 'Reviewers are trained and have enough time (see interaction I6 for when they do not).',
             limitations: 'Does not model reviewer fatigue beyond interaction I6.',
@@ -338,7 +338,7 @@ export const model = {
             weight: 'Moderate (−10) sustainability: dedicated hardware and its replacement cycle. Minor (+5) security and governance; minor (−5) effectiveness (slower to scale).',
             concepts: ['T4 Duty of care', 'T4 Security by design', 'T6 Maintenance and sustainability'],
             assumptions: 'The university has staff to patch and monitor the servers. Without them, in-house can be less secure than a good vendor.',
-            limitations: 'Server energy is qualitative; no campus-scale figure is used.',
+            limitations: 'Environmental impact depends on server efficiency, electricity sources, hardware lifespan and workload. On-premises storage is not necessarily less sustainable than cloud storage.',
             owner: OWNER,
           },
         },
@@ -353,7 +353,7 @@ export const model = {
             weight: 'Moderate (−10) security and (+10) effectiveness. Minor (−5) privacy and governance: less direct control over a third party.',
             concepts: ['T4 CIA triad', 'T4 Incident response', 'T3 Data privacy vs data protection'],
             assumptions: 'A typical commercial vendor, not one with independently audited security.',
-            limitations: 'We could not open the DICT circular itself, so the model makes no claim about where sensitive data must physically be stored.',
+            limitations: 'Cloud infrastructure is not automatically more sustainable. Its impact depends on data-centre efficiency, electricity sources, network traffic and workload.',
             owner: OWNER,
           },
         },
