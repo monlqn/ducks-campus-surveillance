@@ -1,5 +1,5 @@
 // Home page: the group's members (js/team.js), and three live pieces of the real simulator
-// (js/model.js through js/engine.js): the hero preview, the seven decisions, and one indicator traced rule by rule.
+// (js/model.js through js/engine.js): the hero preview, the decisions, and one indicator traced rule by rule.
 import { group, members } from './team.js';
 import { model } from './model.js';
 import { evaluate } from './engine.js';
@@ -21,22 +21,21 @@ const variable = (id) => model.variables.find((v) => v.id === id);
 // Short names for the hero's buttons only; the full option text stays in the model and the simulator.
 const SHORT = {
   'consent.optin': 'Opt-in',
-  'consent.optout': 'Opt-out',
   'consent.mandatory': 'Mandatory',
   'coverage.entrances': 'Entrances',
   'coverage.common': 'Common areas',
   'coverage.campus': 'Campus-wide',
-  'purpose.security': 'Security',
-  'purpose.secatt': '+ Attendance',
-  'purpose.behaviour': '+ Behaviour',
+  'review.manual': 'Manual',
+  'review.semi': 'Semi-auto',
+  'review.auto': 'Automated',
 };
 const shortLabel = (v, o) => SHORT[`${v.id}.${o.id}`] ?? o.label;
 
-/* ---- The hero: three decisions, seven indicators, the warnings, all from the real model ---- */
+/* ---- The hero: three decisions, every indicator, the warnings, all from the real model ---- */
 const sim = document.querySelector('[data-hero-sim]');
 if (sim) {
   const config = { ...model.defaults };
-  const SHOWN = ['consent', 'coverage', 'purpose'];
+  const SHOWN = ['consent', 'coverage', 'review'];
 
   const bars = new Map();
   const rows = model.indicators.map((ind) => {
@@ -100,11 +99,11 @@ if (sim) {
   render();
 }
 
-/* ---- The scenario: the seven decisions round the committee ---- */
+/* ---- The scenario: the decisions round the committee ---- */
 const decisions = document.querySelector('[data-decisions]');
 if (decisions) {
   decisions.replaceChildren(
-    h('p', { class: 'hub' }, h('span', { text: 'The committee' }), h('small', { text: 'decides seven things' })),
+    h('p', { class: 'hub' }, h('span', { text: 'The committee' }), h('small', { text: `decides ${model.variables.length} things` })),
     h(
       'ol',
       { class: 'branches' },

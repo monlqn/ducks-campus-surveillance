@@ -6,7 +6,7 @@ import { SCALE, model } from '../js/model.js';
 import { references } from '../js/references.js';
 
 const K = model.indicators.map((i) => i.key);
-const OPTION_SIZES = [5, 10, 20];
+const OPTION_SIZES = [5, 10, 15, 20];
 const INTERACTION_SIZES = [5, 10, 15, 20];
 const options = model.variables.flatMap((v) => v.options.map((o) => ({ v, o })));
 
@@ -33,7 +33,7 @@ test('ids are unique, and defaults name a real option for every variable', () =>
   }
 });
 
-test('option effects use only known indicators and the scale (±5, ±10, ±20)', () => {
+test('option effects use only known indicators and the scale (±5, ±10, ±15, ±20)', () => {
   for (const { v, o } of options) {
     for (const [k, n] of Object.entries(o.effects)) {
       assert.ok(K.includes(k), `${v.id}-${o.id}: unknown indicator ${k}`);
@@ -128,9 +128,9 @@ test('every flag can appear', () => {
   }
 });
 
-test('scores stay within 0–100 for all 1,458 configurations', () => {
+test('scores stay within 0–100 for all 108 configurations', () => {
   const configs = allConfigs(model);
-  assert.equal(configs.length, 1458);
+  assert.equal(configs.length, 108);
   for (const c of configs) {
     for (const n of Object.values(evaluate(model, c).scores)) assert.ok(n >= 0 && n <= 100);
   }
@@ -142,7 +142,7 @@ test('real trade-offs: no configuration is best on every indicator, or dominates
   assert.equal(
     scores.filter((s) => K.every((k) => s[k] === max[k])).length,
     0,
-    'some configuration reaches the top score on all seven indicators',
+    'some configuration reaches the top score on every indicator',
   );
   const dominates = (a, b) => K.every((k) => a[k] >= b[k]) && K.some((k) => a[k] > b[k]);
   const winner = scores.find((a, i) => scores.every((b, j) => i === j || dominates(a, b)));
@@ -151,11 +151,11 @@ test('real trade-offs: no configuration is best on every indicator, or dominates
 
 test('presets produce the expected scores (update with intent when a rule changes)', () => {
   const expected = {
-    balanced: { EQ: 55, GV: 75, SU: 30, PR: 55, SA: 35, CS: 55, EF: 45 },
-    'ph-proposal': { EQ: 40, GV: 55, SU: 45, PR: 25, SA: 35, CS: 30, EF: 85 },
-    lockport: { EQ: 20, GV: 5, SU: 35, PR: 45, SA: 40, CS: 55, EF: 60 },
-    'privacy-first': { EQ: 80, GV: 100, SU: 30, PR: 65, SA: 60, CS: 60, EF: 0 },
-    'security-max': { EQ: 0, GV: 0, SU: 20, PR: 0, SA: 0, CS: 10, EF: 100 },
+    balanced: { EQ: 60, GV: 75, FO: 30, CE: 55, PR: 75, SA: 60, CS: 55, EF: 55 },
+    'ph-proposal': { EQ: 45, GV: 40, FO: 55, CE: 45, PR: 25, SA: 30, CS: 30, EF: 85 },
+    lockport: { EQ: 10, GV: 25, FO: 45, CE: 35, PR: 50, SA: 30, CS: 55, EF: 50 },
+    'privacy-first': { EQ: 75, GV: 95, FO: 40, CE: 75, PR: 85, SA: 90, CS: 60, EF: 45 },
+    'security-max': { EQ: 0, GV: 0, FO: 40, CE: 5, PR: 0, SA: 0, CS: 15, EF: 65 },
   };
   assert.deepEqual(Object.keys(expected).sort(), model.presets.map((p) => p.id).sort());
   for (const p of model.presets) assert.deepEqual(evaluate(model, p.config).scores, expected[p.id], p.id);

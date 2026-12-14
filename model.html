@@ -40,7 +40,7 @@
       <ol>
         <li><a href="#calc-h">How a score is calculated</a></li>
         <li><a href="#weights-h">How the weights were set</a></li>
-        <li><a href="#indicators-h">The seven indicators</a></li>
+        <li><a href="#indicators-h">The eight indicators</a></li>
         <li><a href="#rules-h">Decision rules</a></li>
         <li><a href="#interactions-h">Interactions between decisions</a></li>
         <li><a href="#flags-h">Warnings</a></li>
@@ -53,13 +53,13 @@
 
     <section aria-labelledby="calc-h" class="prose">
       <h2 id="calc-h">1. How a score is calculated</h2>
-      <p class="formula">score = clamp(0, 100, 50 + effects of the seven chosen options + effects of every interaction that fires)</p>
+      <p class="formula">score = clamp(0, 100, 50 + effects of the five chosen options + effects of every interaction that fires)</p>
       <ul>
         <li><strong>Baseline 50.</strong> Every indicator starts at 50, a neutral reference point. Above 50 means the setup is better than neutral for that dimension; below 50, worse. Higher is always better.</li>
-        <li><strong>Option effects.</strong> Each of the seven decisions has one chosen option, and each option adds or subtracts points on some indicators.</li>
+        <li><strong>Option effects.</strong> Each of the five decisions has one chosen option, and each option adds or subtracts points on some indicators.</li>
         <li><strong>Interactions.</strong> Some pairs of decisions change each other’s consequences. For each interaction, the first branch whose condition matches adds its effects; at most one branch per interaction fires.</li>
         <li><strong>Clamp.</strong> Totals below 0 are shown as 0 and totals above 100 as 100. The simulator shows the unclamped total too, so nothing is hidden.</li>
-        <li><strong>No total score.</strong> The seven indicators are never added together. Weighing equity against effectiveness is the ethical judgment the simulator asks you to make, not one we make for you.</li>
+        <li><strong>No total score.</strong> The eight indicators are never added together. Weighing equity against effectiveness is the ethical judgment the simulator asks you to make, not one we make for you.</li>
       </ul>
       <div id="example" class="card"></div>
     </section>
@@ -74,12 +74,12 @@
         <li>Every effect is on the scale; every rule cites at least one source we have opened.</li>
         <li>Each indicator is moved by at least three different decisions.</li>
         <li>Every interaction uses a different pair of decisions, and every branch can actually fire.</li>
-        <li><strong>No configuration wins.</strong> We score all 1,458 possible combinations: none is best on all seven indicators, and none beats every other on every indicator.</li>
+        <li><strong>No configuration wins.</strong> We score all 108 possible combinations: none is best on every indicator, and none beats every other on every indicator.</li>
       </ul>
     </section>
 
     <section aria-labelledby="indicators-h">
-      <h2 id="indicators-h">3. The seven indicators</h2>
+      <h2 id="indicators-h">3. The eight indicators</h2>
       <p class="muted prose-w">Equity, Governance and Sustainability are the course’s three required areas. Privacy, Surveillance &amp; Autonomy, and Cybersecurity apply the course topics on privacy, ethical frameworks and cybersecurity; the AI topic shapes the human-review and accuracy rules. Effectiveness is the university’s side of the scale, so the trade-offs are real.</p>
       <div id="indicator-table" class="table-wrap"></div>
     </section>
@@ -161,7 +161,7 @@
       <h2 id="limits-h">10. Assumptions and limitations of the whole model</h2>
       <h3>What the model simplifies</h3>
       <ul>
-        <li><strong>Additive and linear.</strong> Effects simply add up, except for the eight interactions we wrote down. Real consequences can multiply, cancel or appear only past a threshold.</li>
+        <li><strong>Additive and linear.</strong> Effects simply add up, except for the five interactions we wrote down. Real consequences can multiply, cancel or appear only past a threshold.</li>
         <li><strong>A coarse, judged scale.</strong> Sizes of 5, 10, 15 and 20 express how strong the evidence is, not a measured quantity. Two people could reasonably set some of them one step differently.</li>
         <li><strong>No probabilities, no time, no money.</strong> The model does not estimate how often errors or breaches happen, how effects change over the years, or what anything costs in pesos.</li>
         <li><strong>The baseline is a reference point, not a real campus.</strong> 50 does not mean a campus with no cameras scores 50; it is the neutral point the rules are measured from.</li>

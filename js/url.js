@@ -1,4 +1,4 @@
-// Shareable links: the seven decisions live in the page address, e.g.
+// Shareable links: the decisions live in the page address, e.g.
 //   simulator.html?consent=optin&coverage=entrances&...
 // Readable on purpose, so anyone can see what a link sets. Nothing about the visitor is stored.
 
