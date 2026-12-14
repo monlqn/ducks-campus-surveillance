@@ -339,7 +339,7 @@ function renderStep({ keepFocus = false } = {}) {
         why.replaceChildren();
       }
     });
-    const nav = stepNav(i, chosen, next);
+    const nav = stepNav(i);
     oldNav.replaceWith(nav);
 
     if (anchor) {
@@ -391,7 +391,7 @@ function renderStep({ keepFocus = false } = {}) {
     // The instruction comes before the options, where it is read before acting.
     h('p', { class: 'sx-hint' }, canHover() ? 'Point at an option to preview its effect on the scores, then choose one.' : 'Choose one to see its effect on the scores.'),
     h('fieldset', { class: `sx-opts${chosen ? ' decided' : ''}` }, h('legend', { class: 'visually-hidden' }, v.question), options),
-    stepNav(i, chosen, next),
+    stepNav(i),
   );
 }
 
@@ -420,17 +420,19 @@ function forwardButton(i, chosen, next) {
   if (backToResults && isComplete(config)) {
     return h('button', { type: 'button', class: 'button sx-fwd', 'data-go': 'results' }, 'Back to results', icon('arrow-right'));
   }
-  if (next) return h('button', { type: 'button', class: 'button sx-fwd', 'data-go': i + 1, disabled: !chosen }, `Next: ${next.label}`, icon('arrow-right'));
+  if (next) return h('button', { type: 'button', class: 'button sx-fwd', 'data-go': i + 1 }, `Next: ${next.label}`, icon('arrow-right'));
   return h('button', { type: 'button', class: 'button sx-fwd', 'data-go': 'results', disabled: !isComplete(config) }, 'See your results', icon('arrow-right'));
 }
 
-/** Under the options: Back, and Next only while nothing is chosen (after that, Next is in the chosen card). */
-function stepNav(i, chosen, next) {
+/**
+ * Under the options: Back only. Next appears inside the chosen card once there is a choice, so before one
+ * there is nothing to go forward to, and no greyed-out button to wonder about.
+ */
+function stepNav(i) {
   return h(
     'div',
     { class: 'sx-nav' },
-    i > 0 ? h('button', { type: 'button', class: 'button button--quiet', 'data-go': i - 1 }, icon('arrow-left'), `Back: ${VARS[i - 1].label}`) : h('span'),
-    chosen ? h('span') : forwardButton(i, chosen, next),
+    i > 0 ? h('button', { type: 'button', class: 'button button--quiet', 'data-go': i - 1 }, icon('arrow-left'), `Back: ${VARS[i - 1].label}`) : null,
   );
 }
 

@@ -691,6 +691,11 @@
   flex-wrap: wrap-reverse;
 }
 
+/* Decision 1 has nothing to go back to, and Next lives in the chosen card: no empty row. */
+.sx-nav:empty {
+  display: none;
+}
+
 /* ---------------------------------------------------------------- The meter */
 /* The full-size version of the home page's simulator card (.hero-sim in site.css): a --surface frame with
    a --ground head and foot, the same "Hypothetical scores" pill, the same 4px-rounded bars on --track,
