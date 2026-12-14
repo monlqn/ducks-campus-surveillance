@@ -2,7 +2,7 @@
 // what the simulator actually calculates.
 import { evaluate } from './engine.js';
 import { SCALE, model } from './model.js';
-import { citeLinks, effectChips, h, signed } from './dom.js';
+import { citeLinks, effectChips, h, signed, underNote } from './dom.js';
 
 const $ = (id) => document.getElementById(id);
 const K = model.indicators;
@@ -204,7 +204,7 @@ function renderPresets() {
             'tr',
             {},
             h('th', { scope: 'row' }, h('a', { href: `./simulator.html?${new URLSearchParams(p.config)}` }, p.label), h('br'), h('span', { class: 'muted small' }, p.inspiredBy)),
-            K.map((i) => h('td', { class: 'num' }, r.scores[i.key])),
+            K.map((i) => h('td', { class: 'num' }, r.scores[i.key], underNote(r.raw[i.key]))),
           );
         }),
       ),

@@ -58,7 +58,7 @@
         <li><strong>Baseline 50.</strong> Every indicator starts at 50, a neutral reference point. Above 50 means the setup is better than neutral for that dimension; below 50, worse. Higher is always better.</li>
         <li><strong>Option effects.</strong> Each of the five decisions has one chosen option, and each option adds or subtracts points on some indicators.</li>
         <li><strong>Interactions.</strong> Some pairs of decisions change each other’s consequences. For each interaction, the first branch whose condition matches adds its effects; at most one branch per interaction fires.</li>
-        <li><strong>Clamp.</strong> Totals below 0 are shown as 0 and totals above 100 as 100. The simulator shows the unclamped total too, so nothing is hidden.</li>
+        <li><strong>Clamp.</strong> Totals below 0 are shown as 0 and totals above 100 as 100. A 0 still says how far below the scale the true total fell (for example “25 below the scale”, or a small −25 beside it), so a severe result reads differently from a mild one.</li>
         <li><strong>No total score.</strong> The eight indicators are never added together. Weighing equity against effectiveness is the ethical judgment the simulator asks you to make, not one we make for you.</li>
       </ul>
       <div id="example" class="card"></div>
@@ -105,7 +105,7 @@
 
     <section aria-labelledby="presets-h">
       <h2 id="presets-h">7. Presets</h2>
-      <p class="muted prose-w">Starting points in the simulator. Lockport-style is a foreign comparison whose undocumented settings are our assumptions; the others are our own hypothetical designs. Scores are calculated live from the rules above.</p>
+      <p class="muted prose-w">Starting points in the simulator. Lockport-style is a foreign comparison whose undocumented settings are our assumptions; the others are our own hypothetical designs. Scores are calculated live from the rules above. A small number after a 0 is the true total, below the bottom of the scale.</p>
       <div id="preset-table" class="table-wrap"></div>
     </section>
 

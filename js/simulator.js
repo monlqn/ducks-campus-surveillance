@@ -2,7 +2,7 @@
 import { evaluate } from './engine.js';
 import { model } from './model.js';
 import { configToSearch, searchToConfig } from './url.js';
-import { citeLinks, effectChips, h, signed } from './dom.js';
+import { citeLinks, effectChips, h, signed, underNote } from './dom.js';
 
 const $ = (id) => document.getElementById(id);
 const byKey = Object.fromEntries(model.indicators.map((i) => [i.key, i]));
@@ -270,9 +270,10 @@ function renderIndicators(result) {
     ...model.indicators.map((ind) => {
       const score = result.scores[ind.key];
       const raw = result.raw[ind.key];
-      const fromBase = score - model.baseline;
-      const was = previous?.scores[ind.key];
-      const moved = was !== undefined && was !== score ? score - was : 0;
+      const fromBase = raw - model.baseline;
+      // Moves are measured on the true total, so a change below the scale still shows.
+      const was = previous?.raw[ind.key];
+      const moved = was !== undefined && was !== raw ? raw - was : 0;
       const parts = contributions(result, ind.key);
       return h(
         'li',
@@ -287,12 +288,13 @@ function renderIndicators(result) {
             h('span', { class: 'num big' }, score),
             h('span', { class: 'muted' }, ' / 100 · '),
             h('span', { class: 'band' }, band(score)),
+            raw < 0 ? h('span', { class: 'below' }, ` · ${-raw} below the scale`) : null,
             moved ? h('span', { class: `moved ${moved > 0 ? 'up' : 'down'}` }, ` ${moved > 0 ? '▲' : '▼'} ${signed(moved)}`) : null,
           ),
         ),
         h(
           'div',
-          { class: 'track', 'aria-hidden': 'true' },
+          { class: raw < 0 ? 'track under' : 'track', 'aria-hidden': 'true' },
           h('div', { class: 'fill', style: `width:${score}%` }),
           h('div', { class: 'base', style: `left:${model.baseline}%` }),
         ),
@@ -313,7 +315,7 @@ function renderIndicators(result) {
               parts.length === 0 ? h('tr', {}, h('td', { class: 'muted' }, 'No rule changes this indicator in this setup.'), h('td')) : null,
               h('tr', { class: 'total' }, h('th', { scope: 'row' }, 'Total'), h('td', { class: 'num' }, raw < 0 ? `−${-raw}` : raw)),
               raw !== score
-                ? h('tr', {}, h('td', {}, `Shown as ${score}: scores are capped at 0–100.`), h('td', { class: 'num' }, score))
+                ? h('tr', {}, h('td', {}, raw < 0 ? `Shown as ${score}, ${-raw} below the scale: scores are capped at 0–100.` : `Shown as ${score}: scores are capped at 0–100.`), h('td', { class: 'num' }, score))
                 : null,
             ]),
           ),
@@ -331,7 +333,7 @@ function renderIndicators(result) {
         'span',
         { class: `mini-item ${bandClass(result.scores[ind.key])}` },
         h('abbr', { title: ind.short }, ind.short.slice(0, 3).toUpperCase()),
-        h('b', { class: 'num' }, result.scores[ind.key]),
+        h('b', { class: 'num' }, result.scores[ind.key], underNote(result.raw[ind.key])),
       ),
     ),
   );
@@ -456,8 +458,12 @@ function renderShare() {
 function announce(result) {
   if (!previous) return;
   const changed = model.indicators
-    .filter((i) => previous.scores[i.key] !== result.scores[i.key])
-    .map((i) => `${i.short} ${result.scores[i.key]} (${result.scores[i.key] > previous.scores[i.key] ? 'up' : 'down'} ${Math.abs(result.scores[i.key] - previous.scores[i.key])})`);
+    .filter((i) => previous.raw[i.key] !== result.raw[i.key])
+    .map((i) => {
+      const now = result.raw[i.key];
+      const below = now < 0 ? `, ${-now} below the scale` : '';
+      return `${i.short} ${result.scores[i.key]}${below} (${now > previous.raw[i.key] ? 'up' : 'down'} ${Math.abs(now - previous.raw[i.key])})`;
+    });
   const flagsNow = result.flags.length;
   $('live').textContent = `${changed.length ? `Scores updated: ${changed.join(', ')}.` : 'No score changed.'} ${flagsNow} warning${flagsNow === 1 ? '' : 's'}.`;
 }

@@ -4,7 +4,7 @@ import { group, members } from './team.js';
 import { model } from './model.js';
 import { evaluate } from './engine.js';
 import { configToSearch } from './url.js';
-import { h, signed } from './dom.js';
+import { h, signed, underNote } from './dom.js';
 import { references } from './references.js';
 
 const list = document.getElementById('members');
@@ -81,13 +81,13 @@ if (sim) {
   );
 
   function render() {
-    const { scores, flags } = evaluate(model, config);
+    const { raw, scores, flags } = evaluate(model, config);
     for (const ind of model.indicators) {
       const { fill, num } = bars.get(ind.key);
       const n = scores[ind.key];
       fill.style.setProperty('--score', n);
       fill.dataset.band = n < 40 ? 'low' : n > 60 ? 'high' : 'mid';
-      num.textContent = String(n);
+      num.replaceChildren(String(n), underNote(raw[ind.key]) ?? '');
     }
     flagLine.replaceChildren(
       flags.length
