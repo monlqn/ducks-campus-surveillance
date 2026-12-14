@@ -87,18 +87,6 @@ export const references = {
     url: 'https://www.bsk.com/news-events-videos/update-on-the-commissioner-of-education-rsquo-s-determination-of-the-use-of-biometric-technology-in-schools',
     status: 'VERIFIED (secondary)',
   },
-  ucla2020: {
-    cite: 'Hatmaker (2020)',
-    apa: 'Hatmaker, T. (2020, February 19). UCLA backtracks on plan for campus facial recognition tech. TechCrunch.',
-    url: 'https://techcrunch.com/2020/02/19/ucla-facial-recognition-tech',
-    status: 'VERIFIED (secondary)',
-  },
-  oaic2024: {
-    cite: 'OAIC (2024)',
-    apa: "Office of the Australian Information Commissioner. (2024, November 19). Bunnings breached Australians' privacy with facial recognition tool [Media release].",
-    url: 'https://www.oaic.gov.au/news/media-centre/bunnings-breached-australians-privacy-with-facial-recognition-tool',
-    status: 'VERIFIED',
-  },
 
   // Philippine law and the National Privacy Commission
   dpa2012: {
@@ -106,12 +94,6 @@ export const references = {
     apa: 'Republic of the Philippines. (2012). Republic Act No. 10173: Data Privacy Act of 2012.',
     url: 'https://lawphil.net/statutes/repacts/ra2012/ra_10173_2012.html',
     status: 'VERIFIED',
-  },
-  ra10175: {
-    cite: 'RA 10175 (2012)',
-    apa: 'Republic of the Philippines. (2012). Republic Act No. 10175: Cybercrime Prevention Act of 2012.',
-    url: 'https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/2/50264',
-    status: 'Course lesson',
   },
   npcCctv2024: {
     cite: 'NPC (2024)',
@@ -183,12 +165,6 @@ export const references = {
     url: 'https://artificialintelligenceact.eu/article/5/',
     status: 'VERIFIED',
   },
-  gdprArt9: {
-    cite: 'GDPR (2016)',
-    apa: 'European Parliament & Council of the European Union. (2016). Regulation (EU) 2016/679 (General Data Protection Regulation), Article 9: Processing of special categories of personal data.',
-    url: 'https://gdpr-info.eu/art-9-gdpr/',
-    status: 'VERIFIED',
-  },
 
   // Security
   biostar2019: {
@@ -202,12 +178,6 @@ export const references = {
     apa: 'Bonifacic, I. (2020, February 26). Facial recognition startup Clearview AI says its full client list was stolen. Engadget.',
     url: 'https://www.engadget.com/2020/02/26/clearview-ai-client-list-exposure/',
     status: 'VERIFIED (secondary)',
-  },
-  nist8491: {
-    cite: 'NIST (2023)',
-    apa: "National Institute of Standards and Technology. (2023, September 20). What's wrong with this picture? [News release on NISTIR 8491, presentation attack detection].",
-    url: 'https://www.nist.gov/node/1824606',
-    status: 'VERIFIED',
   },
 
   // Sustainability
@@ -245,12 +215,6 @@ export const references = {
     apa: 'Skitka, L. J., Mosier, K. L., & Burdick, M. (1999). Does automation bias decision-making? International Journal of Human-Computer Studies, 51(5), 991–1006.',
     url: 'https://doi.org/10.1006/ijhc.1999.0252',
     status: 'VERIFIED (secondary)',
-  },
-  goddard2012: {
-    cite: 'Goddard et al. (2012)',
-    apa: 'Goddard, K., Roudsari, A., & Wyatt, J. C. (2012). Automation bias: A systematic review of frequency, effect mediators, and mitigators. Journal of the American Medical Informatics Association, 19(1), 121–127.',
-    url: 'https://doi.org/10.1136/amiajnl-2011-000089',
-    status: 'VERIFIED',
   },
   acm2018: {
     cite: 'ACM (2018)',
