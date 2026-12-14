@@ -181,36 +181,30 @@
   z-index: 1;
 }
 
-/* The supergraphic: the decision's number in the site's rounded face, about four times the segment's
-   text, sitting in the bottom-right corner and cropped by it. Always behind the words, tinted by state. */
+/* The supergraphic: the decision's number, out of scale with its segment (the digit is taller than the
+   segment) and cut hard by its right and bottom edges, so only its upper part shows. It sits behind the
+   words, which run over it at full width. Its tint is opaque and tuned to the state, so the same number
+   reads as one colour on the tinted and the white segments. Ahead: beige. Made or here: pale green. */
 .sx-segnum {
   position: absolute;
   z-index: 0;
-  right: -0.04em;
-  bottom: -0.2em;
+  right: -0.07em;
+  bottom: -0.3em;
   font-family: var(--font-sans);
-  font-size: 5.4rem;
+  font-size: 8.4rem;
   font-weight: 700;
   line-height: 1;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.05em;
   font-variant-numeric: lining-nums;
-  color: color-mix(in srgb, var(--line-strong) 45%, transparent);
+  color: color-mix(in srgb, var(--line-strong) 42%, var(--surface));
   pointer-events: none;
   user-select: none;
-  transition: color 260ms ease, transform 320ms var(--ease-out);
+  transition: color 260ms ease;
 }
 
-.sx-seg.done .sx-segnum {
-  color: color-mix(in srgb, var(--action) 16%, transparent);
-}
-
+.sx-seg.done .sx-segnum,
 .sx-seg.current .sx-segnum {
-  color: color-mix(in srgb, var(--action) 20%, transparent);
-}
-
-/* The words keep clear of the number's corner, so the two never tangle. */
-.sx-seg:not(.sx-segres) .sx-stepline {
-  padding-right: 2.6rem;
+  color: color-mix(in srgb, var(--action) 13%, var(--action-soft));
 }
 
 /* No line in the bar is ever cut: a choice or a question ahead is short, and the bar grows a line rather
@@ -373,11 +367,7 @@
   }
 
   .sx-segnum {
-    font-size: 4.4rem;
-  }
-
-  .sx-seg:not(.sx-segres) .sx-stepline {
-    padding-right: 1.6rem;
+    font-size: 7.4rem;
   }
 }
 
