@@ -589,9 +589,9 @@
   text-overflow: ellipsis;
 }
 
-/* The bar grows out from the baseline: right and blue when a score is better than where it started,
-   left and orange when worse, nothing at all when unchanged. Each half is revealed with clip-path
-   (animatable, no layout), with a 4px rounded end on its outer side only. */
+/* The bar fills from 0 to the score in a neutral ink, with the starting 50 marked. Only the change is
+   coloured: blue from 50 up to a higher score, orange for the stretch a lower score falls short of 50.
+   Each layer is revealed with clip-path (animatable, no layout). */
 .sx-track {
   position: relative;
   height: 0.875rem;
@@ -599,12 +599,20 @@
   background: rgb(255 255 255 / 0.07);
 }
 
+.sx-level,
 .sx-gain,
 .sx-loss {
   position: absolute;
   top: 0;
   bottom: 0;
   transition: clip-path 600ms var(--ease-out);
+}
+
+.sx-level {
+  left: 0;
+  right: 0;
+  background: rgb(255 255 255 / 0.42);
+  clip-path: inset(0 50% 0 0 round 4px 0 0 4px);
 }
 
 .sx-gain {
@@ -698,9 +706,18 @@
   align-items: center;
 }
 
+.sx-axis > span {
+  position: relative;
+}
+
+/* Pinned to the baseline itself, whatever the widths of the end labels. */
 .sx-axis b {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
   color: var(--inv-ink);
   font-weight: 700;
+  white-space: nowrap;
 }
 
 .sx-val {
@@ -1127,6 +1144,10 @@
   border-radius: 3px;
   background: var(--track);
   margin-top: 0.2rem;
+}
+
+.sx-tilebar .sx-level {
+  background: color-mix(in srgb, var(--ink-muted) 55%, transparent);
 }
 
 .sx-tilebar .sx-gain {

@@ -19,26 +19,30 @@ const VAR_ICON = { consent: 'hand', coverage: 'cctv', retention: 'hourglass', re
 const IND_ICON = { EQ: 'scale', GV: 'landmark', FO: 'wallet', CE: 'leaf', PR: 'lock', SA: 'eye-off', CS: 'shield', EF: 'target' };
 
 // ---------------------------------------------------------------- Centre-out bars
-// A score is drawn from the baseline outwards: the "gain" half to the right of it, the "loss" half to the
-// left, each revealed with clip-path so the change animates without layout. Used on the meter and tiles.
+// A bar fills from 0 to the score in a neutral ink (the level), with the baseline marked. Only the part
+// your choices changed is coloured: "gain" from the baseline up to a higher score, "loss" for the stretch
+// a lower score falls short of it. Each layer is revealed with clip-path, so changes animate without
+// layout. Used on the meter and the result tiles.
 const B = model.baseline;
 
 function barParts(delay = 0) {
   const t = delay ? `transition-delay:${delay}ms;` : '';
   return [
+    h('span', { class: 'sx-level', style: t }),
     h('span', { class: 'sx-loss', style: `${t}width:${B}%` }),
     h('span', { class: 'sx-gain', style: `${t}left:${B}%;width:${100 - B}%` }),
     h('span', { class: 'sx-base', style: `left:${B}%` }),
   ];
 }
 
-/** The two clip-paths that show a score: each half opens from the baseline towards its own end. */
+/** The clip-paths that show a score: the level from 0, and the coloured change from the baseline. */
 function clipFor(score) {
   const up = score > B ? (score - B) / (100 - B) : 0;
   const down = score < B ? (B - score) / B : 0;
   return {
+    level: `inset(0 ${(100 - Math.min(score, B)).toFixed(2)}% 0 0 round 4px 0 0 4px)`,
     gain: `inset(0 ${((1 - up) * 100).toFixed(2)}% 0 0 round 0 4px 4px 0)`,
-    loss: `inset(0 0 0 ${((1 - down) * 100).toFixed(2)}% round 4px 0 0 4px)`,
+    loss: `inset(0 0 0 ${((1 - down) * 100).toFixed(2)}%)`,
   };
 }
 
@@ -46,6 +50,7 @@ function setBar(track, score, raw) {
   const c = clipFor(score);
   track.querySelector('.sx-gain').style.clipPath = c.gain;
   track.querySelector('.sx-loss').style.clipPath = c.loss;
+  track.querySelector('.sx-level').style.clipPath = c.level;
   track.classList.toggle('under', raw < 0);
   track.classList.toggle('over', raw > 100);
 }
@@ -109,7 +114,7 @@ function animateResults() {
     enter([tile.querySelector('.sx-band')], { x: -6, y: 0, delay: delay + 900, duration: 260 });
     const from = clipFor(B);
     const to = clipFor(score);
-    for (const half of ['gain', 'loss']) {
+    for (const half of ['level', 'gain', 'loss']) {
       tile.querySelector(`.sx-tilebar .sx-${half}`).animate([{ clipPath: from[half] }, { clipPath: to[half] }], {
         duration: 900,
         delay: delay + 120,
