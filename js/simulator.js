@@ -153,7 +153,7 @@ function choose(varId, optionId) {
   announce();
   syncDock();
   // Last, once the phone dock has its final state: the next move must stay in reach.
-  keepInView($('step').querySelector('.sx-nav'));
+  keepInView();
 }
 
 function go(next, { focus = true } = {}) {
@@ -208,40 +208,6 @@ function undoPreset() {
   result = evaluate(model, config);
   writeAddress();
   go(isComplete(config) ? 'results' : VARS.findIndex((v) => !config[v.id]));
-}
-
-/**
- * The shortcut beside the intro: the examples as pills, the real case tagged. The line under them says
- * what the one you point at (or tab to) is, so a name like "Lockport-style" is explained before a click.
- */
-const QUICK_DEFAULT = 'Lockport-style is a real case. The other four are our own designs.';
-function buildPresets() {
-  $('presets').append(
-    ...PRESETS.map((p) =>
-      h(
-        'button',
-        { type: 'button', class: `sx-quickpill${isRealCase(p) ? ' real' : ''}`, 'data-preset': p.id, 'aria-describedby': 'quick-what' },
-        p.label,
-        isRealCase(p) ? h('span', { class: 'sx-kind real' }, 'Real case') : null,
-      ),
-    ),
-  );
-  const what = $('quick-what');
-  what.textContent = QUICK_DEFAULT;
-  const describe = (b) => {
-    const p = b && model.presets.find((x) => x.id === b.dataset.preset);
-    what.textContent = p ? `${presetKind(p)}: ${presetWhat(p)}.` : QUICK_DEFAULT;
-    what.classList.toggle('on', Boolean(p));
-  };
-  const list = $('presets');
-  list.addEventListener('pointerover', (e) => describe(e.target.closest('[data-preset]')));
-  list.addEventListener('pointerleave', () => describe(document.activeElement?.closest?.('#presets [data-preset]')));
-  list.addEventListener('focusin', (e) => describe(e.target.closest('[data-preset]')));
-  list.addEventListener('focusout', () => describe(null));
-  list.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-preset]');
-    if (b) loadPreset(model.presets.find((x) => x.id === b.dataset.preset));
-  });
 }
 
 /** The preset your setup matches exactly, if any. */
@@ -346,41 +312,46 @@ function renderStep({ keepFocus = false } = {}) {
   const box = $('step');
 
   // After a choice on the same step, keep the cards (so the check animates in and focus stays on the
-  // radio). The chosen card opens to hold its explanation, the others fold to one line, and every card
-  // glides from where it was to where it is now (FLIP), so the one just clicked never jumps.
+  // radio). The chosen card opens downward to hold its explanation and Next; options after it fold to one
+  // line; options before it stay as they are. The clicked card is the anchor: if anything above it changed
+  // height (an earlier choice's explanation closing), the page scrolls by the same amount at once, so the
+  // card stays under the pointer. Only what the page cannot absorb (at the very top) glides.
   if (keepFocus && box.dataset.step === String(i)) {
-    const wasLocked = box.querySelector('.sx-nav > .button:last-child')?.disabled;
     const cards = [...box.querySelectorAll('.sx-opt')];
     const oldNav = box.querySelector('.sx-nav');
+    const anchor = cards.find((c) => c.dataset.opt === chosen?.id);
     const before = [...cards, oldNav].map((el) => el.getBoundingClientRect().top);
 
     box.querySelector('.sx-opts').classList.toggle('decided', Boolean(chosen));
-    for (const card of cards) {
-      const on = card.dataset.opt === chosen?.id;
+    const at = cards.indexOf(anchor);
+    cards.forEach((card, k) => {
+      const on = card === anchor;
       const wasOn = card.classList.contains('on');
       card.classList.toggle('on', on);
+      card.classList.toggle('above', at > -1 && k < at);
       const why = card.querySelector('.sx-optwhy');
       if (on && !wasOn) {
-        why.replaceChildren(...whyContent(v, chosen));
+        why.replaceChildren(...whyContent(v, chosen, forwardButton(i, chosen, next)));
         why.hidden = false;
-        enter([why], { y: 6, delay: 140, duration: 320 });
+        enter([why], { y: -6, delay: 60, duration: 260 });
       } else if (!on) {
         why.hidden = true;
         why.replaceChildren();
       }
-    }
+    });
     const nav = stepNav(i, chosen, next);
     oldNav.replaceWith(nav);
 
+    if (anchor) {
+      const k = cards.indexOf(anchor);
+      const moved = anchor.getBoundingClientRect().top - before[k];
+      if (Math.abs(moved) > 1) window.scrollBy({ top: moved, behavior: 'instant' });
+    }
     if (!reduced()) {
       [...cards, nav].forEach((el, k) => {
         const dy = before[k] - el.getBoundingClientRect().top;
-        if (Math.abs(dy) > 1) el.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 300, easing: EASE_OUT });
+        if (Math.abs(dy) > 1) el.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 260, easing: EASE_OUT });
       });
-    }
-    const fwd = nav.lastElementChild;
-    if (wasLocked && !fwd.disabled && !reduced()) {
-      fwd.animate([{ opacity: 0.4, transform: 'scale(0.96)' }, { opacity: 1, transform: 'none' }], { duration: 320, delay: 120, easing: EASE_OUT, fill: 'backwards' });
     }
     return;
   }
@@ -388,14 +359,15 @@ function renderStep({ keepFocus = false } = {}) {
 
   // A card per option: the clickable choice on top, and under it a sheet for the explanation, filled
   // only while that option is chosen. The sheet sits outside the label so its source links stay links.
-  const options = v.options.map((o) => {
+  const at = chosen ? v.options.findIndex((o) => o.id === chosen.id) : -1;
+  const options = v.options.map((o, k) => {
     const id = `opt-${v.id}-${o.id}`;
     const on = chosen?.id === o.id;
     const input = h('input', { type: 'radio', name: v.id, value: o.id, id, 'aria-describedby': `${id}-d` });
     input.checked = on;
     return h(
       'div',
-      { class: `sx-opt${on ? ' on' : ''}`, 'data-opt': o.id },
+      { class: `sx-opt${on ? ' on' : ''}${k < at ? ' above' : ''}`, 'data-opt': o.id },
       h(
         'label',
         { class: 'sx-optmain', for: id },
@@ -405,7 +377,7 @@ function renderStep({ keepFocus = false } = {}) {
         h('span', { class: 'sx-optswap', 'aria-hidden': 'true' }, 'Choose instead'),
         h('span', { class: 'sx-optcheck', 'aria-hidden': 'true' }, icon('check')),
       ),
-      h('div', { class: 'sx-optwhy', hidden: !on }, on ? whyContent(v, o) : []),
+      h('div', { class: 'sx-optwhy', hidden: !on }, on ? whyContent(v, o, forwardButton(i, chosen, next)) : []),
     );
   });
 
@@ -424,29 +396,34 @@ function renderStep({ keepFocus = false } = {}) {
 }
 
 /** Why the chosen option scores as it does: shown inside its own card. */
-function whyContent(v, o) {
+function whyContent(v, o, forward) {
   return [
-    h('h3', {}, 'Why it scores this way'),
+    h('div', { class: 'sx-optwhyhead' }, h('h3', {}, 'Why it scores this way'), forward),
     h('p', {}, o.rationale.why),
     h('p', { class: 'sx-optsrc' }, citeLinks(o.rationale.evidence), ' · ', h('a', { href: `./model.html#${v.id}-${o.id}` }, 'The full rule')),
   ];
 }
 
-/** Back / Next, directly under the options: the next move sits where the choice was made. */
-function stepNav(i, chosen, next) {
-  let forward;
+/**
+ * The way forward: Next, See your results, or Back to results. Once an option is chosen it sits inside that
+ * card, beside where the choice was made; before that, it waits (disabled) under the options. There is
+ * only ever one, marked .sx-fwd, which the phone dock copies.
+ */
+function forwardButton(i, chosen, next) {
   if (backToResults && isComplete(config)) {
-    forward = h('button', { type: 'button', class: 'button', 'data-go': 'results' }, 'Back to results', icon('arrow-right'));
-  } else if (next) {
-    forward = h('button', { type: 'button', class: 'button', 'data-go': i + 1, disabled: !chosen }, `Next: ${next.label}`, icon('arrow-right'));
-  } else {
-    forward = h('button', { type: 'button', class: 'button', 'data-go': 'results', disabled: !isComplete(config) }, 'See your results', icon('arrow-right'));
+    return h('button', { type: 'button', class: 'button sx-fwd', 'data-go': 'results' }, 'Back to results', icon('arrow-right'));
   }
+  if (next) return h('button', { type: 'button', class: 'button sx-fwd', 'data-go': i + 1, disabled: !chosen }, `Next: ${next.label}`, icon('arrow-right'));
+  return h('button', { type: 'button', class: 'button sx-fwd', 'data-go': 'results', disabled: !isComplete(config) }, 'See your results', icon('arrow-right'));
+}
+
+/** Under the options: Back, and Next only while nothing is chosen (after that, Next is in the chosen card). */
+function stepNav(i, chosen, next) {
   return h(
     'div',
     { class: 'sx-nav' },
     i > 0 ? h('button', { type: 'button', class: 'button button--quiet', 'data-go': i - 1 }, icon('arrow-left'), `Back: ${VARS[i - 1].label}`) : h('span'),
-    forward,
+    chosen ? h('span') : forwardButton(i, chosen, next),
   );
 }
 
@@ -458,21 +435,19 @@ function layoutTop(el) {
 }
 
 /**
- * After a choice: the chosen card's top must be on screen (folding the cards above can lift it off the
- * top), since its explanation is read from there. Then bring Next into view too, above the phone dock
- * if it shows, as far as that keeps the card's top on screen.
+ * After a choice the page does not move to follow it; the card opened where it was clicked. The only
+ * nudge: if the click was so low on the screen that the in-card Next landed below the fold (or under the
+ * phone dock), scroll just enough to show it, and never so far that the card's top leaves the screen.
  */
-function keepInView(nav) {
+function keepInView() {
   const card = $('step').querySelector('.sx-opt.on');
-  if (!card) return;
-  const behavior = reduced() ? 'auto' : 'smooth';
-  const cardTop = layoutTop(card);
-  if (cardTop < 12) return window.scrollBy({ top: cardTop - 12, behavior });
+  const fwd = card?.querySelector('.sx-fwd');
+  if (!fwd) return;
   const dock = $('dock');
   const covered = dock && !dock.classList.contains('away') && getComputedStyle(dock).display !== 'none' ? dock.offsetHeight : 0;
-  const overflow = layoutTop(nav) + nav.offsetHeight - (window.innerHeight - covered - 12);
-  const by = Math.min(overflow, cardTop - 12);
-  if (by > 0) window.scrollBy({ top: by, behavior });
+  const overflow = layoutTop(fwd) + fwd.offsetHeight - (window.innerHeight - covered - 16);
+  const by = Math.min(overflow, layoutTop(card) - 12);
+  if (by > 0) window.scrollBy({ top: by, behavior: reduced() ? 'auto' : 'smooth' });
 }
 
 function wireStep() {
@@ -677,7 +652,7 @@ function syncDock() {
 function syncDockNext() {
   const btn = $('dock-next');
   const dock = $('dock');
-  const fwd = view === 'results' ? null : $('step').querySelector('.sx-nav > .button:last-child');
+  const fwd = view === 'results' ? null : $('step').querySelector('.sx-fwd');
   let need = false;
   if (fwd && !fwd.disabled && !dock.classList.contains('away') && getComputedStyle(dock).display !== 'none') {
     // Layout position, not the drawn one: the button may still be gliding into place.
@@ -700,7 +675,7 @@ function watchDock() {
     h('div', { id: 'dock-scores', class: 'sx-dockscores', 'aria-hidden': 'true' }),
     h('button', { type: 'button', id: 'dock-next', class: 'sx-docknext', hidden: true }, 'Next', icon('arrow-right')),
   );
-  $('dock-next').addEventListener('click', () => $('step').querySelector('.sx-nav > .button:last-child')?.click());
+  $('dock-next').addEventListener('click', () => $('step').querySelector('.sx-fwd')?.click());
   let queued = false;
   addEventListener(
     'scroll',
@@ -964,7 +939,6 @@ function render() {
   syncDock();
 }
 
-buildPresets();
 buildMeter();
 wireStep();
 wireResults();

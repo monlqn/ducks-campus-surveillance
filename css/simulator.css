@@ -55,25 +55,10 @@
 }
 
 /* ---------------------------------------------------------------- Intro */
-/* The title and what you are about to do, and beside it a card for anyone short on time: the example
-   setups, built like the home page's simulator card (surface, line, 20px corners), clearly secondary to
-   the five decisions below it. */
+/* The title and one paragraph, then straight into the first decision. The example setups live on the
+   results screen, where there is a setup of your own to compare them with. */
 
 .sx-intro {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 1.25rem 3rem;
-  align-items: center;
-}
-
-/* Two even columns: wide enough for the five examples to sit in two rows. */
-@media (min-width: 60rem) {
-  .sx-intro {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
-}
-
-.sx-intro-text {
   max-width: var(--measure);
 }
 
@@ -83,122 +68,6 @@
 
 .sx-intro .lede {
   margin: 0;
-}
-
-.sx-quick {
-  padding: 1rem 1.2rem 0;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  overflow: hidden;
-}
-
-.sx-quick-kicker {
-  margin: 0;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  color: var(--action);
-}
-
-.sx-quick-lead {
-  margin: 0.15rem 0 0.75rem;
-  font-size: 0.98rem;
-  font-weight: 600;
-}
-
-.sx-quicklist {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.45rem;
-}
-
-.sx-quickpill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  min-height: 38px;
-  padding: 0.25rem 0.85rem;
-  border: 1px solid var(--line-strong);
-  border-radius: 999px;
-  background: var(--card);
-  color: var(--ink);
-  font-weight: 600;
-  font-size: 0.92rem;
-  white-space: nowrap;
-  transition: border-color 150ms ease, background-color 150ms ease, box-shadow 200ms ease, transform 160ms var(--ease-out);
-}
-
-.sx-quickpill.real {
-  padding-right: 0.4rem;
-}
-
-.sx-quickpill:active {
-  transform: scale(0.97);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .sx-quickpill:hover {
-    border-color: var(--action);
-    box-shadow: 0 0 0 3px var(--action-soft);
-  }
-}
-
-/* What the example under the pointer is: the card's foot, on the ground colour like the home card's. */
-.sx-quickwhat {
-  margin: 0.9rem -1.2rem 0;
-  padding: 0.6rem 1.2rem 0.7rem;
-  min-height: 2.6rem;
-  background: var(--ground);
-  border-top: 1px solid var(--line);
-  font-size: 0.9rem;
-  line-height: 1.45;
-  color: var(--ink-muted);
-}
-
-.sx-quickwhat.on {
-  color: var(--ink);
-}
-
-/* Phones: no hover to describe an example, and the first option should stay near the first screen.
-   The card becomes one sentence (which carries the real-case note) and one row of pills that scrolls
-   sideways; tapping a pill opens its results, where the example is described in full. */
-.sx-quick-phone {
-  display: none;
-}
-
-@media (max-width: 47.99rem) {
-  .sx-quick {
-    padding: 0.8rem 0 0.85rem;
-  }
-
-  .sx-quick-kicker,
-  .sx-quick-lead,
-  .sx-quickwhat {
-    display: none;
-  }
-
-  .sx-quick-phone {
-    display: block;
-    margin: 0 1rem 0.6rem;
-    font-size: 0.92rem;
-    line-height: 1.45;
-  }
-
-  .sx-quicklist {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    padding: 0 1rem 0.15rem;
-    scroll-padding-inline: 1rem;
-    scroll-snap-type: x proximity;
-    scrollbar-width: none;
-  }
-
-  .sx-quickpill {
-    flex: none;
-    scroll-snap-align: start;
-  }
 }
 
 /* Real case or our own design: said on every example, so a design is never taken for a real case. */
@@ -707,8 +576,23 @@
   border-radius: 0.7rem;
 }
 
+/* The explanation's head: its title, and the way forward beside it, so Next is right where the choice was
+   made and the explanation is read below at any pace. */
+.sx-optwhyhead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1rem;
+  margin-bottom: 0.55rem;
+}
+
+.sx-optwhyhead .button {
+  margin-left: auto;
+}
+
 .sx-optwhy h3 {
-  margin: 0 0 0.4rem;
+  margin: 0;
   font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -728,26 +612,27 @@
   color: var(--ink-muted);
 }
 
-/* Decided: the options not chosen fold to their name and a quiet way to switch. */
+/* Decided: options after the chosen one fold to their name and a quiet way to switch. Options before it
+   stay whole: folding them would lift the card that was just clicked out from under the pointer. */
 .sx-optswap {
   display: none;
 }
 
-.sx-opts.decided .sx-opt:not(.on) .sx-optmain {
+.sx-opts.decided .sx-opt:not(.on, .above) .sx-optmain {
   padding-block: 0.75rem;
   padding-right: 9.5rem;
 }
 
-.sx-opts.decided .sx-opt:not(.on) .sx-optdetail {
+.sx-opts.decided .sx-opt:not(.on, .above) .sx-optdetail {
   display: none;
 }
 
-.sx-opts.decided .sx-opt:not(.on) .sx-optlabel {
+.sx-opts.decided .sx-opt:not(.on, .above) .sx-optlabel {
   font-size: 1.02rem;
   font-weight: 600;
 }
 
-.sx-opts.decided .sx-opt:not(.on) .sx-optswap {
+.sx-opts.decided .sx-opt:not(.on, .above) .sx-optswap {
   display: block;
   position: absolute;
   right: 1.2rem;
@@ -768,23 +653,23 @@
     border-color: var(--action);
   }
 
-  .sx-opts.decided .sx-opt:not(.on) .sx-optswap {
+  .sx-opts.decided .sx-opt:not(.on, .above) .sx-optswap {
     opacity: 0.75;
     transition: opacity 150ms ease;
   }
 
-  .sx-opts.decided .sx-opt:not(.on):hover .sx-optswap {
+  .sx-opts.decided .sx-opt:not(.on, .above):hover .sx-optswap {
     opacity: 1;
   }
 }
 
 /* Phones: no room for the switch label beside a long name; the folded line is the name alone. */
 @media (max-width: 40rem) {
-  .sx-opts.decided .sx-opt:not(.on) .sx-optmain {
+  .sx-opts.decided .sx-opt:not(.on, .above) .sx-optmain {
     padding-right: 1.35rem;
   }
 
-  .sx-opts.decided .sx-opt:not(.on) .sx-optswap {
+  .sx-opts.decided .sx-opt:not(.on, .above) .sx-optswap {
     display: none;
   }
 
