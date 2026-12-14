@@ -109,8 +109,8 @@ export const references = {
   },
   npcBreach2016: {
     cite: 'NPC (2016)',
-    apa: 'National Privacy Commission. (2016). NPC Circular No. 16-03: Personal data breach management.',
-    url: 'https://privacy.gov.ph/wp-content/uploads/2022/01/3rdToolkit_0618.pdf',
+    apa: 'National Privacy Commission. (2016, December 15). NPC Circular No. 16-03: Personal data breach management.',
+    url: 'https://privacy.gov.ph/wp-content/uploads/2016/12/sgd-npc-circular-16-03-personal-data-breach-management.pdf',
     status: 'VERIFIED',
   },
 
