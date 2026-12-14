@@ -205,60 +205,6 @@ export const model = {
       ],
     },
 
-    // ---------------------------------------------------------------- Retention
-    {
-      id: 'retention',
-      label: 'Data Retention',
-      question: 'How long are face data and match records kept?',
-      options: [
-        {
-          id: 'term',
-          label: '1 term',
-          detail: 'Temporary facial images and matching logs are deleted at the end of the term after appeals close. Enrolled biometric templates remain while the student participates in the system.',
-          effects: { GV: 10, FO: 5, CE: 10, PR: 10, SA: 10, CS: 5, EF: -5 },
-          rationale: {
-            why: 'The Data Privacy Act says personal data is kept only as long as necessary for its purpose. One term leaves time to settle disputes and audit errors, with a defined end, as the ACM Code asks (“retention and disposal periods… clearly defined”). No lasting record of where students went builds up. Data that no longer exists cannot leak, and costs nothing to store.',
-            evidence: ['dpa2012', 'acm2018', 'npcCctv2024'],
-            weight: 'Moderate (+10) privacy, autonomy and governance: a defined end date, and no lasting record of where students went. Moderate (+10) computing and environmental sustainability: little data to store. Minor (+5) security and financial sustainability: less data to protect and pay for. Minor (−5) effectiveness: less history for analysis.',
-            concepts: ['T3 Monitoring checklist: Retention', 'T3 Data minimization', 'T4 CIA triad (confidentiality)'],
-            assumptions: 'Deletion is actually carried out and checked.',
-            limitations: 'Applies to images and match logs; the enrolled template is kept while the student is enrolled.',
-            owner: OWNER,
-          },
-        },
-        {
-          id: 'year',
-          label: '1 academic year',
-          detail: 'Kept for the full academic year, then deleted.',
-          effects: { EQ: 5, GV: 5, CS: -5, EF: 5 },
-          rationale: {
-            why: 'The data is exposed for longer than with one term. But some disputes outlast a term, such as a grade or academic-standing decision contested after the term ends, or an error pattern that only shows across terms. A full year keeps the records those appeals and audits need, and allows year-level analysis of attendance.',
-            evidence: ['dpa2012', 'npcCctv2024'],
-            weight: 'Minor (+5) equity and governance: records stay available for appeals and error audits that run across terms. Minor (+5) effectiveness: year-level analysis. Minor (−5) security: the data is exposed for longer.',
-            concepts: ['T3 Monitoring checklist: Retention', 'T3 Proportionality'],
-            assumptions: 'Records are deleted on schedule at year end.',
-            limitations: 'Whether a year is “necessary” depends on the university’s rules on academic standing.',
-            owner: OWNER,
-          },
-        },
-        {
-          id: 'perpetual',
-          label: 'Perpetual',
-          detail: 'Kept with no end date.',
-          effects: { EQ: -10, GV: -15, FO: -10, CE: -15, PR: -20, SA: -15, CS: -10 },
-          rationale: {
-            why: 'NPC Circular 2024-02 says retention “shall not be determined based solely on the storage capacity”. A permanent record of where every student was is what the Supreme Court in Ople v. Torres feared: “a devastating dossier against unsuspecting citizens”, leaving people “burdened by an unerasable record” of their past, which also weighs on how freely they act; student monitoring records have already been used against students (CDT). The longer data exists, the longer it can be stolen, and a face cannot be changed after a breach. Storage, and its cost, grows forever.',
-            evidence: ['dpa2012', 'npcCctv2024', 'ople1998', 'biostar2019', 'cdt2023'],
-            weight: 'Major (−20) privacy: no end date has no legal footing for this purpose. Strong (−15) autonomy, governance, and computing and environmental sustainability: a record that never fades, no defined disposal, and storage that grows forever. Moderate (−10) equity, security and financial sustainability: old errors stay on file, the data can be stolen for as long as it exists, and storage costs keep rising.',
-            concepts: ['T3 Monitoring checklist: Retention, Secondary use', 'T3 Profiling', 'T4 CIA triad'],
-            assumptions: 'Ople concerned a national ID order, not a school; it is used for the Court’s reasoning about dossiers, by analogy.',
-            limitations: 'The storage energy cost is a qualitative judgment, not a measured value.',
-            owner: OWNER,
-          },
-        },
-      ],
-    },
-
     // ---------------------------------------------------------------- Human review
     {
       id: 'review',
@@ -346,6 +292,60 @@ export const model = {
             concepts: ['T4 Duty of care', 'T4 Security by design', 'T6 Maintenance and sustainability'],
             assumptions: 'The university has staff to patch and monitor the servers. Without them, in-house can be less secure than a good vendor.',
             limitations: 'Environmental impact depends on server efficiency, electricity sources, hardware lifespan and workload. On-premises storage is not necessarily less sustainable than cloud storage.',
+            owner: OWNER,
+          },
+        },
+      ],
+    },
+
+    // ---------------------------------------------------------------- Retention
+    {
+      id: 'retention',
+      label: 'Data Retention',
+      question: 'How long are face data and match records kept?',
+      options: [
+        {
+          id: 'term',
+          label: '1 term',
+          detail: 'Temporary facial images and matching logs are deleted at the end of the term after appeals close. Enrolled biometric templates remain while the student participates in the system.',
+          effects: { GV: 10, FO: 5, CE: 10, PR: 10, SA: 10, CS: 5, EF: -5 },
+          rationale: {
+            why: 'The Data Privacy Act says personal data is kept only as long as necessary for its purpose. One term leaves time to settle disputes and audit errors, with a defined end, as the ACM Code asks (“retention and disposal periods… clearly defined”). No lasting record of where students went builds up. Data that no longer exists cannot leak, and costs nothing to store.',
+            evidence: ['dpa2012', 'acm2018', 'npcCctv2024'],
+            weight: 'Moderate (+10) privacy, autonomy and governance: a defined end date, and no lasting record of where students went. Moderate (+10) computing and environmental sustainability: little data to store. Minor (+5) security and financial sustainability: less data to protect and pay for. Minor (−5) effectiveness: less history for analysis.',
+            concepts: ['T3 Monitoring checklist: Retention', 'T3 Data minimization', 'T4 CIA triad (confidentiality)'],
+            assumptions: 'Deletion is actually carried out and checked.',
+            limitations: 'Applies to images and match logs; the enrolled template is kept while the student is enrolled.',
+            owner: OWNER,
+          },
+        },
+        {
+          id: 'year',
+          label: '1 academic year',
+          detail: 'Kept for the full academic year, then deleted.',
+          effects: { EQ: 5, GV: 5, CS: -5, EF: 5 },
+          rationale: {
+            why: 'The data is exposed for longer than with one term. But some disputes outlast a term, such as a grade or academic-standing decision contested after the term ends, or an error pattern that only shows across terms. A full year keeps the records those appeals and audits need, and allows year-level analysis of attendance.',
+            evidence: ['dpa2012', 'npcCctv2024'],
+            weight: 'Minor (+5) equity and governance: records stay available for appeals and error audits that run across terms. Minor (+5) effectiveness: year-level analysis. Minor (−5) security: the data is exposed for longer.',
+            concepts: ['T3 Monitoring checklist: Retention', 'T3 Proportionality'],
+            assumptions: 'Records are deleted on schedule at year end.',
+            limitations: 'Whether a year is “necessary” depends on the university’s rules on academic standing.',
+            owner: OWNER,
+          },
+        },
+        {
+          id: 'perpetual',
+          label: 'Perpetual',
+          detail: 'Kept with no end date.',
+          effects: { EQ: -10, GV: -15, FO: -10, CE: -15, PR: -20, SA: -15, CS: -10 },
+          rationale: {
+            why: 'NPC Circular 2024-02 says retention “shall not be determined based solely on the storage capacity”. A permanent record of where every student was is what the Supreme Court in Ople v. Torres feared: “a devastating dossier against unsuspecting citizens”, leaving people “burdened by an unerasable record” of their past, which also weighs on how freely they act; student monitoring records have already been used against students (CDT). The longer data exists, the longer it can be stolen, and a face cannot be changed after a breach. Storage, and its cost, grows forever.',
+            evidence: ['dpa2012', 'npcCctv2024', 'ople1998', 'biostar2019', 'cdt2023'],
+            weight: 'Major (−20) privacy: no end date has no legal footing for this purpose. Strong (−15) autonomy, governance, and computing and environmental sustainability: a record that never fades, no defined disposal, and storage that grows forever. Moderate (−10) equity, security and financial sustainability: old errors stay on file, the data can be stolen for as long as it exists, and storage costs keep rising.',
+            concepts: ['T3 Monitoring checklist: Retention, Secondary use', 'T3 Profiling', 'T4 CIA triad'],
+            assumptions: 'Ople concerned a national ID order, not a school; it is used for the Court’s reasoning about dossiers, by analogy.',
+            limitations: 'The storage energy cost is a qualitative judgment, not a measured value.',
             owner: OWNER,
           },
         },
