@@ -136,15 +136,13 @@ function renderChoices() {
 // ---------------------------------------------------------------- Tabs (warnings, trade-offs, rules, share)
 
 const TABS = ['flags', 'tradeoffs', 'why', 'share'];
-// From 75rem (1200px) the page is three columns and every panel is shown at once, so the tabs go away.
-// The width must match the media query in css/site.css.
-const WIDE = matchMedia('(min-width: 75rem)');
+// "What your setup means" is one full-width panel under decisions and scores, so its sections are tabs
+// at every width.
 const smooth = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
 let currentTab = 'flags';
 
 function selectTab(name, { focus = false } = {}) {
   currentTab = name;
-  if (WIDE.matches) return;
   for (const t of TABS) {
     const on = t === name;
     const tab = $(`tab-${t}`);
@@ -156,19 +154,12 @@ function selectTab(name, { focus = false } = {}) {
 }
 
 function layoutTabs() {
-  $('tabs').hidden = WIDE.matches;
+  $('tabs').hidden = false;
   for (const t of TABS) {
     const panel = $(`panel-${t}`);
-    if (WIDE.matches) {
-      panel.hidden = false;
-      panel.removeAttribute('role');
-      panel.removeAttribute('aria-labelledby');
-      panel.removeAttribute('tabindex');
-    } else {
-      panel.setAttribute('role', 'tabpanel');
-      panel.setAttribute('aria-labelledby', `tab-${t}`);
-      panel.tabIndex = 0;
-    }
+    panel.setAttribute('role', 'tabpanel');
+    panel.setAttribute('aria-labelledby', `tab-${t}`);
+    panel.tabIndex = 0;
   }
   selectTab(currentTab);
 }
@@ -189,7 +180,7 @@ function buildTabs() {
   });
 
   // Links to a section inside a panel (the quick links under the scores, or an address with #why-h):
-  // with tabs, open that tab first; in three columns, scroll the third column to it.
+  // open that tab, then scroll to the panel.
   const panelOf = (hash) => {
     const target = hash.length > 1 ? document.getElementById(hash.slice(1)) : null;
     const panel = target?.closest('.tab-panel');
@@ -202,13 +193,12 @@ function buildTabs() {
     e.preventDefault();
     history.replaceState(null, '', location.pathname + location.search);
     selectTab(hit.name);
-    (WIDE.matches ? hit.target : $('explain-h')).scrollIntoView({ block: 'start', behavior: smooth() });
+    $('explain-h').scrollIntoView({ block: 'start', behavior: smooth() });
   });
 
   const fromHash = panelOf(location.hash);
   if (fromHash) currentTab = fromHash.name;
   layoutTabs();
-  WIDE.addEventListener('change', layoutTabs);
 }
 
 // ---------------------------------------------------------------- Presets
@@ -264,7 +254,21 @@ function ruleName(f) {
   return `${variableOf(f).label}: ${f.label}`;
 }
 
+/** One line above the scores naming every indicator below the scale, worst first. */
+function renderBelowSummary(result) {
+  const box = $('below-summary');
+  const below = model.indicators.filter((i) => result.raw[i.key] < 0).sort((a, b) => result.raw[a.key] - result.raw[b.key]);
+  box.hidden = below.length === 0;
+  if (!below.length) return box.replaceChildren();
+  const n = below.length;
+  box.replaceChildren(
+    h('strong', {}, n === 1 ? '1 indicator falls below the scale' : `${n} indicators fall below the scale`),
+    h('span', {}, below.map((i) => `${i.short} ${signed(result.raw[i.key])}`).join(' · ')),
+  );
+}
+
 function renderIndicators(result) {
+  renderBelowSummary(result);
   const list = $('indicators');
   list.replaceChildren(
     ...model.indicators.map((ind) => {
