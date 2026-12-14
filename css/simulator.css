@@ -285,7 +285,7 @@
     font-size: 1.5rem;
   }
 
-  .sx-opt {
+  .sx-optmain {
     padding: 1rem 3.1rem 1rem 1.1rem;
   }
 
@@ -401,20 +401,27 @@
   gap: 0.85rem;
 }
 
+/* An option is a card: the clickable choice on top (.sx-optmain, a label over its radio), and under it a
+   sheet for the explanation, open only while that option is chosen. Once a choice is made the other
+   options fold to one line each, so the explanation takes their room instead of pushing the page. */
 .sx-opt {
   position: relative;
-  display: grid;
-  gap: 0.3rem;
-  padding: 1.1rem 3.6rem 1.15rem 1.35rem;
   background: var(--card);
   border: 1.5px solid var(--line);
   border-radius: 1rem;
-  cursor: pointer;
   box-shadow: 0 1px 0 rgb(16 41 44 / 0.04);
   transition: border-color 150ms ease, background-color 150ms ease, box-shadow 200ms ease, transform 160ms var(--ease-out);
 }
 
-.sx-opt input {
+.sx-optmain {
+  position: relative;
+  display: grid;
+  gap: 0.3rem;
+  padding: 1.1rem 3.6rem 1.15rem 1.35rem;
+  cursor: pointer;
+}
+
+.sx-optmain input {
   position: absolute;
   inset: 0;
   margin: 0;
@@ -456,17 +463,17 @@
   stroke-width: 3;
 }
 
-.sx-opt:active {
+.sx-opt:has(.sx-optmain:active) {
   transform: scale(0.985);
 }
 
-.sx-opt:has(input:checked) {
+.sx-opt.on {
   border-color: var(--action);
   background: var(--action-soft);
   box-shadow: var(--lift);
 }
 
-.sx-opt:has(input:checked) .sx-optcheck {
+.sx-opt.on .sx-optcheck {
   opacity: 1;
   transform: scale(1);
 }
@@ -476,14 +483,98 @@
   outline-offset: 3px;
 }
 
+/* The explanation: a lighter sheet inset in the chosen card, read in place, under the choice it explains. */
+.sx-optwhy {
+  margin: 0 0.55rem 0.55rem;
+  padding: 1rem 1.15rem 1.05rem;
+  background: var(--card);
+  border-radius: 0.7rem;
+}
+
+.sx-optwhy h3 {
+  margin: 0 0 0.4rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--action);
+}
+
+.sx-optwhy p {
+  margin: 0;
+  max-width: var(--measure);
+  line-height: 1.6;
+}
+
+.sx-optwhy .sx-optsrc {
+  margin-top: 0.6rem;
+  font-size: 0.9rem;
+  color: var(--ink-muted);
+}
+
+/* Decided: the options not chosen fold to their name and a quiet way to switch. */
+.sx-optswap {
+  display: none;
+}
+
+.sx-opts.decided .sx-opt:not(.on) .sx-optmain {
+  padding-block: 0.75rem;
+  padding-right: 9.5rem;
+}
+
+.sx-opts.decided .sx-opt:not(.on) .sx-optdetail {
+  display: none;
+}
+
+.sx-opts.decided .sx-opt:not(.on) .sx-optlabel {
+  font-size: 1.02rem;
+  font-weight: 600;
+}
+
+.sx-opts.decided .sx-opt:not(.on) .sx-optswap {
+  display: block;
+  position: absolute;
+  right: 1.2rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--action);
+}
+
 @media (hover: hover) and (pointer: fine) {
-  .sx-opt:hover {
+  .sx-opt:has(.sx-optmain:hover) {
     border-color: var(--line-strong);
     box-shadow: var(--lift);
   }
 
-  .sx-opt:has(input:checked):hover {
+  .sx-opt.on:has(.sx-optmain:hover) {
     border-color: var(--action);
+  }
+
+  .sx-opts.decided .sx-opt:not(.on) .sx-optswap {
+    opacity: 0.75;
+    transition: opacity 150ms ease;
+  }
+
+  .sx-opts.decided .sx-opt:not(.on):hover .sx-optswap {
+    opacity: 1;
+  }
+}
+
+/* Phones: no room for the switch label beside a long name; the folded line is the name alone. */
+@media (max-width: 40rem) {
+  .sx-opts.decided .sx-opt:not(.on) .sx-optmain {
+    padding-right: 1.35rem;
+  }
+
+  .sx-opts.decided .sx-opt:not(.on) .sx-optswap {
+    display: none;
+  }
+
+  .sx-optwhy {
+    margin: 0 0.4rem 0.4rem;
+    padding: 0.9rem 0.95rem 1rem;
   }
 }
 
@@ -501,30 +592,6 @@
   gap: 1rem;
   margin-top: 1.25rem;
   flex-wrap: wrap-reverse;
-}
-
-/* The explanation of the chosen option: reading below the buttons, on a quieter sheet, so it adds to
-   the page without moving anything above it. */
-.sx-because {
-  margin-top: 1.75rem;
-  padding: 1.15rem 1.3rem 1.2rem;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  animation: sx-rise 320ms var(--ease-out);
-}
-
-.sx-because h3 {
-  margin: 0 0 0.5rem;
-  font-size: 1.05rem;
-}
-
-.sx-because p {
-  max-width: var(--measure);
-}
-
-.sx-because p:last-child {
-  margin-bottom: 0;
 }
 
 /* ---------------------------------------------------------------- The meter */
@@ -997,7 +1064,9 @@
   bottom: 0;
   z-index: 20;
   display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem;
   padding: 0.55rem max(0.5rem, env(safe-area-inset-left)) calc(0.55rem + env(safe-area-inset-bottom));
   background: var(--ground);
   border-top: 1px solid var(--line);
@@ -1007,6 +1076,30 @@
 
 .sx-dock.away {
   transform: translateY(110%);
+}
+
+.sx-dockscores {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+
+/* A copy of the page's Next, shown only while that one is out of view. */
+.sx-docknext {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 2.75rem;
+  padding: 0 0.95rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--action);
+  color: var(--on-action);
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.sx-docknext:active {
+  transform: scale(0.97);
 }
 
 .sx-dockitem {
