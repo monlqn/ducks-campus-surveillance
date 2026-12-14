@@ -353,7 +353,7 @@ export const model = {
             weight: 'Moderate (−10) security and (+10) effectiveness. Minor (−5) privacy and governance: less direct control over a third party.',
             concepts: ['T4 CIA triad', 'T4 Incident response', 'T3 Data privacy vs data protection'],
             assumptions: 'A typical commercial vendor, not one with independently audited security.',
-            limitations: 'Cloud infrastructure is not automatically more sustainable. Its impact depends on data-centre efficiency, electricity sources, network traffic and workload.',
+            limitations: 'We could not open the DICT circular itself, so the model makes no claim about where sensitive data must physically be stored. Cloud infrastructure is not automatically more sustainable either: its impact depends on data-centre efficiency, electricity sources, network traffic and workload.',
             owner: OWNER,
           },
         },
