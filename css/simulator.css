@@ -488,34 +488,43 @@
 }
 
 .sx-hint {
-  margin: 1.25rem 0 0;
+  margin: 0 0 0.9rem;
   color: var(--ink-muted);
   font-size: 0.98rem;
 }
 
+/* Back / Next sit directly under the options: the next move is where the choice was made. */
+.sx-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1.25rem;
+  flex-wrap: wrap-reverse;
+}
+
+/* The explanation of the chosen option: reading below the buttons, on a quieter sheet, so it adds to
+   the page without moving anything above it. */
 .sx-because {
-  margin-top: 1.5rem;
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--line);
+  margin-top: 1.75rem;
+  padding: 1.15rem 1.3rem 1.2rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
   animation: sx-rise 320ms var(--ease-out);
 }
 
 .sx-because h3 {
   margin: 0 0 0.5rem;
-  font-size: 1.1rem;
+  font-size: 1.05rem;
 }
 
 .sx-because p {
   max-width: var(--measure);
 }
 
-.sx-nav {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-  margin-top: 1.75rem;
-  flex-wrap: wrap-reverse;
+.sx-because p:last-child {
+  margin-bottom: 0;
 }
 
 /* ---------------------------------------------------------------- The meter */

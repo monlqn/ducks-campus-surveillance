@@ -151,6 +151,8 @@ function choose(varId, optionId) {
   writeAddress();
   announce();
   syncDock();
+  // Last, once the phone dock has its final state: the next move must stay in reach.
+  keepInView($('step').querySelector('.sx-nav'));
 }
 
 function go(next, { focus = true } = {}) {
@@ -236,12 +238,12 @@ function renderStep({ keepFocus = false } = {}) {
   const box = $('step');
 
   // After a choice on the same step, keep the cards (so the check animates in and focus stays on the
-  // radio) and replace only the explanation and the buttons under them.
+  // radio) and replace only the buttons and the explanation under them.
   if (keepFocus && box.dataset.step === String(i)) {
     const wasLocked = box.querySelector('.sx-nav > .button:last-child')?.disabled;
-    const [because, nav] = stepTail(v, i, chosen, next);
-    box.querySelector('.sx-because, .sx-hint').replaceWith(because);
+    const [nav, because] = stepTail(v, i, chosen, next);
     box.querySelector('.sx-nav').replaceWith(nav);
+    box.querySelector('.sx-because').replaceWith(because);
     const fwd = nav.lastElementChild;
     if (wasLocked && !fwd.disabled && !reduced()) {
       fwd.animate([{ opacity: 0.4, transform: 'scale(0.96)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: EASE_OUT });
@@ -271,12 +273,18 @@ function renderStep({ keepFocus = false } = {}) {
       h('span', { class: 'sx-qicon' }, icon(VAR_ICON[v.id])),
       h('div', {}, h('p', { class: 'sx-qcount' }, `Decision ${i + 1} of ${VARS.length} · ${v.label}`), h('h2', { id: 'q-h', tabindex: '-1' }, v.question)),
     ),
+    // The instruction comes before the options, where it is read before acting.
+    h('p', { class: 'sx-hint' }, canHover() ? 'Point at an option to preview its effect on the scores, then choose one.' : 'Choose one to see its effect on the scores.'),
     h('fieldset', { class: 'sx-opts' }, h('legend', { class: 'visually-hidden' }, v.question), options),
     ...stepTail(v, i, chosen, next),
   );
 }
 
-/** The explanation of the chosen option (or a hint) and the Back / Next buttons. */
+/**
+ * What follows the options: the Back / Next buttons first, directly under the cards where the choice was
+ * made, then the explanation of the chosen option as reading below them. The explanation appearing must
+ * never push Next out of reach.
+ */
 function stepTail(v, i, chosen, next) {
   const because = chosen
     ? h(
@@ -286,7 +294,7 @@ function stepTail(v, i, chosen, next) {
         h('p', {}, chosen.rationale.why),
         h('p', { class: 'small' }, citeLinks(chosen.rationale.evidence), ' · ', h('a', { href: `./model.html#${v.id}-${chosen.id}` }, 'The full rule')),
       )
-    : h('p', { class: 'sx-hint' }, canHover() ? 'Point at an option to preview its effect on the scores, then choose one.' : 'Choose one to see its effect on the scores.');
+    : h('div', { class: 'sx-because', hidden: true });
 
   let forward;
   if (backToResults && isComplete(config)) {
@@ -298,14 +306,22 @@ function stepTail(v, i, chosen, next) {
   }
 
   return [
-    because,
     h(
       'div',
       { class: 'sx-nav' },
       i > 0 ? h('button', { type: 'button', class: 'button button--quiet', 'data-go': i - 1 }, icon('arrow-left'), `Back: ${VARS[i - 1].label}`) : h('span'),
       forward,
     ),
+    because,
   ];
+}
+
+/** If Next sits below the screen (or under the phone dock), move the page just enough to show it. */
+function keepInView(nav) {
+  const dock = $('dock');
+  const covered = dock && !dock.classList.contains('away') && getComputedStyle(dock).display !== 'none' ? dock.offsetHeight : 0;
+  const overflow = nav.getBoundingClientRect().bottom - (window.innerHeight - covered - 12);
+  if (overflow > 0) window.scrollBy({ top: overflow, behavior: reduced() ? 'auto' : 'smooth' });
 }
 
 function wireStep() {
