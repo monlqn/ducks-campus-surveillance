@@ -141,6 +141,7 @@ let shown = null; // the view on screen, to tell a new step (animate in) from a 
 
 function choose(varId, optionId) {
   if (config[varId] === optionId) return;
+  undo = null; // a choice of your own makes the loaded example yours: nothing left to undo
   previous = result;
   config = { ...config, [varId]: optionId };
   result = evaluate(model, config);
@@ -168,27 +169,126 @@ function go(next, { focus = true } = {}) {
 
 // ---------------------------------------------------------------- Presets
 
+// The presets are reference points: one real case and four of the group's own designs. The model marks
+// the designs by starting inspiredBy with "Our own", so that is what tells them apart here.
+const isRealCase = (p) => !p.inspiredBy.startsWith('Our own');
+const presetKind = (p) => (isRealCase(p) ? 'Real case' : 'Our design');
+/** What the preset is, without the "Our own hypothetical:" prefix the tag already says. */
+function presetWhat(p) {
+  const t = isRealCase(p) ? p.inspiredBy : p.inspiredBy.replace(/^Our own[^:]*:\s*/, '');
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
+const PRESETS = [...model.presets].sort((a, b) => Number(isRealCase(b)) - Number(isRealCase(a)));
+
+let undo = null; // { config, label } after a preset replaced choices of your own
+
+/** Load a preset's five choices and open its results. Your own choices are kept for one Undo. */
+function loadPreset(p) {
+  const hadOwn = VARS.some((v) => config[v.id]) && !sameConfig(p.config, config);
+  undo = hadOwn ? { config: { ...config }, label: p.label } : null;
+  config = { ...p.config };
+  result = evaluate(model, config);
+  selectedTile = null;
+  backToResults = false;
+  writeAddress();
+  if (view === 'results') {
+    render();
+    animateResults();
+    $('results-h').focus({ preventScroll: true });
+    $('results').scrollIntoView({ block: 'start', behavior: reduced() ? 'auto' : 'smooth' });
+  } else {
+    go('results');
+  }
+}
+
+function undoPreset() {
+  if (!undo) return;
+  config = undo.config;
+  undo = null;
+  result = evaluate(model, config);
+  writeAddress();
+  go(isComplete(config) ? 'results' : VARS.findIndex((v) => !config[v.id]));
+}
+
+/**
+ * The shortcut beside the intro: the examples as pills, the real case tagged. The line under them says
+ * what the one you point at (or tab to) is, so a name like "Lockport-style" is explained before a click.
+ */
+const QUICK_DEFAULT = 'Lockport-style is a real case. The other four are our own designs.';
 function buildPresets() {
   $('presets').append(
-    ...model.presets.map((p) => h('button', { type: 'button', class: 'sx-preset', 'data-preset': p.id, 'aria-pressed': 'false' }, p.label)),
+    ...PRESETS.map((p) =>
+      h(
+        'button',
+        { type: 'button', class: `sx-quickpill${isRealCase(p) ? ' real' : ''}`, 'data-preset': p.id, 'aria-describedby': 'quick-what' },
+        p.label,
+        isRealCase(p) ? h('span', { class: 'sx-kind real' }, 'Real case') : null,
+      ),
+    ),
   );
-  $('presets').addEventListener('click', (e) => {
+  const what = $('quick-what');
+  what.textContent = QUICK_DEFAULT;
+  const describe = (b) => {
+    const p = b && model.presets.find((x) => x.id === b.dataset.preset);
+    what.textContent = p ? `${presetKind(p)}: ${presetWhat(p)}.` : QUICK_DEFAULT;
+    what.classList.toggle('on', Boolean(p));
+  };
+  const list = $('presets');
+  list.addEventListener('pointerover', (e) => describe(e.target.closest('[data-preset]')));
+  list.addEventListener('pointerleave', () => describe(document.activeElement?.closest?.('#presets [data-preset]')));
+  list.addEventListener('focusin', (e) => describe(e.target.closest('[data-preset]')));
+  list.addEventListener('focusout', () => describe(null));
+  list.addEventListener('click', (e) => {
     const b = e.target.closest('[data-preset]');
-    if (!b) return;
-    const p = model.presets.find((x) => x.id === b.dataset.preset);
-    config = { ...p.config };
-    result = evaluate(model, config);
-    selectedTile = null;
-    backToResults = false;
-    writeAddress();
-    go('results');
+    if (b) loadPreset(model.presets.find((x) => x.id === b.dataset.preset));
   });
 }
 
+/** The preset your setup matches exactly, if any. */
 function renderPresets() {
-  const match = isComplete(config) ? model.presets.find((p) => sameConfig(p.config, config)) : null;
-  for (const b of $('presets').children) b.setAttribute('aria-pressed', String(b.dataset.preset === match?.id));
-  return match;
+  return isComplete(config) ? model.presets.find((p) => sameConfig(p.config, config)) : null;
+}
+
+/**
+ * Compare with an example setup: one card per preset, saying what it is, how many decisions differ from
+ * yours, and where its scores differ most each way (+ means the example scores higher than yours).
+ */
+function renderCompare() {
+  $('compare').replaceChildren(
+    ...PRESETS.map((p) => {
+      const same = sameConfig(p.config, config);
+      const r = evaluate(model, p.config);
+      const differ = VARS.filter((v) => p.config[v.id] !== config[v.id]).length;
+      // Both sides of the trade: the largest gain and the largest loss against yours, then the next
+      // largest difference. Three biggest by size alone would often show one side only.
+      const all = IND.map((ind) => ({ ind, d: r.scores[ind.key] - result.scores[ind.key] })).filter((x) => x.d !== 0);
+      const up = all.filter((x) => x.d > 0).sort((a, b) => b.d - a.d)[0];
+      const down = all.filter((x) => x.d < 0).sort((a, b) => a.d - b.d)[0];
+      const picked = [up, down].filter(Boolean);
+      const rest = all.filter((x) => !picked.includes(x)).sort((a, b) => Math.abs(b.d) - Math.abs(a.d));
+      const diffs = [...picked, ...rest].slice(0, 3).sort((a, b) => b.d - a.d);
+      return h(
+        'article',
+        { class: `sx-cmp${same ? ' mine' : ''}` },
+        h('div', { class: 'sx-cmp-top' }, h('h4', {}, p.label), h('span', { class: `sx-kind${isRealCase(p) ? ' real' : ''}` }, presetKind(p))),
+        h('p', { class: 'sx-cmp-what' }, presetWhat(p)),
+        same
+          ? h('p', { class: 'sx-cmp-same' }, icon('check'), 'This is your setup')
+          : [
+              h('p', { class: 'sx-cmp-differ' }, `Differs from yours on ${differ} of ${VARS.length} decisions`),
+              diffs.length ? h('p', { class: 'sx-cmp-vs', 'aria-hidden': 'true' }, 'Its scores against yours') : null,
+              diffs.length
+                ? h(
+                    'ul',
+                    { class: 'sx-cmp-diffs', 'aria-label': 'Where its scores differ most from yours' },
+                    diffs.map(({ ind, d }) => h('li', { class: `sx-delta ${d > 0 ? 'up' : 'down'}` }, `${ind.short} ${signed(d)}`)),
+                  )
+                : h('p', { class: 'sx-cmp-differ' }, 'Same scores as yours'),
+              h('button', { type: 'button', class: 'button button--quiet sx-cmp-load', 'data-preset': p.id }, 'Load this setup'),
+            ],
+      );
+    }),
+  );
 }
 
 // ---------------------------------------------------------------- Step bar
@@ -653,8 +753,16 @@ function renderResults() {
   $('preset-match').replaceChildren(
     match
       ? h('p', {}, h('strong', {}, `This is the “${match.label}” preset. `), `${match.inspiredBy}. ${match.note}`, match.evidence ? [' ', citeLinks(match.evidence)] : null)
-      : h('p', { class: 'muted' }, 'Your own combination. The presets above load documented cases and our own designs for comparison.'),
+      : h('p', { class: 'muted' }, 'Your own combination. Compare it with the example setups below the scores.'),
   );
+  $('undo').hidden = !undo;
+  if (undo) {
+    $('undo').replaceChildren(
+      `Loaded “${match?.label ?? 'the example'}” in place of your own choices. `,
+      h('button', { type: 'button', class: 'sx-undobtn', 'data-undo': '' }, icon('rotate-ccw'), 'Undo'),
+    );
+  }
+  renderCompare();
 
   // Tiles: one per indicator. Selecting one opens its calculation and marks the decisions behind it.
   $('tiles').replaceChildren(
@@ -788,7 +896,15 @@ function wireResults() {
     go(Number(b.dataset.change));
   });
   $('restart').replaceChildren(icon('rotate-ccw'), 'Start over');
+  $('undo').addEventListener('click', (e) => {
+    if (e.target.closest('[data-undo]')) undoPreset();
+  });
+  $('compare').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-preset]');
+    if (b) loadPreset(model.presets.find((x) => x.id === b.dataset.preset));
+  });
   $('restart').addEventListener('click', () => {
+    undo = null;
     config = {};
     result = evaluate(model, config);
     selectedTile = null;
