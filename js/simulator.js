@@ -18,6 +18,38 @@ const IND = model.indicators;
 const VAR_ICON = { consent: 'hand', coverage: 'cctv', retention: 'hourglass', review: 'scan-eye', storage: 'server' };
 const IND_ICON = { EQ: 'scale', GV: 'landmark', FO: 'wallet', CE: 'leaf', PR: 'lock', SA: 'eye-off', CS: 'shield', EF: 'target' };
 
+// ---------------------------------------------------------------- Centre-out bars
+// A score is drawn from the baseline outwards: the "gain" half to the right of it, the "loss" half to the
+// left, each revealed with clip-path so the change animates without layout. Used on the meter and tiles.
+const B = model.baseline;
+
+function barParts(delay = 0) {
+  const t = delay ? `transition-delay:${delay}ms;` : '';
+  return [
+    h('span', { class: 'sx-loss', style: `${t}width:${B}%` }),
+    h('span', { class: 'sx-gain', style: `${t}left:${B}%;width:${100 - B}%` }),
+    h('span', { class: 'sx-base', style: `left:${B}%` }),
+  ];
+}
+
+/** The two clip-paths that show a score: each half opens from the baseline towards its own end. */
+function clipFor(score) {
+  const up = score > B ? (score - B) / (100 - B) : 0;
+  const down = score < B ? (B - score) / B : 0;
+  return {
+    gain: `inset(0 ${((1 - up) * 100).toFixed(2)}% 0 0 round 0 4px 4px 0)`,
+    loss: `inset(0 0 0 ${((1 - down) * 100).toFixed(2)}% round 4px 0 0 4px)`,
+  };
+}
+
+function setBar(track, score, raw) {
+  const c = clipFor(score);
+  track.querySelector('.sx-gain').style.clipPath = c.gain;
+  track.querySelector('.sx-loss').style.clipPath = c.loss;
+  track.classList.toggle('under', raw < 0);
+  track.classList.toggle('over', raw > 100);
+}
+
 const band = (n) => (n < 40 ? 'Low' : n <= 60 ? 'Middle' : 'High');
 const bandClass = (n) => (n < 40 ? 'low' : n <= 60 ? 'mid' : 'high');
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -75,12 +107,16 @@ function animateResults() {
     setTimeout(() => countTo(num, score, 900), delay + 120);
     // The band word is the verdict: it arrives when the count lands, not before.
     enter([tile.querySelector('.sx-band')], { x: -6, y: 0, delay: delay + 900, duration: 260 });
-    tile.querySelector('.sx-tilebar span').animate([{ transform: `scaleX(${model.baseline / 100})` }, { transform: `scaleX(${score / 100})` }], {
-      duration: 900,
-      delay: delay + 120,
-      easing: EASE_OUT,
-      fill: 'backwards',
-    });
+    const from = clipFor(B);
+    const to = clipFor(score);
+    for (const half of ['gain', 'loss']) {
+      tile.querySelector(`.sx-tilebar .sx-${half}`).animate([{ clipPath: from[half] }, { clipPath: to[half] }], {
+        duration: 900,
+        delay: delay + 120,
+        easing: EASE_OUT,
+        fill: 'backwards',
+      });
+    }
   });
   enter(res.querySelectorAll('.sx-sub, .sx-block, .sx-share, .sx-res-actions'), { y: 18, delay: 560, stagger: 70, duration: 420 });
 }
@@ -321,9 +357,8 @@ function buildMeter() {
         h(
           'span',
           { class: 'sx-track', 'aria-hidden': 'true' },
-          h('span', { class: 'sx-fill', style: `transition-delay:${IND.indexOf(ind) * 30}ms` }),
+          barParts(IND.indexOf(ind) * 30),
           h('span', { class: 'sx-ghost' }),
-          h('span', { class: 'sx-base', style: `left:${model.baseline}%` }),
         ),
         h('span', { class: 'sx-val num' }),
         h('span', { class: 'sx-delta num' }),
@@ -362,7 +397,7 @@ function renderMeter(ghost = null, { animate = false } = {}) {
     const raw = result.raw[ind.key];
     row.classList.remove('low', 'mid', 'high', 'previewing');
     row.classList.add(bandClass(score));
-    row.querySelector('.sx-fill').style.transform = `scaleX(${score / 100})`;
+    setBar(row.querySelector('.sx-track'), score, raw);
 
     const val = row.querySelector('.sx-val');
     countTo(val, score);
@@ -371,13 +406,14 @@ function renderMeter(ghost = null, { animate = false } = {}) {
     const delta = row.querySelector('.sx-delta');
     const g = row.querySelector('.sx-ghost');
     if (ghost) {
-      // Preview: a pale segment from the current to the would-be score, and the size of the move.
+      // Preview: a dashed outline of the bar the option would give (from the baseline to the would-be
+      // score), coloured by where it would end up, and the size of the move beside the score.
       const to = ghost.scores[ind.key];
       const d = ghost.raw[ind.key] - raw;
-      row.classList.toggle('previewing', d !== 0);
-      g.style.left = `${Math.min(score, to)}%`;
-      g.style.width = `${Math.abs(to - score)}%`;
-      g.className = `sx-ghost ${d > 0 ? 'up' : 'down'}`;
+      row.classList.toggle('previewing', d !== 0 && to !== B);
+      g.style.left = `${Math.min(B, to)}%`;
+      g.style.width = `${Math.abs(to - B)}%`;
+      g.className = `sx-ghost ${to > B ? 'up' : 'down'}`;
       delta.className = `sx-delta num preview ${d > 0 ? 'up' : d < 0 ? 'down' : ''}`;
       delta.textContent = d ? signed(d) : '';
       continue;
@@ -445,7 +481,7 @@ function renderDock() {
     ...IND.map((ind) =>
       h(
         'span',
-        { class: `sx-dockitem ${bandClass(result.scores[ind.key])}`, title: ind.short },
+        { class: `sx-dockitem ${result.raw[ind.key] > B ? 'above' : result.raw[ind.key] < B ? 'below' : ''}`, title: ind.short },
         icon(IND_ICON[ind.key]),
         h('b', { class: 'num' }, result.scores[ind.key], underNote(result.raw[ind.key])),
       ),
@@ -511,11 +547,12 @@ function renderResults() {
         { type: 'button', class: `sx-tile ${bandClass(score)}`, 'data-k': ind.key, 'aria-expanded': String(selectedTile === ind.key), 'aria-controls': 'calc' },
         h('span', { class: 'sx-tiletop' }, h('span', { class: 'sx-tileicon' }, icon(IND_ICON[ind.key])), h('span', { class: 'sx-tilename' }, ind.short)),
         h('span', { class: 'sx-tilescore' }, h('b', { class: 'num' }, score), h('span', { class: 'sx-band' }, band(score))),
-        h('span', { class: 'sx-tilebar', 'aria-hidden': 'true' }, h('span', { style: `transform:scaleX(${score / 100})` })),
+        h('span', { class: 'sx-track sx-tilebar', 'aria-hidden': 'true' }, barParts()),
         raw < 0 ? h('span', { class: 'sx-below' }, `${-raw} below the scale`) : null,
       );
     }),
   );
+  for (const tile of $('tiles').children) setBar(tile.querySelector('.sx-tilebar'), result.scores[tile.dataset.k], result.raw[tile.dataset.k]);
   renderCalc();
 
   const selShort = IND.find((i) => i.key === selectedTile)?.short;
@@ -567,7 +604,7 @@ function renderResults() {
     h(
       'div',
       {},
-      h('h4', { class: 'sx-gain' }, `Gains · above ${model.baseline}`),
+      h('h4', { class: 'sx-gainhead' }, `Gains · above ${model.baseline}`),
       gains.length ? h('ul', { class: 'sx-wholist' }, gains.map(item)) : h('p', { class: 'muted' }, 'No indicator is above the baseline.'),
     ),
     h(
