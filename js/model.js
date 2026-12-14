@@ -232,9 +232,9 @@ export const model = {
           detail: 'Kept for the full academic year, then deleted.',
           effects: { EQ: 5, GV: 5, CS: -5, EF: 5 },
           rationale: {
-            why: 'Longer than a single term’s attendance disputes need, so the data is exposed for longer. But a full year leaves time to settle appeals and audit errors across terms, and allows year-level analysis of attendance.',
+            why: 'The data is exposed for longer than with one term. But some disputes outlast a term, such as a grade or academic-standing decision contested after the term ends, or an error pattern that only shows across terms. A full year keeps the records those appeals and audits need, and allows year-level analysis of attendance.',
             evidence: ['dpa2012', 'npcCctv2024'],
-            weight: 'Minor (±5): a modest extension. Minor (+5) equity and governance: time to finish appeals and error audits. Minor (+5) effectiveness: year-level analysis. Minor (−5) security: the data is exposed for longer.',
+            weight: 'Minor (+5) equity and governance: records stay available for appeals and error audits that run across terms. Minor (+5) effectiveness: year-level analysis. Minor (−5) security: the data is exposed for longer.',
             concepts: ['T3 Monitoring checklist: Retention', 'T3 Proportionality'],
             assumptions: 'Records are deleted on schedule at year end.',
             limitations: 'Whether a year is “necessary” depends on the university’s rules on academic standing.',
@@ -271,9 +271,9 @@ export const model = {
           detail: 'No absence or security flag counts until a trained staff member confirms it.',
           effects: { EQ: 10, GV: 10, FO: -10, CE: 5, PR: -5, SA: 5, EF: 10 },
           rationale: {
-            why: 'UNESCO’s principle of human oversight and the ACM Code’s “avenue for redress” both call for people who can question and override the system, and NIST notes that “what matters then is the human response”. It protects most the students the system misreads, and confirmed matches are records the university can rely on. Costs: more staff see students’ faces and match results, and reviewing takes time and salary. Reviewers make mistakes too: passport officers accepted 14% of fraudulent photos in one study.',
+            why: 'UNESCO’s principle of human oversight and the ACM Code’s “avenue for redress” both call for people who can question and override the system, and NIST notes that “what matters then is the human response”. It protects most the students the system misreads, and a person catches many false matches before they count, so the records are more accurate, even though confirming every match is slower. Costs: more staff see students’ faces and match results, and reviewing takes time and salary. Reviewers make mistakes too: passport officers accepted 14% of fraudulent photos in one study.',
             evidence: ['unesco2021', 'acm2018', 'nist8280', 'white2014'],
-            weight: 'Moderate (+10) governance and equity: human review creates opportunities to identify and correct errors, although not every error will necessarily be detected. Moderate (+10) effectiveness: confirmed matches are reliable records. Moderate (−10) financial sustainability: staff time and salary. Minor (−5) privacy: more people see students’ faces and match results. Minor (+5) autonomy and computing and environmental sustainability: decisions rest with people, with less automated processing.',
+            weight: 'Moderate (+10) governance and equity: human review creates opportunities to identify and correct errors, although not every error will necessarily be detected. Moderate (+10) effectiveness: more accurate records outweigh slower processing, though reviewers still miss some errors. Moderate (−10) financial sustainability: staff time and salary. Minor (−5) privacy: more people see students’ faces and match results. Minor (+5) autonomy: decisions rest with people. Minor (+5) computing and environmental sustainability: no automated decision pipeline (alerts, record updates, follow-up actions) runs on every match.',
             concepts: ['T5 Human oversight and determination', 'T5 Responsibility and accountability', 'T2 Justice and fairness lens'],
             assumptions: 'Reviewers are trained and have enough time.',
             limitations: 'Does not model reviewer fatigue or automation bias.',
@@ -301,9 +301,9 @@ export const model = {
           detail: 'Absences and security flags are recorded without anyone checking.',
           effects: { EQ: -15, GV: -15, CE: -10, PR: 5, SA: -10, EF: -10 },
           rationale: {
-            why: 'No one can examine, question or override the system, against UNESCO’s principle of human oversight and the ACM Code’s call for redress. A wrongly marked absence or a false flag stands, and errors fall unevenly between groups. A student could still go to court: the Supreme Court held in Vivares v. St. Theresa’s College that the writ of habeas data reaches “a private individual or entity engaged in the gathering, collecting or storing of data”. But a court case is no substitute for a person checking. It needs no reviewers, but uncorrected errors make its records less reliable.',
+            why: 'No one can examine, question or override the system, against UNESCO’s principle of human oversight and the ACM Code’s call for redress. A wrongly marked absence or a false flag stands, and errors fall unevenly between groups. A student could still go to court: the Supreme Court held in Vivares v. St. Theresa’s College that the writ of habeas data reaches “a private individual or entity engaged in the gathering, collecting or storing of data”. But a court case is no substitute for a person checking. It needs no reviewers, so fewer people see students’ faces and match results. It is also the fastest option, but uncorrected errors, including the many no one notices to appeal, make its records less reliable.',
             evidence: ['unesco2021', 'acm2018', 'topic5', 'vivares2014', 'nist8280'],
-            weight: 'Strong (−15) governance and equity: no one checks the machine, and uncorrected errors land on the groups misread most. Moderate (−10) autonomy: students are judged by a machine they cannot question. Moderate (−10) effectiveness: errors stand, so the records are less reliable. Moderate (−10) computing and environmental sustainability: every decision runs on automated processing. Minor (+5) privacy: fewer people see students’ faces and match results.',
+            weight: 'Strong (−15) governance and equity: no one checks the machine, and uncorrected errors land on the groups misread most. Moderate (−10) autonomy: students are judged by a machine they cannot question. Moderate (−10) effectiveness: it is the fastest, but no error is ever caught unless someone notices it, so the records are the least reliable. Moderate (−10) computing and environmental sustainability: every match also triggers automated decisions and actions, with no human step to filter them. Minor (+5) privacy: fewer people see students’ faces and match results.',
             concepts: ['T5 Human oversight and determination (the rubber-stamp problem)', 'T5 Bias and discrimination', 'T2 Duties and rights lens'],
             assumptions: 'Automated decisions have consequences (attendance grades, security responses).',
             limitations: 'In Vivares the students lost; it shows the remedy exists, not that it succeeds.',
@@ -404,14 +404,14 @@ export const model = {
       branches: [
         {
           when: { retention: ['perpetual'], storage: ['cloud'] },
-          effects: { PR: -10, CE: -5, CS: -10 },
+          effects: { PR: -10, CE: -5 },
           label: 'Perpetual retention in the cloud',
         },
       ],
       rationale: {
-        why: 'Perpetually retaining biometric information in cloud-based storage creates prolonged data exposure and requires continued storage resources. Breach exposure grows with both the number of parties holding data and the time they hold it, and faces cannot be reset (BioStar 2, Clearview).',
+        why: 'Perpetually retaining biometric information in cloud-based storage creates prolonged data exposure and requires continued storage resources. Privacy exposure grows with both the number of parties holding data and the time they hold it, and faces cannot be reset (BioStar 2, Clearview). The added breach risk itself is already counted in the security scores of perpetual retention and cloud storage, so it is not added again here.',
         evidence: ['biostar2019', 'clearview2020', 'dpa2012', 'iea2025'],
-        weight: 'Moderate (−10) privacy and security: exposure grows with both how long data is kept and who holds it. Minor (−5) computing and environmental sustainability: data-centre storage that only grows.',
+        weight: 'Moderate (−10) privacy: exposure grows with both how long data is kept and who holds it. Minor (−5) computing and environmental sustainability: data-centre storage that only grows.',
         concepts: ['T4 CIA triad', 'T4 Duty of care', 'T6 Maintenance and sustainability'],
         assumptions: 'The size is a judgment; the direction (risks compound) is well supported.',
         limitations: 'No breach probability is modelled.',
