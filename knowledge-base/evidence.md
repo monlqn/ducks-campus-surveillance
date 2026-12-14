@@ -2,7 +2,7 @@
 
 Collected 2026-11-23. VERIFIED = primary source opened. (secondary) = confirmed via reputable secondary source. UNVERIFIED = do not use as a model rule without re-checking.
 
-## Course requirements (from https://reinald-dp.github.io/is201/final-project)
+## Course requirements (from https://reinald-dp.github.io/is201/final-proj.html; the old `/final-project` address now returns 404)
 - Interactive rule-based simulator website; 5+ decision variables (2+ options each); 5+ distinct indicators covering Equity, Governance, Sustainability + others; 4+ interactions (different variable pairs, justified).
 - Apply at least two of: ethical frameworks & professional responsibility; privacy/data/digital rights; cybersecurity; AI; software development (must shape the model).
 - Site must include: scenario overview + stakeholders; decision interface + dashboard; ethical explanations of trade-offs; model transparency (rules, assumptions, limitations, hypothetical values labeled); references (APA).
@@ -17,7 +17,7 @@ Collected 2026-11-23. VERIFIED = primary source opened. (secondary) = confirmed 
 - T4: CIA triad; duty of care; security by design; RA 10175 Cybercrime Prevention Act; incident response.
 - T5: UNESCO 8 principles (Accountability, Human Oversight/"rubber-stamp problem", Literacy, Fairness, Transparency/Explainability, Privacy, Safety & Security, Sustainability); risks: bias, privacy, overreliance; NIST AI RMF 1.0.
 - T6: Eight dimensions (quality, secure dev, privacy by design, inclusive design/dark patterns, testing & staged deployment, maintenance/sustainability, reuse, documentation); NIST SSDF SP 800-218; OWASP.
-- Topics 7–9 (Equity; Governance & Responsible Innovation; Sustainability) not yet published as of 2026-11-23.
+- Topics 7–9 (Equity; Governance & Responsible Innovation; Sustainability) not yet published as of 2026-11-23; still 404 on 2026-12-15.
 
 ## 1. Accuracy and bias
 - False positives vary by 10x–100x+ across demographics; false negatives usually <3x. FP 2–5x higher for women; elevated for elderly and children. Fixed thresholds not tailored to cameras/conditions/demographics. Image quality reduces FN. 1:1 differentials usually also present in 1:N. For candidate lists "what matters then is the human response." — Grother, P., Ngan, M., & Hanaoka, K. (2019). *Face recognition vendor test (FRVT) Part 3: Demographic effects* (NISTIR 8280). NIST. https://doi.org/10.6028/NIST.IR.8280 — VERIFIED
@@ -43,6 +43,7 @@ Collected 2026-11-23. VERIFIED = primary source opened. (secondary) = confirmed 
 - NPC Circular 16-03: breach notification to NPC within 72 hours. — VERIFIED
 - NPC Advisory 2017-01: DPO designation. — VERIFIED
 - RA 10175 Cybercrime Prevention Act (course Topic 4). https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/2/50264
+- DICT Cloud First policy, as amended in 2020: covers "state universities and colleges" and pushes agencies to consider cloud first. — Mercurio, R. (2020, June 14). *DICT amends cloud-first policy.* The Philippine Star. https://www.philstar.com/business/2020/06/14/2020659/dict-amends-cloud-first-policy — VERIFIED (secondary). **We could not open the DICT circular itself**, so the model uses this only to say policy favours cloud, and makes no claim about where sensitive data must physically be stored. Upgrade to primary if the official circular text is found.
 
 ## 4. International governance
 - EU AI Act (Reg. 2024/1689): Art. 5(1)(e) bans untargeted scraping incl. CCTV for FR databases; 5(1)(f) bans emotion recognition in education; Annex III(1) remote biometric ID high-risk but excludes 1:1 verification; Annex III(3) education uses high-risk. — https://artificialintelligenceact.eu/article/5/ — VERIFIED

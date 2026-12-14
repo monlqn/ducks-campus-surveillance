@@ -1,6 +1,6 @@
 # Final project requirements (IS 201, group DUCKS)
 
-Source: https://reinald-dp.github.io/is201/final-project (read 2026-11-23). Scenario: **01 Campus Surveillance: facial recognition for university attendance and security** (our slot is confirmed on MyPortal).
+Source: https://reinald-dp.github.io/is201/final-proj.html (first read 2026-11-23 at the old `/final-project` address, now 404; re-read 2026-12-07 at the new one). Scenario: **01 Campus Surveillance: facial recognition for university attendance and security** (our slot is confirmed on MyPortal).
 
 ## What we build
 An interactive website where users change technological decisions and a **rule-based model** calculates the effects on equity, governance, and sustainability. Not a branching story or a quiz: outcomes come from **combinations** of decisions. The emphasis is ethical reasoning, not programming sophistication.

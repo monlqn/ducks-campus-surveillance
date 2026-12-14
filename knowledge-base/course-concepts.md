@@ -1,6 +1,6 @@
 # Course concepts to use (IS 201 lessons, Topics 1–6)
 
-Digest of https://reinald-dp.github.io/is201/topic1.html … topic6.html (read 2026-11-23). The grader wrote these lessons, so the simulator uses their vocabulary. Topics 7–9 (Equity & Social Justice; Technology Governance & Responsible Innovation; Computing & Sustainability) were **not yet published**. Revisit when they are.
+Digest of https://reinald-dp.github.io/is201/topic1.html … topic6.html (read 2026-11-23). The simulator uses the course’s own vocabulary from these lessons. Topics 7–9 (Equity & Social Justice; Technology Governance & Responsible Innovation; Computing & Sustainability) were **not yet published**; checked again on 2026-12-15, `topic7.html`–`topic9.html` still return 404. Revisit if they appear.
 
 Note: none of the lessons discuss facial recognition directly. FRT evidence comes from `evidence.md`.
 
