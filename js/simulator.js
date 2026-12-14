@@ -193,38 +193,57 @@ function renderPresets() {
 
 // ---------------------------------------------------------------- Step bar
 
+/**
+ * The step strip: five decisions as round nodes joined by a line that fills as they are made, each with
+ * its choice written out underneath, so the strip doubles as a summary of the setup. Every node is a
+ * button back to its decision. Results is not a sixth decision: it is its own button at the end,
+ * locked until all five are chosen.
+ */
 function renderSteps() {
   const items = VARS.map((v, i) => {
     const o = optionOf(v);
     const current = view === i;
+    // 'later', not 'todo': site.css styles .todo as a placeholder box for unfinished content.
+    const state = current ? 'current' : o ? 'done' : 'later';
     return h(
       'li',
-      { class: `sx-stepitem${o ? ' done' : ''}${current ? ' current' : ''}` },
+      { class: `sx-stepitem ${state}${o ? ' chosen' : ''}` },
       h(
         'button',
         { type: 'button', 'data-step': i, 'aria-current': current ? 'step' : null },
-        h('span', { class: 'sx-stepbar', 'aria-hidden': 'true' }),
-        h('span', { class: 'sx-steptop' }, icon(VAR_ICON[v.id]), h('span', { class: 'sx-stepname' }, v.label)),
-        h('span', { class: 'sx-stepchoice' }, o ? o.label : h('span', { class: 'visually-hidden' }, 'not chosen yet')),
+        h('span', { class: 'sx-node', 'aria-hidden': 'true' }, icon(VAR_ICON[v.id])),
+        h('span', { class: 'sx-stepname' }, v.label),
+        h(
+          'span',
+          { class: 'sx-stepchoice' },
+          o ? o.label : current ? 'Choosing now' : h('span', { class: 'visually-hidden' }, 'not chosen yet'),
+        ),
       ),
     );
   });
   const done = isComplete(config);
   const decided = VARS.filter((v) => config[v.id]).length;
-  items.push(
+  const onResults = view === 'results';
+  $('steps').replaceChildren(
+    h('ol', { class: 'sx-steplist' }, items),
     h(
-      'li',
-      { class: `sx-stepitem sx-stepresults${done ? ' done' : ''}${view === 'results' ? ' current' : ''}` },
+      'button',
+      {
+        type: 'button',
+        class: `sx-stepresults${done ? ' ready' : ''}${onResults ? ' current' : ''}`,
+        'data-step': 'results',
+        disabled: !done,
+        'aria-current': onResults ? 'step' : null,
+      },
+      h('span', { class: 'sx-resicon', 'aria-hidden': 'true' }, icon('flag')),
       h(
-        'button',
-        { type: 'button', 'data-step': 'results', disabled: !done, 'aria-current': view === 'results' ? 'step' : null },
-        h('span', { class: 'sx-stepbar', 'aria-hidden': 'true' }),
-        h('span', { class: 'sx-steptop' }, icon('flag'), h('span', { class: 'sx-stepname' }, 'Results')),
-        h('span', { class: 'sx-stepchoice' }, done ? 'Ready' : `${decided} of ${VARS.length} decided`),
+        'span',
+        { class: 'sx-restext' },
+        h('b', {}, done && !onResults ? 'See results' : 'Results'),
+        h('small', {}, onResults ? 'Your setup' : done ? 'All 5 chosen' : `${decided} of ${VARS.length} chosen`),
       ),
     ),
   );
-  $('steps').replaceChildren(...items);
 }
 
 // ---------------------------------------------------------------- One decision

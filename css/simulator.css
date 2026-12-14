@@ -123,134 +123,274 @@
   }
 }
 
-/* ---------------------------------------------------------------- Step bar */
+/* ---------------------------------------------------------------- Step strip */
+/* Five decisions as round nodes on a line that fills teal as they are made, each with its choice written
+   out underneath (the strip is also the summary of the setup), then Results as its own button. */
 
 .sx-steps {
-  margin: 2rem 0 1.75rem;
+  --node: 2.5rem;
+  --step-gap: 0.75rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 1.75rem;
+  margin: 2rem 0 2rem;
 }
 
-.sx-steps ol {
+.sx-steplist {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 0.6rem;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--step-gap);
+}
+
+.sx-stepitem {
+  position: relative;
+  min-width: 0;
+}
+
+/* The line to the next node: track, filled teal once this decision is made. */
+.sx-stepitem:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: calc(var(--node) / 2 - 1.5px);
+  left: calc(var(--node) + 0.5rem);
+  right: calc(0.5rem - var(--step-gap));
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(var(--action), var(--action)) no-repeat 0 0 / 0% 100%, var(--track);
+  transition: background-size 450ms var(--ease-out);
+  pointer-events: none;
+}
+
+.sx-stepitem.chosen:not(:last-child)::after {
+  background-size: 100% 100%, auto;
 }
 
 .sx-stepitem button {
   width: 100%;
-  min-height: 44px;
   display: grid;
-  gap: 0.3rem;
-  padding: 0 0 0.25rem;
+  justify-items: start;
+  gap: 0.15rem;
+  padding: 0 0 0.2rem;
   border: 0;
   background: none;
   color: var(--ink-muted);
   text-align: left;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
 }
 
-.sx-stepbar {
-  display: block;
-  height: 5px;
-  border-radius: 999px;
-  background: var(--track);
-  overflow: hidden;
-  position: relative;
+.sx-node {
+  display: grid;
+  place-items: center;
+  width: var(--node);
+  height: var(--node);
+  margin-bottom: 0.5rem;
+  border-radius: 50%;
+  border: 2px solid var(--line-strong);
+  background: var(--ground);
+  color: var(--ink-muted);
+  font-size: 1.15rem;
+  transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease, box-shadow 200ms ease, transform 160ms var(--ease-out);
 }
 
-.sx-stepbar::after {
-  content: '';
-  position: absolute;
-  inset: 0;
+.sx-stepitem.chosen .sx-node {
   background: var(--action);
-  border-radius: inherit;
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 400ms var(--ease-out);
+  border-color: var(--action);
+  color: var(--on-action);
 }
 
-.sx-stepitem.done .sx-stepbar::after,
-.sx-stepitem.current .sx-stepbar::after {
-  transform: scaleX(1);
+/* You are here: a teal ring with a soft halo, whether or not this one is chosen yet. */
+.sx-stepitem.current .sx-node {
+  border-color: var(--action);
+  box-shadow: 0 0 0 4px var(--action-soft);
 }
 
-.sx-stepitem.current:not(.done) .sx-stepbar::after {
-  transform: scaleX(0.35);
+.sx-stepitem.current:not(.chosen) .sx-node {
+  background: var(--card);
+  color: var(--action);
 }
 
-.sx-steptop {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
+.sx-stepname {
   font-size: 0.95rem;
   font-weight: 600;
+  line-height: 1.3;
 }
 
-.sx-steptop .icon {
-  font-size: 1.05rem;
-}
-
-.sx-stepchoice {
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--action);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  min-height: 1.3em;
-}
-
-.sx-stepitem.done .sx-steptop,
-.sx-stepitem.current .sx-steptop {
+.sx-stepitem.chosen .sx-stepname,
+.sx-stepitem.current .sx-stepname {
   color: var(--ink);
 }
 
-.sx-stepitem.current .sx-steptop {
+.sx-stepitem.current .sx-stepname {
   font-weight: 700;
 }
 
-.sx-stepresults .sx-stepchoice {
+/* The choice, written out: up to two lines, never cut off mid-word on one. */
+.sx-stepchoice {
+  font-size: 0.875rem;
+  line-height: 1.35;
   color: var(--ink-muted);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  padding-right: 0.5rem;
 }
 
-.sx-stepresults.done .sx-stepchoice {
+.sx-stepitem.current:not(.chosen) .sx-stepchoice {
   color: var(--action);
+  font-weight: 600;
 }
 
-.sx-stepitem button[disabled] {
-  cursor: not-allowed;
+.sx-stepitem button:active .sx-node {
+  transform: scale(0.94);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .sx-stepitem button:not([disabled]):hover .sx-stepname {
+  .sx-stepitem button:hover .sx-node {
+    border-color: var(--action);
+    box-shadow: 0 0 0 4px var(--action-soft);
+  }
+
+  .sx-stepitem button:hover .sx-stepname {
     text-decoration: underline;
     text-underline-offset: 0.2em;
   }
 }
 
-/* Phones: six labelled steps do not fit. The bar keeps its six tappable segments; the step itself is
-   named by the "Decision 1 of 5" line above the question. The presets become one row that scrolls sideways,
-   so the first option is on the first screen. */
+/* Results: not a sixth decision but where the five lead. Locked and quiet until all are chosen. */
+.sx-stepresults {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: var(--node);
+  padding: 0.45rem 1.1rem 0.45rem 0.5rem;
+  border: 1.5px dashed var(--line-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-muted);
+  text-align: left;
+  transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease, transform 160ms var(--ease-out);
+}
+
+.sx-resicon {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--surface);
+  font-size: 1rem;
+}
+
+.sx-restext {
+  display: grid;
+  line-height: 1.25;
+}
+
+.sx-restext b {
+  font-size: 0.95rem;
+}
+
+.sx-restext small {
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.sx-stepresults[disabled] {
+  cursor: not-allowed;
+}
+
+.sx-stepresults.ready {
+  border: 1.5px solid var(--action);
+  background: var(--action);
+  color: var(--on-action);
+  box-shadow: var(--lift);
+}
+
+.sx-stepresults.ready .sx-resicon {
+  background: rgb(255 255 255 / 0.16);
+}
+
+.sx-stepresults.ready.current {
+  background: var(--action-soft);
+  color: var(--action);
+  box-shadow: 0 0 0 4px var(--action-soft);
+}
+
+.sx-stepresults.ready.current .sx-resicon {
+  background: var(--action);
+  color: var(--on-action);
+}
+
+.sx-stepresults:not([disabled]):active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sx-stepresults.ready:not(.current):hover {
+    background: var(--action-hover);
+  }
+}
+
+/* Phones: no room for names and choices. The five nodes and their line stay, tappable, and Results
+   shrinks to a node of its own; the question below names the step ("Decision 3 of 5 · ..."). */
 @media (max-width: 47.99rem) {
   .sx-steps {
-    margin: 0.5rem 0 1rem;
+    --node: 2.35rem;
+    --step-gap: 0.4rem;
+    gap: var(--step-gap);
+    margin: 0.5rem 0 1.25rem;
   }
 
-  .sx-steps ol {
-    gap: 0.35rem;
+  .sx-stepitem:not(:last-child)::after {
+    left: calc(var(--node) + 0.2rem);
+    right: calc(0.2rem - var(--step-gap));
   }
 
-  .sx-steptop,
+  .sx-stepname,
   .sx-stepchoice {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
-  .sx-stepitem button {
-    align-content: center;
+  .sx-node {
+    margin-bottom: 0;
   }
 
+  .sx-stepresults {
+    width: var(--node);
+    height: var(--node);
+    min-height: 0;
+    padding: 0;
+    justify-content: center;
+    border-radius: 50%;
+  }
+
+  .sx-stepresults .sx-resicon {
+    background: none;
+  }
+
+  .sx-restext {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* Phones: the presets become one row that scrolls sideways, so the first option is on the first screen. */
+@media (max-width: 47.99rem) {
   .sx-preset-row {
     flex-wrap: nowrap;
     overflow-x: auto;
