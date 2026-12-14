@@ -176,6 +176,31 @@
   stroke-width: 2.25;
 }
 
+/* Made: a small check badge on the tile's top-right corner, ringed in the segment's colour so it reads
+   as sitting on top of the tile. */
+.sx-segmark {
+  position: relative;
+}
+
+.sx-segcheck {
+  position: absolute;
+  top: -0.4rem;
+  right: -0.4rem;
+  display: grid;
+  place-items: center;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  font-size: 0.62rem;
+  color: var(--on-action);
+  background: var(--action-hover);
+  box-shadow: 0 0 0 2px var(--action-soft);
+}
+
+.sx-segcheck .icon {
+  stroke-width: 3.5;
+}
+
 .sx-seg button > :not(.sx-seggraphic) {
   position: relative;
   z-index: 1;
@@ -448,6 +473,11 @@
   .sx-segres.ready .sx-segmark {
     background: none;
     box-shadow: none;
+  }
+
+  .sx-segcheck {
+    top: -0.3rem;
+    right: -0.35rem;
   }
 
   /* Icon-only segments already show the symbol; a giant copy behind it would only blur it. */

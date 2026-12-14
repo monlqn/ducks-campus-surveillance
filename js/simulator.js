@@ -282,7 +282,14 @@ function renderSteps() {
         h(
           'span',
           { class: 'sx-segtop' },
-          h('span', { class: 'sx-segmark', 'aria-hidden': 'true' }, icon(o && !current ? 'check' : VAR_ICON[v.id])),
+          // The tile always shows the decision's own icon, so the phone's icon-only bar still says which is
+          // which; a made decision adds a small check badge on the tile's corner.
+          h(
+            'span',
+            { class: 'sx-segmark', 'aria-hidden': 'true' },
+            icon(VAR_ICON[v.id]),
+            o && !current ? h('span', { class: 'sx-segcheck' }, icon('check')) : null,
+          ),
           h('span', { class: 'sx-steplabel' }, v.label),
         ),
         h('span', { class: 'sx-stepline' }, o ? o.label : current ? 'Choosing now' : v.question),
