@@ -34,7 +34,7 @@
   <main id="main">
     <p class="eyebrow">Page 3 · How the Model Works</p>
     <h1>How the model works</h1>
-    <p class="lede">Every score comes from written rules: IF a decision takes a value, THEN an indicator changes, BECAUSE of stated evidence or reasoning. Nothing is scored by an AI, and nothing is hidden. Everything below is generated from the same file the simulator uses.</p>
+    <p class="lede">Every score is calculated using predefined rules. When a specific decision option is selected, the corresponding consequence indicators are adjusted based on documented evidence and ethical reasoning. The simulator does not use AI to calculate scores, and the rules are transparent. The explanations below are generated from the same data source used by the simulator.</p>
 
     <nav class="toc" aria-label="On this page">
       <ol>
@@ -55,20 +55,20 @@
       <h2 id="calc-h">1. How a score is calculated</h2>
       <p class="formula">score = clamp(0, 100, 50 + effects of the five chosen options + effects of every interaction that fires)</p>
       <ul>
-        <li><strong>Baseline 50.</strong> Every indicator starts at 50, a neutral reference point. Above 50 means the setup is better than neutral for that dimension; below 50, worse. Higher is always better.</li>
-        <li><strong>Option effects.</strong> Each of the five decisions has one chosen option, and each option adds or subtracts points on some indicators.</li>
-        <li><strong>Interactions.</strong> Some pairs of decisions change each other’s consequences. For each interaction, the first branch whose condition matches adds its effects; at most one branch per interaction fires.</li>
-        <li><strong>Clamp.</strong> Totals below 0 are shown as 0 and totals above 100 as 100. A 0 still says how far below the scale the true total fell (for example “25 below the scale”, or a small −25 beside it), so a severe result reads differently from a mild one.</li>
-        <li><strong>No total score.</strong> The eight indicators are never added together. Weighing equity against effectiveness is the ethical judgment the simulator asks you to make, not one we make for you.</li>
+        <li><strong>Baseline score of 50.</strong> Each consequence indicator begins with a hypothetical baseline score of 50, which serves as a neutral reference point. Scores above 50 indicate more favorable modeled outcomes, while scores below 50 indicate less favorable outcomes within the corresponding category.</li>
+        <li><strong>Option effects.</strong> Each decision has one selected option, which adds or subtracts points from the relevant consequence indicators.</li>
+        <li><strong>Interactions.</strong> Certain combinations of decisions produce additional consequences beyond their individual effects. When an interaction's conditions are satisfied, the corresponding score adjustments are applied. Only one branch of each interaction rule can be activated at a time.</li>
+        <li><strong>Clamp.</strong> Calculated scores are restricted to a displayed range of 0 to 100. Values below 0 are displayed as 0, while values above 100 are displayed as 100. When a calculated score falls outside this range, the simulator also displays the original value to preserve transparency and distinguish between different levels of impact.</li>
+        <li><strong>No overall score.</strong> The consequence indicators are evaluated separately rather than combined into a single score. This approach allows users to consider the trade-offs between competing ethical objectives, such as equity, privacy, sustainability, and operational effectiveness, without the simulator automatically determining which policy is best.</li>
       </ul>
       <div id="example" class="card"></div>
     </section>
 
     <section aria-labelledby="weights-h" class="prose">
       <h2 id="weights-h">2. How the weights were set</h2>
-      <p>No study measures, in points, how much a consent policy changes equity on a Philippine campus. So we did not pretend to precision. Every effect is one of four sizes on a coarse scale, chosen by how strong and how direct the evidence is. Each rule below states why it got its size.</p>
+      <p>Existing research does not provide precise numerical measurements of how individual facial recognition policies affect equity in Philippine universities. Therefore, the simulator uses a simplified scoring scale rather than presenting hypothetical values as empirical measurements. Each effect is assigned one of four predefined magnitudes based on the relevance, strength, and directness of the supporting evidence. The justification for each adjustment is documented in the corresponding rule.</p>
       <div id="scale" class="table-wrap"></div>
-      <p><strong>All values are hypothetical.</strong> They are reasoned judgments by the group, checked against the sources, not measurements or predictions. Their job is to show the <em>direction</em> and <em>relative size</em> of trade-offs.</p>
+      <p><strong>All numerical values are hypothetical.</strong> They represent the group's reasoned judgments informed by relevant research and ethical principles. They are not empirical measurements or predictions of actual outcomes. Instead, they illustrate the <em>direction</em> and <em>relative significance</em> of trade-offs associated with different policy configurations.</p>
       <p>Checks we run on every change (automated tests):</p>
       <ul>
         <li>Every effect is on the scale; every rule cites at least one source we have opened.</li>
@@ -80,32 +80,32 @@
 
     <section aria-labelledby="indicators-h">
       <h2 id="indicators-h">3. The eight indicators</h2>
-      <p class="muted prose-w">Equity, Governance and Sustainability are the course’s three required areas. Privacy, Surveillance &amp; Autonomy, and Cybersecurity apply the course topics on privacy, ethical frameworks and cybersecurity; the AI topic shapes the human-review and accuracy rules. Effectiveness is the university’s side of the scale, so the trade-offs are real.</p>
+      <p class="muted prose-w">Equity and Social Justice, Technology Governance and Responsible Innovation, and Computing and Sustainability represent the three required areas of the project. Additional indicators address privacy, surveillance and autonomy, cybersecurity, and operational effectiveness. Together, these indicators demonstrate how different institutional decisions may produce competing ethical, social, technological, and operational consequences.</p>
       <div id="indicator-table" class="table-wrap"></div>
     </section>
 
     <section aria-labelledby="rules-h">
       <h2 id="rules-h">4. Decision rules</h2>
-      <p class="muted prose-w">One rule per option. Each states what it does (IF / THEN), why (BECAUSE), its sources, how its weight was set, the course concepts it applies, and its assumptions and limitations.</p>
+      <p class="muted prose-w">OEach decision option has a corresponding rule that explains the conditions under which it applies, its effects on the consequence indicators, the supporting evidence, the justification for its assigned weight, the relevant course concepts, and its assumptions and limitations.</p>
       <div id="rules"></div>
     </section>
 
     <section aria-labelledby="interactions-h">
       <h2 id="interactions-h">5. Interactions between decisions</h2>
-      <p class="muted prose-w">An interaction is a rule whose effect depends on two decisions together: the combination does something neither option does alone. Each uses a different pair of decisions.</p>
+      <p class="muted prose-w">An interaction occurs when a specific combination of two decision options produces an additional effect beyond their individual consequences. Each interaction involves a distinct pair of decision variables, allowing the simulator to demonstrate how policy choices may influence one another.</p>
       <div id="interaction-summary" class="table-wrap"></div>
       <div id="interactions"></div>
     </section>
 
     <section aria-labelledby="flags-h">
       <h2 id="flags-h">6. Warnings</h2>
-      <p class="muted prose-w">Warnings do not change any score. They mark where a combination meets a law, a regulator’s guidance or an ethical principle, because what is legal is not always ethical, and the reverse.</p>
+      <p class="muted prose-w">Warnings do not affect numerical scores. Instead, they highlight potential legal, regulatory, or ethical concerns associated with selected policy configurations. These warnings emphasize that legal compliance and ethical responsibility are related but distinct considerations.</p>
       <div id="flag-table" class="table-wrap"></div>
     </section>
 
     <section aria-labelledby="presets-h">
       <h2 id="presets-h">7. Presets</h2>
-      <p class="muted prose-w">Starting points in the simulator. Lockport-style is a foreign comparison whose undocumented settings are our assumptions; the others are our own hypothetical designs. Scores are calculated live from the rules above. A small number after a 0 is the true total, below the bottom of the scale.</p>
+      <p class="muted prose-w">Presets provide predefined policy configurations that users can explore and compare. The Lockport-style preset is based on an international case, with any undocumented settings represented by explicit modeling assumptions. The remaining presets are hypothetical configurations developed by the group. Scores are calculated automatically using the established rules. When a calculated score falls below zero, the simulator displays the original value alongside the adjusted score.</p>
       <div id="preset-table" class="table-wrap"></div>
     </section>
 
@@ -117,10 +117,10 @@
 
     <section aria-labelledby="lenses-h" class="prose">
       <h2 id="lenses-h">9. The trade-offs through the four lenses</h2>
-      <p>Topic 2 teaches four lenses: Consequences, Duties and Rights, Virtue and Character, and Justice and Fairness. They often disagree, and frameworks give no automatic answers (<a href="./references.html#ref-topic2" data-ref="topic2">Pugoy, 2026b</a>). That is why the model has no winning setup. These are the main trade-offs it makes visible.</p>
+      <p>Topic 2 introduces four ethical perspectives: Consequences, Duties and Rights, Virtue and Character, and Justice and Fairness. These perspectives may lead to different conclusions when evaluating the same policy decision (<a href="./references.html#ref-topic2" data-ref="topic2">Pugoy, 2026b</a>).Consequently, the simulator does not identify a single universally optimal configuration. Instead, it highlights the trade-offs that users must consider when making ethical decisions.</p>
 
       <h3>Coverage against autonomy</h3>
-      <p>Cameras in every classroom give the most attendance and security coverage, and the biggest loss of autonomy.</p>
+      <p>Installing facial recognition cameras throughout classrooms may increase attendance monitoring and security coverage. However, extensive surveillance may also reduce individual autonomy and create concerns about privacy and academic freedom.</p>
       <ul>
         <li><strong>Consequences.</strong> More coverage may catch more intruders, but most school attackers in New York’s data were current students (<a href="./references.html#ref-nyIts2023" data-ref="nyIts2023">NY ITS, 2023</a>). The security gain is smaller than it looks; the cost falls on everyone.</li>
         <li><strong>Duties and rights.</strong> The Constitution says “academic freedom shall be enjoyed in all institutions of higher learning” (<a href="./references.html#ref-constitution1987" data-ref="constitution1987">Phil. Const., 1987</a>). A classroom where every face is identified is a different place to speak and question.</li>
@@ -131,17 +131,17 @@
       <ul>
         <li><strong>Duties and rights.</strong> UNESCO’s principle of human oversight and the ACM Code’s avenue for redress both call for a person who can override the machine (<a href="./references.html#ref-unesco2021" data-ref="unesco2021">UNESCO, 2021</a>; <a href="./references.html#ref-acm2018" data-ref="acm2018">ACM, 2018</a>).</li>
         <li><strong>Consequences.</strong> People are imperfect checkers: passport officers accepted 14% of fraudulent photos (<a href="./references.html#ref-white2014" data-ref="white2014">White et al., 2014</a>), and people tend to follow automated advice even when it is wrong (<a href="./references.html#ref-skitka1999" data-ref="skitka1999">Skitka et al., 1999</a>).</li>
-        <li><strong>The cost.</strong> More reviewers means more people who see students’ faces and match results, and more salaries in a publicly funded university.</li>
+        <li><strong>Resource implications.</strong> Increasing human oversight may require additional personnel, administrative resources, and access to biometric matching results. Although this may improve accountability, it can also increase operational costs and the number of individuals authorized to access sensitive information.</li>
       </ul>
 
       <h3>Control against sustainability</h3>
       <ul>
-        <li><strong>Consequences.</strong> Campus servers keep the faces under the university’s control, but mean buying, powering and eventually discarding hardware; only 22.3% of e-waste was formally recycled in 2022 (<a href="./references.html#ref-ewaste2024" data-ref="ewaste2024">ITU &amp; UNITAR, 2024</a>). A cloud vendor scales easily and the government’s Cloud First policy points that way (<a href="./references.html#ref-dictCloud2020" data-ref="dictCloud2020">Mercurio, 2020</a>), but continuous video sent to data centres adds to fast-rising electricity demand (<a href="./references.html#ref-iea2025" data-ref="iea2025">IEA, 2025</a>).</li>
+        <li><strong>Consequences.</strong> Using campus-based servers may provide the university with greater control over biometric data processing and storage. However, maintaining this infrastructure requires hardware procurement, electricity, maintenance, and eventual equipment disposal. According to ITU and UNITAR (2024), only 22.3% of electronic waste was formally collected and recycled globally in 2022. (<a href="./references.html#ref-ewaste2024" data-ref="ewaste2024">ITU &amp; UNITAR, 2024</a>). A cloud vendor scales easily and the government’s Cloud First policy points that way (<a href="./references.html#ref-dictCloud2020" data-ref="dictCloud2020">Mercurio, 2020</a>), but continuous video sent to data centres adds to fast-rising electricity demand (<a href="./references.html#ref-iea2025" data-ref="iea2025">IEA, 2025</a>).</li>
         <li><strong>Justice.</strong> In a state university, tuition is free and funded through the national budget (<a href="./references.html#ref-ra10931" data-ref="ra10931">RA 10931, 2017</a>). Money spent running a surveillance system is public money not spent elsewhere.</li>
       </ul>
 
       <h3>Consent is not a way out</h3>
-      <p>It is tempting to settle every trade-off with a consent form. Sweden’s data protection authority rejected student consent for facial recognition because a student cannot freely refuse their own school (<a href="./references.html#ref-swedishDpa2019" data-ref="swedishDpa2019">Swedish Authority for Privacy Protection, 2019</a>). Philippine law asks for the same test: consent must be “freely given, specific, informed” (<a href="./references.html#ref-dpa2012" data-ref="dpa2012">RA 10173, 2012</a>). In the model, opt-in helps, but campus-wide cameras cancel much of it (interaction <a href="#I1">I1</a>).</p>
+      <p>Obtaining consent does not automatically resolve the ethical concerns associated with facial recognition technology. Sweden’s data protection authority rejected student consent for facial recognition because a student cannot freely refuse their own school (<a href="./references.html#ref-swedishDpa2019" data-ref="swedishDpa2019">Swedish Authority for Privacy Protection, 2019</a>). Philippine law asks for the same test: consent must be “freely given, specific, informed” (<a href="./references.html#ref-dpa2012" data-ref="dpa2012">RA 10173, 2012</a>). In the model, opt-in helps, but campus-wide cameras cancel much of it (interaction <a href="#I1">I1</a>).</p>
 
       <h3>Legal is not the same as ethical</h3>
       <p>The EU bans emotion recognition in schools (<a href="./references.html#ref-euAiAct2024" data-ref="euAiAct2024">EU AI Act, 2024</a>); no Philippine law does. That gap is what Moor called a policy vacuum (<a href="./references.html#ref-topic1" data-ref="topic1">Pugoy, 2026a</a>). The warnings in the simulator name laws, but none of them change a score.</p>
@@ -154,9 +154,9 @@
       <h2 id="limits-h">10. Assumptions and limitations of the whole model</h2>
       <h3>What the model simplifies</h3>
       <ul>
-        <li><strong>Additive and linear.</strong> Effects simply add up, except for the five interactions we wrote down. Real consequences can multiply, cancel or appear only past a threshold.</li>
-        <li><strong>A coarse, judged scale.</strong> Sizes of 5, 10, 15 and 20 express how strong the evidence is, not a measured quantity. Two people could reasonably set some of them one step differently.</li>
-        <li><strong>No probabilities, no time, no money.</strong> The model does not estimate how often errors or breaches happen, how effects change over the years, or what anything costs in pesos.</li>
+        <li><strong>Additive and linear scoring.</strong> The simulator calculates outcomes by adding individual decision effects and predefined interaction adjustments. However, real-world consequences may involve nonlinear relationships, compounding effects, or thresholds that are not fully represented by the model.</li>
+        <li><strong>Simplified scoring scale.</strong> Numerical adjustments of 5, 10, 15, and 20 points represent the group's assessment of the relative significance of different consequences. These values are hypothetical and are not derived from direct empirical measurements. Different evaluators may reasonably assign different weights based on their interpretation of the available evidence.</li>
+        <li><strong>Limitations in quantitative estimates.</strong> The model does not estimate the probability of identification errors or security breaches, changes in outcomes over time, or the actual financial costs of implementing facial recognition technology. Consequently, the results should not be interpreted as forecasts of real-world performance or expenses.</li>
         <li><strong>The baseline is a reference point, not a real campus.</strong> 50 does not mean a campus with no cameras scores 50; it is the neutral point the rules are measured from.</li>
         <li><strong>“Do not deploy” is not an option.</strong> The decisions assume the university proceeds in some form. Not deploying at all, as New York required of its schools (<a href="./references.html#ref-nysed2023" data-ref="nysed2023">Bond, Schoeneck &amp; King, 2023</a>), is a legitimate answer the simulator leaves outside its scope.</li>
         <li><strong>Overlapping indicators.</strong> Privacy, Autonomy and Cybersecurity are related; we kept them separate by what they measure (the data, the watching, the breach), but some evidence touches more than one.</li>
@@ -170,12 +170,12 @@
       </ul>
       <h3>Whose perspectives it may miss</h3>
       <ul>
-        <li>We did not interview or survey anyone. Students in Mindanao and the Bangsamoro region, Indigenous students, students with disabilities, security guards employed through agencies, faculty unions and parents of minor students are described through published evidence, not their own voices.</li>
+        <li>The group did not conduct interviews or surveys with affected stakeholders. Perspectives involving students from Mindanao and the Bangsamoro region, Indigenous students, students with disabilities, agency-employed security personnel, faculty unions, and parents of minor students were examined through published sources rather than direct consultation.</li>
         <li>The model is written by students, from a student’s point of view; an administrator or a vendor would likely weigh effectiveness and cost differently.</li>
         <li>The national ID system collects a “front facing photograph” of every registered person (<a href="./references.html#ref-ra11055" data-ref="ra11055">RA 11055, 2018</a>). The model does not consider links between a campus system and national databases, which could widen every harm here.</li>
       </ul>
       <h3>What is hypothetical</h3>
-      <p><strong>Every number on this site</strong>: all effects, all scores and all presets. The university is fictional, and so is the “Typical PH state-university proposal”. The laws, cases and studies cited are real.</p>
+      <p><strong>All numerical scoring values</strong>, including decision effects, interaction adjustments, and preset scores, are hypothetical. The university and the “Typical Philippine State University Proposal” are fictional scenarios developed for educational purposes. The cited laws, cases, and research studies refer to real-world sources.</p>
     </section>
   </main>
   <footer class="site-footer">
