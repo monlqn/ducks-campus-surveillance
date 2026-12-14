@@ -16,7 +16,7 @@ const bandClass = (n) => (n < 40 ? 'low' : n <= 60 ? 'mid' : 'high');
 
 // ---------------------------------------------------------------- Decisions (built once)
 
-// The seven decisions are an accordion: one open at a time (<details name>), each closed row showing
+// The decisions are an accordion: one open at a time (<details name>), each closed row showing
 // the current choice, so the whole setup can be read at a glance. "Open all" lifts the one-at-a-time rule.
 const ACCORDION = 'decision';
 let allOpen = false;
@@ -322,8 +322,8 @@ function renderIndicators(result) {
     }),
   );
 
-  // Compact strip for small screens, so the scores stay in view while choosing. Seven columns
-  // fit a 320px phone only with three-letter codes (EQU, GOV, SUS, PRI, AUT, SEC, EFF); the
+  // Compact strip for small screens, so the scores stay in view while choosing. Eight columns
+  // fit a 320px phone only with three-letter codes (EQU, GOV, FIN, ENV, PRI, AUT, SEC, EFF); the
   // full name stays on the <abbr> for screen readers and on hover.
   $('mini').replaceChildren(
     ...model.indicators.map((ind) =>
@@ -377,9 +377,10 @@ function renderWhy(result) {
   $('why').replaceChildren(
     h('h4', {}, 'Your decisions'),
     h('ul', { class: 'rules' }, optionItems),
-    unchanged.length
-      ? h('p', { class: 'muted small' }, `No effect from: ${unchanged.map((v) => `${v.label} (${v.options.find((o) => o.id === config[v.id]).label})`).join(', ')}.`)
-      : null,
+    // replaceChildren() prints null as text, so an absent note must be left out, not passed as null.
+    ...(unchanged.length
+      ? [h('p', { class: 'muted small' }, `No effect from: ${unchanged.map((v) => `${v.label} (${v.options.find((o) => o.id === config[v.id]).label})`).join(', ')}.`)]
+      : []),
     h('h4', {}, `Interactions between decisions (${interactions.length} of ${model.interactions.length} active)`),
     interactionItems.length
       ? h('ul', { class: 'rules' }, interactionItems)

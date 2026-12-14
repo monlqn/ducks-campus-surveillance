@@ -6,7 +6,7 @@
 //
 // Ported unchanged in behaviour from the Astro version (src/model/engine.ts on main).
 
-/** @typedef {'EQ'|'GV'|'SU'|'PR'|'SA'|'CS'|'EF'} IndicatorKey */
+/** @typedef {'EQ'|'GV'|'FO'|'CE'|'PR'|'SA'|'CS'|'EF'} IndicatorKey */
 /** @typedef {Partial<Record<IndicatorKey, number>>} Effects  Keys left out mean "no effect". */
 /** @typedef {Record<string, string>} Config  The chosen option id for every variable. */
 /** @typedef {Record<string, string[]>} Condition  For each listed variable, the chosen option must be one of these. */
