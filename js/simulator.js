@@ -1,515 +1,603 @@
-// The Simulator page. Everything shown here is computed from js/model.js by js/engine.js: no hidden scoring.
+// The Simulator page: five decisions, one at a time, with every choice played out on the meter beside it.
+// Everything shown is computed from js/model.js by js/engine.js: no hidden scoring.
+//
+// Views: step 0–4 (one decision each), then 'results'. A decision not yet made counts for nothing, so the
+// meter starts with every indicator at the baseline and each choice visibly moves it. A shared link or a
+// preset holds all five choices, so it opens on the results.
 import { evaluate } from './engine.js';
 import { model } from './model.js';
 import { configToSearch, searchToConfig } from './url.js';
-import { citeLinks, effectChips, h, signed, underNote } from './dom.js';
+import { citeLinks, h, signed, underNote } from './dom.js';
+import { icon } from './icons.js';
 
 const $ = (id) => document.getElementById(id);
-const byKey = Object.fromEntries(model.indicators.map((i) => [i.key, i]));
-const sameConfig = (a, b) => model.variables.every((v) => a[v.id] === b[v.id]);
+const VARS = model.variables;
+const IND = model.indicators;
 
-let config = searchToConfig(location.search, model);
-let previous = null;
+// Presentation only: which Lucide icon stands for each decision and indicator.
+const VAR_ICON = { consent: 'hand', coverage: 'cctv', retention: 'hourglass', review: 'scan-eye', storage: 'server' };
+const IND_ICON = { EQ: 'scale', GV: 'landmark', FO: 'wallet', CE: 'leaf', PR: 'lock', SA: 'eye-off', CS: 'shield', EF: 'target' };
 
 const band = (n) => (n < 40 ? 'Low' : n <= 60 ? 'Middle' : 'High');
 const bandClass = (n) => (n < 40 ? 'low' : n <= 60 ? 'mid' : 'high');
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const canHover = () => matchMedia('(hover: hover)').matches;
+const optionOf = (v, cfg = config) => v.options.find((o) => o.id === cfg[v.id]);
+const isComplete = (cfg) => VARS.every((v) => cfg[v.id]);
+const sameConfig = (a, b) => VARS.every((v) => a[v.id] === b[v.id]);
+const effectText = (effects) =>
+  IND.filter((i) => effects[i.key])
+    .map((i) => `${i.short} ${signed(effects[i.key])}`)
+    .join(' · ');
 
-// ---------------------------------------------------------------- Decisions (built once)
+const query = new URLSearchParams(location.search);
+const fromLink = VARS.some((v) => query.has(v.id));
+let config = fromLink ? searchToConfig(location.search, model) : {};
+let view = fromLink ? 'results' : 0;
+let result = evaluate(model, config);
+let previous = null; // the result before the last change, for the moves shown on the meter
+let selectedTile = null; // the indicator whose calculation is open on the results
+let backToResults = false; // set when a decision is reopened after all five were made
 
-// The decisions are an accordion: one open at a time (<details name>), each closed row showing
-// the current choice, so the whole setup can be read at a glance. "Open all" lifts the one-at-a-time rule.
-const ACCORDION = 'decision';
-let allOpen = false;
+// ---------------------------------------------------------------- Change the configuration
 
-function openDecision(d, { focus = false } = {}) {
-  d.open = true;
-  if (focus) {
-    const summary = d.querySelector('summary');
-    summary.focus({ preventScroll: true });
-    summary.scrollIntoView({ block: 'nearest', behavior: smooth() });
-  }
+function choose(varId, optionId) {
+  if (config[varId] === optionId) return;
+  previous = result;
+  config = { ...config, [varId]: optionId };
+  result = evaluate(model, config);
+  renderMeter();
+  renderEvents();
+  renderSteps();
+  renderStep({ keepFocus: true });
+  writeAddress();
+  announce();
+  syncDock();
 }
 
-function buildDecisions() {
-  const form = $('decisions');
-  const n = model.variables.length;
-  model.variables.forEach((v, i) => {
-    const next = model.variables[i + 1];
-    const d = h(
-      'details',
-      { class: 'decision', name: ACCORDION, id: `decision-${v.id}`, 'data-var': v.id },
-      h(
-        'summary',
-        {},
-        h('span', { class: 'decision-n num', 'aria-hidden': 'true' }, i + 1),
-        h(
-          'span',
-          { class: 'decision-sum' },
-          h('span', { class: 'decision-label' }, v.label),
-          h('span', { class: 'visually-hidden' }, ': '),
-          h('span', { class: 'decision-choice', id: `choice-${v.id}` }),
-        ),
-      ),
-      h(
-        'fieldset',
-        { class: 'decision-body' },
-        h('legend', {}, h('span', { class: 'visually-hidden' }, `${v.label}. `), h('span', { class: 'decision-q' }, v.question)),
-        h(
-          'div',
-          { class: 'options' },
-          v.options.map((o) => {
-            const id = `opt-${v.id}-${o.id}`;
-            const input = h('input', { type: 'radio', name: v.id, value: o.id, id, 'aria-describedby': `${id}-d` });
-            input.checked = config[v.id] === o.id;
-            return h(
-              'label',
-              { class: 'option', for: id },
-              input,
-              h('span', { class: 'option-text' }, h('span', { class: 'option-label' }, o.label), h('span', { class: 'option-detail', id: `${id}-d` }, o.detail)),
-            );
-          }),
-        ),
-        h(
-          'div',
-          { class: 'decision-nav' },
-          h('span', { class: 'muted small' }, `Decision ${i + 1} of ${n}`),
-          next
-            ? h('button', { type: 'button', class: 'next-button', 'data-next': next.id }, `Next: ${next.label}`)
-            : h('a', { class: 'next-button', href: '#explain-h' }, 'Read what your setup means'),
-        ),
-      ),
-    );
-    form.append(d);
-  });
-  form.firstElementChild.open = true;
-
-  form.addEventListener('click', (e) => {
-    const btn = e.target.closest('button[data-next]');
-    if (!btn) return;
-    const d = $(`decision-${btn.dataset.next}`);
-    if (allOpen) btn.closest('details').open = false;
-    openDecision(d, { focus: true });
-  });
-
-  const toggle = $('expand-all');
-  toggle.hidden = false;
-  toggle.addEventListener('click', () => {
-    allOpen = !allOpen;
-    toggle.setAttribute('aria-pressed', String(allOpen));
-    toggle.textContent = allOpen ? 'One at a time' : 'Open all';
-    const items = [...form.querySelectorAll('details.decision')];
-    if (allOpen) {
-      for (const d of items) {
-        d.removeAttribute('name');
-        d.open = true;
-      }
-    } else {
-      const keep = items.find((d) => d.contains(document.activeElement)) ?? items[0];
-      for (const d of items) {
-        d.open = d === keep;
-        d.setAttribute('name', ACCORDION);
-      }
-    }
-  });
-  form.addEventListener('change', (e) => {
-    if (e.target.name in config) {
-      config = { ...config, [e.target.name]: e.target.value };
-      render();
-    }
-  });
-  form.addEventListener('submit', (e) => e.preventDefault());
-}
-
-function syncRadios() {
-  for (const v of model.variables) {
-    const input = document.getElementById(`opt-${v.id}-${config[v.id]}`);
-    if (input) input.checked = true;
-  }
-}
-
-function renderChoices() {
-  for (const v of model.variables) {
-    $(`choice-${v.id}`).textContent = v.options.find((o) => o.id === config[v.id]).label;
-  }
-}
-
-// ---------------------------------------------------------------- Tabs (warnings, trade-offs, rules, share)
-
-const TABS = ['flags', 'tradeoffs', 'why', 'share'];
-// "What your setup means" is one full-width panel under decisions and scores, so its sections are tabs
-// at every width.
-const smooth = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
-let currentTab = 'flags';
-
-function selectTab(name, { focus = false } = {}) {
-  currentTab = name;
-  for (const t of TABS) {
-    const on = t === name;
-    const tab = $(`tab-${t}`);
-    tab.setAttribute('aria-selected', String(on));
-    tab.tabIndex = on ? 0 : -1;
-    $(`panel-${t}`).hidden = !on;
-  }
-  if (focus) $(`tab-${name}`).focus();
-}
-
-function layoutTabs() {
-  $('tabs').hidden = false;
-  for (const t of TABS) {
-    const panel = $(`panel-${t}`);
-    panel.setAttribute('role', 'tabpanel');
-    panel.setAttribute('aria-labelledby', `tab-${t}`);
-    panel.tabIndex = 0;
-  }
-  selectTab(currentTab);
-}
-
-function buildTabs() {
-  const list = $('tabs');
-  list.addEventListener('click', (e) => {
-    const tab = e.target.closest('[role="tab"]');
-    if (tab) selectTab(tab.id.slice(4));
-  });
-  list.addEventListener('keydown', (e) => {
-    const i = TABS.indexOf(document.activeElement.id.slice(4));
-    if (i < 0) return;
-    const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: TABS.length - 1 }[e.key];
-    if (to === undefined) return;
-    e.preventDefault();
-    selectTab(TABS[(to + TABS.length) % TABS.length], { focus: true });
-  });
-
-  // Links to a section inside a panel (the quick links under the scores, or an address with #why-h):
-  // open that tab, then scroll to the panel.
-  const panelOf = (hash) => {
-    const target = hash.length > 1 ? document.getElementById(hash.slice(1)) : null;
-    const panel = target?.closest('.tab-panel');
-    return panel ? { target, name: panel.id.slice(6) } : null;
-  };
-  document.addEventListener('click', (e) => {
-    const a = e.target.closest('a[href^="#"]');
-    const hit = a && panelOf(a.getAttribute('href'));
-    if (!hit) return;
-    e.preventDefault();
-    history.replaceState(null, '', location.pathname + location.search);
-    selectTab(hit.name);
-    $('explain-h').scrollIntoView({ block: 'start', behavior: smooth() });
-  });
-
-  const fromHash = panelOf(location.hash);
-  if (fromHash) currentTab = fromHash.name;
-  layoutTabs();
+function go(next, { focus = true } = {}) {
+  view = next;
+  previous = null;
+  render();
+  if (!focus) return;
+  const target = view === 'results' ? $('results-h') : $('q-h');
+  target.focus({ preventScroll: true });
+  const top = $('steps').getBoundingClientRect().top;
+  if (top < 0 || top > innerHeight * 0.6) $('steps').scrollIntoView({ block: 'start', behavior: reduced() ? 'auto' : 'smooth' });
 }
 
 // ---------------------------------------------------------------- Presets
 
 function buildPresets() {
-  const wrap = $('presets');
-  for (const p of model.presets) {
-    const b = h('button', { type: 'button', class: 'preset', 'data-preset': p.id, 'aria-pressed': 'false' }, p.label);
-    b.addEventListener('click', () => {
-      config = { ...p.config };
-      syncRadios();
-      render();
-    });
-    wrap.append(b);
-  }
+  $('presets').append(
+    ...model.presets.map((p) => h('button', { type: 'button', class: 'sx-preset', 'data-preset': p.id, 'aria-pressed': 'false' }, p.label)),
+  );
+  $('presets').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-preset]');
+    if (!b) return;
+    const p = model.presets.find((x) => x.id === b.dataset.preset);
+    config = { ...p.config };
+    result = evaluate(model, config);
+    selectedTile = null;
+    backToResults = false;
+    writeAddress();
+    go('results');
+  });
 }
 
 function renderPresets() {
-  const match = model.presets.find((p) => sameConfig(p.config, config));
-  for (const b of document.querySelectorAll('.preset')) {
-    b.setAttribute('aria-pressed', String(b.dataset.preset === match?.id));
-  }
-  const note = $('preset-note');
-  note.replaceChildren(
-    match
-      ? h(
-          'p',
-          {},
-          h('strong', {}, `${match.label}. `),
-          h('span', { class: 'muted' }, `${match.inspiredBy}. `),
-          match.note,
-          match.evidence ? [' ', citeLinks(match.evidence)] : null,
-        )
-      : h('p', { class: 'muted' }, 'Your own combination. Pick a preset to compare with a documented case or one of our designs.'),
+  const match = isComplete(config) ? model.presets.find((p) => sameConfig(p.config, config)) : null;
+  for (const b of $('presets').children) b.setAttribute('aria-pressed', String(b.dataset.preset === match?.id));
+  return match;
+}
+
+// ---------------------------------------------------------------- Step bar
+
+function renderSteps() {
+  const items = VARS.map((v, i) => {
+    const o = optionOf(v);
+    const current = view === i;
+    return h(
+      'li',
+      { class: `sx-stepitem${o ? ' done' : ''}${current ? ' current' : ''}` },
+      h(
+        'button',
+        { type: 'button', 'data-step': i, 'aria-current': current ? 'step' : null },
+        h('span', { class: 'sx-stepbar', 'aria-hidden': 'true' }),
+        h('span', { class: 'sx-steptop' }, icon(VAR_ICON[v.id]), h('span', { class: 'sx-stepname' }, v.label)),
+        h('span', { class: 'sx-stepchoice' }, o ? o.label : h('span', { class: 'visually-hidden' }, 'not chosen yet')),
+      ),
+    );
+  });
+  const done = isComplete(config);
+  const decided = VARS.filter((v) => config[v.id]).length;
+  items.push(
+    h(
+      'li',
+      { class: `sx-stepitem sx-stepresults${done ? ' done' : ''}${view === 'results' ? ' current' : ''}` },
+      h(
+        'button',
+        { type: 'button', 'data-step': 'results', disabled: !done, 'aria-current': view === 'results' ? 'step' : null },
+        h('span', { class: 'sx-stepbar', 'aria-hidden': 'true' }),
+        h('span', { class: 'sx-steptop' }, icon('flag'), h('span', { class: 'sx-stepname' }, 'Results')),
+        h('span', { class: 'sx-stepchoice' }, done ? 'Ready' : `${decided} of ${VARS.length} decided`),
+      ),
+    ),
   );
+  $('steps').replaceChildren(...items);
 }
 
-// ---------------------------------------------------------------- Indicators
+// ---------------------------------------------------------------- One decision
 
-function contributions(result, key) {
-  return result.fired.filter((f) => f.effects[key]).map((f) => ({ f, n: f.effects[key] }));
-}
+function renderStep({ keepFocus = false } = {}) {
+  if (view === 'results') return;
+  const i = view;
+  const v = VARS[i];
+  const chosen = optionOf(v);
+  const next = VARS[i + 1];
+  const box = $('step');
 
-function variableOf(fired) {
-  return model.variables.find((v) => fired.id.startsWith(`${v.id}-`));
-}
+  // Re-rendering after a choice would drop keyboard focus from the radio: remember and restore it.
+  const focusedId = keepFocus && box.contains(document.activeElement) ? document.activeElement.id : null;
 
-function ruleName(f) {
-  if (f.kind === 'interaction') {
-    const i = model.interactions.find((x) => x.id === f.id);
-    return `${f.id} ${i.title}: ${f.label}`;
+  const options = v.options.map((o) => {
+    const id = `opt-${v.id}-${o.id}`;
+    const input = h('input', { type: 'radio', name: v.id, value: o.id, id, 'aria-describedby': `${id}-d` });
+    input.checked = chosen?.id === o.id;
+    return h(
+      'label',
+      { class: 'sx-opt', for: id, 'data-opt': o.id },
+      input,
+      h('span', { class: 'sx-optlabel' }, o.label),
+      h('span', { class: 'sx-optdetail', id: `${id}-d` }, o.detail),
+      h('span', { class: 'sx-optcheck', 'aria-hidden': 'true' }, icon('check')),
+    );
+  });
+
+  const because = chosen
+    ? h(
+        'div',
+        { class: 'sx-because' },
+        h('h3', {}, `Why “${chosen.label}” scores this way`),
+        h('p', {}, chosen.rationale.why),
+        h('p', { class: 'small' }, citeLinks(chosen.rationale.evidence), ' · ', h('a', { href: `./model.html#${v.id}-${chosen.id}` }, 'The full rule')),
+      )
+    : h('p', { class: 'sx-hint' }, canHover() ? 'Point at an option to preview its effect on the scores, then choose one.' : 'Choose one to see its effect on the scores.');
+
+  let forward;
+  if (backToResults && isComplete(config)) {
+    forward = h('button', { type: 'button', class: 'button', 'data-go': 'results' }, 'Back to results', icon('arrow-right'));
+  } else if (next) {
+    forward = h('button', { type: 'button', class: 'button', 'data-go': i + 1, disabled: !chosen }, `Next: ${next.label}`, icon('arrow-right'));
+  } else {
+    forward = h('button', { type: 'button', class: 'button', 'data-go': 'results', disabled: !isComplete(config) }, 'See your results', icon('arrow-right'));
   }
-  return `${variableOf(f).label}: ${f.label}`;
-}
 
-/** One line above the scores naming every indicator below the scale, worst first. */
-function renderBelowSummary(result) {
-  const box = $('below-summary');
-  const below = model.indicators.filter((i) => result.raw[i.key] < 0).sort((a, b) => result.raw[a.key] - result.raw[b.key]);
-  box.hidden = below.length === 0;
-  if (!below.length) return box.replaceChildren();
-  const n = below.length;
   box.replaceChildren(
-    h('strong', {}, n === 1 ? '1 indicator falls below the scale' : `${n} indicators fall below the scale`),
-    h('span', {}, below.map((i) => `${i.short} ${signed(result.raw[i.key])}`).join(' · ')),
+    h(
+      'div',
+      { class: 'sx-qhead' },
+      h('span', { class: 'sx-qicon' }, icon(VAR_ICON[v.id])),
+      h('div', {}, h('p', { class: 'sx-qcount' }, `Decision ${i + 1} of ${VARS.length} · ${v.label}`), h('h2', { id: 'q-h', tabindex: '-1' }, v.question)),
+    ),
+    h('fieldset', { class: 'sx-opts' }, h('legend', { class: 'visually-hidden' }, v.question), options),
+    because,
+    h(
+      'div',
+      { class: 'sx-nav' },
+      i > 0 ? h('button', { type: 'button', class: 'button button--quiet', 'data-go': i - 1 }, icon('arrow-left'), `Back: ${VARS[i - 1].label}`) : h('span'),
+      forward,
+    ),
+  );
+  if (focusedId) $(focusedId)?.focus({ preventScroll: true });
+}
+
+function wireStep() {
+  const box = $('step');
+  box.addEventListener('change', (e) => {
+    if (e.target.matches('input[type="radio"]')) choose(e.target.name, e.target.value);
+  });
+  box.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-go]');
+    if (!b || b.disabled) return;
+    const to = b.dataset.go;
+    if (to === 'results') backToResults = false;
+    go(to === 'results' ? 'results' : Number(to));
+  });
+
+  // Preview: pointing at (or tabbing to) an option shows on the meter where each score would go.
+  let previewing = null;
+  const preview = (label) => {
+    const optId = label?.dataset.opt ?? null;
+    if (optId === previewing) return;
+    previewing = optId;
+    const v = VARS[view];
+    if (!optId || config[v.id] === optId) return renderMeter();
+    renderMeter(evaluate(model, { ...config, [v.id]: optId }));
+  };
+  if (canHover()) {
+    box.addEventListener('pointerover', (e) => preview(e.target.closest('.sx-opt')));
+    box.addEventListener('pointerleave', () => preview(null));
+  }
+  box.addEventListener('focusin', (e) => {
+    if (e.target.matches('.sx-opt input')) preview(e.target.closest('.sx-opt'));
+  });
+  box.addEventListener('focusout', () => preview(null));
+  // After a choice the meter shows the real move; forget the preview so pointing again re-previews.
+  box.addEventListener('change', () => (previewing = null));
+}
+
+// ---------------------------------------------------------------- The meter
+
+function buildMeter() {
+  $('meter').replaceChildren(
+    ...IND.map((ind) =>
+      h(
+        'li',
+        { class: 'sx-row', 'data-k': ind.key },
+        h('span', { class: 'sx-rowicon' }, icon(IND_ICON[ind.key])),
+        h('span', { class: 'sx-rowname', title: ind.name }, ind.short),
+        h(
+          'span',
+          { class: 'sx-track', 'aria-hidden': 'true' },
+          h('span', { class: 'sx-fill' }),
+          h('span', { class: 'sx-ghost' }),
+          h('span', { class: 'sx-base', style: `left:${model.baseline}%` }),
+        ),
+        h('span', { class: 'sx-val num' }),
+        h('span', { class: 'sx-delta num' }),
+      ),
+    ),
   );
 }
 
-function renderIndicators(result) {
-  renderBelowSummary(result);
-  const list = $('indicators');
-  list.replaceChildren(
-    ...model.indicators.map((ind) => {
-      const score = result.scores[ind.key];
-      const raw = result.raw[ind.key];
-      const fromBase = raw - model.baseline;
-      // Moves are measured on the true total, so a change below the scale still shows.
-      const was = previous?.raw[ind.key];
-      const moved = was !== undefined && was !== raw ? raw - was : 0;
-      const parts = contributions(result, ind.key);
+/** Counts a number from its shown value to the new one; instant under reduced motion. */
+function countTo(el, to) {
+  const from = Number(el.dataset.v ?? to);
+  el.dataset.v = String(to);
+  if (from === to || reduced()) {
+    el.textContent = String(to);
+    return;
+  }
+  const start = performance.now();
+  const tick = (t) => {
+    if (el.dataset.v !== String(to)) return; // a newer change took over
+    const p = Math.min(1, (t - start) / 420);
+    el.textContent = String(Math.round(from + (to - from) * (1 - (1 - p) ** 3)));
+    if (p < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
+function renderMeter(ghost = null) {
+  for (const ind of IND) {
+    const row = $('meter').querySelector(`[data-k="${ind.key}"]`);
+    const score = result.scores[ind.key];
+    const raw = result.raw[ind.key];
+    row.classList.remove('low', 'mid', 'high', 'previewing');
+    row.classList.add(bandClass(score));
+    row.querySelector('.sx-fill').style.transform = `scaleX(${score / 100})`;
+
+    const val = row.querySelector('.sx-val');
+    countTo(val, score);
+    val.title = raw < 0 ? `True total ${signed(raw)}: ${-raw} below the bottom of the scale` : '';
+
+    const delta = row.querySelector('.sx-delta');
+    const g = row.querySelector('.sx-ghost');
+    if (ghost) {
+      // Preview: a pale segment from the current to the would-be score, and the size of the move.
+      const to = ghost.scores[ind.key];
+      const d = ghost.raw[ind.key] - raw;
+      row.classList.toggle('previewing', d !== 0);
+      g.style.left = `${Math.min(score, to)}%`;
+      g.style.width = `${Math.abs(to - score)}%`;
+      g.className = `sx-ghost ${d > 0 ? 'up' : 'down'}`;
+      delta.className = `sx-delta num preview ${d > 0 ? 'up' : d < 0 ? 'down' : ''}`;
+      delta.textContent = d ? signed(d) : '';
+      continue;
+    }
+    g.style.width = '0';
+    const moved = previous ? raw - previous.raw[ind.key] : 0;
+    delta.className = `sx-delta num ${moved > 0 ? 'up' : moved < 0 ? 'down' : ''}`;
+    delta.textContent = moved ? signed(moved) : '';
+    row.classList.remove('flash');
+    if (moved && !reduced() && !ghost) {
+      void row.offsetWidth; // restart the flash, so two quick choices both show
+      row.classList.add('flash');
+    }
+  }
+  renderDock();
+}
+
+/** Interactions that fired and warnings that apply, under the meter: the moments two choices combine. */
+function renderEvents() {
+  const fired = result.fired.filter((f) => f.kind === 'interaction');
+  const before = new Set((previous?.fired ?? []).map((f) => f.id));
+  const flagsBefore = new Set((previous?.flags ?? []).map((f) => f.id));
+
+  const items = [
+    ...fired.map((f) => {
+      const it = model.interactions.find((x) => x.id === f.id);
       return h(
         'li',
-        { class: `indicator ${bandClass(score)}` },
-        h(
-          'div',
-          { class: 'ind-head' },
-          h('span', { class: 'ind-name' }, ind.name),
-          h(
-            'span',
-            { class: 'ind-score' },
-            h('span', { class: 'num big' }, score),
-            h('span', { class: 'muted' }, ' / 100 · '),
-            h('span', { class: 'band' }, band(score)),
-            raw < 0 ? h('span', { class: 'below' }, ` · ${-raw} below the scale`) : null,
-          ),
-        ),
-        h(
-          'div',
-          { class: raw < 0 ? 'track under' : 'track', 'aria-hidden': 'true' },
-          h('div', { class: 'fill', style: `width:${score}%` }),
-          h('div', { class: 'base', style: `left:${model.baseline}%` }),
-        ),
-        h(
-          'details',
-          { class: 'calc' },
-          // The last-change note sits beside the baseline figure, each labelled, so the two numbers never read as one.
-          // One span: summary is a flex row (details > summary), and loose text pieces would each get its gap.
-          h(
-            'summary',
-            {},
-            h(
-              'span',
-              {},
-              `How ${score} is calculated (${signed(fromBase)} from the baseline`,
-              moved ? [' · ', h('span', { class: `moved ${moved > 0 ? 'up' : 'down'}` }, `${signed(moved)} since your last change`)] : null,
-              ')',
-            ),
-          ),
-          h('p', { class: 'muted small' }, ind.measures),
-          h(
-            'table',
-            { class: 'calc-table' },
-            h('caption', { class: 'visually-hidden' }, `Calculation of ${ind.name}`),
-            h('tbody', {}, [
-              h('tr', {}, h('td', {}, 'Baseline (every indicator starts here)'), h('td', { class: 'num' }, model.baseline)),
-              ...parts.map(({ f, n }) =>
-                h('tr', {}, h('td', {}, h('a', { href: `./model.html#${f.id}` }, ruleName(f))), h('td', { class: `num ${n > 0 ? 'up' : 'down'}` }, signed(n))),
-              ),
-              parts.length === 0 ? h('tr', {}, h('td', { class: 'muted' }, 'No rule changes this indicator in this setup.'), h('td')) : null,
-              h('tr', { class: 'total' }, h('th', { scope: 'row' }, 'Total'), h('td', { class: 'num' }, raw < 0 ? `−${-raw}` : raw)),
-              raw !== score
-                ? h('tr', {}, h('td', {}, raw < 0 ? `Shown as ${score}, ${-raw} below the scale: scores are capped at 0–100.` : `Shown as ${score}: scores are capped at 0–100.`), h('td', { class: 'num' }, score))
-                : null,
-            ]),
-          ),
-        ),
+        { class: `sx-event int${previous && !before.has(f.id) ? ' new' : ''}` },
+        icon('zap'),
+        h('div', {}, h('strong', {}, `${it.id} · ${it.title}`), h('span', {}, `${f.label}: ${effectText(f.effects)}`)),
       );
     }),
+    ...result.flags.map((f) =>
+      h(
+        'li',
+        { class: `sx-event flag${previous && !flagsBefore.has(f.id) ? ' new' : ''}` },
+        icon('triangle-alert'),
+        h('div', {}, h('strong', {}, h('span', { class: 'visually-hidden' }, 'Warning: '), f.title), h('span', {}, 'A legal or ethical warning. It does not change the scores.')),
+      ),
+    ),
+  ];
+  $('events').replaceChildren(
+    items.length
+      ? h('ul', {}, items)
+      : h('p', { class: 'sx-quiet' }, 'Some pairs of choices change each other’s effects, and some run into a law. When yours do, it shows here.'),
   );
+}
 
-  // Compact strip for small screens, so the scores stay in view while choosing. Eight columns
-  // fit a 320px phone only with three-letter codes (EQU, GOV, FIN, ENV, PRI, AUT, SEC, EFF); the
-  // full name stays on the <abbr> for screen readers and on hover.
-  $('mini').replaceChildren(
-    ...model.indicators.map((ind) =>
+// Phones: a strip of the eight scores fixed to the bottom while the meter itself is out of view.
+function renderDock() {
+  $('dock').replaceChildren(
+    ...IND.map((ind) =>
       h(
         'span',
-        { class: `mini-item ${bandClass(result.scores[ind.key])}` },
-        h('abbr', { title: ind.short }, ind.short.slice(0, 3).toUpperCase()),
+        { class: `sx-dockitem ${bandClass(result.scores[ind.key])}`, title: ind.short },
+        icon(IND_ICON[ind.key]),
         h('b', { class: 'num' }, result.scores[ind.key], underNote(result.raw[ind.key])),
       ),
     ),
   );
 }
 
-// ---------------------------------------------------------------- Why the scores changed
-
-function renderWhy(result) {
-  const options = result.fired.filter((f) => f.kind === 'option');
-  const interactions = result.fired.filter((f) => f.kind === 'interaction');
-
-  const optionItems = options.map((f) => {
-    const v = variableOf(f);
-    const o = v.options.find((x) => `${v.id}-${x.id}` === f.id);
-    return h(
-      'li',
-      { class: 'rule' },
-      h('div', { class: 'rule-head' }, h('span', {}, h('span', { class: 'muted' }, `${v.label}: `), h('strong', {}, o.label)), effectChips(f.effects, model.indicators)),
-      h(
-        'details',
-        {},
-        h('summary', {}, 'Because…'),
-        h('p', {}, o.rationale.why),
-        h('p', { class: 'small' }, citeLinks(o.rationale.evidence), ' · ', h('a', { href: `./model.html#${f.id}` }, 'Full rule')),
-      ),
-    );
-  });
-
-  const unchanged = model.variables.filter((v) => !options.some((f) => f.id.startsWith(`${v.id}-`)));
-
-  const interactionItems = interactions.map((f) => {
-    const i = model.interactions.find((x) => x.id === f.id);
-    return h(
-      'li',
-      { class: 'rule interaction' },
-      h('div', { class: 'rule-head' }, h('span', {}, h('span', { class: 'tag' }, i.id), ' ', h('strong', {}, i.title)), effectChips(f.effects, model.indicators)),
-      h('p', { class: 'small muted' }, `IF ${f.label.toLowerCase()} THEN the effects shown, BECAUSE:`),
-      h('p', {}, i.rationale.why),
-      h('p', { class: 'small' }, citeLinks(i.rationale.evidence), ' · ', h('a', { href: `./model.html#${i.id}` }, 'Full rule')),
-    );
-  });
-
-  $('why').replaceChildren(
-    h('h4', {}, 'Your decisions'),
-    h('ul', { class: 'rules' }, optionItems),
-    // replaceChildren() prints null as text, so an absent note must be left out, not passed as null.
-    ...(unchanged.length
-      ? [h('p', { class: 'muted small' }, `No effect from: ${unchanged.map((v) => `${v.label} (${v.options.find((o) => o.id === config[v.id]).label})`).join(', ')}.`)]
-      : []),
-    h('h4', {}, `Interactions between decisions (${interactions.length} of ${model.interactions.length} active)`),
-    interactionItems.length
-      ? h('ul', { class: 'rules' }, interactionItems)
-      : h('p', { class: 'muted' }, 'No interaction is active: none of the combinations that change each other’s effects is selected.'),
-  );
+let meterInView = false;
+function syncDock() {
+  // Before the first choice the dock would only repeat the starting 50s, and cover the first option.
+  const nothingChosen = VARS.every((v) => !config[v.id]);
+  $('dock').classList.toggle('away', meterInView || view === 'results' || nothingChosen);
+}
+function watchDock() {
+  new IntersectionObserver(
+    ([entry]) => {
+      meterInView = entry.isIntersecting;
+      syncDock();
+    },
+    { threshold: 0.15 },
+  ).observe($('meter-wrap'));
 }
 
-// ---------------------------------------------------------------- Flags
+// ---------------------------------------------------------------- Results
 
-function renderFlags(result) {
-  const box = $('flags');
-  box.replaceChildren(
-    result.flags.length
-      ? h(
-          'ul',
-          { class: 'flags' },
-          result.flags.map((f) =>
-            h(
-              'li',
-              { class: 'flag' },
-              h('span', { class: 'flag-icon', 'aria-hidden': 'true' }, '!'),
-              h('div', {}, h('strong', {}, h('span', { class: 'visually-hidden' }, 'Warning: '), f.title), h('p', {}, f.body), h('p', { class: 'small' }, citeLinks(f.evidence))),
-            ),
-          ),
-        )
-      : h('p', { class: 'muted' }, 'No legal or ethical warning is triggered by this combination. That does not make it right: check the scores.'),
-  );
-  $('flag-count').textContent = String(result.flags.length);
-  $('flag-count-tab').textContent = String(result.flags.length);
-  $('tab-flags').classList.toggle('has-flags', result.flags.length > 0);
+function ruleName(f) {
+  if (f.kind === 'interaction') return `${f.id} ${model.interactions.find((x) => x.id === f.id).title}`;
+  const v = VARS.find((x) => f.id.startsWith(`${x.id}-`));
+  return `${v.label}: ${f.label}`;
 }
 
-// ---------------------------------------------------------------- Who gains, who loses
-
-function renderTradeoffs(result) {
+function summary() {
   const s = result.scores;
-  const ranked = [...model.indicators].sort((a, b) => s[b.key] - s[a.key]);
+  const ranked = [...IND].sort((a, b) => s[b.key] - s[a.key]);
   const gains = ranked.filter((i) => s[i.key] > model.baseline);
   const losses = ranked.filter((i) => s[i.key] < model.baseline).reverse();
-  const item = (i) => h('li', {}, h('strong', {}, `${i.name} ${s[i.key]}`), ` — ${i.who.charAt(0).toUpperCase()}${i.who.slice(1)}.`);
   const names = (list) => list.map((i) => i.short.toLowerCase()).join(' and ');
+  let line;
+  if (gains.length && losses.length) line = `${cap(names(gains.slice(0, 2)))} ${gains.length > 1 ? 'rise' : 'rises'}, at the cost of ${names(losses.slice(0, 2))}.`;
+  else if (losses.length) line = `Nothing rises above ${model.baseline}; ${names(losses.slice(0, 2))} fall furthest.`;
+  else line = `Nothing falls below ${model.baseline}.`;
+  return { line, gains, losses };
+}
 
-  let summary;
-  if (gains.length && losses.length) {
-    summary = `In this setup, ${names(gains.slice(0, 2))} ${gains.length > 1 ? 'are' : 'is'} bought at the cost of ${names(losses.slice(0, 2))}.`;
-  } else if (losses.length) {
-    summary = `Nothing rises above the baseline of ${model.baseline}; ${names(losses.slice(0, 2))} fall furthest.`;
-  } else {
-    summary = `Nothing falls below the baseline of ${model.baseline}.`;
-  }
+function renderResults() {
+  const { line, gains, losses } = summary();
+  $('results-h').textContent = line;
 
-  $('tradeoffs').replaceChildren(
-    h('p', { class: 'callout' }, summary),
+  const match = renderPresets();
+  $('preset-match').replaceChildren(
+    match
+      ? h('p', {}, h('strong', {}, `This is the “${match.label}” preset. `), `${match.inspiredBy}. ${match.note}`, match.evidence ? [' ', citeLinks(match.evidence)] : null)
+      : h('p', { class: 'muted' }, 'Your own combination. The presets above load documented cases and our own designs for comparison.'),
+  );
+
+  // Tiles: one per indicator. Selecting one opens its calculation and marks the decisions behind it.
+  $('tiles').replaceChildren(
+    ...IND.map((ind) => {
+      const score = result.scores[ind.key];
+      const raw = result.raw[ind.key];
+      return h(
+        'button',
+        { type: 'button', class: `sx-tile ${bandClass(score)}`, 'data-k': ind.key, 'aria-expanded': String(selectedTile === ind.key), 'aria-controls': 'calc' },
+        h('span', { class: 'sx-tiletop' }, h('span', { class: 'sx-tileicon' }, icon(IND_ICON[ind.key])), h('span', { class: 'sx-tilename' }, ind.short)),
+        h('span', { class: 'sx-tilescore' }, h('b', { class: 'num' }, score), h('span', { class: 'sx-band' }, band(score))),
+        h('span', { class: 'sx-tilebar', 'aria-hidden': 'true' }, h('span', { style: `transform:scaleX(${score / 100})` })),
+        raw < 0 ? h('span', { class: 'sx-below' }, `${-raw} below the scale`) : null,
+      );
+    }),
+  );
+  renderCalc();
+
+  const selShort = IND.find((i) => i.key === selectedTile)?.short;
+  $('mine').replaceChildren(
+    ...VARS.map((v, i) => {
+      const n = selectedTile ? optionOf(v).effects[selectedTile] : 0;
+      return h(
+        'li',
+        { class: n ? 'lit' : '' },
+        h('span', { class: 'sx-mineicon' }, icon(VAR_ICON[v.id])),
+        h('span', { class: 'sx-minetext' }, h('span', { class: 'sx-minelabel' }, v.label), h('strong', {}, optionOf(v).label)),
+        n ? h('span', { class: `sx-push num ${n > 0 ? 'up' : 'down'}` }, `${signed(n)} ${selShort}`) : null,
+        h('button', { type: 'button', class: 'sx-change', 'data-change': i }, icon('pencil'), h('span', { class: 'sx-changeword' }, 'Change'), h('span', { class: 'visually-hidden' }, ` ${v.label}`)),
+      );
+    }),
+  );
+
+  const fired = result.fired.filter((f) => f.kind === 'interaction');
+  $('int-h').replaceChildren(icon('zap', 'amber'), `Interactions · ${fired.length} of ${model.interactions.length} active`);
+  $('interactions').replaceChildren(
+    fired.length
+      ? h(
+          'ul',
+          { class: 'sx-list' },
+          fired.map((f) => {
+            const it = model.interactions.find((x) => x.id === f.id);
+            return h(
+              'li',
+              {},
+              h('strong', {}, `${it.id} · ${it.title}`),
+              h('p', { class: 'sx-eff num' }, effectText(f.effects)),
+              h('details', {}, h('summary', {}, 'Why'), h('p', {}, it.rationale.why), h('p', { class: 'small' }, citeLinks(it.rationale.evidence), ' · ', h('a', { href: `./model.html#${it.id}` }, 'The full rule'))),
+            );
+          }),
+        )
+      : h('p', { class: 'muted' }, 'None of the pairs of choices that change each other’s effects is selected.'),
+  );
+
+  $('flags-h').replaceChildren(icon('triangle-alert', 'harm'), `Warnings · ${result.flags.length}`);
+  $('flags').replaceChildren(
+    result.flags.length
+      ? h('ul', { class: 'sx-list' }, result.flags.map((f) => h('li', {}, h('strong', {}, f.title), h('p', {}, f.body), h('p', { class: 'small' }, citeLinks(f.evidence)))))
+      : h('p', { class: 'muted' }, 'No legal or ethical warning for this combination. That does not make it right: check the scores.'),
+  );
+
+  $('who-h').replaceChildren(icon('users', 'action'), 'Who gains, who pays');
+  const item = (i) => h('li', {}, h('strong', {}, `${i.short} ${result.scores[i.key]}`), ` · ${cap(i.who)}.`);
+  $('who').replaceChildren(
     h(
       'div',
-      { class: 'grid two' },
-      h('div', { class: 'card gains' }, h('h4', {}, 'Who gains (above 50)'), gains.length ? h('ul', {}, gains.map(item)) : h('p', { class: 'muted' }, 'No one: no indicator is above the baseline.')),
-      h('div', { class: 'card losses' }, h('h4', {}, 'Who pays (below 50)'), losses.length ? h('ul', {}, losses.map(item)) : h('p', { class: 'muted' }, 'No one: no indicator is below the baseline.')),
+      {},
+      h('h4', { class: 'sx-gain' }, `Gains · above ${model.baseline}`),
+      gains.length ? h('ul', { class: 'sx-wholist' }, gains.map(item)) : h('p', { class: 'muted' }, 'No indicator is above the baseline.'),
     ),
-    h('p', { class: 'muted small' }, 'Generated from the scores: each indicator names the people it affects most. Indicators at exactly 50 are not listed.'),
+    h(
+      'div',
+      {},
+      h('h4', { class: 'sx-pay' }, `Pays · below ${model.baseline}`),
+      losses.length ? h('ul', { class: 'sx-wholist' }, losses.map(item)) : h('p', { class: 'muted' }, 'No indicator is below the baseline.'),
+    ),
+  );
+
+  $('share-h').replaceChildren(icon('share-2', 'action'), 'Share this setup');
+}
+
+function renderCalc() {
+  const box = $('calc');
+  const ind = IND.find((i) => i.key === selectedTile);
+  box.hidden = !ind;
+  if (!ind) return box.replaceChildren();
+  const score = result.scores[ind.key];
+  const raw = result.raw[ind.key];
+  const parts = result.fired.filter((f) => f.effects[ind.key]).map((f) => ({ f, n: f.effects[ind.key] }));
+  box.replaceChildren(
+    h(
+      'div',
+      { class: 'sx-calc-about' },
+      h('h4', {}, icon(IND_ICON[ind.key]), `How ${ind.name} reaches ${score}`),
+      h('p', { class: 'muted' }, ind.measures),
+      h('p', { class: 'sx-calc-who' }, h('strong', {}, 'Who it affects most'), cap(ind.who), '.'),
+    ),
+    h(
+      'table',
+      { class: 'sx-table' },
+      h('caption', { class: 'visually-hidden' }, `Calculation of ${ind.name}`),
+      h('tbody', {}, [
+        h('tr', {}, h('td', {}, 'Starting point for every indicator'), h('td', { class: 'num' }, model.baseline)),
+        ...parts.map(({ f, n }) => h('tr', {}, h('td', {}, h('a', { href: `./model.html#${f.id}` }, ruleName(f))), h('td', { class: `num ${n > 0 ? 'up' : 'down'}` }, signed(n)))),
+        parts.length ? null : h('tr', {}, h('td', { class: 'muted' }, 'No rule changes this indicator in this setup.'), h('td')),
+        h('tr', { class: 'total' }, h('th', { scope: 'row' }, 'Total'), h('td', { class: 'num' }, raw < 0 ? `−${-raw}` : raw)),
+        raw !== score ? h('tr', {}, h('td', {}, `Shown as ${score}: scores are capped at 0–100.`), h('td', { class: 'num' }, score)) : null,
+      ]),
+    ),
   );
 }
 
-// ---------------------------------------------------------------- Share and announce
+function wireResults() {
+  $('tiles').addEventListener('click', (e) => {
+    const t = e.target.closest('[data-k]');
+    if (!t) return;
+    const key = t.dataset.k;
+    selectedTile = selectedTile === key ? null : key;
+    renderResults();
+    document.querySelector(`.sx-tile[data-k="${key}"]`).focus({ preventScroll: true });
+  });
+  $('mine').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-change]');
+    if (!b) return;
+    backToResults = true;
+    go(Number(b.dataset.change));
+  });
+  $('restart').replaceChildren(icon('rotate-ccw'), 'Start over');
+  $('restart').addEventListener('click', () => {
+    config = {};
+    result = evaluate(model, config);
+    selectedTile = null;
+    backToResults = false;
+    writeAddress();
+    go(0);
+  });
+  $('copy').replaceChildren(icon('copy'), 'Copy link');
+  $('copy').addEventListener('click', async () => {
+    const status = $('copy-status');
+    try {
+      await navigator.clipboard.writeText($('share-url').value);
+      status.textContent = 'Link copied.';
+    } catch {
+      $('share-url').select();
+      status.textContent = 'Press Ctrl+C (⌘C on a Mac) to copy the selected link.';
+    }
+  });
+}
 
-function renderShare() {
+// ---------------------------------------------------------------- Address, announcements, main
+
+function writeAddress() {
   const url = new URL(location.href);
-  url.search = configToSearch(config, model);
+  url.search = isComplete(config) ? configToSearch(config, model) : '';
   history.replaceState(null, '', url);
   $('share-url').value = url.href;
 }
 
-function announce(result) {
+function announce() {
   if (!previous) return;
-  const changed = model.indicators
-    .filter((i) => previous.raw[i.key] !== result.raw[i.key])
-    .map((i) => {
-      const now = result.raw[i.key];
-      const below = now < 0 ? `, ${-now} below the scale` : '';
-      return `${i.short} ${result.scores[i.key]}${below} (${now > previous.raw[i.key] ? 'up' : 'down'} ${Math.abs(now - previous.raw[i.key])})`;
-    });
-  const flagsNow = result.flags.length;
-  $('live').textContent = `${changed.length ? `Scores updated: ${changed.join(', ')}.` : 'No score changed.'} ${flagsNow} warning${flagsNow === 1 ? '' : 's'}.`;
+  const changed = IND.filter((i) => previous.raw[i.key] !== result.raw[i.key]).map((i) => {
+    const d = result.raw[i.key] - previous.raw[i.key];
+    return `${i.short} ${result.scores[i.key]} (${d > 0 ? 'up' : 'down'} ${Math.abs(d)})`;
+  });
+  const newInts = result.fired.filter((f) => f.kind === 'interaction' && !previous.fired.some((p) => p.id === f.id));
+  $('live').textContent = [changed.length ? `Scores updated: ${changed.join(', ')}.` : 'No score changed.', ...newInts.map((f) => `Interaction ${f.id} is now active.`)].join(' ');
 }
 
-// ---------------------------------------------------------------- Main
-
 function render() {
-  const result = evaluate(model, config);
-  renderChoices();
-  renderIndicators(result);
-  renderWhy(result);
-  renderFlags(result);
-  renderTradeoffs(result);
+  const results = view === 'results';
+  $('stage').hidden = results;
+  $('results').hidden = !results;
+  renderSteps();
   renderPresets();
-  renderShare();
-  announce(result);
-  previous = result;
+  if (results) {
+    renderResults();
+  } else {
+    renderStep();
+    renderMeter();
+    renderEvents();
+  }
+  syncDock();
 }
 
 buildPresets();
-buildDecisions();
-buildTabs();
-render();
-
-$('copy').addEventListener('click', async () => {
-  const status = $('copy-status');
-  try {
-    await navigator.clipboard.writeText($('share-url').value);
-    status.textContent = 'Link copied.';
-  } catch {
-    $('share-url').select();
-    status.textContent = 'Press Ctrl+C (⌘C on a Mac) to copy the selected link.';
-  }
+buildMeter();
+wireStep();
+wireResults();
+$('steps').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-step]');
+  if (!b || b.disabled) return;
+  const to = b.dataset.step;
+  backToResults = to !== 'results' && isComplete(config);
+  go(to === 'results' ? 'results' : Number(to));
 });
+writeAddress();
+render();
+watchDock();
