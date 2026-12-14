@@ -151,8 +151,8 @@ function choose(varId, optionId) {
   writeAddress();
   announce();
   syncDock();
-  // Last, once the phone dock has its final state: the next move must stay in reach.
-  keepInView();
+  // No scroll here: the chosen card opens in place under the pointer. On a phone the dock carries Next;
+  // on a laptop Next is the first row under the choice, and the reader scrolls to it if they need to.
 }
 
 function go(next, { focus = true } = {}) {
@@ -472,17 +472,6 @@ function layoutTop(el) {
  * nudge: if the click was so low on the screen that the in-card Next landed below the fold (or under the
  * phone dock), scroll just enough to show it, and never so far that the card's top leaves the screen.
  */
-function keepInView() {
-  const card = $('step').querySelector('.sx-opt.on');
-  const fwd = card?.querySelector('.sx-fwd');
-  if (!fwd) return;
-  const dock = $('dock');
-  const covered = dock && !dock.classList.contains('away') && getComputedStyle(dock).display !== 'none' ? dock.offsetHeight : 0;
-  const overflow = layoutTop(fwd) + fwd.offsetHeight - (window.innerHeight - covered - 16);
-  const by = Math.min(overflow, layoutTop(card) - 12);
-  if (by > 0) window.scrollBy({ top: by, behavior: reduced() ? 'auto' : 'smooth' });
-}
-
 function wireStep() {
   const box = $('step');
   box.addEventListener('change', (e) => {
