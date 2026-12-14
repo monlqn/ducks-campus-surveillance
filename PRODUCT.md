@@ -45,7 +45,7 @@ A plain, credible decision tool, not a game. The visitor sits on the university'
 
 - References (APA 7) with verification status in `js/references.js`; course lessons cited as Pugoy (2026a–f). Topics 7–9 were not yet published (404) on 2026-12-03.
 - Philippine sources, human-checked 2026-12-03: the 1987 Constitution, *Ople v. Torres* (1998), *Vivares v. St. Theresa's College* (2014), RA 10173, RA 11055, RA 10931, NPC circulars, the UP–DND accord termination (2021), DICT Cloud First (2020).
-- Foreign comparisons: Lockport (NY), Skellefteå (Sweden), Nice/Marseille (France), UCLA, OAIC (Australia).
+- Foreign comparisons: Lockport (NY), Skellefteå (Sweden), UCLA, OAIC (Australia).
 - No Philippine university deployment was found; do not imply one exists.
 - Blocked, still to be added if a member downloads them: NPC Circulars 2023-04 (consent) and 2023-06 (security), the NPC AI guidelines (Dec 2024), NPC AO 2019-049, the DPA IRR (see `knowledge-base/evidence.md` §9).
 

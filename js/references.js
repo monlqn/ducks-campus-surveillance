@@ -69,18 +69,6 @@ export const references = {
     url: 'https://imy.se/en/about-us/arkiv/nyhetsarkiv/facial-recognition-in-school-renders-swedens-first-gdpr-fine',
     status: 'VERIFIED',
   },
-  cnil2019: {
-    cite: 'CNIL (2019)',
-    apa: 'Commission nationale de l’informatique et des libertés. (2019, October 29). Expérimentation de la reconnaissance faciale dans deux lycées : la CNIL précise sa position.',
-    url: 'https://cnil.fr/fr/node/918',
-    status: 'VERIFIED',
-  },
-  marseille2020: {
-    cite: 'Le Monde Informatique (2020)',
-    apa: 'Le Monde Informatique. (2020, March 3). Reconnaissance faciale : la justice invalide l’expérience marseillaise et niçoise.',
-    url: 'https://www.lemondeinformatique.fr/actualites/lire-reconnaissance-faciale-la-justice-invalide-l-experience-marseillaise-et-nicoise-78311.html',
-    status: 'VERIFIED (secondary)',
-  },
   nyclu2020: {
     cite: 'NYCLU (2020)',
     apa: 'New York Civil Liberties Union. (2020, June 22). NYCLU sues New York State Education Department over approval of facial recognition system in Lockport [Press release].',
