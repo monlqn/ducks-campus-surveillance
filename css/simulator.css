@@ -857,6 +857,7 @@
    coloured part sits past or short of the dark 50 line, and every move has a signed chip. */
 
 .sx-meter {
+  container: meter / inline-size;
   display: grid;
   background: var(--surface);
   border: 1px solid var(--line);
@@ -876,13 +877,17 @@
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0.9rem 1.4rem;
+  padding: 1.05rem 1.4rem;
   background: var(--ground);
   border-bottom: 1px solid var(--line);
 }
 
+/* The card's title: a real heading, level with the question's subheading across the page. */
 .sx-meter-head h2 {
-  font-size: 1.15rem;
+  font-size: 1.45rem;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
   margin: 0;
 }
 
@@ -957,8 +962,8 @@
 }
 
 .sx-rowname {
-  font-weight: 600;
-  font-size: 1rem;
+  font-weight: 700;
+  font-size: 1.06rem;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1129,7 +1134,9 @@
 
 /* Narrow screens: a bar squeezed between name and score would be a stub, so each row takes two lines:
    icon, name, score and move on top, the bar across the full width beneath. */
-@media (max-width: 40rem) {
+/* A narrow card (a phone, or the meter column on a tablet or small laptop): each bar gets its own line
+   under its name, at the card's full width. Keyed to the card's own width, not the screen's. */
+@container meter (max-width: 27rem) {
   .sx-meter-head,
   .sx-meter-body {
     padding-inline: 1.1rem;
@@ -1268,7 +1275,10 @@
 
 .sx-event strong {
   display: block;
-  font-weight: 600;
+  margin-bottom: 0.15rem;
+  font-size: 1.04rem;
+  font-weight: 700;
+  line-height: 1.3;
 }
 
 .sx-event span {
