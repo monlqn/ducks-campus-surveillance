@@ -124,7 +124,7 @@ export const model = {
           detail: 'Face enrolment is a condition of enrolment. There is no other way to record attendance or enter.',
           effects: { EQ: -10, GV: -10, FO: 5, CE: -5, PR: -15, SA: -10, EF: 10 },
           rationale: {
-            why: 'With no alternative, the students the system misreads carry the cost: error rates differ between demographic groups, and face coverings raised them to 5–50% in NIST tests. NPC Circular 2024-02 asks whether a purpose could be met “by any other less intrusive means”, and regulators in Sweden and France found that attendance can be. The gain is full coverage with a single system.',
+            why: 'With no alternative, the students the system misreads carry the cost: error rates differ between demographic groups, and face coverings raised them to 5–50% in NIST tests. NPC Circular 2024-02 asks whether a purpose could be met “by any other less intrusive means”, and Sweden’s data protection authority found that attendance can be. The gain is full coverage with a single system.',
             evidence: ['nist8311', 'nist8280', 'npcCctv2024', 'swedishDpa2019'],
             weight: 'Strong (−15) privacy: every student’s face is taken, with no way to decline. Moderate (−10) equity, governance and autonomy: a documented, unavoidable burden on the groups misread most, and it fails the less-intrusive-means test. Moderate (+10) effectiveness: every student is covered. Minor (+5) financial sustainability: one system, no alternative to run. Minor (−5) computing and environmental sustainability: every face is enrolled and matched.',
             concepts: ['T3 Necessity and proportionality', 'T2 Justice and fairness lens', 'T5 Bias and discrimination'],
@@ -140,7 +140,7 @@ export const model = {
           effects: { EQ: 10, GV: 10, FO: -5, CE: 5, PR: 15, SA: 10, EF: -5 },
           rationale: {
             why: 'The Data Privacy Act requires consent to be “freely given, specific, informed”. Opt-in with an equal alternative is the closest a school can come to that. Students whom the system misreads, such as those who cover their faces, are not forced in: in NIST tests, masks raised error rates to between 5% and 50%. The costs: two attendance systems to run, and partial coverage.',
-            evidence: ['dpa2012', 'cnil2019', 'npcCctv2024', 'nist8311', 'topic3'],
+            evidence: ['dpa2012', 'npcCctv2024', 'nist8311', 'topic3'],
             weight: 'Strong (+15) privacy: only students who agree are enrolled. Moderate (+10) equity, governance and autonomy: no one is forced in, the choice is documented, and students who decline are not identified (see interaction I1 for when they still are). Minor (−5) effectiveness and financial sustainability: partial coverage, and a second attendance system to run. Minor (+5) computing and environmental sustainability: fewer faces to enrol and match.',
             concepts: ['T3 Meaningful consent and power imbalance', 'T3 Proportionality', 'T6 Inclusive design'],
             assumptions: 'The alternative is truly equal: no longer queues, no stigma, no extra paperwork.',
@@ -468,15 +468,15 @@ export const model = {
       id: 'consent-imbalance',
       when: { consent: ['optin'] },
       title: 'Consent between a school and its students is weak',
-      body: 'The Data Privacy Act requires consent to be “freely given, specific, informed”. Regulators in Sweden and France rejected student consent because of the imbalance between school and student.',
-      evidence: ['dpa2012', 'swedishDpa2019', 'cnil2019'],
+      body: 'The Data Privacy Act requires consent to be “freely given, specific, informed”. Sweden’s data protection authority rejected student consent because of the “clear imbalance” between school and student.',
+      evidence: ['dpa2012', 'swedishDpa2019'],
     },
     {
       id: 'no-alternative',
       when: { consent: ['mandatory'] },
       title: 'No non-biometric alternative',
-      body: 'NPC Circular 2024-02 asks whether the purpose could be met by less intrusive means. Regulators abroad found that attendance can be taken with ID cards.',
-      evidence: ['npcCctv2024', 'cnil2019'],
+      body: 'NPC Circular 2024-02 asks whether the purpose could be met by less intrusive means. Sweden’s data protection authority found that a school could take attendance in a less intrusive way.',
+      evidence: ['npcCctv2024', 'swedishDpa2019'],
     },
     {
       id: 'retention',

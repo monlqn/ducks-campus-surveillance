@@ -42,7 +42,7 @@ test('Home sections come in the agreed order', () => {
 test('every citation Home had is still there', () => {
   const refs = new Set([...home.matchAll(/data-ref="([^"]+)"/g)].map((m) => m[1]));
   for (const k of ['biostar2019', 'clearview2020', 'nist8280', 'nist8311', 'constitution1987', 'penney2016', 'swedishDpa2019',
-    'cnil2019', 'nyIts2023', 'dpa2012', 'npcCctv2024', 'ople1998', 'vivares2014', 'euAiAct2024']) assert.ok(refs.has(k), `citation ${k} lost`);
+    'nyIts2023', 'dpa2012', 'npcCctv2024', 'ople1998', 'vivares2014', 'euAiAct2024']) assert.ok(refs.has(k), `citation ${k} lost`);
 });
 
 test('all ten stakeholders appear once, each as a card heading', () => {
@@ -55,5 +55,5 @@ test('all ten stakeholders appear once, each as a card heading', () => {
 
 test('the four facts lead with their figures', () => {
   const figs = [...home.matchAll(/<p class="fact-figure">([^<]+)<\/p>/g)].map((m) => m[1].replace(/ /g, ' ').trim());
-  assert.deepEqual(figs, ['Can’t be reset', '10–100×', 'Free inquiry', 'Sweden · France · New York']);
+  assert.deepEqual(figs, ['Can’t be reset', '10–100×', 'Free inquiry', 'Sweden · New York']);
 });
