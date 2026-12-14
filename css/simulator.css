@@ -567,22 +567,24 @@
 }
 
 .sx-qkicker {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  column-gap: 0.9rem;
+  row-gap: 0.1rem;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 0.35rem 0.7rem;
-  margin: 0 0 0.85rem;
+  margin: 0 0 1rem;
 }
 
 .sx-qicon {
-  flex: none;
-  width: 2.6rem;
-  height: 2.6rem;
-  border-radius: 0.8rem;
+  grid-row: 1 / 3;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 0.95rem;
   display: grid;
   place-items: center;
   color: var(--on-action);
-  font-size: 1.3rem;
+  font-size: 1.6rem;
   /* A raised tile, not a flat square: lit from above (a lighter top, a bright top edge), deeper at the
      foot, and a shadow in its own colour. The bar's icon squares are the same tile, smaller. */
   background: linear-gradient(180deg, color-mix(in srgb, var(--action) 78%, white) 0%, var(--action) 55%, var(--action-hover) 100%);
@@ -598,30 +600,22 @@
   filter: drop-shadow(0 1px 0 rgb(0 0 0 / 0.18));
 }
 
-/* The decision's name: the kicker's lead, in the action colour. */
+/* The decision's name: a subheading in the action colour, second only to the question. */
 .sx-qname {
-  font-size: 0.82rem;
+  align-self: end;
+  font-size: 1.35rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
   color: var(--action);
 }
 
-/* Where it sits in the five: subordinate by ink and a hairline before it, not by size. */
+/* Where it sits in the five: under the name, readable, subordinate by ink and weight. */
 .sx-qcount {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.7rem;
-  font-size: 0.9rem;
-  font-weight: 600;
+  align-self: start;
+  font-size: 1rem;
+  font-weight: 500;
   color: var(--ink-muted);
-}
-
-.sx-qcount::before {
-  content: '';
-  width: 1px;
-  height: 1rem;
-  background: var(--line-strong);
 }
 
 .sx-qhead h2 {
