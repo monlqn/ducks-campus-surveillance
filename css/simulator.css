@@ -407,13 +407,6 @@
   }
 }
 
-/* The bar names the decision on wider screens, so the line above the question would only repeat it. */
-@media (min-width: 48rem) {
-  .sx-qcount {
-    display: none;
-  }
-}
-
 /* Phones: no room for words. The same bar, six equal icon segments, the same states; the "Decision 3 of
    5 · ..." line above the question names the step. The words stay for screen readers. */
 @media (max-width: 47.99rem) {
@@ -474,20 +467,11 @@
   }
 
   .sx-qhead {
-    gap: 0.85rem;
     margin-bottom: 1.1rem;
-    align-items: flex-start;
-  }
-
-  .sx-qicon {
-    width: 2.75rem;
-    height: 2.75rem;
-    border-radius: 0.8rem;
-    font-size: 1.35rem;
   }
 
   .sx-qhead h2 {
-    font-size: 1.5rem;
+    font-size: 1.65rem;
   }
 
   .sx-optmain {
@@ -561,22 +545,30 @@
   }
 }
 
+/* The question head: a kicker line with the decision's raised tile, its name and where it sits in the
+   five, then the question itself at full width and display size. The tile never moves with the length
+   of the question, and the question gets the whole column to break well. */
 .sx-qhead {
+  margin-bottom: 1.4rem;
+}
+
+.sx-qkicker {
   display: flex;
-  gap: 1.1rem;
   align-items: center;
-  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.7rem;
+  margin: 0 0 0.85rem;
 }
 
 .sx-qicon {
   flex: none;
-  width: 3.5rem;
-  height: 3.5rem;
-  border-radius: 1rem;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 0.8rem;
   display: grid;
   place-items: center;
   color: var(--on-action);
-  font-size: 1.7rem;
+  font-size: 1.3rem;
   /* A raised tile, not a flat square: lit from above (a lighter top, a bright top edge), deeper at the
      foot, and a shadow in its own colour. The bar's icon squares are the same tile, smaller. */
   background: linear-gradient(180deg, color-mix(in srgb, var(--action) 78%, white) 0%, var(--action) 55%, var(--action-hover) 100%);
@@ -584,7 +576,7 @@
     inset 0 1px 0 rgb(255 255 255 / 0.35),
     inset 0 -2px 0 rgb(0 0 0 / 0.12),
     0 2px 3px -1px rgb(11 95 85 / 0.45),
-    0 12px 24px -12px rgb(11 95 85 / 0.8);
+    0 10px 20px -10px rgb(11 95 85 / 0.75);
 }
 
 .sx-qicon .icon {
@@ -592,16 +584,39 @@
   filter: drop-shadow(0 1px 0 rgb(0 0 0 / 0.18));
 }
 
+/* The decision's name: the kicker's lead, in the action colour. */
+.sx-qname {
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--action);
+}
+
+/* Where it sits in the five: subordinate by ink and a hairline before it, not by size. */
 .sx-qcount {
-  margin: 0 0 0.2rem;
-  font-size: 0.95rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-size: 0.9rem;
   font-weight: 600;
   color: var(--ink-muted);
 }
 
+.sx-qcount::before {
+  content: '';
+  width: 1px;
+  height: 1rem;
+  background: var(--line-strong);
+}
+
 .sx-qhead h2 {
-  font-size: clamp(1.75rem, 3.2vw, 2.4rem);
+  max-width: 22ch;
   margin: 0;
+  font-size: clamp(1.9rem, 3.2vw, 2.6rem);
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
 }
 
 .sx-qhead h2:focus {

@@ -393,8 +393,16 @@ function renderStep({ keepFocus = false } = {}) {
     h(
       'div',
       { class: 'sx-qhead' },
-      h('span', { class: 'sx-qicon' }, icon(VAR_ICON[v.id])),
-      h('div', {}, h('p', { class: 'sx-qcount' }, `Decision ${i + 1} of ${VARS.length} · ${v.label}`), h('h2', { id: 'q-h', tabindex: '-1' }, v.question)),
+      // The decision's tile and name on a line of their own, then the question at full width: the tile sits
+      // in the same place for a one-line question and a two-line one.
+      h(
+        'p',
+        { class: 'sx-qkicker' },
+        h('span', { class: 'sx-qicon', 'aria-hidden': 'true' }, icon(VAR_ICON[v.id])),
+        h('span', { class: 'sx-qname' }, v.label),
+        h('span', { class: 'sx-qcount' }, `Decision ${i + 1} of ${VARS.length}`),
+      ),
+      h('h2', { id: 'q-h', tabindex: '-1' }, v.question),
     ),
     // The instruction comes before the options, where it is read before acting.
     h('p', { class: 'sx-hint' }, canHover() ? 'Point at an option to preview its effect on the scores, then choose one.' : 'Choose one to see its effect on the scores.'),
