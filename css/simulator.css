@@ -124,16 +124,13 @@
 }
 
 /* ---------------------------------------------------------------- Step strip */
-/* Five decisions as round nodes on a line that fills teal as they are made, each with its choice written
-   out underneath (the strip is also the summary of the setup), then Results as its own button. */
+/* The strip is also the summary of the setup: five decision nodes on one line that fills teal as they are
+   made, running into Results. Under each node a small label names the decision and the main line says
+   what matters there: the choice, "Choosing now", or the question still ahead. */
 
 .sx-steps {
   --node: 2.5rem;
   --step-gap: 0.75rem;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: start;
-  gap: 1.75rem;
   margin: 2rem 0 2rem;
 }
 
@@ -142,7 +139,7 @@
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr)) auto;
   gap: var(--step-gap);
 }
 
@@ -151,8 +148,8 @@
   min-width: 0;
 }
 
-/* The line to the next node: track, filled teal once this decision is made. */
-.sx-stepitem:not(:last-child)::after {
+/* The line to the next node (the fifth runs into Results): track, filled teal once this one is made. */
+.sx-stepitem:not(.sx-stepres)::after {
   content: '';
   position: absolute;
   top: calc(var(--node) / 2 - 1.5px);
@@ -165,7 +162,7 @@
   pointer-events: none;
 }
 
-.sx-stepitem.chosen:not(:last-child)::after {
+.sx-stepitem.chosen::after {
   background-size: 100% 100%, auto;
 }
 
@@ -173,7 +170,7 @@
   width: 100%;
   display: grid;
   justify-items: start;
-  gap: 0.15rem;
+  gap: 0.2rem;
   padding: 0 0 0.2rem;
   border: 0;
   background: none;
@@ -187,7 +184,7 @@
   place-items: center;
   width: var(--node);
   height: var(--node);
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.45rem;
   border-radius: 50%;
   border: 2px solid var(--line-strong);
   background: var(--ground);
@@ -202,7 +199,7 @@
   color: var(--on-action);
 }
 
-/* You are here: a teal ring with a soft halo, whether or not this one is chosen yet. */
+/* You are here: a teal ring with a soft halo, chosen yet or not. */
 .sx-stepitem.current .sx-node {
   border-color: var(--action);
   box-shadow: 0 0 0 4px var(--action-soft);
@@ -213,24 +210,22 @@
   color: var(--action);
 }
 
-.sx-stepname {
-  font-size: 0.95rem;
-  font-weight: 600;
-  line-height: 1.3;
-}
-
-.sx-stepitem.chosen .sx-stepname,
-.sx-stepitem.current .sx-stepname {
-  color: var(--ink);
-}
-
-.sx-stepitem.current .sx-stepname {
+/* The decision's name: a short capitalised label, subordinate to the line under it. */
+.sx-steplabel {
+  font-size: 0.75rem;
   font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
 }
 
-/* The choice, written out: up to two lines, never cut off mid-word on one. */
-.sx-stepchoice {
-  font-size: 0.875rem;
+.sx-stepitem.current .sx-steplabel {
+  color: var(--action);
+}
+
+/* What matters at this step, up to two lines and never cut mid-word on one. */
+.sx-stepline {
+  font-size: 0.92rem;
   line-height: 1.35;
   color: var(--ink-muted);
   display: -webkit-box;
@@ -241,119 +236,132 @@
   padding-right: 0.5rem;
 }
 
-.sx-stepitem.current:not(.chosen) .sx-stepchoice {
-  color: var(--action);
+.sx-stepitem.chosen .sx-stepline {
+  color: var(--ink);
   font-weight: 600;
 }
 
-.sx-stepitem button:active .sx-node {
-  transform: scale(0.94);
+.sx-stepitem.current:not(.chosen) .sx-stepline {
+  color: var(--action);
+  font-weight: 700;
+}
+
+.sx-stepitem button:active .sx-node,
+.sx-stepres button:not([disabled]):active .sx-resblock {
+  transform: scale(0.95);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .sx-stepitem button:hover .sx-node {
+  .sx-stepitem:not(.sx-stepres) button:hover .sx-node {
     border-color: var(--action);
     box-shadow: 0 0 0 4px var(--action-soft);
   }
 
-  .sx-stepitem button:hover .sx-stepname {
+  .sx-stepitem:not(.sx-stepres) button:hover .sx-stepline {
     text-decoration: underline;
+    text-decoration-color: var(--line-strong);
     text-underline-offset: 0.2em;
   }
 }
 
-/* Results: not a sixth decision but where the five lead. Locked and quiet until all are chosen. */
-.sx-stepresults {
-  display: flex;
+/* Results: where the line ends. A solid block on the node row, muted and locked until all five are
+   chosen, then the action colour. */
+.sx-resblock {
+  display: inline-flex;
   align-items: center;
-  gap: 0.7rem;
-  min-height: var(--node);
-  padding: 0.45rem 1.1rem 0.45rem 0.5rem;
-  border: 1.5px dashed var(--line-strong);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--ink-muted);
-  text-align: left;
-  transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease, transform 160ms var(--ease-out);
-}
-
-.sx-resicon {
-  display: grid;
-  place-items: center;
-  width: 2rem;
-  height: 2rem;
-  border-radius: 50%;
+  gap: 0.45rem;
+  height: var(--node);
+  margin-bottom: 0.45rem;
+  padding: 0 1.05rem 0 0.85rem;
+  border-radius: var(--radius);
+  border: 2px solid var(--line-strong);
   background: var(--surface);
-  font-size: 1rem;
-}
-
-.sx-restext {
-  display: grid;
-  line-height: 1.25;
-}
-
-.sx-restext b {
+  color: var(--ink-muted);
   font-size: 0.95rem;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease, box-shadow 200ms ease, transform 160ms var(--ease-out);
 }
 
-.sx-restext small {
-  font-size: 0.8rem;
-  font-weight: 600;
+.sx-resblock .icon {
+  font-size: 1.05rem;
 }
 
-.sx-stepresults[disabled] {
+.sx-stepres button[disabled] {
   cursor: not-allowed;
 }
 
-.sx-stepresults.ready {
-  border: 1.5px solid var(--action);
+.sx-stepres.ready .sx-resblock {
   background: var(--action);
+  border-color: var(--action);
   color: var(--on-action);
   box-shadow: var(--lift);
 }
 
-.sx-stepresults.ready .sx-resicon {
-  background: rgb(255 255 255 / 0.16);
+.sx-stepres.ready .sx-stepline {
+  color: var(--action);
+  font-weight: 700;
 }
 
-.sx-stepresults.ready.current {
-  background: var(--action-soft);
-  color: var(--action);
+.sx-stepres.current .sx-resblock {
   box-shadow: 0 0 0 4px var(--action-soft);
 }
 
-.sx-stepresults.ready.current .sx-resicon {
-  background: var(--action);
-  color: var(--on-action);
-}
-
-.sx-stepresults:not([disabled]):active {
-  transform: scale(0.97);
-}
-
 @media (hover: hover) and (pointer: fine) {
-  .sx-stepresults.ready:not(.current):hover {
+  .sx-stepres.ready:not(.current) button:hover .sx-resblock {
     background: var(--action-hover);
+    border-color: var(--action-hover);
   }
 }
 
-/* Phones: no room for names and choices. The five nodes and their line stay, tappable, and Results
-   shrinks to a node of its own; the question below names the step ("Decision 3 of 5 · ..."). */
+/* Tablet to small laptop: narrower columns, so the line gets a third line and a slightly smaller size
+   before it would be cut. */
+@media (min-width: 48rem) and (max-width: 74.99rem) {
+  .sx-stepline {
+    font-size: 0.85rem;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    padding-right: 0.25rem;
+  }
+
+  .sx-steplabel {
+    font-size: 0.7rem;
+  }
+}
+
+/* Tablets: the narrowest columns. Nothing is clamped; the strip grows a line rather than cut a choice. */
+@media (min-width: 48rem) and (max-width: 59.99rem) {
+  .sx-stepline {
+    display: block;
+    overflow: visible;
+  }
+}
+
+/* The strip names the step on wider screens, so the line above the question would only repeat it. */
+@media (min-width: 48rem) {
+  .sx-qcount {
+    display: none;
+  }
+}
+
+/* Phones: no room for words. The nodes and their line stay, tappable, Results shrinks to a node of its
+   own, and the "Decision 3 of 5 · ..." line above the question names the step. The words stay for
+   screen readers. */
 @media (max-width: 47.99rem) {
   .sx-steps {
     --node: 2.35rem;
     --step-gap: 0.4rem;
-    gap: var(--step-gap);
     margin: 0.5rem 0 1.25rem;
   }
 
-  .sx-stepitem:not(:last-child)::after {
+  .sx-stepitem:not(.sx-stepres)::after {
     left: calc(var(--node) + 0.2rem);
     right: calc(0.2rem - var(--step-gap));
   }
 
-  .sx-stepname,
-  .sx-stepchoice {
+  .sx-steplabel,
+  .sx-stepline,
+  .sx-restitle {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -362,30 +370,16 @@
     white-space: nowrap;
   }
 
-  .sx-node {
+  .sx-node,
+  .sx-resblock {
     margin-bottom: 0;
   }
 
-  .sx-stepresults {
+  .sx-resblock {
     width: var(--node);
-    height: var(--node);
-    min-height: 0;
     padding: 0;
     justify-content: center;
     border-radius: 50%;
-  }
-
-  .sx-stepresults .sx-resicon {
-    background: none;
-  }
-
-  .sx-restext {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
   }
 }
 
