@@ -22,7 +22,16 @@ export function h(tag, attrs = {}, ...children) {
 
 /** +10 / −10 with a true minus sign. */
 export function signed(n) {
-  return n > 0 ? `+${n}` : `−${Math.abs(n)}`;
+  return n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : '0';
+}
+
+/**
+ * Scores are capped at 0, which hides how far below the scale a total fell. After a capped 0 this
+ * shows the true total (e.g. "−25"), so a severe result reads differently from a mild one.
+ */
+export function underNote(raw) {
+  if (raw >= 0) return null;
+  return h('span', { class: 'under-note', title: `True total ${signed(raw)}: ${-raw} below the bottom of the scale` }, h('span', { class: 'visually-hidden' }, ', true total '), signed(raw));
 }
 
 /** One chip per effect: "+10 Equity". Direction is carried by the sign and the word, not colour alone. */

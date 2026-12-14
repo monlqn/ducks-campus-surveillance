@@ -2,7 +2,7 @@
 import { evaluate } from './engine.js';
 import { model } from './model.js';
 import { configToSearch, searchToConfig } from './url.js';
-import { citeLinks, effectChips, h, signed } from './dom.js';
+import { citeLinks, effectChips, h, signed, underNote } from './dom.js';
 
 const $ = (id) => document.getElementById(id);
 const byKey = Object.fromEntries(model.indicators.map((i) => [i.key, i]));
@@ -136,15 +136,13 @@ function renderChoices() {
 // ---------------------------------------------------------------- Tabs (warnings, trade-offs, rules, share)
 
 const TABS = ['flags', 'tradeoffs', 'why', 'share'];
-// From 75rem (1200px) the page is three columns and every panel is shown at once, so the tabs go away.
-// The width must match the media query in css/site.css.
-const WIDE = matchMedia('(min-width: 75rem)');
+// "What your setup means" is one full-width panel under decisions and scores, so its sections are tabs
+// at every width.
 const smooth = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
 let currentTab = 'flags';
 
 function selectTab(name, { focus = false } = {}) {
   currentTab = name;
-  if (WIDE.matches) return;
   for (const t of TABS) {
     const on = t === name;
     const tab = $(`tab-${t}`);
@@ -156,19 +154,12 @@ function selectTab(name, { focus = false } = {}) {
 }
 
 function layoutTabs() {
-  $('tabs').hidden = WIDE.matches;
+  $('tabs').hidden = false;
   for (const t of TABS) {
     const panel = $(`panel-${t}`);
-    if (WIDE.matches) {
-      panel.hidden = false;
-      panel.removeAttribute('role');
-      panel.removeAttribute('aria-labelledby');
-      panel.removeAttribute('tabindex');
-    } else {
-      panel.setAttribute('role', 'tabpanel');
-      panel.setAttribute('aria-labelledby', `tab-${t}`);
-      panel.tabIndex = 0;
-    }
+    panel.setAttribute('role', 'tabpanel');
+    panel.setAttribute('aria-labelledby', `tab-${t}`);
+    panel.tabIndex = 0;
   }
   selectTab(currentTab);
 }
@@ -189,7 +180,7 @@ function buildTabs() {
   });
 
   // Links to a section inside a panel (the quick links under the scores, or an address with #why-h):
-  // with tabs, open that tab first; in three columns, scroll the third column to it.
+  // open that tab, then scroll to the panel.
   const panelOf = (hash) => {
     const target = hash.length > 1 ? document.getElementById(hash.slice(1)) : null;
     const panel = target?.closest('.tab-panel');
@@ -202,13 +193,12 @@ function buildTabs() {
     e.preventDefault();
     history.replaceState(null, '', location.pathname + location.search);
     selectTab(hit.name);
-    (WIDE.matches ? hit.target : $('explain-h')).scrollIntoView({ block: 'start', behavior: smooth() });
+    $('explain-h').scrollIntoView({ block: 'start', behavior: smooth() });
   });
 
   const fromHash = panelOf(location.hash);
   if (fromHash) currentTab = fromHash.name;
   layoutTabs();
-  WIDE.addEventListener('change', layoutTabs);
 }
 
 // ---------------------------------------------------------------- Presets
@@ -264,15 +254,30 @@ function ruleName(f) {
   return `${variableOf(f).label}: ${f.label}`;
 }
 
+/** One line above the scores naming every indicator below the scale, worst first. */
+function renderBelowSummary(result) {
+  const box = $('below-summary');
+  const below = model.indicators.filter((i) => result.raw[i.key] < 0).sort((a, b) => result.raw[a.key] - result.raw[b.key]);
+  box.hidden = below.length === 0;
+  if (!below.length) return box.replaceChildren();
+  const n = below.length;
+  box.replaceChildren(
+    h('strong', {}, n === 1 ? '1 indicator falls below the scale' : `${n} indicators fall below the scale`),
+    h('span', {}, below.map((i) => `${i.short} ${signed(result.raw[i.key])}`).join(' · ')),
+  );
+}
+
 function renderIndicators(result) {
+  renderBelowSummary(result);
   const list = $('indicators');
   list.replaceChildren(
     ...model.indicators.map((ind) => {
       const score = result.scores[ind.key];
       const raw = result.raw[ind.key];
-      const fromBase = score - model.baseline;
-      const was = previous?.scores[ind.key];
-      const moved = was !== undefined && was !== score ? score - was : 0;
+      const fromBase = raw - model.baseline;
+      // Moves are measured on the true total, so a change below the scale still shows.
+      const was = previous?.raw[ind.key];
+      const moved = was !== undefined && was !== raw ? raw - was : 0;
       const parts = contributions(result, ind.key);
       return h(
         'li',
@@ -287,12 +292,13 @@ function renderIndicators(result) {
             h('span', { class: 'num big' }, score),
             h('span', { class: 'muted' }, ' / 100 · '),
             h('span', { class: 'band' }, band(score)),
+            raw < 0 ? h('span', { class: 'below' }, ` · ${-raw} below the scale`) : null,
             moved ? h('span', { class: `moved ${moved > 0 ? 'up' : 'down'}` }, ` ${moved > 0 ? '▲' : '▼'} ${signed(moved)}`) : null,
           ),
         ),
         h(
           'div',
-          { class: 'track', 'aria-hidden': 'true' },
+          { class: raw < 0 ? 'track under' : 'track', 'aria-hidden': 'true' },
           h('div', { class: 'fill', style: `width:${score}%` }),
           h('div', { class: 'base', style: `left:${model.baseline}%` }),
         ),
@@ -313,7 +319,7 @@ function renderIndicators(result) {
               parts.length === 0 ? h('tr', {}, h('td', { class: 'muted' }, 'No rule changes this indicator in this setup.'), h('td')) : null,
               h('tr', { class: 'total' }, h('th', { scope: 'row' }, 'Total'), h('td', { class: 'num' }, raw < 0 ? `−${-raw}` : raw)),
               raw !== score
-                ? h('tr', {}, h('td', {}, `Shown as ${score}: scores are capped at 0–100.`), h('td', { class: 'num' }, score))
+                ? h('tr', {}, h('td', {}, raw < 0 ? `Shown as ${score}, ${-raw} below the scale: scores are capped at 0–100.` : `Shown as ${score}: scores are capped at 0–100.`), h('td', { class: 'num' }, score))
                 : null,
             ]),
           ),
@@ -331,7 +337,7 @@ function renderIndicators(result) {
         'span',
         { class: `mini-item ${bandClass(result.scores[ind.key])}` },
         h('abbr', { title: ind.short }, ind.short.slice(0, 3).toUpperCase()),
-        h('b', { class: 'num' }, result.scores[ind.key]),
+        h('b', { class: 'num' }, result.scores[ind.key], underNote(result.raw[ind.key])),
       ),
     ),
   );
@@ -456,8 +462,12 @@ function renderShare() {
 function announce(result) {
   if (!previous) return;
   const changed = model.indicators
-    .filter((i) => previous.scores[i.key] !== result.scores[i.key])
-    .map((i) => `${i.short} ${result.scores[i.key]} (${result.scores[i.key] > previous.scores[i.key] ? 'up' : 'down'} ${Math.abs(result.scores[i.key] - previous.scores[i.key])})`);
+    .filter((i) => previous.raw[i.key] !== result.raw[i.key])
+    .map((i) => {
+      const now = result.raw[i.key];
+      const below = now < 0 ? `, ${-now} below the scale` : '';
+      return `${i.short} ${result.scores[i.key]}${below} (${now > previous.raw[i.key] ? 'up' : 'down'} ${Math.abs(now - previous.raw[i.key])})`;
+    });
   const flagsNow = result.flags.length;
   $('live').textContent = `${changed.length ? `Scores updated: ${changed.join(', ')}.` : 'No score changed.'} ${flagsNow} warning${flagsNow === 1 ? '' : 's'}.`;
 }

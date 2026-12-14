@@ -2280,66 +2280,8 @@ body.wide .lede {
   }
 
   .sim {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr) minmax(0, 1.15fr);
     gap: 1.25rem;
     margin-top: 1.25rem;
-  }
-
-  .sim .explain {
-    grid-column: auto;
-    margin-top: 0;
-  }
-
-  .sim .explain h2::before {
-    display: none;
-  }
-
-  .sim .col-scroll,
-  .sim .sticky {
-    position: sticky;
-    top: 1rem;
-    max-height: calc(100vh - 2rem);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    border-radius: var(--radius);
-    scrollbar-width: thin;
-    scrollbar-color: var(--line-strong) transparent;
-  }
-
-  .sim .sim-decisions .col-scroll {
-    padding: 0.25rem 0.5rem 1rem 0.1rem;
-  }
-
-  .sim .explain .col-scroll {
-    background: var(--surface);
-    border: 1px solid var(--line);
-    padding: 1.25rem 1.25rem 1rem;
-    box-shadow: var(--shadow);
-  }
-
-  .sim .explain .tab-panel + .tab-panel {
-    border-top: 1px solid var(--line);
-    margin-top: 1.25rem;
-    padding-top: 0.25rem;
-  }
-
-  .sim .explain h3 {
-    margin-top: 1rem;
-  }
-
-  .sim .explain .callout,
-  .sim .explain .card {
-    background: var(--ground);
-  }
-
-  .sim .explain .grid.two {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0.75rem;
-  }
-
-  .sim .explain .share input {
-    flex-basis: 100%;
-    background: var(--ground);
   }
 
   .preset-note {
@@ -3278,4 +3220,97 @@ section[id] {
     background: none;
     color: var(--ink);
   }
+}
+
+/* Below the scale: a capped 0 still shows how far the true total fell. */
+.track.under::before {
+  content: '';
+  position: absolute;
+  left: -7px;
+  top: -0.25rem;
+  bottom: -0.25rem;
+  width: 4px;
+  border-radius: 2px;
+  background: var(--harm);
+}
+
+.below {
+  color: var(--harm);
+  font-weight: 600;
+}
+
+.under-note {
+  margin-left: 0.2em;
+  font-size: 0.62em;
+  font-weight: 600;
+  vertical-align: super;
+  line-height: 0;
+  color: var(--harm);
+  white-space: nowrap;
+}
+
+.mini-item .under-note {
+  color: var(--inv-low);
+}
+
+/* Simulator layout: a frame holding two panels side by side (decisions, then the wider scores)
+   over one full-width panel (what your setup means). Below 60rem the three stack. */
+@media (min-width: 60rem) {
+  .sim {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.15fr);
+    align-items: stretch;
+    padding: 1.25rem;
+    border: 1px solid var(--line-strong);
+    border-radius: calc(var(--radius) + 4px);
+    background: var(--ground);
+  }
+
+  .sim .sim-decisions,
+  .sim .sim-results,
+  .sim .explain {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 1.5rem;
+    padding: 1.25rem 1.25rem 1rem;
+    box-shadow: var(--shadow);
+  }
+
+  .sim .sim-results {
+    border-radius: 2.25rem;
+  }
+
+  .sim .sticky {
+    background: none;
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+  }
+
+  .sim .explain {
+    grid-column: 1 / -1;
+    margin-top: 0;
+  }
+
+  .sim .explain h2::before {
+    display: none;
+  }
+
+  .sim .explain .callout,
+  .sim .explain .card {
+    background: var(--ground);
+  }
+}
+
+.below-summary {
+  display: grid;
+  gap: 0.15rem;
+  margin: 0 0 0.75rem;
+  padding: 0.6rem 0.85rem;
+  border: 1px solid var(--harm-line);
+  border-left: 4px solid var(--harm);
+  border-radius: 0;
+  background: var(--harm-soft);
+  color: var(--harm);
+  font-size: 0.9rem;
+  line-height: 1.4;
 }
