@@ -568,31 +568,22 @@
   outline-offset: 3px;
 }
 
-/* The explanation: a lighter sheet inset in the chosen card, read in place, under the choice it explains. */
-.sx-optwhy {
+/* Once chosen, the card opens below the choice: first the way forward, in the card's own colour and lined
+   up with the option's text, then the explanation on a lighter inset sheet. */
+.sx-optgo {
+  padding: 0 1.35rem 1.1rem;
+  margin-top: -0.15rem;
+}
+
+.sx-optsheet {
   margin: 0 0.55rem 0.55rem;
   padding: 1rem 1.15rem 1.05rem;
   background: var(--card);
   border-radius: 0.7rem;
 }
 
-/* The explanation's head: its title, and the way forward beside it, so Next is right where the choice was
-   made and the explanation is read below at any pace. */
-.sx-optwhyhead {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.6rem 1rem;
-  margin-bottom: 0.55rem;
-}
-
-.sx-optwhyhead .button {
-  margin-left: auto;
-}
-
 .sx-optwhy h3 {
-  margin: 0;
+  margin: 0 0 0.4rem;
   font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -673,9 +664,14 @@
     display: none;
   }
 
-  .sx-optwhy {
+  .sx-optsheet {
     margin: 0 0.4rem 0.4rem;
     padding: 0.9rem 0.95rem 1rem;
+  }
+
+  .sx-optgo .button {
+    width: 100%;
+    justify-content: center;
   }
 }
 

@@ -398,9 +398,16 @@ function renderStep({ keepFocus = false } = {}) {
 /** Why the chosen option scores as it does: shown inside its own card. */
 function whyContent(v, o, forward) {
   return [
-    h('div', { class: 'sx-optwhyhead' }, h('h3', {}, 'Why it scores this way'), forward),
-    h('p', {}, o.rationale.why),
-    h('p', { class: 'sx-optsrc' }, citeLinks(o.rationale.evidence), ' · ', h('a', { href: `./model.html#${v.id}-${o.id}` }, 'The full rule')),
+    // The way forward first, in the card's own colour, lined up under the choice it follows; then the
+    // explanation on its sheet, to read at any pace.
+    h('div', { class: 'sx-optgo' }, forward),
+    h(
+      'div',
+      { class: 'sx-optsheet' },
+      h('h3', {}, 'Why it scores this way'),
+      h('p', {}, o.rationale.why),
+      h('p', { class: 'sx-optsrc' }, citeLinks(o.rationale.evidence), ' · ', h('a', { href: `./model.html#${v.id}-${o.id}` }, 'The full rule')),
+    ),
   ];
 }
 
