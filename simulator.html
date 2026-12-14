@@ -8,6 +8,7 @@
   <link rel="icon" href="./img/ducks-logo-32.png" type="image/png">
   <link rel="apple-touch-icon" href="./img/ducks-logo-180.png">
   <link rel="stylesheet" href="./css/site.css">
+  <link rel="stylesheet" href="./css/simulator.css">
 </head>
 <body class="wide">
   <a class="skip" href="#main">Skip to content</a>
@@ -31,87 +32,94 @@
       <div class="inner"><strong>All scores are hypothetical.</strong> This simulator illustrates ethical trade-offs; it does not predict real outcomes. The university presented in this scenario is fictional.</div>
     </div>
   </header>
-  <main id="main">
-    <p class="eyebrow">Page 2 · Simulator</p>
-    <h1>Simulator</h1>
-    <p class="lede">You are a member of a committee at a fictional state university in the Philippines. Select an option for each policy decision and explore how your choices affect the consequence indicators. The scores update automatically, and each change is explained.</p>
+  <main id="main" class="sx">
+    <div class="sx-intro">
+      <div class="sx-intro-text">
+        <h1>Simulator</h1>
+        <p class="lede">You are a member of a committee at a fictional state university in the Philippines. Select an option for each policy decision and explore how your choices affect the consequence indicators. The scores update automatically, and each change is explained.</p>
+      </div>
+    </div>
 
     <noscript><p class="callout">The simulator needs JavaScript to calculate the scores. The rules themselves are listed on <a href="./model.html">How the Model Works</a>.</p></noscript>
 
-    <section class="presets-wrap" aria-labelledby="presets-h">
-      <h2 id="presets-h" class="h-small">Start from a preset</h2>
-      <div id="presets" class="presets" role="group" aria-labelledby="presets-h"></div>
-      <div id="preset-note" class="preset-note"></div>
-    </section>
+    <nav id="steps" class="sx-steps" aria-label="Decisions"></nav>
 
-    <div class="sim">
-      <section class="sim-decisions" aria-labelledby="decisions-h">
-        <div class="col-scroll">
-          <div class="decisions-head">
-            <h2 id="decisions-h">Your decisions</h2>
-            <button id="expand-all" type="button" class="link-button" aria-pressed="false" hidden>Open all</button>
-          </div>
-          <p class="scale-note">Select a policy decision to view its available options. Each row displays your current selection, which you can change to explore different outcomes.</p>
-          <form id="decisions" class="decisions"></form>
+    <div id="stage" class="sx-stage">
+      <section id="step" class="sx-step" aria-labelledby="q-h"></section>
+
+      <aside id="meter-wrap" class="sx-meter" aria-labelledby="meter-h">
+        <div class="sx-meter-head">
+          <h2 id="meter-h">Consequences so far</h2>
+          <span class="sim-tag">Hypothetical scores</span>
         </div>
-      </section>
-
-      <section class="sim-results" aria-labelledby="results-h">
-        <div class="sticky">
-          <h2 id="results-h">Consequences</h2>
-          <p class="scale-note">Each consequence indicator uses a hypothetical scale from 0 to 100, where higher scores represent more favorable outcomes. All indicators begin with a baseline score of <span class="num">50</span> which is marked on each bar. Select an indicator to view its detailed calculation.</p>
-          <div id="below-summary" class="below-summary" hidden></div>
-          <ol id="indicators" class="indicators"></ol>
-          <p class="small jump"><a href="#flags-h">Warnings: <span id="flag-count" class="num">0</span></a> · <a href="#tradeoffs-h">Who benefits, who is affected</a> · <a href="#why-h">Why the scores changed</a></p>
+        <div class="sx-meter-body">
+          <p class="sx-meter-note">Scores out of <span class="num">100</span>. Each starts at the dark line, <span class="num">50</span>. <span class="sx-key up" aria-hidden="true"></span>Green is what your choices added, <span class="sx-key down" aria-hidden="true"></span>orange what they took away.</p>
+          <div class="sx-axis" aria-hidden="true"><span><span class="num">0</span><b class="num">50 start</b><span class="num">100</span></span></div>
+          <ol id="meter" class="sx-rows"></ol>
         </div>
-      </section>
-
-      <section class="explain" aria-labelledby="explain-h">
-        <div class="col-scroll">
-          <h2 id="explain-h">What your setup means</h2>
-          <div id="tabs" class="tabs" role="tablist" aria-labelledby="explain-h" hidden>
-            <button type="button" role="tab" id="tab-flags" aria-controls="panel-flags">Warnings <span id="flag-count-tab" class="count num">0</span></button>
-            <button type="button" role="tab" id="tab-tradeoffs" aria-controls="panel-tradeoffs">Who gains, who pays</button>
-            <button type="button" role="tab" id="tab-why" aria-controls="panel-why">Why the scores changed</button>
-            <button type="button" role="tab" id="tab-share" aria-controls="panel-share">Share</button>
-          </div>
-
-          <div id="panel-flags" class="tab-panel" role="tabpanel" aria-labelledby="tab-flags">
-            <h3 id="flags-h">Legal and ethical warnings</h3>
-            <p class="muted">These warnings do not affect the scores. They highlight potential legal, regulatory, or ethical concerns associated with your selected policy configuration.</p>
-            <div id="flags"></div>
-          </div>
-
-          <div id="panel-tradeoffs" class="tab-panel" role="tabpanel" aria-labelledby="tab-tradeoffs">
-            <h3 id="tradeoffs-h">Who benefits, who is affected</h3>
-            <div id="tradeoffs"></div>
-          </div>
-
-          <div id="panel-why" class="tab-panel" role="tabpanel" aria-labelledby="tab-why">
-            <h3 id="why-h">Why the scores changed</h3>
-            <p class="muted">This section displays the rules activated by your selected decisions and explains how each rule affects the consequence indicators. Each rule follows an IF–THEN–BECAUSE structure: IF a specific condition is met, THEN the corresponding indicator scores are adjusted, BECAUSE of the supporting evidence or ethical reasoning.</p>
-            <div id="why"></div>
-          </div>
-
-          <div id="panel-share" class="tab-panel" role="tabpanel" aria-labelledby="tab-share">
-            <h3 id="share-h">Share these settings</h3>
-            <p class="muted">The page URL includes your selected policy settings, allowing you to share or revisit the same configuration. The simulator does not require personal information to save these settings in the link.</p>
-            <div class="share">
-              <label for="share-url" class="visually-hidden">Link to these settings</label>
-              <input id="share-url" type="text" readonly>
-              <button id="copy" type="button" class="button">Copy link</button>
-              <span id="copy-status" class="small" role="status"></span>
-            </div>
-          </div>
-        </div>
-      </section>
+        <div id="events" class="sx-events"></div>
+      </aside>
     </div>
 
+    <section id="results" class="sx-results" aria-labelledby="results-h" hidden>
+      <div class="sx-res-head">
+        <div>
+          <p class="sx-kicker">Your setup</p>
+          <h2 id="results-h" tabindex="-1"></h2>
+          <div id="preset-match" class="sx-preset-match"></div>
+          <p id="undo" class="sx-undo" role="status" hidden></p>
+        </div>
+        <div class="sx-res-actions">
+          <button id="restart" type="button" class="button button--quiet"></button>
+        </div>
+      </div>
+
+      <h3 class="sx-sub">Eight indicators <span class="muted">· select one to see how it is calculated</span></h3>
+      <div id="tiles" class="sx-tiles"></div>
+      <div id="calc" class="sx-calc" hidden></div>
+
+      <section class="sx-compare" aria-labelledby="compare-h">
+        <div class="sx-compare-head">
+          <h3 id="compare-h">Compare with an example setup</h3>
+          <p class="muted">One real case and four of our own designs, scored by the same rules as yours.</p>
+        </div>
+        <div id="compare" class="sx-compare-grid"></div>
+      </section>
+
+      <div class="sx-res-grid">
+        <section aria-labelledby="mine-h" class="sx-block">
+          <h3 id="mine-h">Your decisions</h3>
+          <ul id="mine" class="sx-mine"></ul>
+        </section>
+        <section aria-labelledby="int-h" class="sx-block">
+          <h3 id="int-h"></h3>
+          <div id="interactions"></div>
+        </section>
+        <section aria-labelledby="flags-h" class="sx-block span">
+          <h3 id="flags-h"></h3>
+          <p class="muted small">Warnings do not change the scores. They mark where a combination runs into a law, a regulator’s guidance or an ethical principle.</p>
+          <div id="flags"></div>
+        </section>
+        <section aria-labelledby="who-h" class="sx-block span">
+          <h3 id="who-h"></h3>
+          <div id="who" class="sx-who"></div>
+        </section>
+      </div>
+
+      <section class="sx-share" aria-labelledby="share-h">
+        <h3 id="share-h"></h3>
+        <p class="muted small">This link holds your five choices, so anyone who opens it sees the same results. Nothing about you is stored.</p>
+        <div class="sx-share-row">
+          <label for="share-url" class="visually-hidden">Link to these settings</label>
+          <input id="share-url" type="text" readonly>
+          <button id="copy" type="button" class="button"></button>
+          <span id="copy-status" class="small" role="status"></span>
+        </div>
+      </section>
+    </section>
+
     <p id="live" class="visually-hidden" aria-live="polite"></p>
-
-
-
-    <div id="mini" class="mini" aria-hidden="true"></div>
+    <div id="dock" class="sx-dock"></div>
   </main>
   <footer class="site-footer">
     <div class="inner">

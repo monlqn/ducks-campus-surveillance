@@ -132,6 +132,55 @@ body {
   color: var(--ink);
 }
 
+/* Scrollbars: a slim pill in the page's own colours, not the system grey. The thumb is the tan line
+   colour floating on the ground, inset by a transparent border; it darkens under the pointer and turns
+   the action green while dragged. Chrome and Safari draw it from the ::-webkit-scrollbar parts; Firefox
+   (no such parts) gets the same colours from the standard properties. The standard properties are kept
+   away from Chrome on purpose: once set there, Chrome ignores the parts and draws its own plain bar. */
+@supports not selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) var(--ground);
+  }
+}
+
+::-webkit-scrollbar {
+  width: 14px;
+  height: 14px;
+}
+
+/* The page's own strip: the ground. (Chrome matches the page's scrollbar only with the bare selector;
+   html::-webkit-scrollbar-track is ignored.) */
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: var(--ground);
+}
+
+/* Scrolling boxes inside the page show their own background behind the thumb. */
+body *::-webkit-scrollbar-track,
+body *::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  min-height: 48px;
+  border: 4px solid transparent;
+  border-radius: 999px;
+  background: var(--line-strong) padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: color-mix(in srgb, var(--ink-muted) 70%, var(--line-strong));
+}
+
+::-webkit-scrollbar-thumb:active {
+  background-color: var(--action);
+}
+
+::-webkit-scrollbar-button {
+  display: none;
+}
+
 img,
 svg,
 iframe {
@@ -753,37 +802,19 @@ main.home .panel {
   padding: 2.4rem;
 }
 
-/* ---- 1. The hero: the words left, the live simulator right ---- */
+/* ---- 1. The hero: the title at display size across the page, then the pitch and the project's
+   three counts. No preview of the simulator here: the simulator is one click away, whole. ---- */
 
 main.home > section.hero {
-  padding: calc(var(--head) + 64px) 0 var(--pad);
-}
-
-@media (min-width: 1024px) {
-  .hero-text {
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    column-gap: 24px;
-    align-items: center;
-  }
-
-  .hero-copy {
-    grid-column: 1 / span 5;
-    display: flex;
-    flex-direction: column;
-  }
-
-  .hero-sim {
-    grid-column: 7 / span 6;
-  }
+  padding: calc(var(--head) + 72px) 0 calc(var(--pad) + 8px);
 }
 
 .hero-notice {
   font-size: 0.933rem !important;
   line-height: 1.5 !important;
   color: var(--ink);
-  margin: 0 0 1.1rem;
-  max-width: 44ch;
+  margin: 0 0 1.4rem;
+  max-width: 60ch;
 }
 
 .hero-notice strong {
@@ -801,19 +832,44 @@ main.home > section.hero {
   vertical-align: 0.08em;
 }
 
+/* The title is the hero's graphic: one line across the page on a laptop. */
 .hero h1 {
-  font-size: clamp(2.667rem, 5vw, 4.8rem);
-  line-height: 1.04;
-  letter-spacing: -0.025em;
-  margin: 0 0 1.6rem;
+  font-size: clamp(3rem, 9.2vw, 8.6rem);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  margin: 0 0 clamp(2rem, 4vw, 3.4rem);
+  text-wrap: balance;
+}
+
+.hero-row {
+  display: grid;
+  gap: 2.5rem;
+  padding-top: clamp(1.6rem, 3vw, 2.4rem);
+  border-top: 1px solid var(--line-strong);
+}
+
+@media (min-width: 1024px) {
+  .hero-row {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 24px;
+    align-items: start;
+  }
+
+  .hero-pitch {
+    grid-column: 1 / span 6;
+  }
+
+  .hero-facts {
+    grid-column: 8 / span 5;
+  }
 }
 
 .hero-lead {
-  font-size: 1.333rem !important;
+  font-size: 1.4rem !important;
   line-height: 1.5 !important;
   color: var(--ink);
-  max-width: 42ch;
-  text-wrap: balance;
+  max-width: 40ch;
+  text-wrap: pretty;
   margin: 0 0 2.1rem;
 }
 
@@ -823,65 +879,35 @@ main.home > section.hero {
   gap: 12px;
 }
 
+/* The counts read off the model itself (js/home.js): large figures in the action colour, a label under. */
 .hero-facts {
   list-style: none;
-  margin: 3.5rem 0 0;
-  padding: 1.5rem 0 0;
+  margin: 0;
+  padding: 0;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 24px;
-  border-top: 1px solid var(--line);
 }
 
 .hero-facts li {
   display: flex;
   flex-direction: column;
-  font-size: 0.933rem !important;
-  line-height: 1.4 !important;
+  gap: 0.35rem;
+  font-size: 0.98rem !important;
+  line-height: 1.35 !important;
+  font-weight: 600;
   color: var(--ink-muted);
 }
 
 .hero-facts strong {
-  font-size: 2.533rem;
-  line-height: 1.1;
+  font-size: clamp(3rem, 5.4vw, 5rem);
+  line-height: 0.95;
   font-weight: 500;
-  letter-spacing: var(--display-tracking);
-  color: var(--ink);
+  letter-spacing: -0.04em;
+  color: var(--action);
 }
 
-@media (max-width: 1023px) {
-  .hero-facts {
-    display: none;
-  }
-}
-
-/* The frame: the real simulator, scored by js/engine.js as you choose. */
-.hero-sim {
-  display: grid;
-  grid-template-rows: auto 1fr auto;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  overflow: hidden;
-}
-
-.sim-noscript {
-  padding: 2rem;
-}
-
-.sim-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0.9rem 1.6rem;
-  border-bottom: 1px solid var(--line);
-  background: var(--ground);
-}
-
-.sim-title {
-  font-weight: 600;
-}
-
+/* The "Hypothetical scores" pill (the simulator's meter card). */
 .sim-tag {
   font-size: 0.867rem;
   font-weight: 600;
@@ -891,189 +917,9 @@ main.home > section.hero {
   padding: 0.2rem 0.7rem;
 }
 
-.sim-body {
-  display: grid;
-  align-content: space-between;
-  gap: 1.6rem;
-  padding: 1.5rem 1.6rem;
-  overflow: hidden;
-}
-
-.sim-controls {
-  display: grid;
-  gap: 1rem;
-}
-
-.sim-field {
-  border: 0;
-  margin: 0;
-  padding: 0;
-  min-width: 0;
-}
-
-.sim-field legend {
-  font-size: 0.867rem;
-  font-weight: 600;
-  color: var(--ink-muted);
-  margin-bottom: 0.4rem;
-}
-
-/* As many equal columns as the decision has options (2 for Consent, 3 for the rest): no empty slot. */
-.seg {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-  gap: 3px;
-  padding: 3px;
-  background: var(--ground);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-}
-
-.seg label {
-  position: relative;
-  display: block;
-}
-
-.seg input {
-  -webkit-appearance: none;
-  appearance: none;
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  border-radius: 9px;
-  background: transparent;
-  cursor: pointer;
-  transition: background-color 0.2s ease;
-}
-
-.seg input:hover {
-  background: var(--surface-2);
-}
-
-.seg input:checked {
-  background: var(--action);
-}
-
-.seg span {
-  position: relative;
-  pointer-events: none;
-  display: block;
-  text-align: center;
-  font-size: 0.933rem;
-  padding: 0.55rem 0.4rem;
-  border-radius: 9px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  transition: background-color 0.2s ease, color 0.2s ease;
-}
-
-.seg input:checked + span {
-  color: var(--on-action);
-}
-
-.sim-inds {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 0.8rem;
-}
-
-.sim-ind {
-  display: grid;
-  grid-template-columns: 7.5rem minmax(0, 1fr) 2rem;
-  align-items: center;
-  gap: 0.9rem;
-  font-size: 0.933rem !important;
-}
-
-.sim-track {
-  height: 10px;
-  border-radius: 4px;
-  background: var(--track);
-  overflow: hidden;
-}
-
-.sim-fill {
-  display: block;
-  height: 100%;
-  width: calc(var(--score, 50) * 1%);
-  border-radius: 4px;
-  background: var(--mid-fill);
-  transition: width 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
-.sim-fill[data-band='low'] {
-  background: var(--harm);
-}
-
-.sim-fill[data-band='high'] {
-  background: var(--relief);
-}
-
-.sim-num {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  text-align: right;
-}
-
-.sim-foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.6rem 1.5rem;
-  padding: 1rem 1.6rem;
-  border-top: 1px solid var(--line);
-  background: var(--ground);
-}
-
-.sim-flag {
-  margin: 0;
-  font-size: 0.933rem !important;
-  color: var(--ink);
-}
-
-.sim-flag strong {
-  color: var(--harm);
-  font-weight: 600;
-}
-
-.sim-open,
 .trace-open {
   font-weight: 600;
   font-size: 0.933rem;
-}
-
-/* Under 1024 the hero stacks: the words, then the frame in what is left of the screen, its foot fading. */
-/* Under 1024 the hero stacks: the words, then the frame. It keeps one decision on a tablet and
-   only the seven scores on a phone, so the whole frame ends inside the first screen. */
-@media (max-width: 1023px) {
-  .hero-text {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .hero-sim {
-    margin-top: 2rem;
-  }
-
-  .hero-sim .sim-foot,
-  .hero-sim .sim-field + .sim-field {
-    display: none;
-  }
-}
-
-@media (max-width: 639px) {
-
-  .hero-sim .sim-controls,
-  .hero-actions .button--quiet {
-    display: none;
-  }
 }
 
 @media (max-width: 639px) {
@@ -1091,8 +937,16 @@ main.home > section.hero {
     justify-content: center;
   }
 
-  .sim-ind {
-    grid-template-columns: 6.5rem minmax(0, 1fr) 2rem;
+  .hero h1 {
+    margin-bottom: 1.6rem;
+  }
+
+  .hero-facts {
+    gap: 12px;
+  }
+
+  .hero-facts li {
+    font-size: 0.85rem !important;
   }
 }
 
@@ -1116,13 +970,6 @@ main.home > section.hero {
   animation-delay: 0.12s;
 }
 
-[data-enter] .hero-copy > :nth-child(4) {
-  animation-delay: 0.18s;
-}
-
-[data-enter] .hero-sim {
-  animation: enter-up 0.8s 0.15s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-}
 
 /* ---- Buttons: a quiet second button, and the step and press every button makes ---- */
 
@@ -1919,12 +1766,10 @@ main.home .home-question h2 {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-enter] .hero-copy > *,
-  [data-enter] .hero-sim {
+  [data-enter] .hero-copy > * {
     animation: none;
   }
 
-  .sim-fill,
   .statement-text.is-live .w {
     transition: none;
   }

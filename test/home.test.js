@@ -1,4 +1,4 @@
-// Home: the live-simulator hero, the agreed section order, and nothing of today's content lost.
+// Home: a hero that leads into the simulator, the agreed section order, and nothing of today's content lost.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -7,10 +7,11 @@ const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const home = read('index.html');
 const css = read('css/site.css');
 
-test('the hero shows the real simulator, not a picture', () => {
+test('the hero leads into the one simulator rather than showing a second one', () => {
   assert.ok(!home.includes('hero-lake'), 'the lake picture is gone');
-  assert.match(home, /<div class="hero-sim"[^>]*data-hero-sim/, 'a frame the live simulator mounts into');
-  assert.match(home, /<noscript>[\s\S]*?\.\/simulator\.html[\s\S]*?<\/noscript>/, 'without JavaScript the frame points to the simulator');
+  assert.ok(!home.includes('data-hero-sim'), 'no preview simulator mounts on Home');
+  const hero = home.slice(home.indexOf('class="hero'), home.indexOf('</section>', home.indexOf('class="hero')));
+  assert.match(hero, /<a class="button" href="\.\/simulator\.html">/, 'the first button opens the simulator');
 });
 
 test('the hypothetical notice sits in the hero on Home', () => {
@@ -47,7 +48,7 @@ test('every citation Home had is still there', () => {
 
 test('all ten stakeholders appear once, each as a card heading', () => {
   const heads = [...home.matchAll(/<h4>([^<]+)<\/h4>/g)].map((m) => m[1].trim());
-  for (const name of ['Students', 'Students the system misreads most', 'Student organisations', 'Faculty', 'Security guards and administrators',
+  for (const name of ['Students', 'Students at greater risk of identification errors', 'Student organisations', 'Faculty', 'Security guards and administrators',
     'IT office and Data Protection Officer', 'The vendor', 'Parents', 'National Privacy Commission', 'CHED and DICT']) {
     assert.equal(heads.filter((h) => h === name).length, 1, `stakeholder "${name}"`);
   }

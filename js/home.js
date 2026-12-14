@@ -1,10 +1,9 @@
-// Home page: the group's members (js/team.js), and three live pieces of the real simulator
-// (js/model.js through js/engine.js): the hero preview, the decisions, and one indicator traced rule by rule.
+// Home page: the group's members (js/team.js), the hero's counts, and two pieces read off the real model
+// (js/model.js through js/engine.js): the decisions, and one indicator traced rule by rule.
 import { group, members } from './team.js';
 import { model } from './model.js';
 import { evaluate } from './engine.js';
-import { configToSearch } from './url.js';
-import { h, signed, underNote } from './dom.js';
+import { h, signed } from './dom.js';
 import { references } from './references.js';
 
 const list = document.getElementById('members');
@@ -16,88 +15,6 @@ if (groupName) groupName.textContent = `Group ${group.name}`;
 // The hero's three facts count the model itself, so they stay true when the model changes.
 const counts = { variables: model.variables.length, indicators: model.indicators.length, references: Object.keys(references).length };
 for (const el of document.querySelectorAll('[data-count]')) el.textContent = String(counts[el.dataset.count]);
-
-const variable = (id) => model.variables.find((v) => v.id === id);
-// Short names for the hero's buttons only; the full option text stays in the model and the simulator.
-const SHORT = {
-  'consent.optin': 'Opt-in',
-  'consent.mandatory': 'Mandatory',
-  'coverage.entrances': 'Entrances',
-  'coverage.common': 'Common areas',
-  'coverage.campus': 'Campus-wide',
-  'review.manual': 'Manual',
-  'review.semi': 'Semi-auto',
-  'review.auto': 'Automated',
-};
-const shortLabel = (v, o) => SHORT[`${v.id}.${o.id}`] ?? o.label;
-
-/* ---- The hero: three decisions, every indicator, the warnings, all from the real model ---- */
-const sim = document.querySelector('[data-hero-sim]');
-if (sim) {
-  const config = { ...model.defaults };
-  const SHOWN = ['consent', 'coverage', 'review'];
-
-  const bars = new Map();
-  const rows = model.indicators.map((ind) => {
-    const fill = h('span', { class: 'sim-fill' });
-    const num = h('span', { class: 'sim-num' });
-    bars.set(ind.key, { fill, num });
-    return h('li', { class: 'sim-ind' }, h('span', { class: 'sim-name', text: ind.short }), h('span', { class: 'sim-track' }, fill), num);
-  });
-
-  const flagLine = h('p', { class: 'sim-flag' });
-  const open = h('a', { class: 'sim-open', href: './simulator.html' }, 'Open this setup in the simulator');
-
-  const controls = SHOWN.map((id) => {
-    const v = variable(id);
-    return h(
-      'fieldset',
-      { class: 'sim-field' },
-      h('legend', { text: v.label }),
-      h(
-        'div',
-        { class: 'seg' },
-        v.options.map((o) => {
-          const input = h('input', { type: 'radio', name: `hero-${v.id}`, value: o.id, checked: config[v.id] === o.id });
-          input.addEventListener('change', () => {
-            config[v.id] = o.id;
-            render();
-          });
-          return h('label', {}, input, h('span', { text: shortLabel(v, o) }));
-        }),
-      ),
-    );
-  });
-
-  sim.replaceChildren(
-    h(
-      'div',
-      { class: 'sim-bar' },
-      h('span', { class: 'sim-title', text: 'Simulator' }),
-      h('span', { class: 'sim-tag', text: 'Hypothetical scores' }),
-    ),
-    h('div', { class: 'sim-body' }, h('div', { class: 'sim-controls' }, controls), h('ol', { class: 'sim-inds', 'aria-live': 'polite' }, rows)),
-    h('div', { class: 'sim-foot' }, flagLine, open),
-  );
-
-  function render() {
-    const { raw, scores, flags } = evaluate(model, config);
-    for (const ind of model.indicators) {
-      const { fill, num } = bars.get(ind.key);
-      const n = scores[ind.key];
-      fill.style.setProperty('--score', n);
-      fill.dataset.band = n < 40 ? 'low' : n > 60 ? 'high' : 'mid';
-      num.replaceChildren(String(n), underNote(raw[ind.key]) ?? '');
-    }
-    flagLine.replaceChildren(
-      flags.length
-        ? h('span', {}, h('strong', { text: `${flags.length} warning${flags.length > 1 ? 's' : ''}` }), ` · ${flags[0].title}`)
-        : h('span', { text: 'No warnings for this setup' }),
-    );
-    open.href = `./simulator.html${configToSearch(config, model)}`;
-  }
-  render();
-}
 
 /* ---- The scenario: the decisions round the committee ---- */
 const decisions = document.querySelector('[data-decisions]');
