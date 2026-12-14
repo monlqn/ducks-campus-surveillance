@@ -213,8 +213,9 @@
   padding-right: 2.6rem;
 }
 
-/* A question ahead is never cut: it is short, and the bar grows a line rather than end it in "...". */
-.sx-seg.later .sx-stepline {
+/* No line in the bar is ever cut: a choice or a question ahead is short, and the bar grows a line rather
+   than end one in "...". */
+.sx-seg .sx-stepline {
   display: block;
   overflow: visible;
 }

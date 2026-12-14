@@ -91,17 +91,8 @@ function enter(els, { x = 0, y = 10, scale = 1, duration = 340, stagger = 45, de
 function animateStep(dir) {
   const box = $('step');
   enter([box.querySelector('.sx-qhead')], { x: 32 * dir, y: 0, duration: 380 });
-  if (!reduced()) {
-    // The tile is lit from above, so it must not turn (its light and shadow would turn with it): it
-    // settles instead, from a touch smaller and higher, its shadow spreading as it lands.
-    box.querySelector('.sx-qicon').animate(
-      [
-        { transform: 'translateY(-6px) scale(0.9)', boxShadow: 'inset 0 1px 0 rgb(255 255 255 / 0.35), inset 0 -2px 0 rgb(0 0 0 / 0.12), 0 1px 2px -1px rgb(11 95 85 / 0.3), 0 4px 10px -8px rgb(11 95 85 / 0.5)' },
-        { transform: 'none', boxShadow: 'inset 0 1px 0 rgb(255 255 255 / 0.35), inset 0 -2px 0 rgb(0 0 0 / 0.12), 0 2px 3px -1px rgb(11 95 85 / 0.45), 0 12px 24px -12px rgb(11 95 85 / 0.8)' },
-      ],
-      { duration: 380, delay: 60, easing: EASE_OUT, fill: 'backwards' },
-    );
-  }
+  // The icon arrives with its heading, as one piece: a second motion of its own made it travel
+  // diagonally and showed its shadow as a grey square while it faded in.
   enter(box.querySelectorAll('.sx-opt'), { x: 32 * dir, y: 0, delay: 70, stagger: 60, duration: 380 });
   enter(box.querySelectorAll('.sx-hint, .sx-nav'), { y: 8, delay: 240, stagger: 50 });
 }
