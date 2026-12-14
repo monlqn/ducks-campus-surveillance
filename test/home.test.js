@@ -48,7 +48,7 @@ test('every citation Home had is still there', () => {
 
 test('all ten stakeholders appear once, each as a card heading', () => {
   const heads = [...home.matchAll(/<h4>([^<]+)<\/h4>/g)].map((m) => m[1].trim());
-  for (const name of ['Students', 'Students the system misreads most', 'Student organisations', 'Faculty', 'Security guards and administrators',
+  for (const name of ['Students', 'Students at greater risk of identification errors', 'Student organisations', 'Faculty', 'Security guards and administrators',
     'IT office and Data Protection Officer', 'The vendor', 'Parents', 'National Privacy Commission', 'CHED and DICT']) {
     assert.equal(heads.filter((h) => h === name).length, 1, `stakeholder "${name}"`);
   }
