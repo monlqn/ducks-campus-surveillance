@@ -266,6 +266,9 @@ function renderCompare() {
  * ends in Results, locked until all five are chosen. Every node is a button to its decision.
  */
 function renderSteps() {
+  // The setup bar: one rounded bar of five segments and Results. A made decision's segment turns the
+  // action tint and its main line is your choice; the current one is raised; the ones ahead stay quiet
+  // and show their question. Each segment reopens its decision.
   const items = VARS.map((v, i) => {
     const o = optionOf(v);
     const current = view === i;
@@ -273,12 +276,16 @@ function renderSteps() {
     const state = current ? 'current' : o ? 'done' : 'later';
     return h(
       'li',
-      { class: `sx-stepitem ${state}${o ? ' chosen' : ''}` },
+      { class: `sx-seg ${state}${o ? ' chosen' : ''}` },
       h(
         'button',
         { type: 'button', 'data-step': i, 'aria-current': current ? 'step' : null },
-        h('span', { class: 'sx-node', 'aria-hidden': 'true' }, icon(VAR_ICON[v.id])),
-        h('span', { class: 'sx-steplabel' }, v.label),
+        h(
+          'span',
+          { class: 'sx-segtop' },
+          h('span', { class: 'sx-segmark', 'aria-hidden': 'true' }, icon(o && !current ? 'check' : VAR_ICON[v.id])),
+          h('span', { class: 'sx-steplabel' }, v.label),
+        ),
         h('span', { class: 'sx-stepline' }, o ? o.label : current ? 'Choosing now' : v.question),
       ),
     );
@@ -289,11 +296,11 @@ function renderSteps() {
   items.push(
     h(
       'li',
-      { class: `sx-stepitem sx-stepres${done ? ' ready' : ''}${onResults ? ' current' : ''}` },
+      { class: `sx-seg sx-segres${done ? ' ready' : ''}${onResults ? ' current' : ''}` },
       h(
         'button',
         { type: 'button', 'data-step': 'results', disabled: !done, 'aria-current': onResults ? 'step' : null },
-        h('span', { class: 'sx-resblock' }, icon('flag'), h('span', { class: 'sx-restitle' }, 'Results')),
+        h('span', { class: 'sx-segtop' }, h('span', { class: 'sx-segmark', 'aria-hidden': 'true' }, icon('flag')), h('span', { class: 'sx-steplabel' }, 'Results')),
         h('span', { class: 'sx-stepline' }, onResults ? 'Your setup' : done ? 'All 5 chosen' : `${decided} of ${VARS.length} chosen`),
       ),
     ),
