@@ -130,6 +130,9 @@
 }
 
 .sx-seg button {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   flex: 1;
   min-width: 0;
   display: grid;
@@ -151,18 +154,69 @@
   min-width: 0;
 }
 
-/* The decision's icon in a small rounded square; a check once it is made. */
+/* The decision's icon on a small raised tile (the question's tile, smaller); a check once it is made.
+   Ahead: a pale tile pressed into the bar. Made and current: the action tile, lit from above. */
 .sx-segmark {
   flex: none;
   display: grid;
   place-items: center;
-  width: 1.75rem;
-  height: 1.75rem;
-  border-radius: 0.55rem;
-  background: var(--track);
+  width: 1.85rem;
+  height: 1.85rem;
+  border-radius: 0.6rem;
   color: var(--ink-muted);
-  font-size: 0.95rem;
-  transition: background-color 220ms ease, color 220ms ease;
+  font-size: 1rem;
+  background: linear-gradient(180deg, var(--card) 0%, var(--track) 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    0 0 0 1px var(--line),
+    0 2px 3px -2px rgb(16 41 44 / 0.25);
+}
+
+.sx-segmark .icon {
+  stroke-width: 2.25;
+}
+
+.sx-seg button > :not(.sx-segnum) {
+  position: relative;
+  z-index: 1;
+}
+
+/* The supergraphic: the decision's number in the site's rounded face, about four times the segment's
+   text, sitting in the bottom-right corner and cropped by it. Always behind the words, tinted by state. */
+.sx-segnum {
+  position: absolute;
+  z-index: 0;
+  right: -0.04em;
+  bottom: -0.2em;
+  font-family: var(--font-sans);
+  font-size: 5.4rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: lining-nums;
+  color: color-mix(in srgb, var(--line-strong) 45%, transparent);
+  pointer-events: none;
+  user-select: none;
+  transition: color 260ms ease, transform 320ms var(--ease-out);
+}
+
+.sx-seg.done .sx-segnum {
+  color: color-mix(in srgb, var(--action) 16%, transparent);
+}
+
+.sx-seg.current .sx-segnum {
+  color: color-mix(in srgb, var(--action) 20%, transparent);
+}
+
+/* The words keep clear of the number's corner, so the two never tangle. */
+.sx-seg:not(.sx-segres) .sx-stepline {
+  padding-right: 2.6rem;
+}
+
+/* A question ahead is never cut: it is short, and the bar grows a line rather than end it in "...". */
+.sx-seg.later .sx-stepline {
+  display: block;
+  overflow: visible;
 }
 
 /* The decision's name: a short capitalised label. */
@@ -194,9 +248,14 @@
 }
 
 .sx-seg.done .sx-segmark,
-.sx-seg.current.chosen .sx-segmark {
-  background: var(--action);
+.sx-seg.current.chosen .sx-segmark,
+.sx-seg.current:not(.chosen) .sx-segmark {
   color: var(--on-action);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--action) 78%, white) 0%, var(--action) 55%, var(--action-hover) 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.35),
+    inset 0 -1.5px 0 rgb(0 0 0 / 0.12),
+    0 2px 4px -1px rgb(11 95 85 / 0.5);
 }
 
 .sx-seg.done .sx-steplabel {
@@ -217,11 +276,6 @@
 }
 
 .sx-seg.current .sx-steplabel {
-  color: var(--action);
-}
-
-.sx-seg.current:not(.chosen) .sx-segmark {
-  background: var(--action-soft);
   color: var(--action);
 }
 
@@ -252,7 +306,8 @@
 }
 
 .sx-segres.ready .sx-segmark {
-  background: rgb(255 255 255 / 0.16);
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.28), rgb(255 255 255 / 0.1));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 2px 4px -1px rgb(0 0 0 / 0.25);
   color: var(--on-action);
 }
 
@@ -314,6 +369,14 @@
   .sx-steplabel {
     font-size: 0.68rem;
     letter-spacing: 0.05em;
+  }
+
+  .sx-segnum {
+    font-size: 4.4rem;
+  }
+
+  .sx-seg:not(.sx-segres) .sx-stepline {
+    padding-right: 1.6rem;
   }
 }
 
@@ -384,6 +447,12 @@
 
   .sx-segres.ready .sx-segmark {
     background: none;
+    box-shadow: none;
+  }
+
+  /* Icon-only segments are too small to crop a number well. */
+  .sx-segnum {
+    display: none;
   }
 
   .sx-steplabel,
@@ -505,10 +574,21 @@
   border-radius: 1rem;
   display: grid;
   place-items: center;
-  background: var(--action);
   color: var(--on-action);
   font-size: 1.7rem;
-  box-shadow: 0 10px 22px -12px rgb(11 95 85 / 0.8);
+  /* A raised tile, not a flat square: lit from above (a lighter top, a bright top edge), deeper at the
+     foot, and a shadow in its own colour. The bar's icon squares are the same tile, smaller. */
+  background: linear-gradient(180deg, color-mix(in srgb, var(--action) 78%, white) 0%, var(--action) 55%, var(--action-hover) 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.35),
+    inset 0 -2px 0 rgb(0 0 0 / 0.12),
+    0 2px 3px -1px rgb(11 95 85 / 0.45),
+    0 12px 24px -12px rgb(11 95 85 / 0.8);
+}
+
+.sx-qicon .icon {
+  stroke-width: 2.25;
+  filter: drop-shadow(0 1px 0 rgb(0 0 0 / 0.18));
 }
 
 .sx-qcount {

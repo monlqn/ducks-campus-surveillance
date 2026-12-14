@@ -287,6 +287,8 @@ function renderSteps() {
           h('span', { class: 'sx-steplabel' }, v.label),
         ),
         h('span', { class: 'sx-stepline' }, o ? o.label : current ? 'Choosing now' : v.question),
+        // The supergraphic: the decision's number, far larger than the segment, cropped by its corner.
+        h('span', { class: 'sx-segnum', 'aria-hidden': 'true' }, String(i + 1)),
       ),
     );
   });
