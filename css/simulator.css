@@ -452,10 +452,13 @@
     border-radius: 16px;
   }
 
+  /* A square, with the tile dead centre: the same space on all four sides. */
   .sx-seg button {
     place-items: center;
-    padding: 0.4rem 0;
+    align-content: center;
+    padding: 0;
     min-height: 44px;
+    aspect-ratio: 1;
     border-radius: 12px;
   }
 
@@ -493,8 +496,10 @@
     margin-right: 0;
   }
 
-  .sx-steplabel,
-  .sx-stepline {
+  /* Read by screen readers only. Matched as strongly as the rule that lifts the words above the
+     supergraphic, or that rule's position: relative would keep the line in the grid and push the tile up. */
+  .sx-seg .sx-steplabel,
+  .sx-seg button > .sx-stepline {
     position: absolute;
     width: 1px;
     height: 1px;
