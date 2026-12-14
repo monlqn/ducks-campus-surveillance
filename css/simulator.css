@@ -674,6 +674,40 @@
   color: var(--inv-low);
 }
 
+/* An interaction that just fired outlines the rows it changed in amber, once the bars have moved. */
+.sx-row {
+  position: relative;
+}
+
+.sx-row::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1.5px var(--inv-amber), 0 0 18px -4px rgb(243 197 107 / 0.55);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sx-row.hit::after {
+  animation: sx-hit 1600ms ease-out 380ms;
+}
+
+@keyframes sx-hit {
+  0% {
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  60% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
 .sx-row.flash {
   animation: sx-flash 1100ms ease-out;
 }

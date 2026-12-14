@@ -31,6 +31,60 @@ const effectText = (effects) =>
     .map((i) => `${i.short} ${signed(effects[i.key])}`)
     .join(' · ');
 
+// ---------------------------------------------------------------- Motion
+// Transform and opacity only, through the Web Animations API so it never fights the CSS transitions.
+// Every helper does nothing under prefers-reduced-motion: the state still changes, instantly.
+const EASE_OUT = 'cubic-bezier(0.23, 1, 0.32, 1)';
+
+/** A staggered entrance. Gaps shrink down the list (0, 45, 85, 120…) so a long list never drags. */
+function enter(els, { x = 0, y = 10, scale = 1, duration = 340, stagger = 45, delay = 0 } = {}) {
+  if (reduced()) return;
+  [...els].filter(Boolean).forEach((el, i) => {
+    el.animate([{ opacity: 0, transform: `translate(${x}px, ${y}px) scale(${scale})` }, { opacity: 1, transform: 'none' }], {
+      duration,
+      delay: delay + Math.round(i * stagger * Math.max(0.55, 1 - i * 0.06)),
+      easing: EASE_OUT,
+      fill: 'backwards',
+    });
+  });
+}
+
+/** A new step slides in from the side you are heading towards: forward from the right, back from the left. */
+function animateStep(dir) {
+  const box = $('step');
+  enter([box.querySelector('.sx-qhead')], { x: 32 * dir, y: 0, duration: 380 });
+  if (!reduced()) {
+    box.querySelector('.sx-qicon').animate([{ transform: 'scale(0.8) rotate(-10deg)' }, { transform: 'none' }], { duration: 460, delay: 60, easing: EASE_OUT, fill: 'backwards' });
+  }
+  enter(box.querySelectorAll('.sx-opt'), { x: 32 * dir, y: 0, delay: 70, stagger: 60, duration: 380 });
+  enter(box.querySelectorAll('.sx-hint, .sx-because, .sx-nav'), { y: 8, delay: 240, stagger: 50 });
+}
+
+/** Results arrive as the story of the run: every score counts up from the baseline as its bar grows from the tick. */
+function animateResults() {
+  const res = $('results');
+  enter([res.querySelector('.sx-kicker'), $('results-h'), $('preset-match')], { y: 14, stagger: 70, duration: 420 });
+  [...$('tiles').children].forEach((tile, i) => {
+    const delay = 180 + Math.round(i * 55 * Math.max(0.55, 1 - i * 0.06));
+    enter([tile], { y: 16, scale: 0.97, delay, duration: 420 });
+    const score = result.scores[tile.dataset.k];
+    const num = tile.querySelector('.sx-tilescore b');
+    if (reduced()) return;
+    num.textContent = String(model.baseline);
+    num.dataset.v = String(model.baseline);
+    setTimeout(() => countTo(num, score, 900), delay + 120);
+    // The band word is the verdict: it arrives when the count lands, not before.
+    enter([tile.querySelector('.sx-band')], { x: -6, y: 0, delay: delay + 900, duration: 260 });
+    tile.querySelector('.sx-tilebar span').animate([{ transform: `scaleX(${model.baseline / 100})` }, { transform: `scaleX(${score / 100})` }], {
+      duration: 900,
+      delay: delay + 120,
+      easing: EASE_OUT,
+      fill: 'backwards',
+    });
+  });
+  enter(res.querySelectorAll('.sx-sub, .sx-block, .sx-share, .sx-res-actions'), { y: 18, delay: 560, stagger: 70, duration: 420 });
+}
+
 const query = new URLSearchParams(location.search);
 const fromLink = VARS.some((v) => query.has(v.id));
 let config = fromLink ? searchToConfig(location.search, model) : {};
@@ -39,6 +93,7 @@ let result = evaluate(model, config);
 let previous = null; // the result before the last change, for the moves shown on the meter
 let selectedTile = null; // the indicator whose calculation is open on the results
 let backToResults = false; // set when a decision is reopened after all five were made
+let shown = null; // the view on screen, to tell a new step (animate in) from a re-render
 
 // ---------------------------------------------------------------- Change the configuration
 
@@ -138,8 +193,20 @@ function renderStep({ keepFocus = false } = {}) {
   const next = VARS[i + 1];
   const box = $('step');
 
-  // Re-rendering after a choice would drop keyboard focus from the radio: remember and restore it.
-  const focusedId = keepFocus && box.contains(document.activeElement) ? document.activeElement.id : null;
+  // After a choice on the same step, keep the cards (so the check animates in and focus stays on the
+  // radio) and replace only the explanation and the buttons under them.
+  if (keepFocus && box.dataset.step === String(i)) {
+    const wasLocked = box.querySelector('.sx-nav > .button:last-child')?.disabled;
+    const [because, nav] = stepTail(v, i, chosen, next);
+    box.querySelector('.sx-because, .sx-hint').replaceWith(because);
+    box.querySelector('.sx-nav').replaceWith(nav);
+    const fwd = nav.lastElementChild;
+    if (wasLocked && !fwd.disabled && !reduced()) {
+      fwd.animate([{ opacity: 0.4, transform: 'scale(0.96)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: EASE_OUT });
+    }
+    return;
+  }
+  box.dataset.step = String(i);
 
   const options = v.options.map((o) => {
     const id = `opt-${v.id}-${o.id}`;
@@ -155,6 +222,20 @@ function renderStep({ keepFocus = false } = {}) {
     );
   });
 
+  box.replaceChildren(
+    h(
+      'div',
+      { class: 'sx-qhead' },
+      h('span', { class: 'sx-qicon' }, icon(VAR_ICON[v.id])),
+      h('div', {}, h('p', { class: 'sx-qcount' }, `Decision ${i + 1} of ${VARS.length} · ${v.label}`), h('h2', { id: 'q-h', tabindex: '-1' }, v.question)),
+    ),
+    h('fieldset', { class: 'sx-opts' }, h('legend', { class: 'visually-hidden' }, v.question), options),
+    ...stepTail(v, i, chosen, next),
+  );
+}
+
+/** The explanation of the chosen option (or a hint) and the Back / Next buttons. */
+function stepTail(v, i, chosen, next) {
   const because = chosen
     ? h(
         'div',
@@ -174,14 +255,7 @@ function renderStep({ keepFocus = false } = {}) {
     forward = h('button', { type: 'button', class: 'button', 'data-go': 'results', disabled: !isComplete(config) }, 'See your results', icon('arrow-right'));
   }
 
-  box.replaceChildren(
-    h(
-      'div',
-      { class: 'sx-qhead' },
-      h('span', { class: 'sx-qicon' }, icon(VAR_ICON[v.id])),
-      h('div', {}, h('p', { class: 'sx-qcount' }, `Decision ${i + 1} of ${VARS.length} · ${v.label}`), h('h2', { id: 'q-h', tabindex: '-1' }, v.question)),
-    ),
-    h('fieldset', { class: 'sx-opts' }, h('legend', { class: 'visually-hidden' }, v.question), options),
+  return [
     because,
     h(
       'div',
@@ -189,8 +263,7 @@ function renderStep({ keepFocus = false } = {}) {
       i > 0 ? h('button', { type: 'button', class: 'button button--quiet', 'data-go': i - 1 }, icon('arrow-left'), `Back: ${VARS[i - 1].label}`) : h('span'),
       forward,
     ),
-  );
-  if (focusedId) $(focusedId)?.focus({ preventScroll: true });
+  ];
 }
 
 function wireStep() {
@@ -235,13 +308,14 @@ function buildMeter() {
     ...IND.map((ind) =>
       h(
         'li',
-        { class: 'sx-row', 'data-k': ind.key },
+        // The rows move in a quick cascade, top to bottom, so the eye can follow the change.
+        { class: 'sx-row', 'data-k': ind.key, style: `animation-delay:${IND.indexOf(ind) * 30}ms` },
         h('span', { class: 'sx-rowicon' }, icon(IND_ICON[ind.key])),
         h('span', { class: 'sx-rowname', title: ind.name }, ind.short),
         h(
           'span',
           { class: 'sx-track', 'aria-hidden': 'true' },
-          h('span', { class: 'sx-fill' }),
+          h('span', { class: 'sx-fill', style: `transition-delay:${IND.indexOf(ind) * 30}ms` }),
           h('span', { class: 'sx-ghost' }),
           h('span', { class: 'sx-base', style: `left:${model.baseline}%` }),
         ),
@@ -253,7 +327,7 @@ function buildMeter() {
 }
 
 /** Counts a number from its shown value to the new one; instant under reduced motion. */
-function countTo(el, to) {
+function countTo(el, to, duration = 420) {
   const from = Number(el.dataset.v ?? to);
   el.dataset.v = String(to);
   if (from === to || reduced()) {
@@ -263,7 +337,7 @@ function countTo(el, to) {
   const start = performance.now();
   const tick = (t) => {
     if (el.dataset.v !== String(to)) return; // a newer change took over
-    const p = Math.min(1, (t - start) / 420);
+    const p = Math.min(1, (t - start) / duration);
     el.textContent = String(Math.round(from + (to - from) * (1 - (1 - p) ** 3)));
     if (p < 1) requestAnimationFrame(tick);
   };
@@ -315,6 +389,17 @@ function renderEvents() {
   const fired = result.fired.filter((f) => f.kind === 'interaction');
   const before = new Set((previous?.fired ?? []).map((f) => f.id));
   const flagsBefore = new Set((previous?.flags ?? []).map((f) => f.id));
+
+  if (previous && !reduced()) {
+    for (const f of fired.filter((x) => !before.has(x.id))) {
+      for (const key of Object.keys(f.effects)) {
+        const row = $('meter').querySelector(`[data-k="${key}"]`);
+        row.classList.remove('hit');
+        void row.offsetWidth;
+        row.classList.add('hit');
+      }
+    }
+  }
 
   const items = [
     ...fired.map((f) => {
@@ -522,6 +607,10 @@ function wireResults() {
     const key = t.dataset.k;
     selectedTile = selectedTile === key ? null : key;
     renderResults();
+    if (selectedTile) {
+      enter($('calc').querySelectorAll('tr'), { x: -10, y: 0, delay: 90, stagger: 45, duration: 280 });
+      enter($('mine').querySelectorAll('.sx-push'), { x: 8, y: 0, scale: 0.9, delay: 120, stagger: 45, duration: 260 });
+    }
     document.querySelector(`.sx-tile[data-k="${key}"]`).focus({ preventScroll: true });
   });
   $('mine').addEventListener('click', (e) => {
@@ -577,13 +666,17 @@ function render() {
   $('results').hidden = !results;
   renderSteps();
   renderPresets();
+  const changed = shown !== view;
   if (results) {
     renderResults();
+    if (changed) animateResults();
   } else {
     renderStep();
     renderMeter();
     renderEvents();
+    if (changed) animateStep(typeof shown === 'number' && view < shown ? -1 : 1);
   }
+  shown = view;
   syncDock();
 }
 
