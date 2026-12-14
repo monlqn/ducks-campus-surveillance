@@ -132,6 +132,53 @@ body {
   color: var(--ink);
 }
 
+/* Scrollbars: a slim pill in the page's own colours, not the system grey. The thumb is the tan line
+   colour floating on the ground, inset by a transparent border; it darkens under the pointer and turns
+   the action green while dragged. Chrome and Safari draw it from the ::-webkit-scrollbar parts; Firefox
+   (no such parts) gets the same colours from the standard properties. The standard properties are kept
+   away from Chrome on purpose: once set there, Chrome ignores the parts and draws its own plain bar. */
+@supports not selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) var(--ground);
+  }
+}
+
+::-webkit-scrollbar {
+  width: 14px;
+  height: 14px;
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+html::-webkit-scrollbar-track,
+html::-webkit-scrollbar-corner {
+  background: var(--ground);
+  box-shadow: inset 1px 0 0 var(--line);
+}
+
+::-webkit-scrollbar-thumb {
+  min-height: 48px;
+  border: 4px solid transparent;
+  border-radius: 999px;
+  background: var(--line-strong) padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: color-mix(in srgb, var(--ink-muted) 70%, var(--line-strong));
+}
+
+::-webkit-scrollbar-thumb:active {
+  background-color: var(--action);
+}
+
+::-webkit-scrollbar-button {
+  display: none;
+}
+
 img,
 svg,
 iframe {
