@@ -1,4 +1,4 @@
-// Home: the live-simulator hero, the agreed section order, and nothing of today's content lost.
+// Home: a hero that leads into the simulator, the agreed section order, and nothing of today's content lost.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -7,10 +7,11 @@ const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const home = read('index.html');
 const css = read('css/site.css');
 
-test('the hero shows the real simulator, not a picture', () => {
+test('the hero leads into the one simulator rather than showing a second one', () => {
   assert.ok(!home.includes('hero-lake'), 'the lake picture is gone');
-  assert.match(home, /<div class="hero-sim"[^>]*data-hero-sim/, 'a frame the live simulator mounts into');
-  assert.match(home, /<noscript>[\s\S]*?\.\/simulator\.html[\s\S]*?<\/noscript>/, 'without JavaScript the frame points to the simulator');
+  assert.ok(!home.includes('data-hero-sim'), 'no preview simulator mounts on Home');
+  const hero = home.slice(home.indexOf('class="hero'), home.indexOf('</section>', home.indexOf('class="hero')));
+  assert.match(hero, /<a class="button" href="\.\/simulator\.html">/, 'the first button opens the simulator');
 });
 
 test('the hypothetical notice sits in the hero on Home', () => {
