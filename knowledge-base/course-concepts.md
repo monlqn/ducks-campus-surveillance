@@ -4,18 +4,20 @@ Digest of https://reinald-dp.github.io/is201/topic1.html … topic6.html (read 2
 
 Note: none of the lessons discuss facial recognition directly. FRT evidence comes from `evidence.md`.
 
+The "In our model" lines list the rules in `js/model.js` whose `concepts` cite that topic, as of 2026-12-15 (after the group's matrix rebuild on 2026-12-14).
+
 ## Topic 1: Foundations of Computer Ethics
 - Ethics vs morals vs law; **legal does not equal ethical**; ethical dilemma = two legitimate responsibilities in conflict.
 - Perspectives: Maner (problems aggravated, transformed, or created by computers), Johnson (new forms of familiar problems), **Moor (policy vacuums, conceptual muddles, logical malleability)**, human-values view, Gotterbarn (professional ethics).
 - "Privacy in public"; logical security; Computer Ethics Institute's Ten Commandments.
 - Decision process: define the problem → identify alternatives → choose → implement → evaluate.
-- **Where it shows up in our model:** the "accountability vacuum" interaction (black-box vendor + no human review).
+- **In our model:** Coverage: entrances only; entrances + common areas.
 
 ## Topic 2: Ethical Frameworks and Professional Responsibility
 - **Four lenses:** Consequences (utilitarian), Duties and Rights (deontology), Virtue and Character, Justice and Fairness. Frameworks give no automatic answers and can disagree.
 - "Can we build it?" vs "Should we?"
 - ACM Code of Ethics (2018); ACM/IEEE-CS Software Engineering Code (Public is the top principle).
-- **In our model:** the Ethics page walks each major trade-off through the four lenses.
+- **In our model:** rules name the lens they use. Consent: mandatory; Coverage: campus-wide; Human Review: manual, fully automated; I2 Errors at campus scale, with no one to check them.
 
 ## Topic 3: Privacy, Data, and Digital Rights
 - Privacy as appropriate boundaries; data privacy vs data protection vs security.
@@ -23,24 +25,24 @@ Note: none of the lessons discuss facial recognition directly. FRT evidence come
 - Data minimization; meaningful consent under power imbalance; profiling; surveillance vs legitimate monitoring.
 - **Monitoring checklist: Purpose, Necessity, Proportionality, Transparency, Access, Retention, Secondary use.**
 - Closest case: university LMS analytics flagging at-risk students.
-- **In our model:** Purpose, Participation, Retention and Matching variables; Privacy indicator.
+- **In our model:** Consent, Coverage and Data Retention (every option); Data Storage: cloud; I1, I4, I5; Privacy & Digital Rights and Surveillance & Autonomy indicators; the consent-imbalance warning on opt-in.
 
 ## Topic 4: Cybersecurity and Cyberethics
 - **CIA triad** (Confidentiality, Integrity, Availability); **duty of care**; security by design; "security is not the only value" (necessary, proportionate, transparent, respectful); incident response.
 - RA 10175 Cybercrime Prevention Act (illegal access, interception, data interference …).
-- **In our model:** Processing & storage and Retention variables; Cybersecurity indicator; cloud × indefinite-retention interaction.
+- **In our model:** Data Storage (both options); Data Retention: 1 term, perpetual; I3 A vendor keeps faces forever; Cybersecurity indicator.
 
 ## Topic 5: AI Ethics
 - Risks: hallucination, **bias & discrimination**, data privacy, **overreliance**.
 - **UNESCO eight principles:** Responsibility & Accountability; **Human Oversight & Determination (the "rubber-stamp problem")**; Awareness & Literacy; Fairness & Non-Discrimination; Transparency & Explainability; Privacy & Data Protection; Safety & Security; Sustainability (environmental, social, economic, cultural).
 - "AI assists. Humans remain accountable." Central question: who remains in control?
 - NIST AI RMF 1.0 (2023).
-- **In our model:** Human review variable; matching × review interaction; Governance indicator.
+- **In our model:** Human Review (every option); Consent: mandatory; Coverage: campus-wide, entrances only; I2, I4, I5; Technology Governance & Responsible Innovation indicator.
 
 ## Topic 6: Software Development Ethics
 - Eight dimensions: quality & professional responsibility; secure development; **privacy by design**; inclusive design (avoid dark patterns); **testing & staged deployment with rollback**; maintenance & sustainability; reuse & IP; transparency & documentation.
 - NIST SSDF (SP 800-218); OWASP Developer Guide.
-- **In our model:** the "PIA + staged pilot + independent bias audit" governance option; on-device processing as privacy by design.
+- **In our model:** Consent: opt-in (a non-biometric alternative, inclusive design); Data Storage: on-premise; I3, I4.
 
 ## Key references from the lessons (APA)
 - Association for Computing Machinery. (2018). *ACM code of ethics and professional conduct.* https://www.acm.org/code-of-ethics

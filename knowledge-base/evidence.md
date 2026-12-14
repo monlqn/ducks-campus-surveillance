@@ -27,13 +27,13 @@ Collected 2026-11-23. VERIFIED = primary source opened. (secondary) = confirmed 
 
 ## 2. Schools and universities
 - Skellefteå, Sweden: SEK 200,000 fine (2019) for 3-week FRT attendance trial, 22 students; breached GDPR Art. 5, 9, 35–36; consent invalid due to "clear imbalance"; attendance can be done less intrusively. — Swedish DPA (2019), DI-2019-2221. https://imy.se/en/about-us/arkiv/nyhetsarkiv/facial-recognition-in-school-renders-swedens-first-gdpr-fine — VERIFIED
-- CNIL (29 Oct 2019): FRT gates at Nice/Marseille lycées "neither necessary nor proportionate"; badges are less intrusive. — https://cnil.fr/fr/node/918 — VERIFIED
-- Marseille administrative tribunal annulled the PACA region's deliberation (2020): consent not free given authority relationship. — Le Monde Informatique (2020-03-03). https://www.lemondeinformatique.fr/actualites/lire-reconnaissance-faciale-la-justice-invalide-l-experience-marseillaise-et-nicoise-78311.html — VERIFIED (secondary)
+- CNIL (29 Oct 2019): FRT gates at Nice/Marseille lycées "neither necessary nor proportionate"; badges are less intrusive. — https://cnil.fr/fr/node/918 — VERIFIED — **Not cited on the site** (dropped 2026-12-14).
+- Marseille administrative tribunal annulled the PACA region's deliberation (2020): consent not free given authority relationship. — Le Monde Informatique (2020-03-03). https://www.lemondeinformatique.fr/actualites/lire-reconnaissance-faciale-la-justice-invalide-l-experience-marseillaise-et-nicoise-78311.html — VERIFIED (secondary) — **Not cited on the site** (dropped 2026-12-14).
 - Lockport, NY: $1.4M AEGIS system; NYCLU suit (2020); "Hot List", 60-day retention, students as young as 5. — https://www.nyclu.org/press-release/nyclu-sues-new-york-state-education-department-over-approval-facial-recognition — VERIFIED
 - NY ITS (2023): risks "may outweigh the benefits"; 70% of school shooters 1980–2019 were current students; 1:1 reduces privacy concerns, 1:N more error-prone; children's faces change; erodes anonymity and changes behaviour; compromised face data cannot be replaced. — New York State Office of Information Technology Services. (2023). *Use of biometric identifying technology in schools.* https://its.ny.gov/system/files/documents/2023/08/biometrics-report-final-2023.pdf — VERIFIED
 - NYSED determination (27 Sep 2023) bans school purchase/use of FRT. — via https://www.bsk.com/news-events-videos/update-on-the-commissioner-of-education-rsquo-s-determination-of-the-use-of-biometric-technology-in-schools — VERIFIED (secondary)
-- UCLA dropped campus FRT plan (2020): benefits "vastly outweighed by the concerns of the campus community." — Hatmaker, T. (2020). TechCrunch. https://techcrunch.com/2020/02/19/ucla-facial-recognition-tech — VERIFIED (secondary)
-- Bunnings (OAIC, 2024) found breach; Administrative Review Tribunal later allowed limited use for serious retail crime but upheld notice/governance failures. — https://www.oaic.gov.au/news/media-centre/bunnings-breached-australians-privacy-with-facial-recognition-tool ; https://www.oaic.gov.au/news/media-centre/privacy-commissioner-statement-on-administrative-review-tribunals-bunnings-decision — VERIFIED
+- UCLA dropped campus FRT plan (2020): benefits "vastly outweighed by the concerns of the campus community." — Hatmaker, T. (2020). TechCrunch. https://techcrunch.com/2020/02/19/ucla-facial-recognition-tech — VERIFIED (secondary) — **Not cited on the site** (dropped 2026-12-14).
+- Bunnings (OAIC, 2024) found breach; Administrative Review Tribunal later allowed limited use for serious retail crime but upheld notice/governance failures. — https://www.oaic.gov.au/news/media-centre/bunnings-breached-australians-privacy-with-facial-recognition-tool ; https://www.oaic.gov.au/news/media-centre/privacy-commissioner-statement-on-administrative-review-tribunals-bunnings-decision — VERIFIED — **Not cited on the site** (dropped 2026-12-14).
 - No verified institutional FRT attendance rollout at a Philippine university (only theses/prototypes).
 
 ## 3. Philippine law
@@ -42,19 +42,19 @@ Collected 2026-11-23. VERIFIED = primary source opened. (secondary) = confirmed 
 - NPC Advisory 2017-03 (PIA): PIA for every processing system; flags biometrics/facial recognition as privacy-intrusive. — VERIFIED (NPC Data Privacy Toolkit 3rd ed.)
 - NPC Circular 16-03: breach notification to NPC within 72 hours. — VERIFIED
 - NPC Advisory 2017-01: DPO designation. — VERIFIED
-- RA 10175 Cybercrime Prevention Act (course Topic 4). https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/2/50264
+- RA 10175 Cybercrime Prevention Act (course Topic 4). https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/2/50264 — **Not cited on the site** (dropped 2026-12-14).
 - DICT Cloud First policy, as amended in 2020: covers "state universities and colleges" and pushes agencies to consider cloud first. — Mercurio, R. (2020, June 14). *DICT amends cloud-first policy.* The Philippine Star. https://www.philstar.com/business/2020/06/14/2020659/dict-amends-cloud-first-policy — VERIFIED (secondary). **We could not open the DICT circular itself**, so the model uses this only to say policy favours cloud, and makes no claim about where sensitive data must physically be stored. Upgrade to primary if the official circular text is found.
 
 ## 4. International governance
 - EU AI Act (Reg. 2024/1689): Art. 5(1)(e) bans untargeted scraping incl. CCTV for FR databases; 5(1)(f) bans emotion recognition in education; Annex III(1) remote biometric ID high-risk but excludes 1:1 verification; Annex III(3) education uses high-risk. — https://artificialintelligenceact.eu/article/5/ — VERIFIED
-- GDPR Art. 9 biometric data for unique identification is special category. — https://gdpr-info.eu/art-9-gdpr/ — VERIFIED
+- GDPR Art. 9 biometric data for unique identification is special category. — https://gdpr-info.eu/art-9-gdpr/ — VERIFIED — **Not cited on the site** (dropped 2026-12-14).
 - Illinois BIPA: biometrics cannot be changed; destroy within 3 years of last interaction; written release; $1,000/$5,000 per violation. — VERIFIED
 - ISO/IEC 30107-1:2023 presentation attack detection. — VERIFIED (secondary)
 
 ## 5. Security
 - Suprema BioStar 2 (2019): ~27.8M records, faces/fingerprints of 1M+ exposed. — O'Neill, P. H. (2019). MIT Technology Review. https://www.technologyreview.com/2019/08/14/133723/data-leak-exposes-unchangeable-biometric-data-of-over-1-million-people/ — VERIFIED (secondary)
 - Clearview AI client list breach (2020). — VERIFIED (secondary)
-- NIST PAD test: 82 algorithms, none caught all 9 attack types. — NISTIR 8491 (2023). https://doi.org/10.6028/NIST.IR.8491 — VERIFIED
+- NIST PAD test: 82 algorithms, none caught all 9 attack types. — NISTIR 8491 (2023). https://doi.org/10.6028/NIST.IR.8491 — VERIFIED — **Not cited on the site** (dropped 2026-12-14).
 
 ## 6. Sustainability
 - Data centres ~415 TWh in 2024 (~1.5% of global electricity), ~945 TWh projected by 2030. — IEA. (2025). *Energy and AI.* https://www.iea.org/reports/energy-and-ai/executive-summary — VERIFIED
@@ -69,12 +69,22 @@ Collected 2026-11-23. VERIFIED = primary source opened. (secondary) = confirmed 
 - ACM Code (2018): 1.2 avoid harm; 1.4 fair, avenue for redress; 1.6 minimum data, defined retention; 2.5 risk evaluation, extra care for ML; 3.1 public good. — https://www.acm.org/code-of-ethics — VERIFIED
 - UNESCO (2021). Recommendation on the Ethics of AI. https://unesdoc.unesco.org/ark:/48223/pf0000381137 — VERIFIED
 
+## The model now (2026-12-15)
+On 2026-12-14 `js/model.js` was rebuilt on the group's scoring matrix (team sheet, Matrix and Interaction Legend tabs); on 2026-12-15 every cell and all five interactions matched the sheet.
+- **5 variables:** Consent (mandatory, opt-in), Coverage (campus-wide, entrances only, entrances + common areas), Data Retention (1 term, 1 academic year, perpetual), Human Review (manual, semi-automated, fully automated), Data Storage (cloud, on-premise).
+- **8 indicators:** Equity & Social Justice; Technology Governance & Responsible Innovation; Financial & Operational Sustainability; Computing & Environmental Sustainability; Privacy & Digital Rights; Surveillance & Autonomy; Cybersecurity; Effectiveness.
+- **5 interactions:** I1 Consent × Coverage; I2 Coverage × Human Review; I3 Data Retention × Data Storage; I4 Data Retention × Human Review; I5 Consent × Human Review.
+- Removed in the rebuild: the opt-out option, and the Purpose, Governance & Oversight and matching variables.
+
 ## Implications for model rules
 1. Do not claim the DPA lists biometrics as sensitive; anchor on NPC Circular 2024-02 and DPA Sec. 11 proportionality.
-2. Consent in schools is weak because of the power imbalance (Sweden, CNIL, Marseille) → "consent-based" option should not score high on rights by itself.
-3. 1:1 verification is lower risk than 1:N identification (NY ITS, AI Act Annex III).
-4. Human review is not a reliable safety net (NIST 8280, White et al. 2014).
+2. Consent in schools is weak because of the power imbalance (Sweden, CNIL, Marseille) → "consent-based" option should not score high on rights by itself. **Open, see below.**
+3. 1:1 verification is lower risk than 1:N identification (NY ITS, AI Act Annex III). *No longer used: the matching variable was removed on 2026-12-14.*
+4. Human review is not a reliable safety net (NIST 8280, White et al. 2014). The model now scores manual review +10 effectiveness (accuracy over speed) and keeps this caveat in its weight text: "reviewers still miss some errors".
 5. Sustainability rules must be qualitative/hypothetical where no figure exists.
+
+## Open questions for the group
+- **Opt-in scores highest on rights, against implication 2.** Opt-in gets +15 privacy and +10 equity, governance and autonomy, the largest positive privacy score on any option. The model does show the `consent-imbalance` warning when opt-in is chosen (DPA Sec. 3(b); Swedish DPA "substantial imbalance"), and I1 cuts privacy when opt-in meets campus-wide cameras. Decide whether the score stays as is (and agree how to explain it) or comes down. Recorded 2026-12-15; scores unchanged.
 
 ## Citation checks (2026-11-24)
 - Titles confirmed on the live pages: TechCrunch UCLA (Hatmaker), CNIL 29 Oct 2019, IMY "Facial recognition in school renders Sweden's first GDPR fine" (21 Aug 2019), Engadget Clearview (Bonifacic), NIST masks news release (27 Jul 2020), NYCLU Lockport press release (22 Jun 2020).
