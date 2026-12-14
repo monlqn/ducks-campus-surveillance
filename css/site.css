@@ -149,15 +149,18 @@ body {
   height: 14px;
 }
 
+/* The page's own strip (matched by the bare selector: Chrome ignores html::-webkit-scrollbar-track).
+   It is not a flat band: js/gutter.js paints --gutter so the strip continues whatever runs full width
+   beside it (the header's lake line, the banner, the dark footer). Without the script it is the ground. */
 ::-webkit-scrollbar-track,
 ::-webkit-scrollbar-corner {
-  background: transparent;
+  background: var(--gutter, var(--ground));
 }
 
-html::-webkit-scrollbar-track,
-html::-webkit-scrollbar-corner {
-  background: var(--ground);
-  box-shadow: inset 1px 0 0 var(--line);
+/* Scrolling boxes inside the page inherit --gutter, so they are reset to no track of their own. */
+body *::-webkit-scrollbar-track,
+body *::-webkit-scrollbar-corner {
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
