@@ -225,22 +225,21 @@
   overflow: visible;
 }
 
-/* The decision's name: a short capitalised label. */
+/* The decision's name is the segment's headline: the largest, boldest words in it, in ink, never cut
+   (it wraps before it would end in "..."). */
 .sx-steplabel {
   min-width: 0;
-  font-size: 0.75rem;
+  font-size: 1.04rem;
   font-weight: 700;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  line-height: 1.2;
+  letter-spacing: -0.005em;
+  color: var(--ink);
 }
 
-/* What matters at this decision: the choice, "Choosing now", or the question ahead. Two lines at most. */
+/* Under the headline: the choice, "Choosing now", or the question ahead. */
 .sx-stepline {
-  font-size: 0.92rem;
-  line-height: 1.35;
+  font-size: 0.88rem;
+  line-height: 1.38;
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -264,14 +263,10 @@
     0 2px 4px -1px rgb(11 95 85 / 0.5);
 }
 
-.sx-seg.done .sx-steplabel {
-  color: var(--action);
-}
-
 .sx-seg.done .sx-stepline,
 .sx-seg.current.chosen .sx-stepline {
   color: var(--ink);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 /* Here: lifted onto the card colour, outlined in the action colour. */
@@ -281,16 +276,16 @@
   box-shadow: var(--lift);
 }
 
-.sx-seg.current .sx-steplabel {
-  color: var(--action);
-}
-
 .sx-seg.current:not(.chosen) .sx-stepline {
   color: var(--action);
-  font-weight: 700;
+  font-weight: 600;
 }
 
-/* Ahead: quiet, on the bar's own surface. */
+/* Ahead: quiet, on the bar's own surface; the headline still reads, a step softer. */
+.sx-seg.later .sx-steplabel {
+  color: color-mix(in srgb, var(--ink) 80%, var(--surface));
+}
+
 .sx-seg.later .sx-stepline {
   color: var(--ink-muted);
 }
@@ -321,11 +316,6 @@
 .sx-segres.ready .sx-stepline,
 .sx-segres.ready.current .sx-stepline {
   color: var(--on-action);
-}
-
-.sx-segres .sx-steplabel {
-  font-size: 0.82rem;
-  letter-spacing: 0.04em;
 }
 
 .sx-segres.ready .sx-stepline {
@@ -367,14 +357,11 @@
   }
 
   .sx-stepline {
-    font-size: 0.85rem;
-    -webkit-line-clamp: 3;
-    line-clamp: 3;
+    font-size: 0.84rem;
   }
 
   .sx-steplabel {
-    font-size: 0.68rem;
-    letter-spacing: 0.05em;
+    font-size: 0.96rem;
   }
 
   .sx-seggraphic {
@@ -404,11 +391,6 @@
     flex-direction: column;
     align-items: flex-start;
     gap: 0.4rem;
-  }
-
-  .sx-steplabel {
-    white-space: normal;
-    overflow: visible;
   }
 
   .sx-segmark {
