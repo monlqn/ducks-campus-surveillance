@@ -183,15 +183,16 @@
 
 /* The supergraphic: the decision's own symbol (hand, camera, scanning eye, server, hourglass), the same
    icon as the tile's, drawn larger than the segment and cut by its right and bottom edges. At this size
-   its outline becomes a thick band, the graphic itself. It sits behind the words; its tint is opaque and
+   its outline becomes a thick band, the graphic itself. It has the segment's right edge to itself: the
+   words keep to a column on its left and never run over it. Its tint is opaque and
    tuned to the state, so it reads as one colour on the tinted and white segments. Ahead: beige. Made or
    here: green. */
 .sx-seggraphic {
   position: absolute;
   z-index: 0;
-  right: -2.1rem;
-  bottom: -2.7rem;
-  font-size: 8.5rem;
+  right: -1.5rem;
+  bottom: -1.9rem;
+  font-size: 6.6rem;
   line-height: 0;
   color: color-mix(in srgb, var(--line-strong) 62%, var(--surface));
   pointer-events: none;
@@ -201,6 +202,15 @@
 .sx-seggraphic .icon {
   display: block;
   stroke-width: 1.6;
+}
+
+.sx-seg:not(.sx-segres) button {
+  padding-right: 4.6rem;
+}
+
+/* The symbol fills the lower right only, so the name row above it keeps the segment's full width. */
+.sx-seg:not(.sx-segres) .sx-segtop {
+  margin-right: -3.75rem;
 }
 
 .sx-seg.done .sx-seggraphic,
@@ -368,7 +378,17 @@
   }
 
   .sx-seggraphic {
-    font-size: 7rem;
+    font-size: 5.4rem;
+    right: -1.2rem;
+    bottom: -1.5rem;
+  }
+
+  .sx-seg:not(.sx-segres) button {
+    padding-right: 3.6rem;
+  }
+
+  .sx-seg:not(.sx-segres) .sx-segtop {
+    margin-right: -2.95rem;
   }
 }
 
@@ -395,6 +415,19 @@
     width: 1.5rem;
     height: 1.5rem;
     font-size: 0.85rem;
+  }
+
+  /* Too narrow to give the symbol a column of its own beside the words, so it stays out. */
+  .sx-seggraphic {
+    display: none;
+  }
+
+  .sx-seg:not(.sx-segres) button {
+    padding-right: 0.65rem;
+  }
+
+  .sx-seg:not(.sx-segres) .sx-segtop {
+    margin-right: 0;
   }
 }
 
@@ -438,6 +471,14 @@
   /* Icon-only segments already show the symbol; a giant copy behind it would only blur it. */
   .sx-seggraphic {
     display: none;
+  }
+
+  .sx-seg:not(.sx-segres) button {
+    padding-right: 0;
+  }
+
+  .sx-seg:not(.sx-segres) .sx-segtop {
+    margin-right: 0;
   }
 
   .sx-steplabel,
