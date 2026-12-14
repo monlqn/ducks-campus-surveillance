@@ -52,10 +52,15 @@
       <section id="step" class="sx-step" aria-labelledby="q-h"></section>
 
       <aside id="meter-wrap" class="sx-meter" aria-labelledby="meter-h">
-        <h2 id="meter-h">Consequences so far</h2>
-        <p class="sx-meter-note">Hypothetical scores out of 100. Every indicator starts at the line, <span class="num">50</span>. Blue past it is what your choices added; orange short of it is what they took away.</p>
-        <div class="sx-axis" aria-hidden="true"><span><span class="num">0</span><b class="num">50 start</b><span class="num">100</span></span></div>
-        <ol id="meter" class="sx-rows"></ol>
+        <div class="sx-meter-head">
+          <h2 id="meter-h">Consequences so far</h2>
+          <span class="sim-tag">Hypothetical scores</span>
+        </div>
+        <div class="sx-meter-body">
+          <p class="sx-meter-note">Scores out of <span class="num">100</span>. Each starts at the dark line, <span class="num">50</span>. <span class="sx-key up" aria-hidden="true"></span>Green is what your choices added, <span class="sx-key down" aria-hidden="true"></span>orange what they took away.</p>
+          <div class="sx-axis" aria-hidden="true"><span><span class="num">0</span><b class="num">50 start</b><span class="num">100</span></span></div>
+          <ol id="meter" class="sx-rows"></ol>
+        </div>
         <div id="events" class="sx-events"></div>
       </aside>
     </div>

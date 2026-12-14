@@ -42,7 +42,8 @@ function clipFor(score) {
   return {
     level: `inset(0 ${(100 - Math.min(score, B)).toFixed(2)}% 0 0 round 4px 0 0 4px)`,
     gain: `inset(0 ${((1 - up) * 100).toFixed(2)}% 0 0 round 0 4px 4px 0)`,
-    loss: `inset(0 0 0 ${((1 - down) * 100).toFixed(2)}%)`,
+    // The loss starts 2px past the level's end, leaving a sliver of track between them.
+    loss: `inset(0 0 0 calc(${((1 - down) * 100).toFixed(2)}% + 2px))`,
   };
 }
 
