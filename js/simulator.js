@@ -286,8 +286,9 @@ function renderSteps() {
           h('span', { class: 'sx-steplabel' }, v.label),
         ),
         h('span', { class: 'sx-stepline' }, o ? o.label : current ? 'Choosing now' : v.question),
-        // The supergraphic: the decision's number, far larger than the segment, cropped by its corner.
-        h('span', { class: 'sx-segnum', 'aria-hidden': 'true' }, String(i + 1)),
+        // The supergraphic: the decision's own symbol (the camera, the hourglass...), drawn far larger
+        // than the segment and cut by its corner. It shows what the decision is about, not its position.
+        h('span', { class: 'sx-seggraphic', 'aria-hidden': 'true' }, icon(VAR_ICON[v.id])),
       ),
     );
   });

@@ -176,35 +176,35 @@
   stroke-width: 2.25;
 }
 
-.sx-seg button > :not(.sx-segnum) {
+.sx-seg button > :not(.sx-seggraphic) {
   position: relative;
   z-index: 1;
 }
 
-/* The supergraphic: the decision's number, as tall as the segment allows, standing on its bottom edge
-   with only a sliver of its right side trimmed by the frame. The whole digit shows: the lower half is what
-   tells a 2 from a 3 or a 5, so that is never cut. It sits behind the words; its tint is opaque and tuned
-   to the state, so the same number reads as one colour on the tinted and white segments. Ahead: beige.
-   Made or here: green. */
-.sx-segnum {
+/* The supergraphic: the decision's own symbol (hand, camera, scanning eye, server, hourglass), the same
+   icon as the tile's, drawn larger than the segment and cut by its right and bottom edges. At this size
+   its outline becomes a thick band, the graphic itself. It sits behind the words; its tint is opaque and
+   tuned to the state, so it reads as one colour on the tinted and white segments. Ahead: beige. Made or
+   here: green. */
+.sx-seggraphic {
   position: absolute;
   z-index: 0;
-  right: -0.05em;
-  bottom: -0.2em;
-  font-family: var(--font-sans);
-  font-size: 7.4rem;
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.05em;
-  font-variant-numeric: lining-nums;
+  right: -2.1rem;
+  bottom: -2.7rem;
+  font-size: 8.5rem;
+  line-height: 0;
   color: color-mix(in srgb, var(--line-strong) 62%, var(--surface));
   pointer-events: none;
-  user-select: none;
   transition: color 260ms ease;
 }
 
-.sx-seg.done .sx-segnum,
-.sx-seg.current .sx-segnum {
+.sx-seggraphic .icon {
+  display: block;
+  stroke-width: 1.6;
+}
+
+.sx-seg.done .sx-seggraphic,
+.sx-seg.current .sx-seggraphic {
   color: color-mix(in srgb, var(--action) 22%, var(--action-soft));
 }
 
@@ -367,8 +367,8 @@
     letter-spacing: 0.05em;
   }
 
-  .sx-segnum {
-    font-size: 6.4rem;
+  .sx-seggraphic {
+    font-size: 7rem;
   }
 }
 
@@ -435,8 +435,8 @@
     box-shadow: none;
   }
 
-  /* Icon-only segments are too small to crop a number well. */
-  .sx-segnum {
+  /* Icon-only segments already show the symbol; a giant copy behind it would only blur it. */
+  .sx-seggraphic {
     display: none;
   }
 
