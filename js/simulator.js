@@ -102,7 +102,7 @@ function choose(varId, optionId) {
   previous = result;
   config = { ...config, [varId]: optionId };
   result = evaluate(model, config);
-  renderMeter();
+  renderMeter(null, { animate: true });
   renderEvents();
   renderSteps();
   renderStep({ keepFocus: true });
@@ -290,7 +290,13 @@ function wireStep() {
     renderMeter(evaluate(model, { ...config, [v.id]: optId }));
   };
   if (canHover()) {
-    box.addEventListener('pointerover', (e) => preview(e.target.closest('.sx-opt')));
+    // Over a card: preview it. In the gap between two cards: keep the last preview, so moving from one
+    // card to the next does not clear and redraw. Anywhere else in the step, or out of it: clear.
+    box.addEventListener('pointerover', (e) => {
+      const card = e.target.closest('.sx-opt');
+      if (card) preview(card);
+      else if (!e.target.closest('.sx-opts')) preview(null);
+    });
     box.addEventListener('pointerleave', () => preview(null));
   }
   box.addEventListener('focusin', (e) => {
@@ -344,7 +350,12 @@ function countTo(el, to, duration = 420) {
   requestAnimationFrame(tick);
 }
 
-function renderMeter(ghost = null) {
+/**
+ * Draws the meter for the current result. `ghost` overlays a preview (where each score would go).
+ * `animate` is set only by an actual choice: it plays the flash on the rows that moved. Redraws for a
+ * preview or for clearing one never replay it, or pointing at the cards would make the meter flicker.
+ */
+function renderMeter(ghost = null, { animate = false } = {}) {
   for (const ind of IND) {
     const row = $('meter').querySelector(`[data-k="${ind.key}"]`);
     const score = result.scores[ind.key];
@@ -371,12 +382,13 @@ function renderMeter(ghost = null) {
       delta.textContent = d ? signed(d) : '';
       continue;
     }
-    g.style.width = '0';
+    // The ghost keeps its place and fades out (the row is no longer .previewing).
     const moved = previous ? raw - previous.raw[ind.key] : 0;
     delta.className = `sx-delta num ${moved > 0 ? 'up' : moved < 0 ? 'down' : ''}`;
     delta.textContent = moved ? signed(moved) : '';
+    if (!animate) continue;
     row.classList.remove('flash');
-    if (moved && !reduced() && !ghost) {
+    if (moved && !reduced()) {
       void row.offsetWidth; // restart the flash, so two quick choices both show
       row.classList.add('flash');
     }
