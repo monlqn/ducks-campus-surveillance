@@ -293,7 +293,6 @@ function renderIndicators(result) {
             h('span', { class: 'muted' }, ' / 100 · '),
             h('span', { class: 'band' }, band(score)),
             raw < 0 ? h('span', { class: 'below' }, ` · ${-raw} below the scale`) : null,
-            moved ? h('span', { class: `moved ${moved > 0 ? 'up' : 'down'}` }, ` ${moved > 0 ? '▲' : '▼'} ${signed(moved)}`) : null,
           ),
         ),
         h(
@@ -305,7 +304,19 @@ function renderIndicators(result) {
         h(
           'details',
           { class: 'calc' },
-          h('summary', {}, `How ${score} is calculated (${signed(fromBase)} from the baseline)`),
+          // The last-change note sits beside the baseline figure, each labelled, so the two numbers never read as one.
+          // One span: summary is a flex row (details > summary), and loose text pieces would each get its gap.
+          h(
+            'summary',
+            {},
+            h(
+              'span',
+              {},
+              `How ${score} is calculated (${signed(fromBase)} from the baseline`,
+              moved ? [' · ', h('span', { class: `moved ${moved > 0 ? 'up' : 'down'}` }, `${signed(moved)} since your last change`)] : null,
+              ')',
+            ),
+          ),
           h('p', { class: 'muted small' }, ind.measures),
           h(
             'table',

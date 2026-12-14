@@ -514,7 +514,10 @@ a.button:hover::after {
 
 /* ---- Tables ---- */
 
+/* position: relative makes this box the containing block for the visually hidden labels inside its
+   tables, so they scroll with the table instead of widening the page on a phone. */
 .table-wrap {
+  position: relative;
   overflow-x: auto;
   margin: 0 0 1.5rem;
   border: 1px solid var(--line);
@@ -915,9 +918,11 @@ main.home > section.hero {
   margin-bottom: 0.4rem;
 }
 
+/* As many equal columns as the decision has options (2 for Consent, 3 for the rest): no empty slot. */
 .seg {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   gap: 3px;
   padding: 3px;
   background: var(--ground);
@@ -2562,6 +2567,29 @@ body.wide .lede {
   border-bottom-color: var(--action);
 }
 
+/* Phones: the four tabs wrap onto two rows instead of hiding Share off-screen. Each tab carries its own
+   underline and stretches to fill its row, so both rows read as one continuous rule. */
+@media (max-width: 639px) {
+  .tabs {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    border-bottom: 0;
+    gap: 0;
+  }
+
+  .tabs [role='tab'] {
+    flex: 1 1 auto;
+    justify-content: center;
+    border-bottom: 2px solid var(--line);
+    margin-bottom: 0;
+  }
+
+  .tabs [role='tab'][aria-selected='true'] {
+    border-bottom-color: var(--action);
+    box-shadow: inset 0 -1px 0 var(--action);
+  }
+}
+
 .tabs .count {
   min-width: 1.5rem;
   padding: 0 0.4rem;
@@ -2741,10 +2769,10 @@ body.wide .lede {
   color: var(--relief);
 }
 
+/* "−20 since your last change", inside the calculation line: same size as the line, weight and colour mark it. */
 .moved {
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
   font-weight: 700;
+  white-space: nowrap;
 }
 
 .track {
