@@ -530,7 +530,8 @@ function buildMeter() {
           barParts(IND.indexOf(ind) * 30),
           h('span', { class: 'sx-ghost' }),
         ),
-        h('span', { class: 'sx-val num' }),
+        // The shown score, and under a capped 0 the true total, so a −25 never reads like a −5.
+        h('span', { class: 'sx-val' }, h('span', { class: 'sx-n num' }), h('span', { class: 'sx-true num' })),
         h('span', { class: 'sx-delta num' }),
       ),
     ),
@@ -570,7 +571,9 @@ function renderMeter(ghost = null, { animate = false } = {}) {
     setBar(row.querySelector('.sx-track'), score, raw);
 
     const val = row.querySelector('.sx-val');
-    countTo(val, score);
+    countTo(val.querySelector('.sx-n'), score);
+    val.querySelector('.sx-true').textContent = raw < 0 ? signed(raw) : '';
+    val.classList.toggle('under', raw < 0);
     val.title = raw < 0 ? `True total ${signed(raw)}: ${-raw} below the bottom of the scale` : '';
 
     const delta = row.querySelector('.sx-delta');
@@ -600,6 +603,33 @@ function renderMeter(ghost = null, { animate = false } = {}) {
     }
   }
   renderDock();
+  renderUnder($('meter-under'));
+}
+
+/**
+ * Scores are capped at 0, so a capped 0 hides how far the true total fell. This names every indicator
+ * below the scale, worst first, above the scores (Charm's banner, carried into the redesign).
+ */
+function renderUnder(box) {
+  const under = IND.filter((i) => result.raw[i.key] < 0).sort((a, b) => result.raw[a.key] - result.raw[b.key]);
+  const key = under.map((i) => `${i.key}${result.raw[i.key]}`).join();
+  if (box.dataset.key === key) return;
+  const appeared = !box.dataset.key && under.length > 0 && box.dataset.key !== undefined;
+  box.dataset.key = key;
+  box.hidden = under.length === 0;
+  if (!under.length) return box.replaceChildren();
+  const n = under.length;
+  box.replaceChildren(
+    h('span', { class: 'sx-under-icon' }, icon('arrow-down-to-line')),
+    h(
+      'div',
+      {},
+      h('strong', {}, n === 1 ? '1 indicator falls below the scale' : `${n} indicators fall below the scale`),
+      h('ul', {}, under.map((i) => h('li', {}, h('span', {}, i.short), h('b', { class: 'num' }, signed(result.raw[i.key]))))),
+      h('p', {}, 'Scores stop at 0, so each shows as 0. The number is its true total.'),
+    ),
+  );
+  if (appeared && !reduced()) box.animate([{ opacity: 0, transform: 'translateY(-4px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: EASE_OUT });
 }
 
 /** Interactions that fired and warnings that apply, under the meter: the moments two choices combine. */
@@ -776,6 +806,7 @@ function renderResults() {
       );
     }),
   );
+  renderUnder($('results-under'));
   for (const tile of $('tiles').children) setBar(tile.querySelector('.sx-tilebar'), result.scores[tile.dataset.k], result.raw[tile.dataset.k]);
   renderCalc();
 
@@ -867,7 +898,7 @@ function renderCalc() {
         ...parts.map(({ f, n }) => h('tr', {}, h('td', {}, h('a', { href: `./model.html#${f.id}` }, ruleName(f))), h('td', { class: `num ${n > 0 ? 'up' : 'down'}` }, signed(n)))),
         parts.length ? null : h('tr', {}, h('td', { class: 'muted' }, 'No rule changes this indicator in this setup.'), h('td')),
         h('tr', { class: 'total' }, h('th', { scope: 'row' }, 'Total'), h('td', { class: 'num' }, raw < 0 ? `−${-raw}` : raw)),
-        raw !== score ? h('tr', {}, h('td', {}, `Shown as ${score}: scores are capped at 0–100.`), h('td', { class: 'num' }, score)) : null,
+        raw !== score ? h('tr', {}, h('td', {}, raw < 0 ? `Shown as ${score}, ${-raw} below the scale: scores are capped at 0–100.` : `Shown as ${score}: scores are capped at 0–100.`), h('td', { class: 'num' }, score)) : null,
       ]),
     ),
   );
@@ -935,7 +966,9 @@ function announce() {
   if (!previous) return;
   const changed = IND.filter((i) => previous.raw[i.key] !== result.raw[i.key]).map((i) => {
     const d = result.raw[i.key] - previous.raw[i.key];
-    return `${i.short} ${result.scores[i.key]} (${d > 0 ? 'up' : 'down'} ${Math.abs(d)})`;
+    const now = result.raw[i.key];
+    const below = now < 0 ? `, ${-now} below the scale` : '';
+    return `${i.short} ${result.scores[i.key]}${below} (${d > 0 ? 'up' : 'down'} ${Math.abs(d)})`;
   });
   const newInts = result.fired.filter((f) => f.kind === 'interaction' && !previous.fired.some((p) => p.id === f.id));
   $('live').textContent = [changed.length ? `Scores updated: ${changed.join(', ')}.` : 'No score changed.', ...newInts.map((f) => `Interaction ${f.id} is now active.`)].join(' ');

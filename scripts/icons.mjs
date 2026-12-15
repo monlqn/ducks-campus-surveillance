@@ -14,7 +14,7 @@ const NAMES = [
   // Indicators
   'scale', 'landmark', 'wallet', 'leaf', 'lock', 'eye-off', 'shield', 'target',
   // Events and actions
-  'zap', 'triangle-alert', 'users', 'share-2', 'check', 'arrow-left', 'arrow-right', 'rotate-ccw', 'pencil', 'copy', 'flag',
+  'zap', 'triangle-alert', 'users', 'share-2', 'check', 'arrow-left', 'arrow-right', 'rotate-ccw', 'pencil', 'copy', 'flag', 'arrow-down-to-line',
 ];
 
 const dir = process.env.LUCIDE_DIR ?? new URL('../node_modules/lucide-react/dist/esm/icons/', import.meta.url);

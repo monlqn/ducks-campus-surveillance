@@ -1128,9 +1128,100 @@
 }
 
 .sx-val {
-  text-align: right;
+  display: grid;
+  justify-items: end;
+  align-content: center;
+  /* Room for a true total under the score in every row, so the bars stay evenly spaced either way. */
+  min-height: 2.1rem;
   font-size: 1.1rem;
   font-weight: 700;
+  line-height: 1.1;
+}
+
+/* A capped 0 turns harm-coloured and carries its true total underneath: 0 over −25. */
+.sx-val.under .sx-n {
+  color: var(--harm);
+}
+
+.sx-true {
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--harm);
+}
+
+.sx-true:empty {
+  display: none;
+}
+
+/* Below the scale: the indicators whose true total fell under 0, worst first, above the scores. Same
+   family as a warning card (soft harm fill, hairline), so it reads as a result, not as decoration. */
+.sx-under {
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr);
+  gap: 0.75rem;
+  margin: 0 0 1rem;
+  padding: 0.85rem 0.95rem 0.9rem;
+  background: var(--harm-soft);
+  border: 1px solid var(--harm-line);
+  border-radius: var(--radius);
+}
+
+.sx-under[hidden] {
+  display: none;
+}
+
+.sx-under-icon {
+  display: grid;
+  color: var(--harm);
+  font-size: 1.2rem;
+  margin-top: 0.05rem;
+}
+
+.sx-under > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
+.sx-under strong {
+  font-size: 1.04rem;
+  line-height: 1.3;
+  color: var(--harm);
+}
+
+.sx-under ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.sx-under li {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  padding: 0.2rem 0.65rem;
+  background: var(--card);
+  border: 1px solid var(--harm-line);
+  border-radius: 999px;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.sx-under li b {
+  color: var(--harm);
+}
+
+.sx-under p {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: var(--ink-muted);
 }
 
 /* The move, as the site's .chip: soft fill, meaning ink, a hairline in the same hue. */
