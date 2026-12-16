@@ -52,7 +52,7 @@ rationale: {
 - Text can be rewritten freely. Use a curly `’` for apostrophes inside `'…'` strings.
 - Effect sizes must be ±5, ±10 or ±20 (interactions may also use ±15).
 - Changing a number changes the preset scores pinned in `test/model.test.js`: update them in the same commit and explain why in the rule's `why`.
-- The simulator, the model page and the contributions table all read this file, so there is nothing else to update.
+- The simulator and the model page both read this file, so there is nothing else to update.
 
 ## Check it
 

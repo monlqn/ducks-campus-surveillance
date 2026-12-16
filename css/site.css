@@ -3039,29 +3039,6 @@ section[id] {
   margin-top: 0.3rem !important;
 }
 
-.status {
-  font-size: 0.8rem;
-  padding: 0.05rem 0.45rem;
-  border-radius: 6px;
-  border: 1px solid var(--line);
-}
-
-.status.ok {
-  color: var(--relief);
-  border-color: var(--relief-line);
-  background: var(--relief-soft);
-}
-
-.status.note {
-  color: var(--mid);
-  border-color: var(--mid-line);
-  background: var(--mid-soft);
-}
-
-.status.ok::before {
-  content: '✓ ';
-}
-
 .todo-inline {
   color: var(--ink-muted);
 }

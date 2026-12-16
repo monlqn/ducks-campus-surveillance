@@ -18,7 +18,7 @@ Each member owns part of the site, reviews it, rewrites it in their own words, c
 
 1. In `js/team.js`, replace a placeholder with your **full name** and list what you did in `parts`.
 2. In `index.html`, replace the same placeholder in the `<ul id="members">` list (a test checks the two match).
-3. In `js/model.js`, set `owner` to your full name on every rule you reviewed and can defend on video. The contributions table updates itself.
+3. In `js/model.js`, set `owner` to your full name on every rule you reviewed and can defend on video. This is a record for the group; the site does not show it.
 
 ## 3. Edit text on github.com
 

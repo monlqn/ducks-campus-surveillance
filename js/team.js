@@ -10,9 +10,18 @@ export const group = {
 };
 
 export const members = [
-  { name: 'Member 1 (full name to come)', parts: [] },
-  { name: 'Member 2 (full name to come)', parts: [] },
-  { name: 'Member 3 (full name to come)', parts: [] },
-  { name: 'Member 4 (full name to come)', parts: [] },
-  { name: 'Member 5 (full name to come)', parts: [] },
+  { name: 'Laquian, Rheimon J.', parts: [] },
+  {
+    name: 'Legaspi, Charmaine Andrea G.',
+    parts: [
+      'Project details: brainstormed ideas, reviewed and checked the scoring matrix, and refined the sources',
+      'Website development: built the first version of the four-page website, simulator and scoring engine',
+      'Website improvements: applied the final matrix, improved the simulator layout, and added the below-zero score display',
+      'Proofreading: corrected scoring and text errors, clarified explanations, and checked the legal and ethical citations',
+      'Video presentation: presented the demo in the group’s YouTube video',
+    ],
+  },
+  { name: 'Simon, Marizen G.', parts: [] },
+  { name: 'Urag, Joshua Alexis M.', parts: [] },
+  { name: 'Valencia, Blessed', parts: [] },
 ];
