@@ -1,0 +1,2066 @@
+/*
+  How the Model Works. Loaded after site.css on model.html only; every class here starts with mp- (or names a
+  figure: wf waterfall, mx rules matrix, pt presets table, pa parallel lines, net pair drawing) so it cannot
+  reach another page. The look is the simulator's: the warm ground, sheets lifted off it, the action green,
+  the dark lake for the drawings that want depth, and the meaning colours for what a choice does:
+  relief (green) adds, harm (orange-red) takes away, mid (amber) marks an interaction.
+
+  Motion, and why each moves (each is off under prefers-reduced-motion):
+    waterfall bars  slide to their new place when the setup changes     shows what the change did
+    calc steps      the figure reveals one step at a time as you read   ties each sentence to its rows
+    buttons         step on hover, press on click                       confirms the click was heard
+*/
+
+.mp {
+  --card: #fffdf9;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --level: color-mix(in srgb, var(--ink-muted) 40%, var(--track));
+  --lift: 0 1px 2px rgb(16 41 44 / 0.06), 0 10px 28px -12px rgb(16 41 44 / 0.22);
+  --chap-h: 4.4rem;
+}
+
+.mp .icon {
+  width: 1em;
+  height: 1em;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.mp button {
+  font: inherit;
+  cursor: pointer;
+}
+
+.mp h2 {
+  margin-top: 0;
+}
+
+/* ---------------------------------------------------------------- Intro */
+
+.mp-intro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1.25rem 2rem;
+}
+
+.mp-intro-text {
+  max-width: var(--measure);
+}
+
+.mp-intro h1 {
+  margin-bottom: 0.2em;
+}
+
+.mp-intro .lede {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+/* ---------------------------------------------------------------- Chapter bar */
+/* The page's twelve parts as one rounded bar, the same material as the simulator's step bar. It sticks to
+   the top of the screen; the part you are reading is lifted onto the card colour with an action outline,
+   the rest stay on the bar's surface. */
+
+.mp-chapters {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  margin: 2rem 0 0;
+  padding: 0.6rem 0;
+  background: var(--ground);
+}
+
+.mp-chapters ol {
+  list-style: none;
+  margin: 0;
+  padding: 0.3rem;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(max-content, 1fr);
+  gap: 0.3rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+
+.mp-chapters ol::-webkit-scrollbar {
+  display: none;
+}
+
+.mp-chapters a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  padding: 0.35rem 0.7rem;
+  border: 1.5px solid transparent;
+  border-radius: 14px;
+  color: var(--ink-muted);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease;
+}
+
+.mp-chapters a:hover {
+  color: var(--ink);
+  background: var(--card);
+}
+
+.mp-chapters a[aria-current] {
+  color: var(--ink);
+  background: var(--card);
+  border-color: var(--action);
+  box-shadow: 0 2px 6px -3px rgb(16 41 44 / 0.3);
+}
+
+.mp-chap-n {
+  font-size: 0.72rem;
+  color: var(--roof-deep);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------------------------------------------------------------- Sections */
+
+/* A link to a part lands its heading (and the short rule over it) just under the chapter bar. Written as
+   section.mp-sec so it outranks site.css's section[id] { scroll-margin-top: 1rem }. */
+section.mp-sec {
+  --sec-pad: 4.5rem;
+  padding-top: var(--sec-pad);
+  scroll-margin-top: calc(var(--chap-h) + 2.6rem - var(--sec-pad));
+}
+
+.mp-chapters + section.mp-sec {
+  --sec-pad: 2rem;
+}
+
+.mp-head {
+  max-width: var(--measure);
+  margin-bottom: 1.75rem;
+}
+
+.mp-head > :last-child {
+  margin-bottom: 0;
+}
+
+.mp-head--two {
+  max-width: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 3rem;
+}
+
+.mp-head--two h2 {
+  grid-column: 1 / -1;
+}
+
+.mp-head--two p {
+  margin: 0;
+}
+
+.mp-head--row {
+  max-width: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1.25rem 2rem;
+}
+
+.mp-head--row > div:first-child {
+  max-width: var(--measure);
+}
+
+.mp-head--row p {
+  margin: 0;
+}
+
+/* A sheet lifted off the warm ground, as on the simulator. */
+.mp-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: var(--lift);
+}
+
+/* The small raised tile a decision's or indicator's icon sits on, as on the simulator's step bar. */
+.mp-choice-icon,
+.mp-ind-icon {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.6rem;
+  color: var(--action);
+  font-size: 1.05rem;
+  background: linear-gradient(180deg, var(--card) 0%, var(--track) 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    0 0 0 1px var(--line),
+    0 2px 3px -2px rgb(16 41 44 / 0.25);
+}
+
+.mp-kicker {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0 0 0.35rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--roof-deep);
+}
+
+.mp-kicker .icon {
+  font-size: 1rem;
+}
+
+.cites-line {
+  color: var(--ink-muted);
+}
+
+/* ---------------------------------------------------------------- Build a score */
+
+.mp-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 1rem;
+  padding: 1.05rem 1.4rem;
+  background: var(--ground);
+  border-bottom: 1px solid var(--line);
+  border-radius: 20px 20px 0 0;
+}
+
+.mp-card-head h3 {
+  margin: 0;
+  font-size: 1.45rem;
+  font-weight: 700;
+}
+
+.mp-preset {
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+
+.mp-app-body {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+}
+
+.mp-choices {
+  list-style: none;
+  margin: 0;
+  padding: 1rem 1.4rem;
+  display: grid;
+  align-content: start;
+  border-right: 1px solid var(--line);
+}
+
+/* icon | the decision over its select | what it does to the indicator you follow */
+.mp-choice {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr) 3.2rem;
+  grid-template-areas:
+    'icon label fx'
+    'icon select fx';
+  column-gap: 0.85rem;
+  row-gap: 0.2rem;
+  align-items: center;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.mp-choice:last-child {
+  border-bottom: 0;
+}
+
+.mp-choice-icon {
+  grid-area: icon;
+}
+
+.mp-choice label {
+  grid-area: label;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.mp-select {
+  grid-area: select;
+  position: relative;
+  display: block;
+}
+
+.mp-select::after {
+  content: '';
+  position: absolute;
+  right: 0.85rem;
+  top: 50%;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-right: 2px solid var(--ink-muted);
+  border-bottom: 2px solid var(--ink-muted);
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}
+
+.mp-select select {
+  appearance: none;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.45rem 2.2rem 0.45rem 0.8rem;
+  font: inherit;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--card);
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: border-color 150ms ease;
+}
+
+.mp-select select:hover {
+  border-color: var(--action);
+}
+
+.mp-fx {
+  grid-area: fx;
+  justify-self: end;
+  min-width: 3rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.mp-fx.up {
+  background: var(--relief-soft);
+  border-color: var(--relief-line);
+}
+
+.mp-fx.down {
+  background: var(--harm-soft);
+  border-color: var(--harm-line);
+}
+
+.mp-fx.zero {
+  color: var(--ink-muted);
+  background: var(--surface);
+}
+
+.mp-app-score {
+  min-width: 0;
+  padding: 1.1rem 1.4rem 1.25rem;
+}
+
+/* The indicator to follow: eight small pills, one picked. */
+.mp-inds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 1.1rem;
+}
+
+.mp-ind {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.75rem;
+  padding: 0.3rem 0.75rem;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink-muted);
+  font-size: 0.88rem;
+  font-weight: 700;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 160ms var(--ease-out);
+}
+
+.mp-ind:hover {
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+
+.mp-ind:active {
+  transform: scale(0.97);
+}
+
+.mp-ind[aria-checked='true'] {
+  color: var(--on-action);
+  background: var(--action);
+  border-color: var(--action);
+}
+
+.mp-fall-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.6rem;
+}
+
+.mp-fall-name {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.mp-fall-name .icon {
+  color: var(--action);
+}
+
+.mp-fall-score {
+  margin: 0;
+  font-size: 2.4rem;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.mp-sum {
+  margin: 0.8rem 0 0;
+  font-family: var(--font-mono);
+  font-size: 0.92rem;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.mp-formula {
+  margin: 0 1.4rem 1.4rem;
+}
+
+/* The score's band, written in its meaning colour (text-grade tokens). */
+.mp .low {
+  color: var(--harm);
+}
+
+.mp .high {
+  color: var(--relief);
+}
+
+.mp .mid {
+  color: var(--mid);
+}
+
+/* ---------------------------------------------------------------- Waterfall (the simulator's bars, one per step) */
+
+.wf {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.1rem;
+}
+
+/* icon | label | bar | value */
+.wf-row {
+  display: grid;
+  grid-template-columns: 1.1rem minmax(0, 12.5rem) minmax(0, 1fr) 3rem;
+  grid-template-areas: 'icon label track value';
+  gap: 0.7rem;
+  align-items: center;
+  padding: 0.38rem 0;
+  transition: opacity 300ms ease;
+}
+
+.wf-icon {
+  grid-area: icon;
+  display: grid;
+  color: var(--ink-muted);
+}
+
+.wf-row.is-pair .wf-icon {
+  color: var(--mid);
+}
+
+.wf-l {
+  grid-area: label;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.wf-l a {
+  color: inherit;
+  text-decoration-color: var(--line-strong);
+}
+
+.wf-l a:hover {
+  color: var(--action);
+}
+
+.wf-row.is-start .wf-l,
+.wf-row.is-total .wf-l {
+  font-weight: 700;
+}
+
+/* The track: 0 to 100 in the track colour; past either end (only when a running total leaves the scale)
+   it turns to hatching, so "beyond the scale" reads by texture as well as position. */
+.wf-t {
+  grid-area: track;
+  position: relative;
+  height: 0.75rem;
+  border-radius: 4px;
+  background: repeating-linear-gradient(135deg, var(--track) 0 3px, transparent 3px 6px);
+}
+
+.wf-t::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--zero, 0%);
+  right: calc(100% - var(--hundred, 100%));
+  border-radius: 4px;
+  background: var(--track);
+}
+
+.wf-bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 3px;
+  background: var(--level);
+  transition: left 500ms var(--ease-out), width 500ms var(--ease-out);
+}
+
+.wf-row.up .wf-bar {
+  background: var(--relief);
+}
+
+.wf-row.down .wf-bar {
+  background: var(--harm);
+}
+
+.wf-row.is-total .wf-bar {
+  background: var(--ink-muted);
+}
+
+.wf-base {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  left: var(--base);
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--ink);
+}
+
+/* The true total, when it lies off the scale: a dashed mark at the raw value. */
+.wf-t.has-raw::after {
+  content: '';
+  position: absolute;
+  top: -5px;
+  bottom: -5px;
+  left: var(--raw);
+  border-left: 2px dashed var(--harm);
+}
+
+.wf-v {
+  grid-area: value;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.wf-row.up .wf-v {
+  color: var(--relief);
+}
+
+.wf-row.down .wf-v {
+  color: var(--harm);
+}
+
+.wf-row.none .wf-v,
+.wf-row.none .wf-l {
+  color: var(--ink-muted);
+}
+
+.wf-row.is-total {
+  margin-top: 0.3rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--line);
+}
+
+.wf-row.is-total .wf-v {
+  font-size: 1.15rem;
+}
+
+.wf-row.is-later {
+  opacity: 0.22;
+}
+
+/* ---------------------------------------------------------------- How a score is calculated */
+
+.mp-calc {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 2.5rem;
+  align-items: start;
+}
+
+.mp-steps {
+  list-style: none;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.mp-step {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+  gap: 1rem;
+  padding: 1.1rem 1.2rem;
+  border: 1.5px solid transparent;
+  border-radius: 16px;
+  cursor: pointer;
+  transition: background-color 250ms ease, border-color 250ms ease;
+}
+
+.mp-step:hover {
+  background: var(--surface);
+}
+
+.mp-step.is-on {
+  background: var(--card);
+  border-color: var(--action);
+  box-shadow: var(--lift);
+}
+
+.mp-step-n {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  font-weight: 700;
+  color: var(--ink-muted);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  transition: background-color 250ms ease, color 250ms ease;
+}
+
+.mp-step.is-on .mp-step-n {
+  color: var(--on-action);
+  background: var(--action);
+  border-color: var(--action);
+}
+
+.mp-step h3 {
+  margin: 0.35rem 0;
+  font-size: 1.12rem;
+}
+
+.mp-step p {
+  margin: 0;
+  color: var(--ink-muted);
+}
+
+.mp-calc-fig {
+  position: sticky;
+  top: calc(var(--chap-h) + 1rem);
+  padding: 1.25rem 1.4rem 1.3rem;
+}
+
+.mp-calc-k {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 0.5rem;
+  margin: 0 0 0.8rem;
+  font-weight: 700;
+}
+
+.mp-calc-set {
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+
+.mp-calc-step {
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  color: var(--action);
+  background: var(--action-soft);
+}
+
+.mp-calc-foot {
+  margin: 0.9rem 0 0;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--line);
+  font-weight: 600;
+}
+
+/* ---------------------------------------------------------------- Indicators */
+
+.mp-inds-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.mp-ind-card {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  padding: 1.15rem 1.2rem 1rem;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+}
+
+.mp-ind-top {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.7rem;
+}
+
+.mp-area {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--roof-deep);
+}
+
+.mp-ind-card h3 {
+  margin: 0 0 0.4rem;
+  font-size: 1.12rem;
+}
+
+.mp-measures {
+  margin: 0 0 0.9rem;
+  font-size: 0.93rem;
+  line-height: 1.5;
+  color: var(--ink-muted);
+}
+
+.mp-hist {
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--line);
+}
+
+.hist {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.hist-b {
+  fill: var(--level);
+}
+
+.hist-b.is-you {
+  fill: var(--action);
+}
+
+.hist-base {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+.hist text {
+  font-size: 11px;
+  font-weight: 600;
+  fill: var(--ink-muted);
+}
+
+.mp-ind-you {
+  margin: 0.45rem 0 0;
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+}
+
+.mp-ind-you b {
+  font-size: 1rem;
+}
+
+/* ---------------------------------------------------------------- Weights */
+
+.mp-split {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  gap: 3rem;
+  align-items: start;
+}
+
+.mp-split .callout {
+  margin-bottom: 0;
+}
+
+.mp-split--low {
+  margin-top: 2.25rem;
+  align-items: stretch;
+}
+
+.mp-scale {
+  display: grid;
+  gap: 0.6rem;
+}
+
+/* + and −, the name and meaning, how often the size is used */
+.mp-size {
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr) 7rem;
+  gap: 1rem;
+  align-items: center;
+  padding: 0.9rem 1.1rem;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+
+.mp-size-n {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 0.25rem;
+  margin: 0;
+}
+
+.mp-size-n .chip {
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.mp-size-name {
+  margin: 0 0 0.15rem;
+  font-weight: 700;
+}
+
+.mp-size-text {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: var(--ink-muted);
+}
+
+.mp-size-use {
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.mp-use-bar {
+  display: block;
+  height: 0.5rem;
+  margin-bottom: 0.3rem;
+  border-radius: 4px;
+  background: var(--track);
+  overflow: hidden;
+}
+
+.mp-use-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--action);
+}
+
+.mp-checks {
+  padding: 1.2rem 1.4rem;
+  background: var(--surface);
+  border-radius: 20px;
+}
+
+.mp-checks ul {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+.mp-checks li + li {
+  margin-top: 0.4rem;
+}
+
+/* The four counts on the dark lake: the one panel on this page that holds only numbers. */
+.mp-figures {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: rgb(255 255 255 / 0.1);
+}
+
+.mp-figures div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: start;
+  gap: 0.3rem;
+  padding: 1.2rem 1.4rem;
+  background: var(--lake-deep);
+}
+
+.mp-figures dd {
+  margin: 0;
+  font-size: clamp(2.4rem, 4vw, 3.2rem);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--lake-ink);
+}
+
+.mp-figures dt {
+  font-size: 0.92rem;
+  line-height: 1.4;
+  color: var(--lake-muted);
+}
+
+/* ---------------------------------------------------------------- Decision rules */
+
+/* The key: the eight shades of effect, harm to relief. */
+.mp-key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  margin-top: 1.1rem;
+}
+
+.mp-key .cell {
+  min-width: 2.6rem;
+  padding-inline: 0.3rem;
+}
+
+.mp-key-t {
+  margin-right: 0.4rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.mp-key-you {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-left: 0.8rem;
+}
+
+.cell {
+  display: grid;
+  place-items: center;
+  min-height: 2rem;
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.cell.zero {
+  color: var(--line-strong);
+}
+
+.cell.up1 { background: color-mix(in srgb, var(--relief) 14%, var(--card)); }
+.cell.up2 { background: color-mix(in srgb, var(--relief) 32%, var(--card)); }
+.cell.up3 { background: color-mix(in srgb, var(--relief) 58%, var(--card)); }
+.cell.up4 { background: var(--relief); color: #fff; }
+.cell.down1 { background: color-mix(in srgb, var(--harm) 14%, var(--card)); }
+.cell.down2 { background: color-mix(in srgb, var(--harm) 32%, var(--card)); }
+.cell.down3 { background: color-mix(in srgb, var(--harm) 58%, var(--card)); }
+.cell.down4 { background: var(--harm); color: #fff; }
+
+.mp-rules {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.mx {
+  padding: 0.6rem;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+}
+
+/* option | eight indicators */
+.mx-head,
+.mx-row {
+  display: grid;
+  grid-template-columns: minmax(11.5rem, 2.2fr) repeat(8, minmax(2.1rem, 1fr));
+  gap: 0.2rem;
+  align-items: center;
+}
+
+.mx-head {
+  padding: 0.3rem 0.5rem 0.5rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.mx-col {
+  display: grid;
+  justify-items: center;
+  gap: 0.15rem;
+}
+
+.mx-col .icon {
+  font-size: 0.95rem;
+  color: var(--action);
+}
+
+.mx-var {
+  margin: 0.55rem 0 0.15rem;
+  padding: 0 0.5rem;
+}
+
+.mx-var span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--roof-deep);
+}
+
+.mx-row {
+  width: 100%;
+  padding: 0.2rem 0.5rem;
+  border: 1.5px solid transparent;
+  border-radius: 10px;
+  background: none;
+  color: var(--ink);
+  text-align: left;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.mx-row:hover {
+  background: var(--surface);
+}
+
+.mx-row[aria-pressed='true'] {
+  background: var(--action-soft);
+  border-color: var(--action);
+}
+
+.mx-name {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.mx-dot {
+  flex: none;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  border: 1.5px solid var(--line-strong);
+}
+
+.mx-dot.is-on {
+  background: var(--action);
+  border-color: var(--action);
+}
+
+.mp-why {
+  padding: 1.3rem 1.5rem 1.4rem;
+  scroll-margin-top: calc(var(--chap-h) + 0.5rem);
+}
+
+.mp-why-title {
+  margin: 0 0 0.5rem;
+  font-size: 1.45rem;
+  font-weight: 700;
+}
+
+.mp-why-detail {
+  color: var(--ink-muted);
+}
+
+.mp-why .chips {
+  margin-bottom: 0.5rem;
+}
+
+.mp-why h4,
+.mp-pair h4 {
+  margin: 1.1rem 0 0.35rem;
+  font-size: 1rem;
+}
+
+.mp-record {
+  display: grid;
+  gap: 0.75rem;
+  margin: 1.1rem 0 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+
+.mp-record dt {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--roof-deep);
+}
+
+.mp-record dd {
+  margin: 0.15rem 0 0;
+  font-size: 0.93rem;
+  line-height: 1.5;
+}
+
+/* ---------------------------------------------------------------- Interactions */
+
+.mp-pair-tabs [role='tab'] .icon {
+  color: var(--mid);
+}
+
+.mp-fired-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--relief);
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+
+.mp-pair-tabs .is-fired .mp-fired-dot {
+  opacity: 1;
+}
+
+.mp-pairs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1.75rem;
+  align-items: start;
+}
+
+.mp-pair {
+  position: relative;
+}
+
+/* The #I1 to #I5 targets sit above the tabs, so a link lands with the tabs in view. */
+.mp-anchor {
+  position: absolute;
+  top: calc(-1 * (var(--chap-h) + 5rem));
+}
+
+.mp-branches {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.mp-branches li {
+  display: grid;
+  justify-items: start;
+  gap: 0.4rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+}
+
+.mp-when {
+  font-weight: 700;
+}
+
+.mp-fires {
+  display: none;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--mid);
+}
+
+.mp-branches li.is-fired {
+  background: var(--mid-soft);
+  border-color: var(--mid-line);
+}
+
+.mp-branches li.is-fired .mp-fires {
+  display: inline-flex;
+}
+
+/* The pair drawn on the dark lake: five decisions on a ring, every interaction an edge, this one lit. */
+.mp-lake {
+  position: sticky;
+  top: calc(var(--chap-h) + 1rem);
+  padding: 1rem;
+  border-radius: 20px;
+  background: var(--lake-deep);
+}
+
+.mp-net {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.net-e line {
+  stroke: var(--lake-muted);
+  stroke-opacity: 0.35;
+  stroke-width: 1.5;
+}
+
+.net-e rect {
+  fill: var(--lake-deep);
+  stroke: var(--lake-muted);
+  stroke-opacity: 0.5;
+}
+
+.net-e text {
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--lake-muted);
+}
+
+.net-e.is-fired line {
+  stroke-dasharray: 5 4;
+  stroke-opacity: 0.7;
+}
+
+.net-e.is-this line {
+  stroke: var(--scan);
+  stroke-opacity: 1;
+  stroke-width: 3.5;
+  stroke-dasharray: none;
+}
+
+.net-e.is-this rect {
+  fill: var(--scan);
+  stroke: var(--scan);
+  stroke-opacity: 1;
+}
+
+.net-e.is-this text {
+  fill: var(--lake-deep);
+}
+
+.net-n circle {
+  fill: var(--lake-deep);
+  stroke: var(--lake-muted);
+  stroke-width: 2;
+}
+
+.net-n.is-this circle {
+  fill: var(--scan);
+  stroke: var(--lake-ink);
+}
+
+.net-n text {
+  font-size: 14px;
+  font-weight: 700;
+  fill: var(--lake-muted);
+}
+
+.net-n.is-this text {
+  fill: var(--lake-ink);
+}
+
+/* ---------------------------------------------------------------- No configuration wins */
+
+.mp-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.mp-pill {
+  min-height: 2.75rem;
+  padding: 0.35rem 0.95rem;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 0.9rem;
+  font-weight: 700;
+  transition: background-color 150ms ease, border-color 150ms ease, transform 160ms var(--ease-out);
+}
+
+.mp-pill:hover {
+  border-color: var(--roof-deep);
+  transform: translateY(-1px);
+}
+
+.mp-pill:active {
+  transform: translateY(1px);
+}
+
+.mp-pill[aria-pressed='true'] {
+  color: var(--on-action);
+  background: var(--action);
+  border-color: var(--action);
+}
+
+.mp-pc {
+  position: relative;
+  padding: 1rem 1.2rem 1.1rem;
+}
+
+.pa-fig {
+  height: 400px;
+}
+
+.pa-fig svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.pa-g line {
+  stroke: var(--line);
+}
+
+.pa-g.base line {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+.pa-g text,
+.pa-ax text {
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--ink-muted);
+}
+
+.pa-ax line {
+  stroke: var(--line-strong);
+}
+
+.pa-l {
+  fill: none;
+  stroke: var(--ink-muted);
+  stroke-opacity: 0.16;
+  stroke-width: 1.25;
+}
+
+.is-marking .pa-l,
+.is-hot .pa-l {
+  stroke-opacity: 0.08;
+}
+
+.pa-mine,
+.pa-mark,
+.pa-hot {
+  fill: none;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.pa-mine {
+  stroke: var(--action);
+  stroke-width: 3.5;
+}
+
+.pa-mark {
+  stroke: var(--roof-deep);
+  stroke-width: 3;
+  stroke-dasharray: 7 5;
+}
+
+.pa-hot {
+  stroke: var(--ink);
+  stroke-width: 2.5;
+}
+
+.pa-tip {
+  position: absolute;
+  z-index: 3;
+  max-width: 19rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: var(--radius);
+  background: var(--inv);
+  color: var(--inv-ink);
+  font-size: 0.85rem;
+  line-height: 1.4;
+  pointer-events: none;
+  box-shadow: var(--lift);
+}
+
+.pa-tip ul {
+  list-style: none;
+  margin: 0 0 0.4rem;
+  padding: 0;
+}
+
+.pa-tip b {
+  color: var(--inv-muted);
+  font-weight: 600;
+}
+
+.pa-tip p {
+  margin: 0;
+  color: var(--scan);
+  font-weight: 700;
+}
+
+.pa-facts {
+  margin: 0.8rem 0 0;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--line);
+}
+
+.pa-swatch {
+  display: inline-block;
+  width: 1.4rem;
+  height: 0.3rem;
+  margin-right: 0.45rem;
+  vertical-align: 0.2em;
+  border-radius: 2px;
+  background: var(--action);
+}
+
+/* ---------------------------------------------------------------- Presets */
+
+.mp-pt-wrap {
+  padding: 0.6rem;
+}
+
+.pt-row {
+  display: grid;
+  grid-template-columns: minmax(12rem, 1.5fr) repeat(8, minmax(0, 1fr));
+  gap: 0.6rem;
+  align-items: center;
+  padding: 0.75rem 0.7rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.pt-row:last-child {
+  border-bottom: 0;
+}
+
+.pt-head {
+  padding-block: 0.4rem 0.6rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.pt-head .pt-c {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.pt-head .pt-c span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pt-head .icon {
+  color: var(--action);
+}
+
+.pt-name a {
+  font-weight: 700;
+}
+
+.pt-name small {
+  display: block;
+  font-size: 0.82rem;
+  line-height: 1.35;
+  color: var(--ink-muted);
+}
+
+.pt-c b {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 1.05rem;
+}
+
+/* A small bar from 0, its 50 line marked, as on the simulator. */
+.pt-track {
+  position: relative;
+  display: block;
+  height: 0.5rem;
+  border-radius: 4px;
+  background: var(--track);
+}
+
+.pt-track::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--ink);
+}
+
+.pt-track i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 4px;
+  background: var(--level);
+}
+
+.pt-c.low .pt-track i {
+  background: var(--harm);
+}
+
+.pt-c.high .pt-track i {
+  background: var(--relief);
+}
+
+.pt-c.mid .pt-track i {
+  background: var(--mid-fill);
+}
+
+/* ---------------------------------------------------------------- Warnings (the simulator's warning rows) */
+
+.mp-flags {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+/* Five warnings: three across, then two wider, so no card is left alone on a row. */
+.mp-flag {
+  grid-column: span 2;
+}
+
+.mp-flag:nth-child(n + 4) {
+  grid-column: span 3;
+}
+
+.mp-flag {
+  padding: 1.1rem 1.25rem 1rem;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  transition: border-color 200ms ease, background-color 200ms ease;
+}
+
+.mp-flag.is-on {
+  background: var(--harm-soft);
+  border-color: var(--harm-line);
+}
+
+.mp-event {
+  display: grid;
+  grid-template-columns: 1.3rem minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+.mp-event > .icon {
+  font-size: 1.3rem;
+  margin-top: 0.15rem;
+  color: var(--harm);
+}
+
+.mp-event h3 {
+  margin: 0 0 0.2rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.mp-event span:not(.visually-hidden) {
+  display: block;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  color: var(--ink-muted);
+}
+
+.mp-when-line {
+  margin: 0.8rem 0 0.6rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.mp-on-tag {
+  display: none;
+  margin-right: 0.45rem;
+  padding: 0.05rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #fff;
+  background: var(--harm);
+}
+
+.mp-flag.is-on .mp-on-tag {
+  display: inline-block;
+}
+
+.mp-flag > p:last-child {
+  margin-bottom: 0;
+}
+
+/* ---------------------------------------------------------------- Lenses */
+
+.mp-lenses {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.mp-lens {
+  padding: 1.35rem 1.35rem 0.4rem;
+  background: var(--surface);
+  border-radius: 20px;
+}
+
+.mp-lens h3 {
+  margin-top: 0;
+  font-size: 1.2rem;
+}
+
+/* The first three weigh two indicators against each other; the last three are about the model as a whole. */
+.mp-lens h3::before {
+  content: '';
+  display: block;
+  width: 1.75rem;
+  height: 4px;
+  margin-bottom: 0.7rem;
+  border-radius: 2px;
+  background: var(--action);
+}
+
+.mp-lens:nth-child(n + 4) h3::before {
+  background: var(--roof);
+}
+
+.mp-lens ul {
+  padding-left: 1.1rem;
+}
+
+.mp-lens li + li {
+  margin-top: 0.5rem;
+}
+
+.mp-lens p,
+.mp-lens li {
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+
+/* ---------------------------------------------------------------- Concepts */
+
+.mp-concepts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.mp-concepts li {
+  padding: 0.95rem 1.1rem;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+
+.mp-concept {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin: 0 0 0.4rem;
+  font-weight: 700;
+}
+
+.mp-topic {
+  flex: none;
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  color: var(--action);
+  background: var(--action-soft);
+}
+
+.mp-count {
+  margin-left: auto;
+  flex: none;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.mp-concept-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  margin: 0;
+  font-size: 0.88rem;
+}
+
+/* ---------------------------------------------------------------- Limits */
+
+.mp-limits-main {
+  padding: 1.4rem 1.6rem 0.6rem;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+}
+
+.mp-limits-main h3,
+.mp-limits h3 {
+  margin-top: 0;
+}
+
+.mp-limits-main ul {
+  columns: 2;
+  column-gap: 2.5rem;
+  padding-left: 1.1rem;
+}
+
+.mp-limits-main li {
+  break-inside: avoid;
+  margin-bottom: 0.7rem;
+}
+
+.mp-limits {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.mp-limits > article {
+  padding: 1.25rem 1.35rem 0.4rem;
+  background: var(--surface);
+  border-radius: 20px;
+}
+
+.mp-limits ul {
+  padding-left: 1.1rem;
+}
+
+.mp-limits li + li {
+  margin-top: 0.5rem;
+}
+
+.mp-hypo {
+  max-width: none;
+  margin: 1rem 0 0;
+  padding: 1.25rem 1.5rem 0.3rem;
+  border-radius: 0 20px 20px 0;
+  background: var(--mid-soft);
+  border-left-color: var(--mid-fill);
+}
+
+.mp-hypo h3 {
+  margin-top: 0;
+}
+
+/* ---------------------------------------------------------------- Close */
+
+.mp-close {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  margin-top: 4.5rem;
+  padding: 1.6rem 2rem;
+  border-radius: 20px;
+  background: var(--action-soft);
+  border: 1px solid color-mix(in srgb, var(--action) 25%, transparent);
+}
+
+.mp-close p {
+  margin: 0;
+  font-size: clamp(1.2rem, 2.2vw, 1.5rem);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/* ---------------------------------------------------------------- Narrower screens */
+
+@media (max-width: 75rem) {
+  .mp-inds-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .mp-concepts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .mp-rules {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+}
+
+@media (max-width: 60rem) {
+  .mp-app-body,
+  .mp-calc,
+  .mp-split,
+  .mp-pairs,
+  .mp-head--two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .mp-head--two p + p {
+    margin-top: 1em;
+  }
+
+  .mp-choices {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .mp-calc-fig,
+  .mp-lake {
+    position: static;
+  }
+
+  .mp-calc {
+    gap: 1.25rem;
+  }
+
+  .mp-lenses,
+  .mp-limits {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .mp-flags {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .mp-flag,
+  .mp-flag:nth-child(n + 4) {
+    grid-column: auto;
+  }
+
+  .mp-flag:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .mp-limits-main ul {
+    columns: 1;
+  }
+
+  /* The table keeps its columns and scrolls inside its sheet. */
+  .mx {
+    overflow-x: auto;
+  }
+
+  .mx-head,
+  .mx-row,
+  .mx-var {
+    min-width: 36rem;
+  }
+
+  /* Presets: each preset a block, its eight scores in a 4 by 2 grid, each labelled. */
+  .pt-head {
+    display: none;
+  }
+
+  .pt-row {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.8rem 0.9rem;
+    padding: 1rem 0.7rem;
+  }
+
+  .pt-name {
+    grid-column: 1 / -1;
+  }
+
+  .pt-c::before {
+    content: attr(data-k);
+    display: block;
+    margin-bottom: 0.25rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--ink-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+@media (max-width: 40rem) {
+  .mp-inds-grid,
+  .mp-concepts,
+  .mp-flags {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .mp-flag:last-child {
+    grid-column: auto;
+  }
+
+  .mp-intro .button {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .mp-chap-n {
+    display: none;
+  }
+
+  section.mp-sec {
+    --sec-pad: 3.25rem;
+  }
+
+  .mp-chapters + section.mp-sec {
+    --sec-pad: 2rem;
+  }
+
+  .mp-card-head,
+  .mp-choices,
+  .mp-app-score {
+    padding-inline: 1rem;
+  }
+
+  .mp-formula {
+    margin-inline: 1rem;
+  }
+
+  .mp-choice {
+    grid-template-columns: 2rem minmax(0, 1fr) auto;
+    grid-template-areas:
+      'icon label fx'
+      'select select select';
+    row-gap: 0.45rem;
+  }
+
+  .wf-row {
+    grid-template-columns: 1rem minmax(0, 1fr) 2.6rem;
+    grid-template-areas:
+      'icon label value'
+      'track track track';
+    row-gap: 0.3rem;
+  }
+
+  .mp-size {
+    grid-template-columns: 3.6rem minmax(0, 1fr);
+  }
+
+  /* Rules: each option on its own line, its eight effects in a row under it. */
+  .mx {
+    overflow-x: visible;
+    padding: 0.5rem;
+  }
+
+  .mx-head,
+  .mx-row,
+  .mx-var {
+    min-width: 0;
+  }
+
+  .mx-head,
+  .mx-row {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 0.15rem;
+  }
+
+  .mx-head {
+    position: sticky;
+    top: var(--chap-h);
+    z-index: 1;
+    padding-inline: 0.4rem;
+    background: var(--card);
+  }
+
+  .mx-head .mx-name {
+    display: none;
+  }
+
+  .mx-row {
+    row-gap: 0.3rem;
+    padding: 0.45rem 0.4rem;
+  }
+
+  .mx-row .mx-name {
+    grid-column: 1 / -1;
+  }
+
+  .mx .cell {
+    min-height: 1.8rem;
+    font-size: 0.72rem;
+  }
+
+  /* The pair drawing is scaled down to the phone: its type is set larger to land near 13px. */
+  .net-n text {
+    font-size: 23px;
+  }
+
+  .net-e text {
+    font-size: 19px;
+  }
+
+  /* Concepts: one sheet with rules between, rather than 26 separate cards. */
+  .mp-concepts {
+    gap: 0;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+  }
+
+  .mp-concepts li {
+    padding: 0.85rem 1rem;
+    background: none;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    border-radius: 0;
+  }
+
+  .mp-concepts li:last-child {
+    border-bottom: 0;
+  }
+
+  .mp-limits-main,
+  .mp-limits > article,
+  .mp-lens {
+    padding-inline: 1.1rem;
+  }
+
+  .mp-size-use {
+    grid-column: 2;
+  }
+
+  .mp-figures dd {
+    font-size: 2.2rem;
+  }
+
+  .pt-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .mp-close {
+    padding: 1.4rem 1.2rem;
+  }
+
+  .mp-close .button {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mp *,
+  .mp *::before,
+  .mp *::after {
+    transition-duration: 0ms !important;
+  }
+}
