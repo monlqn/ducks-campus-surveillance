@@ -10,9 +10,9 @@ export const group = {
 };
 
 export const members = [
-  { name: 'Member 1 (full name to come)', parts: [] },
-  { name: 'Member 2 (full name to come)', parts: [] },
-  { name: 'Member 3 (full name to come)', parts: [] },
-  { name: 'Member 4 (full name to come)', parts: [] },
-  { name: 'Member 5 (full name to come)', parts: [] },
+  { name: 'Laquian, Rheimon J.', parts: [] },
+  { name: 'Legaspi, Charmaine Andrea G.', parts: [] },
+  { name: 'Simon, Marizen G.', parts: [] },
+  { name: 'Urag, Joshua Alexis M.', parts: [] },
+  { name: 'Valencia, Blessed', parts: [] },
 ];
