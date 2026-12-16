@@ -32,8 +32,6 @@ function rationaleList(r) {
     h('dd', {}, r.assumptions),
     h('dt', {}, 'Limitations'),
     h('dd', {}, r.limitations),
-    h('dt', {}, 'Reviewed by'),
-    h('dd', { class: r.owner === 'unassigned' ? 'muted' : '' }, r.owner === 'unassigned' ? 'Not yet assigned to a group member' : r.owner),
   );
 }
 
