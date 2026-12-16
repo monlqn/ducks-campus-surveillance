@@ -16,7 +16,7 @@ export const members = [
     parts: [
       'Project details: brainstormed ideas, reviewed and checked the scoring matrix, and refined the sources',
       'Website development: built the first version of the four-page website, simulator and scoring engine',
-      'Website improvements: applied the final matrix, improved the simulator layout, and added the below-zero score display',
+      'Website improvements: applied the final matrix and improved the simulator layout',
       'Proofreading: corrected scoring and text errors, clarified explanations, and checked the legal and ethical citations',
       'Video presentation: presented the demo in the group’s YouTube video',
     ],
