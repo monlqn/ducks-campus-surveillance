@@ -5,6 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Home · Faces on Campus</title>
   <meta name="description" content="An interactive, rule-based ethics simulator on facial recognition for attendance and security at a Philippine public university.">
+  <!-- Link previews (Messenger, Facebook, course forums). Previews need full addresses, not ./ paths. -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Faces on Campus">
+  <meta property="og:title" content="Home · Faces on Campus">
+  <meta property="og:description" content="An interactive, rule-based ethics simulator on facial recognition for attendance and security at a Philippine public university.">
+  <meta property="og:url" content="https://monlqn.github.io/ducks-campus-surveillance/">
+  <meta property="og:image" content="https://monlqn.github.io/ducks-campus-surveillance/img/og-campus-gate.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Illustration of a fictional state-university gate with a security camera watching students walk in.">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="./img/ducks-logo-32.png" type="image/png">
   <link rel="apple-touch-icon" href="./img/ducks-logo-180.png">
   <link rel="stylesheet" href="./css/site.css">
@@ -118,6 +129,10 @@
     <!-- The scenario and its legal setting side by side; each column ends in its panel, and the two panels
          start on one line (subgrid), whatever the length of the text above them. -->
     <section class="hp-sec hp-band hp-scene" aria-labelledby="scenario-h">
+      <!-- The establishing shot: the campus the scenario is about, before the text that describes it. -->
+      <figure class="hp-wrap hp-shot">
+        <img src="./img/campus-gate-1536.webp" srcset="./img/campus-gate-960.webp 960w, ./img/campus-gate-1536.webp 1536w" sizes="(max-width: 72rem) 100vw, 72rem" width="1536" height="864" loading="lazy" decoding="async" alt="Illustration of a fictional state-university gate in the morning. Students walk in along a covered walkway, seen from behind, while a security camera on a pole beside the gate watches the path. A small plate under it shows a camera symbol.">
+      </figure>
       <div class="hp-wrap hp-scene-grid">
         <article class="hp-scene-col">
           <h2 id="scenario-h">The scenario: one state university</h2>

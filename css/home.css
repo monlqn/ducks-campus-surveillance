@@ -492,6 +492,33 @@
 
 /* ================================================================ The scenario and its setting */
 
+/* The establishing shot: a wide band, cropped so the camera on the right, the gate and the nearest student
+   stay in frame. Phones crop to the right-hand side, where the camera and its sign are. */
+.hp-shot {
+  margin-top: 0;
+  margin-bottom: clamp(2rem, 4vw, 3.25rem);
+}
+
+.hp-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2.1 / 1;
+  object-fit: cover;
+  object-position: 50% 75%;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  background: var(--card);
+}
+
+@media (max-width: 40rem) {
+  .hp-shot img {
+    aspect-ratio: 4 / 3;
+    object-position: 78% 50%;
+  }
+}
+
 /* Two columns, three shared rows (heading, text, panel), so both panels start on one line. */
 .hp-scene-grid {
   display: grid;

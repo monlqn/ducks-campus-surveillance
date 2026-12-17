@@ -32,6 +32,18 @@ test('links and assets are relative and point to files that exist', () => {
   }
 });
 
+test('every page has a link preview whose image is a file in this repo', () => {
+  const SITE = 'https://monlqn.github.io/ducks-campus-surveillance/';
+  for (const [page, s] of Object.entries(html)) {
+    const image = s.match(/<meta property="og:image" content="([^"]+)">/)?.[1];
+    assert.ok(image, `${page}: og:image`);
+    assert.ok(image.startsWith(SITE), `${page}: og:image must be a full address on the site (previews cannot read ./ paths)`);
+    assert.ok(existsSync(new URL(`../${image.slice(SITE.length)}`, import.meta.url)), `${page}: missing ${image.slice(SITE.length)}`);
+    assert.match(s, /<meta property="og:title" content="[^"]+">/, `${page}: og:title`);
+    assert.match(s, /<meta property="og:image:alt" content="[^"]+">/, `${page}: og:image:alt`);
+  }
+});
+
 test('the only external resources are links, not scripts or styles', () => {
   for (const [page, s] of Object.entries(html)) {
     assert.doesNotMatch(s, /<script[^>]+src="https?:/, `${page}: external script`);
