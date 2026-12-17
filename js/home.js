@@ -1,5 +1,5 @@
 // Home page: the group's members (js/team.js), the hero's counts, and three pieces read off the real model
-// (js/model.js through js/engine.js): the hero's meter at the Balanced setup, the committee's decisions, and
+// (js/model.js through js/engine.js): the hero's meter at the Balanced setup, and
 // one indicator traced rule by rule. Nothing here can be changed; every piece links into the simulator.
 import { group, members } from './team.js';
 import { model } from './model.js';
@@ -62,19 +62,6 @@ if (rows) {
   );
   const title = document.getElementById('meter-title');
   if (title) title.textContent = `${balanced.label} setup`;
-}
-
-/* ---- The scenario: the committee's decisions ---- */
-const decisions = document.querySelector('[data-decisions]');
-if (decisions) {
-  decisions.replaceChildren(
-    h('p', { class: 'hub' }, h('span', { text: 'The committee' }), h('small', { text: `decides ${model.variables.length} things` })),
-    h(
-      'ol',
-      { class: 'branches' },
-      model.variables.map((v) => h('li', {}, h('strong', { text: v.label }), h('span', { text: v.question }))),
-    ),
-  );
 }
 
 /* ---- How to use: one indicator, rule by rule, at the Balanced setup ---- */

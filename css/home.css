@@ -771,115 +771,10 @@
 }
 
 /* The committee, then its five decisions on a line hanging from it. */
-.hp-decisions .hub {
-  display: flex;
-  align-items: baseline;
-  gap: 0.6rem;
-  margin: 0 0 1rem;
-  padding: 0.85rem 1.1rem;
-  background: var(--lake-deep);
-  color: var(--lake-ink);
-  border-radius: 12px;
-}
-
-.hp-decisions .hub span {
-  font-weight: 700;
-  font-size: 1.08rem;
-}
-
-.hp-decisions .hub small {
-  color: var(--lake-muted);
-  font-size: 0.92rem;
-}
-
-.hp-decisions .branches {
-  list-style: none;
-  margin: 0 0 0 1.1rem;
-  padding: 0 0 0 1.1rem;
-  border-left: 2px solid var(--line-strong);
-}
-
-.hp-decisions .branches li {
-  position: relative;
-  display: grid;
-  grid-template-columns: 8.5rem minmax(0, 1fr);
-  gap: 0.25rem 1rem;
-  padding: 0.55rem 0;
-  font-size: 0.95rem;
-}
-
-.hp-decisions .branches li::before {
-  content: '';
-  position: absolute;
-  left: -1.1rem;
-  top: 1.15rem;
-  width: 0.8rem;
-  height: 2px;
-  background: var(--line-strong);
-}
-
-.hp-decisions .branches li + li {
-  border-top: 1px solid var(--line);
-}
-
-.hp-decisions .branches span {
-  color: var(--ink-muted);
-}
 
 /* The law on a line of years. */
-.hp-timeline {
-  display: flex;
-  flex-direction: column;
-}
 
 /* Beside the taller decisions panel the years spread down the whole panel instead of leaving its foot empty. */
-.hp-timeline ol {
-  flex: 1;
-  display: grid;
-  align-content: space-between;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  position: relative;
-}
-
-.hp-timeline ol::before {
-  content: '';
-  position: absolute;
-  left: 3.05rem;
-  top: 0.9rem;
-  bottom: 0.9rem;
-  width: 2px;
-  background: var(--line-strong);
-}
-
-.hp-timeline li {
-  position: relative;
-  display: grid;
-  grid-template-columns: 2.55rem minmax(0, 1fr);
-  gap: 1.5rem;
-  align-items: baseline;
-  padding: 0.55rem 0;
-  font-size: 0.95rem;
-}
-
-.hp-timeline li::before {
-  content: '';
-  position: absolute;
-  left: 2.82rem;
-  top: 0.95rem;
-  width: 0.55rem;
-  height: 0.55rem;
-  border-radius: 50%;
-  background: var(--card);
-  border: 2px solid var(--action);
-}
-
-.hp-year {
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  color: var(--action);
-}
 
 /* ================================================================ The people affected */
 
@@ -1310,16 +1205,12 @@
    Every waiting state below hangs off a class the script adds (.is-tracking, .is-waiting), so without script,
    and under reduced motion, where the script does nothing, the page stands finished. */
 
-/* ---- Lines that draw as a list is read: the decisions, the timeline, the steps ----
+/* ---- Lines that draw as a list is read: the how-to steps ----
    --p (0 to 1) is how far the teal has drawn; an item lights up once the reading line passes it. */
-.hp-decisions .branches.is-tracking,
-.hp-timeline ol.is-tracking,
 .hp-steps.is-tracking {
   position: relative;
 }
 
-.hp-decisions .branches.is-tracking::after,
-.hp-timeline ol.is-tracking::after,
 .hp-steps.is-tracking::after {
   content: '';
   position: absolute;
@@ -1327,18 +1218,6 @@
   background: var(--action);
   transform: scaleY(var(--p, 0));
   transform-origin: top;
-}
-
-.hp-decisions .branches.is-tracking::after {
-  left: -2px;
-  top: 0;
-  bottom: 0;
-}
-
-.hp-timeline ol.is-tracking::after {
-  left: 3.05rem;
-  top: 0.9rem;
-  bottom: 0.9rem;
 }
 
 /* The steps get a rail of their own, behind their numbers: a hairline track and the teal over it. */
@@ -1369,45 +1248,13 @@
   color: var(--on-action);
 }
 
-.hp-steps.is-tracking li strong,
-.hp-decisions .branches.is-tracking li strong,
-.hp-timeline ol.is-tracking li > span:last-child {
+.hp-steps.is-tracking li strong {
   color: var(--ink-muted);
   transition: color 260ms ease;
 }
 
-.hp-steps.is-tracking li.is-reached strong,
-.hp-decisions .branches.is-tracking li.is-reached strong,
-.hp-timeline ol.is-tracking li.is-reached > span:last-child {
+.hp-steps.is-tracking li.is-reached strong {
   color: var(--ink);
-}
-
-.hp-decisions .branches.is-tracking li::before {
-  transition: background-color 260ms ease;
-}
-
-.hp-decisions .branches.is-tracking li.is-reached::before {
-  background: var(--action);
-}
-
-.hp-timeline ol.is-tracking li::before {
-  z-index: 1;
-  border-color: var(--line-strong);
-  transition: background-color 260ms ease, border-color 260ms ease;
-}
-
-.hp-timeline ol.is-tracking li.is-reached::before {
-  background: var(--action);
-  border-color: var(--action);
-}
-
-.hp-timeline ol.is-tracking .hp-year {
-  color: var(--ink-muted);
-  transition: color 260ms ease;
-}
-
-.hp-timeline ol.is-tracking li.is-reached .hp-year {
-  color: var(--action);
 }
 
 /* ---- Groups that arrive once, one item after another: the people affected, the trace's rules ---- */
@@ -1538,10 +1385,6 @@
   .hp-actions .button {
     flex: 1 1 100%;
     justify-content: center;
-  }
-
-  .hp-decisions .branches li {
-    grid-template-columns: minmax(0, 1fr);
   }
 
   .hp-panel {
@@ -2199,6 +2042,18 @@
   color: var(--ink-muted);
 }
 
+/* the spacing is for the password's characters; the face line is words */
+.hp-try-row[data-try-row='face'] .hp-try-val {
+  letter-spacing: 0;
+}
+
+@media (max-width: 30rem) {
+  .hp-try-row {
+    column-gap: 0.75rem;
+    padding-inline: 0.9rem;
+  }
+}
+
 .hp-try-btn {
   grid-area: btn;
   min-height: 2.75rem;
@@ -2265,7 +2120,7 @@
 
   .hp-walk-shade {
     background:
-      linear-gradient(0deg, rgb(16 41 44 / 0.86) 0%, rgb(16 41 44 / 0.5) 45%, rgb(16 41 44 / 0.1) 75%),
+      linear-gradient(0deg, rgb(16 41 44 / 0.88) 0%, rgb(16 41 44 / 0.62) 45%, rgb(16 41 44 / 0.4) 72%, rgb(16 41 44 / 0.12) 100%),
       rgb(16 41 44 / var(--dim, 0));
   }
 
@@ -2399,16 +2254,70 @@
   top: auto;
 }
 
-/* The page's one disclaimer, in the opening instead of a banner strip over the film */
+/* The course line and the page's one disclaimer share one piece of the header's glass,
+   so both read over any frame of the film. */
+.hp-walk-tag {
+  display: inline-grid;
+  gap: 0.3rem;
+  margin: 0 0 1.1rem;
+  padding: 0.6rem 1rem 0.65rem;
+  border-radius: 14px;
+  background: rgb(16 41 44 / 0.58);
+  box-shadow: inset 0 0 0 1px rgb(243 237 226 / 0.14);
+  backdrop-filter: blur(16px) saturate(1.15);
+  -webkit-backdrop-filter: blur(16px) saturate(1.15);
+}
+
+.hp-walk-tag .hp-walk-kicker {
+  margin: 0;
+}
+
 .hp-walk-note {
-  margin: -0.35rem 0 1.1rem;
+  margin: 0;
   font-size: 0.95rem;
-  color: var(--lake-muted);
+  color: var(--lake-ink);
 }
 
 .hp-walk-note strong {
   font-weight: 700;
-  color: var(--lake-ink);
+}
+
+/* The opening's words never rise under the floating header, on short or narrow screens. */
+.hp-walk.is-live .hp-walk-words {
+  top: var(--hdr-clear);
+  align-content: safe end;
+}
+
+/* the smallest phones: a smaller title so the opening fits under the header */
+@media (max-width: 23rem) {
+  .hp-walk h1 {
+    font-size: 2.6rem;
+    margin-bottom: 0.8rem;
+  }
+
+  .hp-walk-tag {
+    padding: 0.5rem 0.8rem;
+  }
+}
+
+.hp-walk:not(.is-live) .hp-walk-words {
+  padding-top: var(--hdr-clear);
+}
+
+.hp-walk {
+  --hdr-clear: 5.5rem;
+}
+
+@media (max-width: 60rem) {
+  .hp-walk {
+    --hdr-clear: 7.5rem;
+  }
+}
+
+@media (max-width: 23rem) {
+  .hp-walk {
+    --hdr-clear: 8.5rem;
+  }
 }
 
 /* the smallest phones: tighter link sides so the four labels fit the glass without a sideways swipe */
@@ -2419,74 +2328,5 @@
 
   .site-header--film .site-nav a {
     padding-inline: 0.5rem;
-  }
-}
-
-/* ---- The evidence row under the try-it ----
-   The fact cards' own sheet and well (.hp-fact above), three across, with their titles one level down (h4)
-   under the row's heading. */
-.hp-evidence-wrap {
-  margin-top: clamp(2.5rem, 5vw, 4rem);
-}
-
-.hp-evidence-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.5rem 1.5rem;
-  margin-bottom: 1.25rem;
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--line-strong);
-}
-
-.hp-evidence-head h3 {
-  margin: 0;
-  font-size: clamp(1.3rem, 2vw, 1.6rem);
-  font-weight: 600;
-  letter-spacing: -0.02em;
-}
-
-.hp-evidence-more {
-  font-weight: 700;
-  color: var(--action);
-  text-underline-offset: 0.25em;
-}
-
-.hp-evidence-more::after {
-  content: ' →';
-}
-
-.hp-evidence {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: auto auto auto 1fr;
-}
-
-/* each card's well, figure, title and text sit on rows shared across the cards, so the figures line up */
-.hp-evidence .hp-fact {
-  display: grid;
-  grid-row: span 4;
-  grid-template-rows: subgrid;
-  row-gap: 0;
-  align-content: start;
-}
-
-.hp-evidence .hp-fact h4 {
-  margin: 0 0 0.65rem;
-  padding-inline: 0.65rem;
-  font-size: 1.05rem;
-  font-weight: 700;
-  line-height: 1.3;
-}
-
-@media (max-width: 900px) {
-  .hp-evidence {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: none;
-  }
-
-  .hp-evidence .hp-fact {
-    display: flex;
-    grid-row: auto;
   }
 }

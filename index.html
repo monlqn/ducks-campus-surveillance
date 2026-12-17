@@ -54,8 +54,10 @@
         <div class="hp-walk-progress" aria-hidden="true"></div>
         <div class="hp-wrap hp-walk-words">
           <div class="hp-walk-line is-on" data-at="0">
-            <p class="hp-walk-kicker">An ethics simulator · IS 201 Computer Ethics</p>
-            <p class="hp-walk-note"><strong>A fictional state university.</strong> All scores are hypothetical.</p>
+            <div class="hp-walk-tag">
+              <p class="hp-walk-kicker">An ethics simulator · IS 201 Computer Ethics</p>
+              <p class="hp-walk-note"><strong>A fictional state university.</strong> All scores are hypothetical.</p>
+            </div>
             <h1 id="home-h">Faces on Campus</h1>
             <p class="hp-walk-lede">An ethics simulator exploring the use of facial recognition technology at a Philippine state university. Make the decisions faced by the university committee and discover who benefits and who may be negatively affected.</p>
             <div class="hp-actions">
@@ -118,38 +120,9 @@
         </div>
       </div>
       <!-- The evidence under the try-it: the other three facts as one row of cards, each with its small diagram -->
-      <div class="hp-wrap hp-evidence-wrap">
-        <div class="hp-evidence-head">
-          <h3 id="evidence-h">What the evidence shows</h3>
-          <a class="hp-evidence-more" href="./model.html">How each fact becomes a rule</a>
-        </div>
-        <ol class="hp-facts hp-evidence" aria-labelledby="evidence-h">
-          <li class="hp-fact">
-            <div data-ui class="fx fx-bars" aria-hidden="true">
-              <div class="fx-bar"><span style="--w: 6%"></span><em>1×</em></div>
-              <div class="fx-bar"><span style="--w: 33%"></span><em>10×</em></div>
-              <div class="fx-bar"><span style="--w: 100%"></span><em>100×</em></div>
-              <p class="fx-note">False-match gap between groups, log scale</p>
-            </div>
-            <p class="fact-figure">10–100×</p>
-            <h4>Error rates by group</h4>
-            <p>A U.S. government test of 189 algorithms found false-match rates differing by 10 to over 100 times between demographic groups (<a href="./references.html#ref-nist8280" data-ref="nist8280">Grother et al., 2019</a>), and digitally applied face masks pushed the error rates of even the best algorithms to between 5% and 50% (<a href="./references.html#ref-nist8311" data-ref="nist8311">NIST, 2020</a>).</p>
-          </li>
-          <li class="hp-fact">
-            <div data-ui class="fx fx-list" aria-hidden="true">
-              <div class="fx-row"><span class="fx-year">2019</span><span>Sweden</span><span class="fx-tag">Fine</span></div>
-              <div class="fx-row"><span class="fx-year">2023</span><span>New York</span><span class="fx-tag">Risks may outweigh</span></div>
-            </div>
-            <p class="fact-figure">Sweden · New York</p>
-            <h4>International regulatory responses to facial recognition</h4>
-            <p>Sweden fined a municipality whose school took attendance by facial recognition (<a href="./references.html#ref-swedishDpa2019" data-ref="swedishDpa2019">Swedish Authority for Privacy Protection, 2019</a>); New York concluded the risks in schools “may outweigh the benefits”, though likely lower for administrative uses such as attendance (<a href="./references.html#ref-nyIts2023" data-ref="nyIts2023">NY ITS, 2023</a>).</p>
-          </li>
-        </ol>
-      </div>
     </section>
 
-    <!-- The scenario and its legal setting side by side; each column ends in its panel, and the two panels
-         start on one line (subgrid), whatever the length of the text above them. -->
+    <!-- The scenario and its legal setting side by side. -->
     <section class="hp-sec hp-band hp-scene" aria-labelledby="scenario-h">
       <div class="hp-wrap hp-scene-grid">
         <article class="hp-scene-col">
@@ -158,22 +131,12 @@
             <p>A public university in the Philippines is considering implementing a facial recognition system. The proposed technology would automatically identify students for attendance monitoring and assist campus security in identifying unauthorized individuals. A university committee must determine how the system will operate, including participation requirements, camera placement, data retention periods, human oversight, and biometric data storage.</p>
             <p>The university presented in this scenario is fictional. The simulation explores the ethical considerations that a Philippine university may encounter when evaluating the potential implementation of facial recognition technology.</p>
           </div>
-          <div class="hp-panel hp-decisions" data-decisions data-ui aria-label="The five decisions the committee makes"></div>
         </article>
         <article class="hp-scene-col">
           <h2 id="setting-h">The Philippine setting</h2>
           <div class="hp-prose">
             <p>The Philippine Data Privacy Act of 2012 (Republic Act No. 10173) establishes principles of transparency, legitimate purpose, and proportionality in personal data processing. Where consent is relied upon as the lawful basis for processing, it must be freely given, specific, and informed (<a href="./references.html#ref-dpa2012" data-ref="dpa2012">RA 10173, 2012</a>). The National Privacy Commission treats facial recognition as video analytics, expects a privacy impact assessment, and asks whether a purpose could be met by less intrusive means (<a href="./references.html#ref-npcCctv2024" data-ref="npcCctv2024">NPC, 2024</a>).</p>
             <p>In 1998 the Philippine Supreme Court struck down Administrative Order No. 308, which set up a national computerized ID reference system, over the risk of misuse of personal information (<a href="./references.html#ref-ople1998" data-ref="ople1998">Ople v. Torres, 1998</a>). The Court has also held that the writ of habeas data reaches schools that collect data on students (<a href="./references.html#ref-vivares2014" data-ref="vivares2014">Vivares v. St. Theresa’s College, 2014</a>).</p>
-          </div>
-          <div class="hp-panel hp-timeline" data-ui>
-            <ol>
-              <li><span class="hp-year">1987</span><span>The Constitution guarantees academic freedom</span></li>
-              <li><span class="hp-year">1998</span><span>Ople v. Torres strikes down a national ID order (AO 308)</span></li>
-              <li><span class="hp-year">2012</span><span>The Data Privacy Act (RA 10173)</span></li>
-              <li><span class="hp-year">2014</span><span>Vivares: habeas data reaches schools</span></li>
-              <li><span class="hp-year">2024</span><span>NPC guidance on CCTV and video analytics</span></li>
-            </ol>
           </div>
         </article>
       </div>
