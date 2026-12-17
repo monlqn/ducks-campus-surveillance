@@ -137,7 +137,12 @@
 section.mp-sec {
   --sec-pad: 4.5rem;
   padding-top: var(--sec-pad);
-  scroll-margin-top: calc(var(--chap-h) + 2.6rem - var(--sec-pad));
+  scroll-margin-top: calc(var(--chap-h) + 1.65rem - var(--sec-pad));
+}
+
+/* No dash over the headings: the simulator page drops site.css's short rule too. */
+.mp h2::before {
+  display: none;
 }
 
 .mp-chapters + section.mp-sec {
@@ -1630,21 +1635,6 @@ section.mp-sec {
 .mp-lens h3 {
   margin-top: 0;
   font-size: 1.2rem;
-}
-
-/* The first three weigh two indicators against each other; the last three are about the model as a whole. */
-.mp-lens h3::before {
-  content: '';
-  display: block;
-  width: 1.75rem;
-  height: 4px;
-  margin-bottom: 0.7rem;
-  border-radius: 2px;
-  background: var(--action);
-}
-
-.mp-lens:nth-child(n + 4) h3::before {
-  background: var(--roof);
 }
 
 .mp-lens ul {
