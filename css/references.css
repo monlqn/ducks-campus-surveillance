@@ -100,9 +100,11 @@
   transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease;
 }
 
-.rp-chapters a:hover {
-  color: var(--ink);
-  background: var(--card);
+@media (hover: hover) and (pointer: fine) {
+  .rp-chapters a:hover {
+    color: var(--ink);
+    background: var(--card);
+  }
 }
 
 .rp-chapters a[aria-current] {
@@ -240,9 +242,11 @@ section.rp-sec {
   transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease;
 }
 
-.rp-kind-btn:hover {
-  color: var(--ink);
-  background: var(--card);
+@media (hover: hover) and (pointer: fine) {
+  .rp-kind-btn:hover {
+    color: var(--ink);
+    background: var(--card);
+  }
 }
 
 .rp-kind-btn[aria-pressed='true'] {
@@ -335,7 +339,7 @@ section.rp-sec {
   align-items: center;
   gap: 0.35rem;
   color: var(--ink-muted);
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.02em;
 }
@@ -412,9 +416,11 @@ section.rp-sec {
   white-space: nowrap;
 }
 
-.rp-used a:hover {
-  background: var(--action-soft);
-  border-color: color-mix(in srgb, var(--action) 40%, var(--line));
+@media (hover: hover) and (pointer: fine) {
+  .rp-used a:hover {
+    background: var(--action-soft);
+    border-color: color-mix(in srgb, var(--action) 40%, var(--line));
+  }
 }
 
 .rp-unused {
@@ -451,8 +457,10 @@ section.rp-sec {
   font-weight: 700;
 }
 
-.rp-clear:hover {
-  background: var(--action-soft);
+@media (hover: hover) and (pointer: fine) {
+  .rp-clear:hover {
+    background: var(--action-soft);
+  }
 }
 
 /* ---------------------------------------------------------------- AI use */
@@ -801,6 +809,16 @@ section.rp-sec {
     padding: 1rem 1.1rem 1.1rem;
   }
 
+  /* Rule tags are tapped with a thumb here: taller, and further apart. */
+  .rp-used {
+    gap: 0.5rem;
+  }
+
+  .rp-used a {
+    min-height: 2.5rem;
+    padding: 0.3rem 0.8rem;
+  }
+
   .rp-ref .apa,
   .rp-used,
   .rp-unused {
@@ -815,6 +833,25 @@ section.rp-sec {
   .rp-verify {
     padding: 1.25rem 1.2rem 1.35rem;
   }
+}
+
+/* ---------------------------------------------------------------- Press feedback */
+/* Every control answers a press at once with a small shrink (120ms, strong ease-out). */
+.rp-chapters a,
+.rp-kind-btn,
+.rp-clear {
+  transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease, transform 120ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.rp-used a {
+  transition: background-color 200ms ease, border-color 200ms ease, transform 120ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.rp-chapters a:active,
+.rp-kind-btn:active,
+.rp-clear:active,
+.rp-used a:active {
+  transform: scale(0.97);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -193,15 +193,36 @@ a {
   text-decoration-thickness: 1px;
 }
 
-a:hover {
-  color: var(--action-hover);
-  text-decoration-thickness: 2px;
+@media (hover: hover) and (pointer: fine) {
+  a:hover {
+    color: var(--action-hover);
+    text-decoration-thickness: 2px;
+  }
 }
 
 :focus-visible {
   outline: 3px solid var(--action);
   outline-offset: 2px;
   border-radius: 4px;
+}
+
+/* Moving between the four pages: a short crossfade instead of a hard cut (browsers that support cross-page
+   view transitions; others just load the page). The header is the same on every page, so it reads as
+   staying still. Off for anyone who asks for less motion. */
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 180ms;
+  animation-timing-function: ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
 }
 
 h1,
@@ -332,8 +353,10 @@ li {
   line-height: 1;
 }
 
-.brand:hover {
-  color: var(--ink);
+@media (hover: hover) and (pointer: fine) {
+  .brand:hover {
+    color: var(--ink);
+  }
 }
 
 .brand-logo {
@@ -383,9 +406,11 @@ li {
   white-space: nowrap;
 }
 
-.site-nav a:hover {
-  background: var(--surface-2);
-  color: var(--ink);
+@media (hover: hover) and (pointer: fine) {
+  .site-nav a:hover {
+    background: var(--surface-2);
+    color: var(--ink);
+  }
 }
 
 .nav-short {
@@ -443,6 +468,13 @@ li {
   border-top: 1px solid var(--mid-line);
   color: var(--ink);
   font-size: 0.92rem;
+}
+
+/* On a phone the banner keeps its two facts and drops the explanation, so it takes two lines, not four. */
+@media (max-width: 40rem) {
+  .banner-more {
+    display: none;
+  }
 }
 
 .banner .inner {
@@ -542,10 +574,12 @@ blockquote.callout {
   transition: background-color 0.15s ease, transform 0.15s ease;
 }
 
-.button:hover {
-  background: var(--action-hover);
-  color: var(--on-action);
-  text-decoration: none;
+@media (hover: hover) and (pointer: fine) {
+  .button:hover {
+    background: var(--action-hover);
+    color: var(--on-action);
+    text-decoration: none;
+  }
 }
 
 .button:active {
@@ -557,8 +591,10 @@ a.button::after {
   transition: transform 0.15s ease;
 }
 
-a.button:hover::after {
-  transform: translateX(3px);
+@media (hover: hover) and (pointer: fine) {
+  a.button:hover::after {
+    transform: translateX(3px);
+  }
 }
 
 /* ---- Tables ---- */
@@ -602,12 +638,16 @@ thead th {
   border-bottom: 2px solid var(--line-strong);
 }
 
-.table-wrap tbody tr:hover > * {
-  background: #f7f1e7;
+@media (hover: hover) and (pointer: fine) {
+  .table-wrap tbody tr:hover > * {
+    background: #f7f1e7;
+  }
 }
 
-.table-wrap tbody tr:hover > th {
-  background: var(--surface-2);
+@media (hover: hover) and (pointer: fine) {
+  .table-wrap tbody tr:hover > th {
+    background: var(--surface-2);
+  }
 }
 
 /* ---- Video ---- */
@@ -918,6 +958,9 @@ main.home > section.hero {
 }
 
 .trace-open {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px; /* a tap target on its own line, not a link inside a sentence */
   font-weight: 600;
   font-size: 0.933rem;
 }
@@ -979,9 +1022,11 @@ main.home > section.hero {
   box-shadow: inset 0 0 0 1px var(--line-strong);
 }
 
-.button--quiet:hover {
-  background: var(--surface);
-  color: var(--ink);
+@media (hover: hover) and (pointer: fine) {
+  .button--quiet:hover {
+    background: var(--surface);
+    color: var(--ink);
+  }
 }
 
 a.button--quiet::after {
@@ -995,13 +1040,17 @@ a.button--quiet::after {
   box-shadow: none;
 }
 
-.button--light:hover {
-  background: #ffffff;
-  color: var(--lake-deep);
+@media (hover: hover) and (pointer: fine) {
+  .button--light:hover {
+    background: #ffffff;
+    color: var(--lake-deep);
+  }
 }
 
-.button:hover {
-  transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) {
+  .button:hover {
+    transform: translateY(-1px);
+  }
 }
 
 .button:active {
@@ -1399,8 +1448,10 @@ main.home .g-row > h2 {
   content: none;
 }
 
-.stake-group > summary:hover {
-  text-decoration: none;
+@media (hover: hover) and (pointer: fine) {
+  .stake-group > summary:hover {
+    text-decoration: none;
+  }
 }
 
 .stake-group > summary::-webkit-details-marker {
@@ -1755,8 +1806,10 @@ main.home .home-question h2 {
   }
 }
 
-.site-footer .foot-links a:hover {
-  text-decoration: underline;
+@media (hover: hover) and (pointer: fine) {
+  .site-footer .foot-links a:hover {
+    text-decoration: underline;
+  }
 }
 
 @media (max-width: 639px) {
@@ -1858,8 +1911,10 @@ main.home .home-question h2 {
   line-height: 1;
 }
 
-.footer-brand:hover {
-  color: #ffffff;
+@media (hover: hover) and (pointer: fine) {
+  .footer-brand:hover {
+    color: #ffffff;
+  }
 }
 
 .footer-brand img {
@@ -1995,9 +2050,11 @@ details[open] > summary::before {
   transform: translateY(-0.2em) rotate(45deg);
 }
 
-details > summary:hover {
-  text-decoration: underline;
-  text-underline-offset: 0.18em;
+@media (hover: hover) and (pointer: fine) {
+  details > summary:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
 }
 
 .grid.two {
@@ -2027,9 +2084,11 @@ details > summary:hover {
   transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
-.preset:hover {
-  border-color: var(--ink);
-  background: var(--surface);
+@media (hover: hover) and (pointer: fine) {
+  .preset:hover {
+    border-color: var(--ink);
+    background: var(--surface);
+  }
 }
 
 .preset[aria-pressed='true'] {
@@ -2215,9 +2274,11 @@ body.wide .lede {
   white-space: nowrap;
 }
 
-.link-button:hover {
-  color: var(--action-hover);
-  text-decoration-thickness: 2px;
+@media (hover: hover) and (pointer: fine) {
+  .link-button:hover {
+    color: var(--action-hover);
+    text-decoration-thickness: 2px;
+  }
 }
 
 .decisions {
@@ -2247,9 +2308,11 @@ body.wide .lede {
   scroll-margin: 1rem;
 }
 
-.decision > summary:hover {
-  background: var(--surface);
-  text-decoration: none;
+@media (hover: hover) and (pointer: fine) {
+  .decision > summary:hover {
+    background: var(--surface);
+    text-decoration: none;
+  }
 }
 
 .decision[open] > summary {
@@ -2364,9 +2427,11 @@ body.wide .lede {
   content: ' →';
 }
 
-.next-button:hover {
-  background: #d6e8e1;
-  color: var(--action-hover);
+@media (hover: hover) and (pointer: fine) {
+  .next-button:hover {
+    background: #d6e8e1;
+    color: var(--action-hover);
+  }
 }
 
 /* What your setup means: tabs */
@@ -2402,9 +2467,11 @@ body.wide .lede {
   border-radius: var(--radius-sm) var(--radius-sm) 0 0;
 }
 
-.tabs [role='tab']:hover {
-  color: var(--ink);
-  background: var(--surface);
+@media (hover: hover) and (pointer: fine) {
+  .tabs [role='tab']:hover {
+    color: var(--ink);
+    background: var(--surface);
+  }
 }
 
 .tabs [role='tab'][aria-selected='true'] {
@@ -2504,9 +2571,11 @@ body.wide .lede {
   transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-.option:hover {
-  border-color: var(--line-strong);
-  background: #fdfbf7;
+@media (hover: hover) and (pointer: fine) {
+  .option:hover {
+    border-color: var(--line-strong);
+    background: #fdfbf7;
+  }
 }
 
 .option:has(input:checked) {
@@ -3091,7 +3160,7 @@ section[id] {
 
 .under-note {
   margin-left: 0.2em;
-  font-size: 0.62em;
+  font-size: 0.75em;
   font-weight: 600;
   vertical-align: super;
   line-height: 0;

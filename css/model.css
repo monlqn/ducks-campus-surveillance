@@ -112,9 +112,11 @@
   transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease;
 }
 
-.mp-chapters a:hover {
-  color: var(--ink);
-  background: var(--card);
+@media (hover: hover) and (pointer: fine) {
+  .mp-chapters a:hover {
+    color: var(--ink);
+    background: var(--card);
+  }
 }
 
 .mp-chapters a[aria-current] {
@@ -332,8 +334,10 @@ section.mp-sec {
   transition: border-color 150ms ease;
 }
 
-.mp-select select:hover {
-  border-color: var(--action);
+@media (hover: hover) and (pointer: fine) {
+  .mp-select select:hover {
+    border-color: var(--action);
+  }
 }
 
 .mp-fx {
@@ -391,9 +395,11 @@ section.mp-sec {
   transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 160ms var(--ease-out);
 }
 
-.mp-ind:hover {
-  color: var(--ink);
-  border-color: var(--line-strong);
+@media (hover: hover) and (pointer: fine) {
+  .mp-ind:hover {
+    color: var(--ink);
+    border-color: var(--line-strong);
+  }
 }
 
 .mp-ind:active {
@@ -504,8 +510,10 @@ section.mp-sec {
   text-decoration-color: var(--line-strong);
 }
 
-.wf-l a:hover {
-  color: var(--action);
+@media (hover: hover) and (pointer: fine) {
+  .wf-l a:hover {
+    color: var(--action);
+  }
 }
 
 .wf-row.is-start .wf-l,
@@ -637,8 +645,10 @@ section.mp-sec {
   transition: background-color 250ms ease, border-color 250ms ease;
 }
 
-.mp-step:hover {
-  background: var(--surface);
+@media (hover: hover) and (pointer: fine) {
+  .mp-step:hover {
+    background: var(--surface);
+  }
 }
 
 .mp-step.is-on {
@@ -737,7 +747,7 @@ section.mp-sec {
 
 .mp-area {
   margin: 0;
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   font-weight: 700;
   line-height: 1.25;
   color: var(--roof-deep);
@@ -780,7 +790,7 @@ section.mp-sec {
 }
 
 .hist text {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   fill: var(--ink-muted);
 }
@@ -1006,7 +1016,7 @@ section.mp-sec {
 
 .mx-head {
   padding: 0.3rem 0.5rem 0.5rem;
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   font-weight: 700;
   color: var(--ink-muted);
 }
@@ -1049,8 +1059,10 @@ section.mp-sec {
   transition: background-color 150ms ease, border-color 150ms ease;
 }
 
-.mx-row:hover {
-  background: var(--surface);
+@media (hover: hover) and (pointer: fine) {
+  .mx-row:hover {
+    background: var(--surface);
+  }
 }
 
 .mx-row[aria-pressed='true'] {
@@ -1298,13 +1310,15 @@ section.mp-sec {
   transition: background-color 150ms ease, border-color 150ms ease, transform 160ms var(--ease-out);
 }
 
-.mp-pill:hover {
-  border-color: var(--roof-deep);
-  transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) {
+  .mp-pill:hover {
+    border-color: var(--roof-deep);
+    transform: translateY(-1px);
+  }
 }
 
 .mp-pill:active {
-  transform: translateY(1px);
+  transform: scale(0.97);
 }
 
 .mp-pill[aria-pressed='true'] {
@@ -1599,7 +1613,7 @@ section.mp-sec {
   margin-right: 0.45rem;
   padding: 0.05rem 0.55rem;
   border-radius: 999px;
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   font-weight: 700;
   color: #fff;
   background: var(--harm);
@@ -1676,7 +1690,7 @@ section.mp-sec {
   flex: none;
   padding: 0.05rem 0.5rem;
   border-radius: 999px;
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   color: var(--action);
   background: var(--action-soft);
 }
@@ -1874,7 +1888,7 @@ section.mp-sec {
     content: attr(data-k);
     display: block;
     margin-bottom: 0.25rem;
-    font-size: 0.75rem;
+    font-size: 0.8rem;
     font-weight: 700;
     color: var(--ink-muted);
     white-space: nowrap;
@@ -1978,7 +1992,7 @@ section.mp-sec {
 
   .mx .cell {
     min-height: 1.8rem;
-    font-size: 0.72rem;
+    font-size: 0.8rem;
   }
 
   /* The pair drawing is scaled down to the phone: its type is set larger to land near 13px. */
@@ -2036,6 +2050,24 @@ section.mp-sec {
     width: 100%;
     justify-content: center;
   }
+}
+
+/* ---------------------------------------------------------------- Press feedback */
+/* Everything you can press answers the press at once: small controls shrink a little, wide rows and steps
+   darken instead (a whole row shrinking reads as the layout moving). */
+.mp-chapters a,
+.mp-pair-tabs [role='tab'] {
+  transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease, transform 120ms var(--ease-out);
+}
+
+.mp-chapters a:active,
+.mp-pair-tabs [role='tab']:active {
+  transform: scale(0.97);
+}
+
+.mx-row:active,
+.mp-step:active {
+  background: var(--surface-2);
 }
 
 @media (prefers-reduced-motion: reduce) {
