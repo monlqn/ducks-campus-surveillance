@@ -124,11 +124,6 @@
   box-shadow: 0 2px 6px -3px rgb(16 41 44 / 0.3);
 }
 
-.mp-chap-n {
-  font-size: 0.72rem;
-  color: var(--roof-deep);
-  font-variant-numeric: tabular-nums;
-}
 
 /* ---------------------------------------------------------------- Sections */
 
@@ -1902,10 +1897,6 @@ section.mp-sec {
   .mp-intro .button {
     width: 100%;
     justify-content: center;
-  }
-
-  .mp-chap-n {
-    display: none;
   }
 
   section.mp-sec {
