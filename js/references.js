@@ -21,7 +21,7 @@ export const STATUSES = ['VERIFIED', 'VERIFIED (secondary)', 'Course lesson'];
 /** @returns {Reference} */
 const lesson = (n, title, letter) => ({
   cite: `Pugoy (2026${letter})`,
-  apa: `Pugoy, R. A. (2026${letter}). Topic ${n}: ${title} [Lesson]. IS 201 Computer Ethics, University of the Philippines Open University.`,
+  apa: `Pugoy, R. A. (2026${letter}). *Topic ${n}: ${title}* [Lesson]. IS 201 Computer Ethics, University of the Philippines Open University.`,
   url: `https://reinald-dp.github.io/is201/topic${n}.html`,
   status: 'Course lesson',
 });
@@ -39,25 +39,25 @@ export const references = {
   // Accuracy and bias
   nist8280: {
     cite: 'Grother et al. (2019)',
-    apa: 'Grother, P., Ngan, M., & Hanaoka, K. (2019). Face recognition vendor test (FRVT) Part 3: Demographic effects (NISTIR 8280). National Institute of Standards and Technology.',
+    apa: 'Grother, P., Ngan, M., & Hanaoka, K. (2019). *Face recognition vendor test (FRVT) Part 3: Demographic effects* (NISTIR 8280). National Institute of Standards and Technology.',
     url: 'https://doi.org/10.6028/NIST.IR.8280',
     status: 'VERIFIED',
   },
   nist8311: {
     cite: 'NIST (2020)',
-    apa: "National Institute of Standards and Technology. (2020, July 27). NIST launches studies into masks' effect on face recognition software [News release on NISTIR 8311].",
+    apa: 'National Institute of Standards and Technology. (2020, July 27). *NIST launches studies into masks’ effect on face recognition software* [Press release].',
     url: 'https://www.nist.gov/news-events/news/2020/07/nist-launches-studies-masks-effect-face-recognition-software',
     status: 'VERIFIED',
   },
   white2014: {
     cite: 'White et al. (2014)',
-    apa: "White, D., Kemp, R. I., Jenkins, R., Matheson, M., & Burton, A. M. (2014). Passport officers' errors in face matching. PLoS ONE, 9(8), e103510.",
+    apa: 'White, D., Kemp, R. I., Jenkins, R., Matheson, M., & Burton, A. M. (2014). Passport officers’ errors in face matching. *PLoS ONE*, *9*(8), e103510.',
     url: 'https://doi.org/10.1371/journal.pone.0103510',
     status: 'VERIFIED',
   },
   buolamwini2018: {
     cite: 'Buolamwini & Gebru (2018)',
-    apa: 'Buolamwini, J., & Gebru, T. (2018). Gender shades: Intersectional accuracy disparities in commercial gender classification. Proceedings of Machine Learning Research, 81, 77–91.',
+    apa: 'Buolamwini, J., & Gebru, T. (2018). Gender shades: Intersectional accuracy disparities in commercial gender classification. *Proceedings of Machine Learning Research*, *81*, 77–91.',
     url: 'https://proceedings.mlr.press/v81/buolamwini18a.html',
     status: 'VERIFIED',
   },
@@ -65,25 +65,25 @@ export const references = {
   // Schools and universities
   swedishDpa2019: {
     cite: 'Swedish Authority for Privacy Protection (2019)',
-    apa: "Swedish Authority for Privacy Protection. (2019, August 21). Facial recognition in school renders Sweden's first GDPR fine (Decision DI-2019-2221).",
-    url: 'https://imy.se/en/about-us/arkiv/nyhetsarkiv/facial-recognition-in-school-renders-swedens-first-gdpr-fine',
+    apa: 'Swedish Authority for Privacy Protection. (2019, August 20). *Supervision pursuant to the General Data Protection Regulation (EU) 2016/679 – facial recognition used to monitor the attendance of students* (Decision DI-2019-2221).',
+    url: 'https://www.imy.se/globalassets/dokument/beslut/facial-recognition-used-to-monitor-the-attendance-of-students.pdf',
     status: 'VERIFIED',
   },
   nyclu2020: {
     cite: 'NYCLU (2020)',
-    apa: 'New York Civil Liberties Union. (2020, June 22). NYCLU sues New York State Education Department over approval of facial recognition system in Lockport [Press release].',
+    apa: 'New York Civil Liberties Union. (2020, June 22). *NYCLU sues New York State Education Department over approval of facial recognition system in Lockport* [Press release].',
     url: 'https://www.nyclu.org/press-release/nyclu-sues-new-york-state-education-department-over-approval-facial-recognition',
     status: 'VERIFIED',
   },
   nyIts2023: {
     cite: 'NY ITS (2023)',
-    apa: 'New York State Office of Information Technology Services. (2023). Use of biometric identifying technology in schools.',
+    apa: 'New York State Office of Information Technology Services. (2023). *Use of biometric identifying technology in schools*.',
     url: 'https://its.ny.gov/system/files/documents/2023/08/biometrics-report-final-2023.pdf',
     status: 'VERIFIED',
   },
   nysed2023: {
     cite: 'Bond, Schoeneck & King (2023)',
-    apa: "Bond, Schoeneck & King. (2023). Update on the Commissioner of Education's determination of the use of biometric technology in schools.",
+    apa: 'Bond, Schoeneck & King. (2023, October 4). *Update on the Commissioner of Education’s determination of the use of biometric technology in schools*.',
     url: 'https://www.bsk.com/news-events-videos/update-on-the-commissioner-of-education-rsquo-s-determination-of-the-use-of-biometric-technology-in-schools',
     status: 'VERIFIED (secondary)',
   },
@@ -97,19 +97,19 @@ export const references = {
   },
   npcCctv2024: {
     cite: 'NPC (2024)',
-    apa: 'National Privacy Commission. (2024). NPC Circular No. 2024-02: Closed-circuit television (CCTV) systems.',
+    apa: 'National Privacy Commission. (2024, August 9). *NPC Circular No. 2024-02: Closed-circuit television (CCTV) systems*.',
     url: 'https://privacy.gov.ph/wp-content/uploads/2024/08/NPC-Circular-No.-2024-02-CCTV-Systems.pdf',
     status: 'VERIFIED',
   },
   npcPia2017: {
     cite: 'NPC (2017)',
-    apa: 'National Privacy Commission. (2017). NPC Advisory No. 2017-03: Guidelines on privacy impact assessments.',
+    apa: 'National Privacy Commission. (2017). *NPC Advisory No. 2017-03: Guidelines on privacy impact assessments*. In *NPC data privacy toolkit* (3rd ed.).',
     url: 'https://privacy.gov.ph/wp-content/uploads/2022/01/3rdToolkit_0618.pdf',
     status: 'VERIFIED',
   },
   npcBreach2016: {
     cite: 'NPC (2016)',
-    apa: 'National Privacy Commission. (2016, December 15). NPC Circular No. 16-03: Personal data breach management.',
+    apa: 'National Privacy Commission. (2016, December 15). *NPC Circular No. 16-03: Personal data breach management*.',
     url: 'https://privacy.gov.ph/wp-content/uploads/2016/12/sgd-npc-circular-16-03-personal-data-breach-management.pdf',
     status: 'VERIFIED',
   },
@@ -147,13 +147,13 @@ export const references = {
   },
   upDnd2021: {
     cite: 'Regidor (2021)',
-    apa: 'Regidor, A. E. (2021, January 20). UPD contests DND MOA abrogation. UPDate Online, University of the Philippines Diliman.',
+    apa: 'Regidor, A. E. (2021, January 20). *UPD contests DND MOA abrogation*. UPDate Online, University of the Philippines Diliman.',
     url: 'https://upd.edu.ph/upd-contests-dnd-moa-abrogation',
     status: 'VERIFIED',
   },
   dictCloud2020: {
     cite: 'Mercurio (2020)',
-    apa: 'Mercurio, R. (2020, June 14). DICT amends cloud-first policy. The Philippine Star.',
+    apa: 'Mercurio, R. (2020, June 14). DICT amends cloud-first policy. *The Philippine Star*.',
     url: 'https://www.philstar.com/business/2020/06/14/2020659/dict-amends-cloud-first-policy',
     status: 'VERIFIED (secondary)',
   },
@@ -161,49 +161,37 @@ export const references = {
   // International governance
   euAiAct2024: {
     cite: 'EU AI Act (2024)',
-    apa: 'European Parliament & Council of the European Union. (2024). Regulation (EU) 2024/1689 laying down harmonised rules on artificial intelligence (Artificial Intelligence Act).',
-    url: 'https://artificialintelligenceact.eu/article/5/',
+    apa: 'European Parliament & Council of the European Union. (2024, June 13). *Regulation (EU) 2024/1689 laying down harmonised rules on artificial intelligence (Artificial Intelligence Act)*. Official Journal of the European Union, L 2024/1689.',
+    url: 'https://eur-lex.europa.eu/eli/reg/2024/1689/oj',
     status: 'VERIFIED',
   },
 
   // Security
   biostar2019: {
     cite: 'O’Neill (2019)',
-    apa: 'O’Neill, P. H. (2019, August 14). Data leak exposes unchangeable biometric data of over 1 million people. MIT Technology Review.',
+    apa: 'O’Neill, P. H. (2019, August 14). Data leak exposes unchangeable biometric data of over 1 million people. *MIT Technology Review*.',
     url: 'https://www.technologyreview.com/2019/08/14/133723/data-leak-exposes-unchangeable-biometric-data-of-over-1-million-people/',
-    status: 'VERIFIED (secondary)',
-  },
-  clearview2020: {
-    cite: 'Bonifacic (2020)',
-    apa: 'Bonifacic, I. (2020, February 26). Facial recognition startup Clearview AI says its full client list was stolen. Engadget.',
-    url: 'https://www.engadget.com/2020/02/26/clearview-ai-client-list-exposure/',
     status: 'VERIFIED (secondary)',
   },
 
   // Sustainability
   iea2025: {
     cite: 'IEA (2025)',
-    apa: 'International Energy Agency. (2025). Energy and AI.',
+    apa: 'International Energy Agency. (2025). *Energy and AI*.',
     url: 'https://www.iea.org/reports/energy-and-ai/executive-summary',
     status: 'VERIFIED',
   },
   ewaste2024: {
-    cite: 'ITU & UNITAR (2024)',
-    apa: 'International Telecommunication Union & United Nations Institute for Training and Research. (2024). Global e-waste monitor 2024.',
+    cite: 'UNITAR (2024)',
+    apa: 'United Nations Institute for Training and Research. (2024, March 20). *Global e-waste monitor 2024: Electronic waste rising five times faster than documented e-waste recycling* [Press release].',
     url: 'https://unitar.org/about/news-stories/press/global-e-waste-monitor-2024-electronic-waste-rising-five-times-faster-documented-e-waste-recycling',
     status: 'VERIFIED',
   },
 
   // Social effects
-  penney2016: {
-    cite: 'Penney (2016)',
-    apa: 'Penney, J. W. (2016). Chilling effects: Online surveillance and Wikipedia use. Berkeley Technology Law Journal, 31(1), 117–182.',
-    url: 'https://btlj.org/data/articles2016/vol31/31_1/0117_0182_Penney_ChillingEffects_WEB.pdf',
-    status: 'VERIFIED',
-  },
   cdt2023: {
-    cite: 'CDT (2023)',
-    apa: 'Center for Democracy & Technology. (2023). Off task: EdTech threats to student privacy and equity in the age of AI.',
+    cite: 'Laird et al. (2023)',
+    apa: 'Laird, E., Dwyer, M., & Grant-Chapman, H. (2023, September). *Off task: EdTech threats to student privacy and equity in the age of AI*. Center for Democracy & Technology.',
     url: 'https://cdt.org/wp-content/uploads/2023/09/091923-CDT-Off-Task-web.pdf',
     status: 'VERIFIED',
   },
@@ -212,26 +200,26 @@ export const references = {
   // Human oversight: automation bias
   skitka1999: {
     cite: 'Skitka et al. (1999)',
-    apa: 'Skitka, L. J., Mosier, K. L., & Burdick, M. (1999). Does automation bias decision-making? International Journal of Human-Computer Studies, 51(5), 991–1006.',
+    apa: 'Skitka, L. J., Mosier, K. L., & Burdick, M. (1999). Does automation bias decision-making? *International Journal of Human-Computer Studies*, *51*(5), 991–1006.',
     url: 'https://doi.org/10.1006/ijhc.1999.0252',
     status: 'VERIFIED (secondary)',
   },
   acm2018: {
     cite: 'ACM (2018)',
-    apa: 'Association for Computing Machinery. (2018). ACM code of ethics and professional conduct.',
+    apa: 'Association for Computing Machinery. (2018). *ACM code of ethics and professional conduct*.',
     url: 'https://www.acm.org/code-of-ethics',
     status: 'VERIFIED',
   },
   unesco2021: {
     cite: 'UNESCO (2021)',
-    apa: 'UNESCO. (2021). Recommendation on the ethics of artificial intelligence.',
+    apa: 'United Nations Educational, Scientific and Cultural Organization. (2021). *Recommendation on the ethics of artificial intelligence*.',
     url: 'https://unesdoc.unesco.org/ark:/48223/pf0000381137',
     status: 'VERIFIED',
   },
   nistAiRmf2023: {
     cite: 'NIST AI RMF (2023)',
-    apa: 'National Institute of Standards and Technology. (2023). Artificial intelligence risk management framework (AI RMF 1.0).',
-    url: 'https://www.nist.gov/itl/ai-risk-management-framework',
+    apa: 'National Institute of Standards and Technology. (2023). *Artificial intelligence risk management framework (AI RMF 1.0)* (NIST AI 100-1).',
+    url: 'https://doi.org/10.6028/NIST.AI.100-1',
     status: 'Course lesson',
   },
 };

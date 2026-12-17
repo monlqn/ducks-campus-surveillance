@@ -14,8 +14,8 @@ const VAR_ICON = { consent: 'hand', coverage: 'cctv', retention: 'hourglass', re
 // A source missing here falls under "Other", so a new one never disappears from the page.
 const KINDS = [
   { id: 'ph', label: 'Philippine sources', icon: 'gavel', keys: ['dpa2012', 'npcCctv2024', 'npcPia2017', 'npcBreach2016', 'constitution1987', 'ople1998', 'vivares2014', 'ra11055', 'ra10931', 'upDnd2021', 'dictCloud2020'] },
-  { id: 'abroad', label: 'Cases abroad', icon: 'globe', keys: ['swedishDpa2019', 'nyclu2020', 'nyIts2023', 'nysed2023', 'euAiAct2024', 'biostar2019', 'clearview2020'] },
-  { id: 'research', label: 'Research', icon: 'flask-conical', keys: ['nist8280', 'nist8311', 'white2014', 'buolamwini2018', 'skitka1999', 'nistAiRmf2023', 'penney2016', 'cdt2023', 'iea2025', 'ewaste2024'] },
+  { id: 'abroad', label: 'Cases abroad', icon: 'globe', keys: ['swedishDpa2019', 'nyclu2020', 'nyIts2023', 'nysed2023', 'euAiAct2024', 'biostar2019'] },
+  { id: 'research', label: 'Research', icon: 'flask-conical', keys: ['nist8280', 'nist8311', 'white2014', 'buolamwini2018', 'skitka1999', 'nistAiRmf2023', 'cdt2023', 'iea2025', 'ewaste2024'] },
   { id: 'codes', label: 'Codes of ethics', icon: 'scroll-text', keys: ['acm2018', 'unesco2021'] },
   { id: 'lessons', label: 'Course lessons', icon: 'book-open', keys: ['topic1', 'topic2', 'topic3', 'topic4', 'topic5', 'topic6'] },
 ];
@@ -43,13 +43,17 @@ function splitApa(apa) {
   return at > 0 ? [apa.slice(0, at), apa.slice(at)] : ['', apa];
 }
 
+// APA 7 italicises titles, journals and volumes; the data marks those spans as *like this*.
+const italics = (text) => text.split('*').map((part, i) => (i % 2 ? h('em', {}, part) : part));
+const plain = (text) => text.replaceAll('*', '');
+
 const state = { kind: 'all', query: '' };
 let rows = [];
 
 function renderReferences() {
   const cites = citedBy();
   // APA 7: alphabetical by the reference text.
-  const entries = Object.entries(references).sort(([, a], [, b]) => a.apa.localeCompare(b.apa, 'en', { sensitivity: 'base' }));
+  const entries = Object.entries(references).sort(([, a], [, b]) => plain(a.apa).localeCompare(plain(b.apa), 'en', { sensitivity: 'base' }));
 
   rows = entries.map(([key, r]) => {
     const used = cites.get(key) ?? [];
@@ -59,7 +63,7 @@ function renderReferences() {
       'li',
       { id: `ref-${key}`, class: 'rp-ref', 'data-kind': kind.id },
       h('span', { class: `rp-kind rp-kind--${kind.id}` }, icon(kind.icon), kind.label),
-      h('p', { class: 'apa' }, author ? h('span', { class: 'rp-author' }, author) : null, rest, ' ', h('a', { class: 'rp-url', href: r.url, rel: 'noopener' }, r.url)),
+      h('p', { class: 'apa' }, author ? h('span', { class: 'rp-author' }, author) : null, italics(rest), ' ', h('a', { class: 'rp-url', href: r.url, rel: 'noopener' }, r.url)),
       used.length
         ? h(
             'div',
@@ -69,7 +73,7 @@ function renderReferences() {
           )
         : h('p', { class: 'rp-unused' }, 'Cited on the site, but not used by a scoring rule'),
     );
-    return { key, kind: kind.id, text: `${r.apa} ${r.url} ${r.cite}`.toLowerCase(), li };
+    return { key, kind: kind.id, text: `${plain(r.apa)} ${r.url} ${r.cite}`.toLowerCase(), li };
   });
 
   $('reference-list').replaceChildren(
