@@ -115,3 +115,9 @@ for (const el of document.querySelectorAll('[data-icon]')) el.replaceChildren(ic
 import('./moments/word-highlight/moment.js').then((m) => {
   for (const root of document.querySelectorAll('[data-moment="word-highlight"]')) m.default(root);
 });
+
+/* ---- Scroll and arrival in the other areas: lines that draw, groups that arrive, counts (js/home-scroll.js) ---- */
+import('./home-scroll.js').then((m) => m.default());
+
+/* ---- The opening: the walk to the gate, the first decision, and the reset that only works once (js/home-walk.js) ---- */
+import('./home-walk.js').then((m) => m.default());

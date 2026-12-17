@@ -490,6 +490,227 @@
   color: var(--ink-muted);
 }
 
+/* ---- Live: the section holds while its four facts take their turn (js/why-chapters.js) ----
+   Only from 1024px on a screen 640px tall, without reduced motion; everywhere else the cards above stand.
+   The section is (hold + 1) screens tall; its content sticks for the hold. Left: the heading and the four
+   facts, the one in hand open, its edge filling with the scroll. Right: one frame with that fact's diagram. */
+.hp-why.is-live {
+  height: calc((var(--hold) + 1) * 100svh);
+  padding-block: 0;
+}
+
+.hp-why.is-live > .hp-wrap {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  grid-template-rows: auto auto;
+  align-content: center;
+  column-gap: clamp(2.5rem, 5vw, 5rem);
+  row-gap: 1.75rem;
+}
+
+.hp-why.is-live h2 {
+  grid-column: 1;
+  margin: 0;
+}
+
+.hp-why.is-live .hp-facts {
+  grid-column: 1;
+  grid-row: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.hp-why.is-live .hp-fact {
+  position: relative;
+  padding: 0.85rem 0 0.85rem 1.4rem;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+/* The fact's edge: a hairline track, and over it the teal that fills as the scroll moves through the fact. */
+.hp-why.is-live .hp-fact::before,
+.hp-why.is-live .hp-fact::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  border-radius: 2px;
+}
+
+.hp-why.is-live .hp-fact::before {
+  background: var(--line);
+}
+
+.hp-why.is-live .hp-fact::after {
+  background: var(--action);
+  transform: scaleY(var(--fill, 0));
+  transform-origin: top;
+}
+
+.hp-why.is-live .hp-fact .fx {
+  display: none;
+}
+
+.hp-why.is-live .hp-fact .fact-figure,
+.hp-why.is-live .hp-fact h3,
+.hp-why.is-live .hp-fact > p:last-child {
+  padding-inline: 0;
+}
+
+.hp-why.is-live .hp-fact .fact-figure {
+  margin-bottom: 0.2rem;
+  color: var(--ink-muted);
+  transition: color 240ms ease, font-size 320ms var(--ease-out);
+}
+
+.hp-why.is-live .hp-fact h3 {
+  margin: 0;
+  color: var(--ink-muted);
+  transition: color 240ms ease;
+}
+
+.hp-why.is-live .hp-fact.is-on .fact-figure {
+  color: var(--action);
+  font-size: 2rem !important;
+}
+
+.hp-why.is-live .hp-fact.is-on h3 {
+  color: var(--ink);
+}
+
+/* A closed fact's paragraph folds to nothing: its grid row goes to 0fr, the text inside keeps its own height. */
+.hp-why.is-live .hp-fact > p:last-child {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 420ms var(--ease-out), opacity 240ms ease, margin-top 420ms var(--ease-out);
+}
+
+.hp-why.is-live .hp-fact > p:last-child > .hp-fold {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.hp-why.is-live .hp-fact.is-on > p:last-child {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  margin-top: 0.6rem;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hp-why.is-live .hp-fact:not(.is-on):hover h3,
+  .hp-why.is-live .hp-fact:not(.is-on):hover .fact-figure {
+    color: var(--ink);
+  }
+}
+
+/* The frame: one card, the diagram of the fact in hand drawn large in its middle. */
+.hp-why-frame {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  align-self: center;
+  position: relative;
+  aspect-ratio: 4 / 3;
+  max-height: calc(100svh - 8rem);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.hp-why-slide {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 2rem;
+  opacity: 0;
+  transform: translateY(14px) scale(0.98);
+  transition: opacity 320ms ease, transform 520ms var(--ease-out);
+}
+
+.hp-why-slide.is-on {
+  opacity: 1;
+  transform: none;
+}
+
+/* The diagram itself has no box of its own here: its rows sit straight on the frame's sand, drawn large. */
+.hp-why-slide .fx {
+  width: 18rem;
+  padding: 0;
+  zoom: 1.65;
+  background: none;
+}
+
+@media (min-width: 80rem) {
+  .hp-why-slide .fx {
+    zoom: 2;
+  }
+}
+
+.hp-why-slide .fx-row {
+  background: var(--card);
+}
+
+.hp-why-slide .fx-doc-head,
+.hp-why-slide .fx-tag {
+  color: var(--harm);
+}
+
+/* Inside the slide in hand, the diagram's parts arrive one after another: rows and the quote rise in,
+   bars grow from the left. Each slide replays its arrival whenever its fact comes back into hand. */
+.hp-why-slide .fx > * {
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 260ms ease, transform 420ms var(--ease-out);
+}
+
+.hp-why-slide.is-on .fx > * {
+  opacity: 1;
+  transform: none;
+}
+
+.hp-why-slide.is-on .fx > :nth-child(2) {
+  transition-delay: 90ms;
+}
+
+.hp-why-slide.is-on .fx > :nth-child(3) {
+  transition-delay: 170ms;
+}
+
+.hp-why-slide.is-on .fx > :nth-child(4) {
+  transition-delay: 240ms;
+}
+
+.hp-why-slide .fx-bar span {
+  background: var(--harm);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 700ms var(--ease-out);
+}
+
+.hp-why-slide.is-on .fx-bar span {
+  transform: none;
+}
+
+.hp-why-slide.is-on .fx-bar:nth-child(2) span {
+  transition-delay: 120ms;
+}
+
+.hp-why-slide.is-on .fx-bar:nth-child(3) span {
+  transition-delay: 240ms;
+}
+
 /* ================================================================ The scenario and its setting */
 
 /* The establishing shot: a wide band, cropped so the camera on the right, the gate and the nearest student
@@ -1085,6 +1306,156 @@
   }
 }
 
+/* ================================================================ Scroll and arrival (js/home-scroll.js)
+   Every waiting state below hangs off a class the script adds (.is-tracking, .is-waiting), so without script,
+   and under reduced motion, where the script does nothing, the page stands finished. */
+
+/* ---- Lines that draw as a list is read: the decisions, the timeline, the steps ----
+   --p (0 to 1) is how far the teal has drawn; an item lights up once the reading line passes it. */
+.hp-decisions .branches.is-tracking,
+.hp-timeline ol.is-tracking,
+.hp-steps.is-tracking {
+  position: relative;
+}
+
+.hp-decisions .branches.is-tracking::after,
+.hp-timeline ol.is-tracking::after,
+.hp-steps.is-tracking::after {
+  content: '';
+  position: absolute;
+  width: 2px;
+  background: var(--action);
+  transform: scaleY(var(--p, 0));
+  transform-origin: top;
+}
+
+.hp-decisions .branches.is-tracking::after {
+  left: -2px;
+  top: 0;
+  bottom: 0;
+}
+
+.hp-timeline ol.is-tracking::after {
+  left: 3.05rem;
+  top: 0.9rem;
+  bottom: 0.9rem;
+}
+
+/* The steps get a rail of their own, behind their numbers: a hairline track and the teal over it. */
+.hp-steps.is-tracking::before {
+  content: '';
+  position: absolute;
+  left: calc(1rem - 1px);
+  top: 1.8rem;
+  bottom: 1.8rem;
+  width: 2px;
+  background: var(--line);
+}
+
+.hp-steps.is-tracking::after {
+  left: calc(1rem - 1px);
+  top: 1.8rem;
+  bottom: 1.8rem;
+}
+
+.hp-steps.is-tracking li::before {
+  z-index: 1;
+  transition: background-color 260ms ease, color 260ms ease, border-color 260ms ease;
+}
+
+.hp-steps.is-tracking li.is-reached::before {
+  background: var(--action);
+  border-color: var(--action);
+  color: var(--on-action);
+}
+
+.hp-steps.is-tracking li strong,
+.hp-decisions .branches.is-tracking li strong,
+.hp-timeline ol.is-tracking li > span:last-child {
+  color: var(--ink-muted);
+  transition: color 260ms ease;
+}
+
+.hp-steps.is-tracking li.is-reached strong,
+.hp-decisions .branches.is-tracking li.is-reached strong,
+.hp-timeline ol.is-tracking li.is-reached > span:last-child {
+  color: var(--ink);
+}
+
+.hp-decisions .branches.is-tracking li::before {
+  transition: background-color 260ms ease;
+}
+
+.hp-decisions .branches.is-tracking li.is-reached::before {
+  background: var(--action);
+}
+
+.hp-timeline ol.is-tracking li::before {
+  z-index: 1;
+  border-color: var(--line-strong);
+  transition: background-color 260ms ease, border-color 260ms ease;
+}
+
+.hp-timeline ol.is-tracking li.is-reached::before {
+  background: var(--action);
+  border-color: var(--action);
+}
+
+.hp-timeline ol.is-tracking .hp-year {
+  color: var(--ink-muted);
+  transition: color 260ms ease;
+}
+
+.hp-timeline ol.is-tracking li.is-reached .hp-year {
+  color: var(--action);
+}
+
+/* ---- Groups that arrive once, one item after another: the people affected, the trace's rules ---- */
+.is-waiting > * {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+.is-waiting.is-in > * {
+  opacity: 1;
+  transform: none;
+  transition: opacity 320ms ease, transform 480ms var(--ease-out);
+  transition-delay: calc(var(--i, 0) * var(--gap, 55ms));
+}
+
+/* ---- The campus gate comes into focus: it starts a little close and settles as it scrolls into view.
+   Pure CSS, where the browser has scroll-driven animation; elsewhere, and under reduced motion, it stands. ---- */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* clip, not hidden: hidden would make the frame a scroll container, and the picture's view timeline
+       would then follow the frame instead of the page (it read as finished from the start). */
+    .hp-shot {
+      overflow: clip;
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+    }
+
+    .hp-shot img {
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+      animation: hp-focus linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 50%;
+    }
+  }
+}
+
+@keyframes hp-focus {
+  from {
+    transform: scale(1.14);
+  }
+  to {
+    transform: none;
+  }
+}
+
 /* ================================================================ Narrower screens */
 
 @media (max-width: 75rem) {
@@ -1198,5 +1569,924 @@
   .hp-chev,
   .hp-q-text.is-live .w {
     transition: none;
+  }
+}
+
+/* ================================================================ The opening (18 Dec 2026)
+   Three parts that replace the old hero:
+     the walk      an eight-second shot of the gate the scroll plays (js/home-walk.js), four lines over it,
+                   then the committee's five decisions on the dimmed last frame
+     the decision  the first of the five, answered here: two option sheets, then what the chosen one does
+     the reset     the strongest fact as something to try: the password resets, the face refuses
+   Without script or under reduced motion the walk is one screen on the shot's first frame, and the
+   decisions follow it as a dark band. */
+
+/* ---- The walk ---- */
+.hp-walk {
+  position: relative;
+  padding: 0;
+  background: var(--lake-deep);
+  color: var(--lake-ink);
+}
+
+.hp-walk-stage {
+  position: relative;
+  height: min(100svh, 62rem);
+  min-height: 34rem;
+  overflow: clip;
+}
+
+.hp-walk.is-live {
+  height: 460svh;
+}
+
+.hp-walk.is-live .hp-walk-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  max-height: none;
+}
+
+.hp-walk-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* the camera sits at the right of the shot: on a narrow screen the crop follows it as the walk goes on */
+  object-position: calc(50% + var(--t, 0) * 32%) 50%;
+  background: var(--lake-deep) url('../img/gate-walk-first.jpg') center / cover no-repeat;
+}
+
+.hp-walk-shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgb(16 41 44 / 0.78) 0%, rgb(16 41 44 / 0.42) 38%, rgb(16 41 44 / 0) 66%),
+    linear-gradient(0deg, rgb(16 41 44 / 0.7) 0%, rgb(16 41 44 / 0) 42%),
+    rgb(16 41 44 / var(--dim, 0));
+  pointer-events: none;
+}
+
+.hp-walk-progress {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: var(--scan);
+  transform-origin: left;
+  transform: scaleX(var(--p, 0));
+}
+
+.hp-walk:not(.is-live) .hp-walk-progress {
+  display: none;
+}
+
+.hp-walk-words {
+  position: absolute;
+  inset: auto 0 clamp(2.5rem, 8vh, 5.5rem);
+  display: grid;
+}
+
+.hp-walk-line {
+  grid-area: 1 / 1;
+  align-self: end;
+  margin: 0;
+  max-width: 17ch;
+  font-size: clamp(2.2rem, 4.6vw, 4.1rem);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+  text-shadow: 0 2px 24px rgb(16 41 44 / 0.45);
+  opacity: 0;
+  transform: translateY(1.25rem);
+  transition: opacity 420ms var(--ease-out), transform 620ms var(--ease-out);
+  pointer-events: none;
+}
+
+.hp-walk-line.is-on {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+/* the opening line holds the title, the one-line lede and the two ways in */
+.hp-walk-line[data-at='0'] {
+  max-width: 36rem;
+  font-size: inherit;
+  font-weight: inherit;
+  letter-spacing: normal;
+  text-shadow: none;
+}
+
+.hp-walk-kicker {
+  margin: 0 0 0.9rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--scan);
+}
+
+.hp-walk h1 {
+  margin: 0 0 1.1rem;
+  max-width: none;
+  font-size: clamp(3rem, 7vw, 6rem);
+  font-weight: 600;
+  line-height: 0.96;
+  letter-spacing: -0.045em;
+  color: var(--lake-ink);
+  text-shadow: 0 2px 30px rgb(16 41 44 / 0.5);
+}
+
+.hp-walk-lede {
+  margin: 0 0 1.75rem;
+  max-width: 34rem;
+  font-size: clamp(1.02rem, 1.3vw, 1.15rem);
+  line-height: 1.55;
+  color: var(--lake-ink);
+}
+
+.hp-walk .button--quiet {
+  color: var(--lake-ink);
+  box-shadow: inset 0 0 0 1px rgb(243 237 226 / 0.55);
+  background: rgb(16 41 44 / 0.25);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hp-walk .button--quiet:hover {
+    background: rgb(243 237 226 / 0.14);
+    color: var(--lake-ink);
+  }
+}
+
+/* "keep scrolling": a short line that drops, only on the opening and only while the walk is live */
+.hp-walk.is-live .hp-walk-stage::after {
+  content: '';
+  position: absolute;
+  right: var(--gut);
+  bottom: clamp(2.5rem, 8vh, 5.5rem);
+  width: 2px;
+  height: 3.25rem;
+  border-radius: 2px;
+  background: linear-gradient(var(--lake-ink), transparent);
+  opacity: calc(1 - var(--p, 0) * 12);
+  animation: hp-walk-cue 1.8s var(--ease-out) infinite;
+}
+
+@keyframes hp-walk-cue {
+  from { transform: translateY(-0.75rem) scaleY(0.4); transform-origin: top; }
+  60% { transform: none; }
+  to { transform: translateY(0.75rem); opacity: 0; }
+}
+
+/* the five decisions over the dimmed last frame */
+.hp-walk-five {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.hp-walk-big {
+  margin: 0 0 1.75rem;
+  font-size: clamp(1.9rem, 3.4vw, 3rem);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+
+.hp-walk-list {
+  list-style: none;
+  margin: 0 0 1.75rem;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+  max-width: 40rem;
+}
+
+.hp-walk-list li {
+  display: grid;
+  grid-template-columns: 9.5rem 1fr;
+  gap: 1rem;
+  align-items: baseline;
+  padding: 0.8rem 1.1rem;
+  border-radius: var(--radius);
+  background: rgb(243 237 226 / 0.08);
+  box-shadow: inset 0 0 0 1px rgb(243 237 226 / 0.16);
+  backdrop-filter: blur(6px);
+}
+
+.hp-walk-list strong {
+  font-weight: 700;
+}
+
+.hp-walk-list span {
+  color: var(--lake-muted);
+}
+
+.hp-walk-go {
+  align-self: flex-start;
+}
+
+.hp-walk.is-live .hp-walk-five > * {
+  opacity: 0;
+  transform: translateY(1rem);
+  transition: opacity 380ms var(--ease-out), transform 560ms var(--ease-out);
+}
+
+.hp-walk.is-live .hp-walk-list li {
+  opacity: 0;
+  transform: translateX(-1.25rem);
+  transition: opacity 360ms var(--ease-out), transform 520ms var(--ease-out);
+  transition-delay: calc(120ms + var(--i, 0) * 70ms);
+}
+
+.hp-walk.is-live .hp-walk-five.is-on {
+  pointer-events: auto;
+}
+
+.hp-walk.is-live .hp-walk-five.is-on > *,
+.hp-walk.is-live .hp-walk-five.is-on .hp-walk-list li {
+  opacity: 1;
+  transform: none;
+}
+
+.hp-walk.is-live .hp-walk-five.is-on .hp-walk-go {
+  transition-delay: 520ms;
+}
+
+/* Without the walk: the opening line on the first frame, then the five decisions as a dark band under it */
+.hp-walk:not(.is-live) .hp-walk-line:not([data-at='0']) {
+  display: none;
+}
+
+.hp-walk:not(.is-live) .hp-walk-line[data-at='0'] {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+/* the picture is one screen at most; the stage grows to hold the band, which sits on the lake under it */
+.hp-walk:not(.is-live) .hp-walk-stage {
+  --shot: clamp(34rem, 88svh, 56rem);
+  height: auto;
+  min-height: 0;
+}
+
+.hp-walk:not(.is-live) .hp-walk-video,
+.hp-walk:not(.is-live) .hp-walk-shade {
+  bottom: auto;
+  height: var(--shot);
+}
+
+.hp-walk:not(.is-live) .hp-walk-words {
+  position: relative;
+  inset: auto;
+  min-height: var(--shot);
+  align-content: end;
+  padding-bottom: clamp(2.5rem, 8vh, 5.5rem);
+}
+
+.hp-walk:not(.is-live) .hp-walk-five {
+  position: relative;
+  inset: auto;
+  padding-block: var(--sec);
+}
+
+/* ---- The first decision ---- */
+.hp-decide {
+  background: var(--ground);
+}
+
+.hp-decide-kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0 0 1rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.hp-decide-kicker span {
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  background: var(--action);
+  color: var(--on-action);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.hp-decide h2 {
+  margin: 0 0 2rem;
+  max-width: 20ch;
+  font-size: clamp(2.2rem, 4.8vw, 4rem);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+}
+
+.hp-decide-opts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.hp-decide-opt {
+  display: grid;
+  gap: 0.6rem;
+  align-content: start;
+  padding: 1.5rem 1.6rem 1.4rem;
+  border: 0;
+  border-radius: calc(var(--radius) + 4px);
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--line), var(--lift);
+  font: inherit;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 160ms var(--ease-out), box-shadow 200ms var(--ease-out), opacity 240ms var(--ease-out), background 200ms;
+}
+
+.hp-decide-opt strong {
+  font-size: clamp(1.2rem, 1.7vw, 1.45rem);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.hp-decide-opt span {
+  color: var(--ink-muted);
+  line-height: 1.55;
+}
+
+.hp-decide-opt em {
+  margin-top: 0.4rem;
+  font-style: normal;
+  font-weight: 700;
+  color: var(--action);
+}
+
+.hp-decide-opt em::after {
+  content: ' →';
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hp-decide-opt:hover {
+    transform: translateY(-2px);
+    box-shadow: inset 0 0 0 1px var(--line-strong), var(--lift);
+  }
+}
+
+.hp-decide-opt:active {
+  transform: scale(0.985);
+}
+
+.hp-decide-opt[aria-pressed='true'] {
+  background: var(--action-soft);
+  box-shadow: inset 0 0 0 2px var(--action), var(--lift);
+}
+
+.hp-decide-opt[aria-pressed='true'] em::after {
+  content: ' ✓';
+}
+
+.hp-decide-opts.has-pick .hp-decide-opt[aria-pressed='false'] {
+  opacity: 0.62;
+}
+
+.hp-decide-out {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 520ms var(--ease-out);
+}
+
+.hp-decide-out.is-open {
+  grid-template-rows: 1fr;
+}
+
+.hp-decide-fold {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.hp-decide-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  margin-top: 1rem;
+  padding: clamp(1.5rem, 3vw, 2.5rem);
+  border-radius: calc(var(--radius) + 4px);
+  background: var(--lake-deep);
+  color: var(--lake-ink);
+}
+
+.hp-decide-card:empty {
+  display: none;
+}
+
+.hp-decide-why h3 {
+  margin: 0 0 0.75rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--scan);
+}
+
+.hp-decide-why p {
+  margin: 0 0 1rem;
+  font-size: clamp(1.1rem, 1.5vw, 1.3rem);
+  line-height: 1.5;
+}
+
+.hp-decide-why .hp-decide-note {
+  font-size: 0.9rem;
+  color: var(--lake-muted);
+}
+
+.hp-decide-go {
+  margin-top: 0.5rem;
+  background: var(--lake-ink);
+  color: var(--lake-deep);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hp-decide-go:hover {
+    background: #fff;
+    color: var(--lake-deep);
+  }
+}
+
+.hp-decide-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem;
+  align-content: center;
+}
+
+.hp-decide-rows li {
+  display: grid;
+  grid-template-columns: 7.5rem 1fr 2.5rem;
+  gap: 0.9rem;
+  align-items: center;
+  font-weight: 600;
+}
+
+.hp-decide-rows em {
+  font-style: normal;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* one track per indicator, the middle line is no change: gains grow right in green, losses left in orange-red */
+.hp-decide-track {
+  position: relative;
+  height: 0.6rem;
+  border-radius: 999px;
+  background: rgb(243 237 226 / 0.1);
+}
+
+.hp-decide-track::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -0.3rem;
+  bottom: -0.3rem;
+  width: 1px;
+  background: rgb(243 237 226 / 0.35);
+}
+
+.hp-decide-track b {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: var(--w);
+  border-radius: 999px;
+  transform: scaleX(0);
+  transition: transform 640ms var(--ease-out);
+}
+
+.hp-decide-track b.up {
+  left: 50%;
+  background: var(--inv-high);
+  transform-origin: left;
+}
+
+.hp-decide-track b.down {
+  right: 50%;
+  background: var(--inv-low);
+  transform-origin: right;
+}
+
+.hp-decide-out.is-open .hp-decide-track b {
+  transform: none;
+}
+
+.hp-decide-rows b {
+  transition-delay: calc(200ms + var(--n, 0) * 50ms);
+}
+
+/* ---- The reset ---- */
+.hp-reset {
+  background: var(--surface);
+  border-block: 1px solid var(--line);
+}
+
+.hp-reset-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: clamp(2rem, 5vw, 4.5rem);
+  align-items: center;
+}
+
+.hp-reset h2 {
+  margin: 0 0 1.25rem;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.hp-reset-big {
+  margin: 0 0 1.75rem;
+  font-size: clamp(2.3rem, 5vw, 4.4rem);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.hp-reset-big .hit {
+  color: var(--harm);
+}
+
+.hp-reset-fact .fact-figure {
+  display: none; /* the big line above says it: the figure stays in the markup as the fact's name */
+}
+
+.hp-reset-fact p {
+  margin: 0;
+  max-width: 36rem;
+  line-height: 1.65;
+  color: var(--ink-muted);
+}
+
+.hp-try {
+  display: grid;
+  gap: 0.75rem;
+  padding: clamp(1.25rem, 2.5vw, 1.75rem);
+  border-radius: calc(var(--radius) + 4px);
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--line), var(--lift);
+}
+
+.hp-try-label {
+  margin: 0 0 0.25rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--action);
+}
+
+.hp-try-row {
+  display: grid;
+  grid-template-columns: 2.75rem 1fr auto;
+  grid-template-areas: 'icon name btn' 'icon val btn' 'note note note';
+  column-gap: 1rem;
+  row-gap: 0.15rem;
+  align-items: center;
+  padding: 1rem 1.1rem;
+  border-radius: var(--radius);
+  background: var(--ground);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.hp-try-icon {
+  grid-area: icon;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: var(--action-soft);
+  color: var(--action);
+  font-size: 1.35rem;
+}
+
+.hp-try-row[data-try-row='face'] .hp-try-icon {
+  background: var(--harm-soft);
+  color: var(--harm);
+}
+
+.hp-try-name {
+  grid-area: name;
+  font-weight: 700;
+}
+
+.hp-try-val {
+  grid-area: val;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+}
+
+.hp-try-btn {
+  grid-area: btn;
+  min-height: 2.75rem;
+  padding: 0 1.1rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--ground);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 160ms var(--ease-out), background 200ms;
+}
+
+.hp-try-btn:active {
+  transform: scale(0.96);
+}
+
+.hp-try-note {
+  grid-area: note;
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.hp-try-note:not(:empty) {
+  margin-top: 0.7rem;
+}
+
+.hp-try-row.is-done {
+  box-shadow: inset 0 0 0 2px var(--relief);
+}
+
+.hp-try-row.is-done .hp-try-note {
+  color: var(--relief);
+}
+
+.hp-try-row.is-refused {
+  box-shadow: inset 0 0 0 2px var(--harm);
+  animation: hp-try-shake 420ms var(--ease-out);
+}
+
+.hp-try-row.is-refused .hp-try-note {
+  color: var(--harm);
+}
+
+@keyframes hp-try-shake {
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(2px); }
+}
+
+/* ---- The evidence: the three facts left after the reset ---- */
+.hp-why > .hp-wrap > h2 {
+  margin-top: 0;
+}
+
+/* ---- Narrower screens ---- */
+@media (max-width: 900px) {
+  .hp-walk-line {
+    max-width: 14ch;
+  }
+
+  .hp-walk-shade {
+    background:
+      linear-gradient(0deg, rgb(16 41 44 / 0.86) 0%, rgb(16 41 44 / 0.5) 45%, rgb(16 41 44 / 0.1) 75%),
+      rgb(16 41 44 / var(--dim, 0));
+  }
+
+  .hp-walk-list li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.15rem;
+    padding: 0.65rem 0.9rem;
+  }
+
+  .hp-decide-opts,
+  .hp-decide-card,
+  .hp-reset-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 639px) {
+  .hp-walk.is-live .hp-walk-list span {
+    display: none; /* on a phone the five names alone; the questions follow in the decision below */
+  }
+
+  .hp-walk .hp-actions {
+    display: grid;
+  }
+
+  .hp-decide-rows li {
+    grid-template-columns: 6.5rem 1fr 2.25rem;
+    gap: 0.6rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hp-walk-line,
+  .hp-walk-five > *,
+  .hp-walk-list li,
+  .hp-decide-opt,
+  .hp-decide-out,
+  .hp-decide-track b,
+  .hp-try-btn {
+    transition: none;
+  }
+
+  .hp-try-row.is-refused {
+    animation: none;
+  }
+}
+
+/* ---- Home's header floats over the film ----
+   One bar of dark frosted glass, inset from the top and the page edges, instead of a strip above the film:
+   the first frame fills the screen and stays clean, and the links read on the glass whatever the frame
+   behind them. It scrolls away with the page (not fixed). */
+.site-header--film {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 5;
+  padding-top: clamp(0.75rem, 1.6vw, 1.25rem);
+  background: none;
+  color: var(--lake-ink);
+}
+
+.site-header--film::after {
+  display: none;
+}
+
+.site-header--film > .inner {
+  min-height: 0;
+  padding: 0.45rem 0.5rem 0.45rem 0.6rem;
+  border-radius: 999px;
+  background: rgb(16 41 44 / 0.58);
+  box-shadow: inset 0 0 0 1px rgb(243 237 226 / 0.14), 0 12px 32px -16px rgb(0 0 0 / 0.5);
+  backdrop-filter: blur(16px) saturate(1.15);
+  -webkit-backdrop-filter: blur(16px) saturate(1.15);
+}
+
+.site-header--film .brand,
+.site-header--film .site-nav a,
+.site-header--film .site-nav a[aria-current='page'] {
+  color: var(--lake-ink);
+}
+
+.site-header--film .brand-logo {
+  width: 2.1rem;
+  height: 2.1rem;
+}
+
+.site-header--film .brand-product {
+  color: var(--lake-muted);
+  border-left-color: rgb(243 237 226 / 0.3);
+}
+
+/* the current page is a filled pill on the glass, not an underline */
+.site-header--film .site-nav a[aria-current='page'] {
+  text-decoration: none;
+  background: rgb(243 237 226 / 0.16);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .site-header--film .site-nav a:hover {
+    background: rgb(243 237 226 / 0.12);
+    color: var(--lake-ink);
+  }
+}
+
+.site-header--film :focus-visible {
+  outline-color: var(--scan);
+}
+
+/* a phone wraps the bar to two rows: rounded corners instead of round ends */
+@media (max-width: 60rem) {
+  .site-header--film > .inner {
+    border-radius: 22px;
+    padding: 0.7rem 0.75rem 0.6rem;
+    row-gap: 0.4rem;
+  }
+
+  .site-header--film .brand {
+    padding-left: 0.15rem;
+  }
+}
+
+/* site.css pulls a phone's links left to line the first word up with the logo; on the glass the current
+   page's pill would be cut by the bar's edge, so the links start inside it */
+@media (max-width: 46rem) {
+  .site-header--film .site-nav ul {
+    margin-inline-start: 0;
+  }
+}
+
+/* the opening's words keep clear of the header on short screens */
+.hp-walk-words {
+  top: auto;
+}
+
+/* The page's one disclaimer, in the opening instead of a banner strip over the film */
+.hp-walk-note {
+  margin: -0.35rem 0 1.1rem;
+  font-size: 0.95rem;
+  color: var(--lake-muted);
+}
+
+.hp-walk-note strong {
+  font-weight: 700;
+  color: var(--lake-ink);
+}
+
+/* the smallest phones: tighter link sides so the four labels fit the glass without a sideways swipe */
+@media (max-width: 23rem) {
+  .site-header--film > .inner {
+    padding-inline: 0.5rem;
+  }
+
+  .site-header--film .site-nav a {
+    padding-inline: 0.5rem;
+  }
+}
+
+/* ---- The evidence row under the try-it ----
+   The fact cards' own sheet and well (.hp-fact above), three across, with their titles one level down (h4)
+   under the row's heading. */
+.hp-evidence-wrap {
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+}
+
+.hp-evidence-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  margin-bottom: 1.25rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line-strong);
+}
+
+.hp-evidence-head h3 {
+  margin: 0;
+  font-size: clamp(1.3rem, 2vw, 1.6rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.hp-evidence-more {
+  font-weight: 700;
+  color: var(--action);
+  text-underline-offset: 0.25em;
+}
+
+.hp-evidence-more::after {
+  content: ' →';
+}
+
+.hp-evidence {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: auto auto auto 1fr;
+}
+
+/* each card's well, figure, title and text sit on rows shared across the cards, so the figures line up */
+.hp-evidence .hp-fact {
+  display: grid;
+  grid-row: span 4;
+  grid-template-rows: subgrid;
+  row-gap: 0;
+  align-content: start;
+}
+
+.hp-evidence .hp-fact h4 {
+  margin: 0 0 0.65rem;
+  padding-inline: 0.65rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+@media (max-width: 900px) {
+  .hp-evidence {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+  }
+
+  .hp-evidence .hp-fact {
+    display: flex;
+    grid-row: auto;
   }
 }

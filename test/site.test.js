@@ -10,14 +10,23 @@ const PAGES = ['index.html', 'simulator.html', 'model.html', 'references.html'];
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const html = Object.fromEntries(PAGES.map((p) => [p, read(p)]));
 
-test('exactly the four pages exist, each with the shared nav, banner and footer', () => {
+test('exactly the four pages exist, each with the shared nav and footer', () => {
   for (const [page, s] of Object.entries(html)) {
     for (const target of PAGES) assert.ok(s.includes(`href="./${target}"`), `${page} links to ${target}`);
     assert.match(s, /aria-current="page"/, `${page}: current page marked in the nav`);
-    assert.match(s, /All scores are hypothetical/, `${page}: hypothetical banner`);
+    assert.match(s, /hypothetical/, `${page}: says the numbers are hypothetical`);
     assert.match(s, /<p>DUCKS · IS 201 Computer Ethics/, `${page}: group name in the footer`);
     assert.match(s, /<html lang="en">/, `${page}: language`);
     assert.match(s, /<meta name="viewport"/, `${page}: viewport`);
+  }
+});
+
+// The full banner stands where scores are shown (decided 18 Dec 2026). Home says it in one line in its
+// opening, and References, which shows no scores, says it in its own words where the model is described.
+test('the hypothetical banner stands on the pages that show scores', () => {
+  for (const page of ['simulator.html', 'model.html']) {
+    const header = html[page].slice(html[page].indexOf('<header'), html[page].indexOf('</header>'));
+    assert.match(header, /class="banner" role="note"[\s\S]*All scores are hypothetical/, `${page}: banner`);
   }
 });
 

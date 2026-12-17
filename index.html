@@ -23,7 +23,7 @@
   <script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
 </head>
 <body>
-  <header class="site-header">
+  <header class="site-header site-header--film">
     <a class="skip" href="#main">Skip to content</a>
     <div class="inner">
       <a class="brand" href="./index.html">
@@ -40,59 +40,90 @@
         </ul>
       </nav>
     </div>
-    <div class="banner" role="note">
-      <div class="inner"><strong>All scores are hypothetical.</strong> <span class="banner-more">This simulator illustrates ethical trade-offs; it does not predict real outcomes.</span> The university presented in this scenario is fictional.</div>
-    </div>
   </header>
 
   <main id="main" class="hp">
-    <!-- The first screen: what this is, the way in, and the simulator's own meter at the Balanced setup,
-         read off js/model.js (a still picture of the real scores: nothing to change here). -->
-    <section class="hp-hero" aria-labelledby="home-h" data-enter>
-      <div class="hp-wrap hp-hero-grid">
-        <div class="hp-hero-text">
-          <h1 id="home-h">Faces on Campus</h1>
-          <p class="hp-lead">An ethics simulator exploring the use of facial recognition technology at a Philippine state university. Make the decisions faced by the university committee and discover who benefits and who may be negatively affected.</p>
-          <div class="hp-actions">
-            <a class="button" href="./simulator.html">Open the simulator</a>
-            <a class="button button--quiet" href="./model.html">How the model works</a>
+    <!-- The first screens: a walk up to the campus gate. An eight-second shot (Veo 3.1, made from the gate
+         illustration) plays as the page scrolls: up the path as students walk in, then up to the camera on its
+         pole. Four lines change over it, and the last frame dims for the committee's five decisions. Without
+         script, and under reduced motion, the opening stands on the shot's first frame (js/home-walk.js). -->
+    <section class="hp-hero hp-walk" aria-labelledby="home-h" data-walk>
+      <div class="hp-walk-stage">
+        <video class="hp-walk-video" muted playsinline preload="none" poster="./img/gate-walk-first.jpg" aria-hidden="true"></video>
+        <div class="hp-walk-shade" aria-hidden="true"></div>
+        <div class="hp-walk-progress" aria-hidden="true"></div>
+        <div class="hp-wrap hp-walk-words">
+          <div class="hp-walk-line is-on" data-at="0">
+            <p class="hp-walk-kicker">An ethics simulator · IS 201 Computer Ethics</p>
+            <p class="hp-walk-note"><strong>A fictional state university.</strong> All scores are hypothetical.</p>
+            <h1 id="home-h">Faces on Campus</h1>
+            <p class="hp-walk-lede">An ethics simulator exploring the use of facial recognition technology at a Philippine state university. Make the decisions faced by the university committee and discover who benefits and who may be negatively affected.</p>
+            <div class="hp-actions">
+              <a class="button" href="./simulator.html">Open the simulator</a>
+              <a class="button button--quiet" href="./model.html">How the model works</a>
+            </div>
           </div>
-          <ul class="hp-counts">
-            <li><span class="hp-count-icon" data-icon="gavel"></span><span><strong data-count="variables">5</strong> decisions to make</span></li>
-            <li><span class="hp-count-icon" data-icon="target"></span><span><strong data-count="indicators">8</strong> indicators scored</span></li>
-            <li><span class="hp-count-icon" data-icon="book-open"></span><span><strong data-count="references">36</strong> sources cited</span></li>
-          </ul>
+          <p class="hp-walk-line" data-at="1">Every morning, students walk through this gate.</p>
+          <p class="hp-walk-line" data-at="2">Soon, this camera could know each of their names.</p>
+          <p class="hp-walk-line" data-at="3">A face, unlike a password, cannot be reset.</p>
         </div>
-        <div class="hp-meter" data-hero-meter>
-          <div class="hp-meter-head">
-            <p class="hp-meter-title" id="meter-title">Balanced setup</p>
-            <span class="sim-tag">Hypothetical scores</span>
-          </div>
-          <div class="hp-meter-body">
-            <p class="hp-axis" aria-hidden="true"><span>0</span><b>50</b><span>100</span></p>
-            <ul class="hp-rows" aria-labelledby="meter-title"></ul>
-          </div>
-          <div class="hp-meter-foot">
-            <p class="hp-legend"><span><i class="hp-key up"></i>Gains (above 50)</span><span><i class="hp-key down"></i>Pays (below 50)</span></p>
-            <a class="hp-meter-link" href="./simulator.html">Change it in the simulator</a>
-          </div>
+        <div class="hp-wrap hp-walk-five" data-at="4">
+          <p class="hp-walk-big">The committee decides five things.<br>So do you.</p>
+          <ol class="hp-walk-list" data-walk-decisions></ol>
+          <a class="button hp-walk-go" href="#decide">Make the first decision</a>
         </div>
       </div>
     </section>
 
-    <section class="hp-sec hp-why" aria-labelledby="why-h">
+    <!-- The first decision, on Home: the visitor answers it here. The question, the two options and what the
+         chosen one does are read off js/model.js (this choice's own effects only, no totals), and the way on
+         carries the answer into the simulator at decision 2 (simulator.html?consent=…&step=2). -->
+    <section class="hp-sec hp-decide" id="decide" aria-labelledby="decide-h">
       <div class="hp-wrap">
-        <h2 id="why-h">Why face data on campus matters</h2>
-        <ol class="hp-facts">
-          <li class="hp-fact">
-            <div data-ui class="fx fx-reset" aria-hidden="true">
-              <div class="fx-row"><span>Password</span><span class="fx-dots">••••••••</span><span class="fx-btn">Reset</span></div>
-              <div class="fx-row"><span>Face</span><span class="fx-face"></span><span class="fx-btn is-off">No reset</span></div>
-            </div>
+        <p class="hp-decide-kicker"><span>Decision 1 of 5</span>You are on the committee.</p>
+        <h2 id="decide-h" data-decide-q>The first decision</h2>
+        <div class="hp-decide-opts" data-decide-opts></div>
+        <div class="hp-decide-out" data-decide-out aria-live="polite"><div class="hp-decide-fold"><div class="hp-decide-card" data-decide-card></div></div></div>
+      </div>
+    </section>
+
+    <!-- Why it matters: the strongest fact as something to try (the password resets, the face does not), then the
+         other three facts as a row of evidence cards. -->
+    <section class="hp-sec hp-reset" aria-labelledby="why-h">
+      <div class="hp-wrap hp-reset-grid">
+        <div class="hp-reset-text">
+          <h2 id="why-h">Why face data on campus matters</h2>
+          <p class="hp-reset-big"><span>A password can be reset.</span> <span class="hit">A face cannot.</span></p>
+          <div class="hp-reset-fact">
             <p class="fact-figure">Can’t be reset</p>
-            <h3>A face cannot be changed</h3>
-            <p>A compromised password can be changed, but compromised biometric information cannot be replaced as easily. Large biometric databases have already leaked (<a href="./references.html#ref-biostar2019" data-ref="biostar2019">O’Neill, 2019</a>), and a facial recognition company’s client list was stolen (<a href="./references.html#ref-clearview2020" data-ref="clearview2020">Bonifacic, 2020</a>).</p>
-          </li>
+            <p>A compromised password can be changed, but compromised biometric information cannot be replaced as easily. Leaked face data discloses “physical characteristics that cannot be replaced” (<a href="./references.html#ref-nyIts2023" data-ref="nyIts2023">NY ITS, 2023</a>), and it has already happened: one breach exposed the fingerprints of over a million people along with face-recognition data (<a href="./references.html#ref-biostar2019" data-ref="biostar2019">O’Neill, 2019</a>).</p>
+          </div>
+        </div>
+        <div class="hp-try" data-try>
+          <p class="hp-try-label">Try it</p>
+          <div class="hp-try-row" data-try-row="password">
+            <span class="hp-try-icon" data-icon="key-round" aria-hidden="true"></span>
+            <span class="hp-try-name">Password</span>
+            <span class="hp-try-val" data-try-val>k7#pQ2!x</span>
+            <button type="button" class="hp-try-btn" data-try-reset aria-label="Reset the password">Reset</button>
+            <p class="hp-try-note" data-try-note aria-live="polite"></p>
+          </div>
+          <div class="hp-try-row" data-try-row="face">
+            <span class="hp-try-icon" data-icon="scan-face" aria-hidden="true"></span>
+            <span class="hp-try-name">Face</span>
+            <span class="hp-try-val">One per person</span>
+            <button type="button" class="hp-try-btn" data-try-reset aria-label="Reset the face">Reset</button>
+            <p class="hp-try-note" data-try-note aria-live="polite"></p>
+          </div>
+        </div>
+      </div>
+      <!-- The evidence under the try-it: the other three facts as one row of cards, each with its small diagram -->
+      <div class="hp-wrap hp-evidence-wrap">
+        <div class="hp-evidence-head">
+          <h3 id="evidence-h">What the evidence shows</h3>
+          <a class="hp-evidence-more" href="./model.html">How each fact becomes a rule</a>
+        </div>
+        <ol class="hp-facts hp-evidence" aria-labelledby="evidence-h">
           <li class="hp-fact">
             <div data-ui class="fx fx-bars" aria-hidden="true">
               <div class="fx-bar"><span style="--w: 6%"></span><em>1×</em></div>
@@ -101,26 +132,17 @@
               <p class="fx-note">False-match gap between groups, log scale</p>
             </div>
             <p class="fact-figure">10–100×</p>
-            <h3>Error rates by group</h3>
-            <p>The largest independent test found false-match rates differing by 10 to over 100 times between demographic groups (<a href="./references.html#ref-nist8280" data-ref="nist8280">Grother et al., 2019</a>), and face coverings such as masks pushed error rates of the best algorithms to between 5% and 50% (<a href="./references.html#ref-nist8311" data-ref="nist8311">NIST, 2020</a>).</p>
-          </li>
-          <li class="hp-fact">
-            <div data-ui class="fx fx-doc" aria-hidden="true">
-              <p class="fx-doc-head">1987 Constitution · Art. XIV, Sec. 5(2)</p>
-              <p class="fx-doc-body">“Academic freedom shall be enjoyed in all institutions of higher learning.”</p>
-            </div>
-            <p class="fact-figure">Free inquiry</p>
-            <h3>Campuses and free inquiry</h3>
-            <p>The Constitution guarantees academic freedom in higher education (<a href="./references.html#ref-constitution1987" data-ref="constitution1987">Phil. Const., 1987</a>), and people change what they say and read when they believe they are watched (<a href="./references.html#ref-penney2016" data-ref="penney2016">Penney, 2016</a>).</p>
+            <h4>Error rates by group</h4>
+            <p>A U.S. government test of 189 algorithms found false-match rates differing by 10 to over 100 times between demographic groups (<a href="./references.html#ref-nist8280" data-ref="nist8280">Grother et al., 2019</a>), and digitally applied face masks pushed the error rates of even the best algorithms to between 5% and 50% (<a href="./references.html#ref-nist8311" data-ref="nist8311">NIST, 2020</a>).</p>
           </li>
           <li class="hp-fact">
             <div data-ui class="fx fx-list" aria-hidden="true">
               <div class="fx-row"><span class="fx-year">2019</span><span>Sweden</span><span class="fx-tag">Fine</span></div>
-              <div class="fx-row"><span class="fx-year">2023</span><span>New York</span><span class="fx-tag">Risks outweigh</span></div>
+              <div class="fx-row"><span class="fx-year">2023</span><span>New York</span><span class="fx-tag">Risks may outweigh</span></div>
             </div>
             <p class="fact-figure">Sweden · New York</p>
-            <h3>International regulatory responses to facial recognition</h3>
-            <p>Sweden fined a school for taking attendance by camera (<a href="./references.html#ref-swedishDpa2019" data-ref="swedishDpa2019">Swedish Authority for Privacy Protection, 2019</a>); New York concluded the risks in schools “may outweigh the benefits” (<a href="./references.html#ref-nyIts2023" data-ref="nyIts2023">NY ITS, 2023</a>).</p>
+            <h4>International regulatory responses to facial recognition</h4>
+            <p>Sweden fined a municipality whose school took attendance by facial recognition (<a href="./references.html#ref-swedishDpa2019" data-ref="swedishDpa2019">Swedish Authority for Privacy Protection, 2019</a>); New York concluded the risks in schools “may outweigh the benefits”, though likely lower for administrative uses such as attendance (<a href="./references.html#ref-nyIts2023" data-ref="nyIts2023">NY ITS, 2023</a>).</p>
           </li>
         </ol>
       </div>
@@ -129,10 +151,6 @@
     <!-- The scenario and its legal setting side by side; each column ends in its panel, and the two panels
          start on one line (subgrid), whatever the length of the text above them. -->
     <section class="hp-sec hp-band hp-scene" aria-labelledby="scenario-h">
-      <!-- The establishing shot: the campus the scenario is about, before the text that describes it. -->
-      <figure class="hp-wrap hp-shot">
-        <img src="./img/campus-gate-1536.webp" srcset="./img/campus-gate-960.webp 960w, ./img/campus-gate-1536.webp 1536w" sizes="(max-width: 72rem) 100vw, 72rem" width="1536" height="864" loading="lazy" decoding="async" alt="Illustration of a fictional state-university gate in the morning. Students walk in along a covered walkway, seen from behind, while a security camera on a pole beside the gate watches the path. A small plate under it shows a camera symbol.">
-      </figure>
       <div class="hp-wrap hp-scene-grid">
         <article class="hp-scene-col">
           <h2 id="scenario-h">The scenario: one state university</h2>
@@ -145,17 +163,16 @@
         <article class="hp-scene-col">
           <h2 id="setting-h">The Philippine setting</h2>
           <div class="hp-prose">
-            <p>The Philippine Data Privacy Act of 2012 (Republic Act No. 10173) establishes principles of transparency, legitimate purpose, and proportionality in personal data processing. Where consent is relied upon as the lawful basis for processing, it must be freely given, specific, and informed. (<a href="./references.html#ref-dpa2012" data-ref="dpa2012">RA 10173, 2012</a>). The National Privacy Commission treats facial recognition as video analytics, expects a privacy impact assessment, and asks whether a purpose could be met by less intrusive means (<a href="./references.html#ref-npcCctv2024" data-ref="npcCctv2024">NPC, 2024</a>).</p>
-            <p>In the 1998 case Ople v. Torres, the Philippine Supreme Court invalidated an executive order establishing a national computerized identification system, raising concerns about privacy and the potential misuse of personal information.(<a href="./references.html#ref-ople1998" data-ref="ople1998">Ople v. Torres, 1998</a>), and it has held that the writ of habeas data reaches schools that collect data on students (<a href="./references.html#ref-vivares2014" data-ref="vivares2014">Vivares v. St. Theresa’s College, 2014</a>). No Philippine law bans emotion recognition in schools, as the EU does (<a href="./references.html#ref-euAiAct2024" data-ref="euAiAct2024">EU AI Act, 2024</a>).</p>
+            <p>The Philippine Data Privacy Act of 2012 (Republic Act No. 10173) establishes principles of transparency, legitimate purpose, and proportionality in personal data processing. Where consent is relied upon as the lawful basis for processing, it must be freely given, specific, and informed (<a href="./references.html#ref-dpa2012" data-ref="dpa2012">RA 10173, 2012</a>). The National Privacy Commission treats facial recognition as video analytics, expects a privacy impact assessment, and asks whether a purpose could be met by less intrusive means (<a href="./references.html#ref-npcCctv2024" data-ref="npcCctv2024">NPC, 2024</a>).</p>
+            <p>In 1998 the Philippine Supreme Court struck down Administrative Order No. 308, which set up a national computerized ID reference system, over the risk of misuse of personal information (<a href="./references.html#ref-ople1998" data-ref="ople1998">Ople v. Torres, 1998</a>). The Court has also held that the writ of habeas data reaches schools that collect data on students (<a href="./references.html#ref-vivares2014" data-ref="vivares2014">Vivares v. St. Theresa’s College, 2014</a>).</p>
           </div>
           <div class="hp-panel hp-timeline" data-ui>
             <ol>
               <li><span class="hp-year">1987</span><span>The Constitution guarantees academic freedom</span></li>
-              <li><span class="hp-year">1998</span><span>Ople v. Torres strikes down a national biometric ID</span></li>
+              <li><span class="hp-year">1998</span><span>Ople v. Torres strikes down a national ID order (AO 308)</span></li>
               <li><span class="hp-year">2012</span><span>The Data Privacy Act (RA 10173)</span></li>
               <li><span class="hp-year">2014</span><span>Vivares: habeas data reaches schools</span></li>
               <li><span class="hp-year">2024</span><span>NPC guidance on CCTV and video analytics</span></li>
-              <li><span class="hp-year">2024</span><span>EU AI Act bans emotion recognition in schools</span></li>
             </ol>
           </div>
         </article>
@@ -170,7 +187,7 @@
             <summary><h3><span class="hp-group-icon" data-icon="users"></span>On campus</h3><span class="hp-chev" data-icon="chevron-down"></span></summary>
             <ul class="hp-stakes">
               <li class="hp-stake"><h4>Students</h4><p class="want"><span>Wants</span>Fair attendance records, a safe campus, freedom to move and speak</p><p class="risk"><span>Risks</span>Wrong absences and false flags; a lasting record of where they were and with whom</p></li>
-              <li class="hp-stake"><h4>Students at greater risk of identification errors</h4><p class="want"><span>Wants</span>Equal treatment</p><p class="risk"><span>Risks</span>More errors: students who wear the niqab or a mask, students with disabilities or facial differences, groups with higher error rates</p></li>
+              <li class="hp-stake"><h4>Students at greater risk of identification errors</h4><p class="want"><span>Wants</span>Equal treatment</p><p class="risk"><span>Risks</span>More errors: groups with higher error rates, and students whose faces are covered, such as by a mask (and, we assume, a niqab)</p></li>
               <li class="hp-stake"><h4>Student organisations</h4><p class="want"><span>Wants</span>Freedom to meet and organise</p><p class="risk"><span>Risks</span>A chilling effect on assembly and dissent</p></li>
               <li class="hp-stake"><h4>Faculty</h4><p class="want"><span>Wants</span>Less time on roll calls; academic freedom in class</p><p class="risk"><span>Risks</span>Disputes involving automatically generated attendance records; concerns about classroom surveillance</p></li>
             </ul>
@@ -179,7 +196,7 @@
             <summary><h3><span class="hp-group-icon" data-icon="server"></span>Running the system</h3><span class="hp-chev" data-icon="chevron-down"></span></summary>
             <ul class="hp-stakes">
               <li class="hp-stake"><h4>Security guards and administrators</h4><p class="want"><span>Wants</span>Faster, cheaper attendance and security</p><p class="risk"><span>Risks</span>False alarms, over-reliance on the machine, legal exposure</p></li>
-              <li class="hp-stake"><h4>IT office and Data Protection Officer</h4><p class="want"><span>Wants</span>A system they can secure and defend</p><p class="risk"><span>Risks</span>Accountability for data breaches involving sensitive biometric information</p></li>
+              <li class="hp-stake"><h4>IT office and Data Protection Officer</h4><p class="want"><span>Wants</span>A system they can secure and defend</p><p class="risk"><span>Risks</span>Accountability for breaches of biometric data that cannot be replaced</p></li>
               <li class="hp-stake"><h4>The vendor</h4><p class="want"><span>Wants</span>A contract</p><p class="risk"><span>Risks</span>Reputational damage resulting from system failures or data breaches</p></li>
             </ul>
           </details>
@@ -238,8 +255,8 @@
           <div>
             <h2 id="how-h">How to use the simulator</h2>
             <ol class="hp-steps">
-              <li><strong>Pick a preset</strong> or start from the Balanced setup.</li>
-              <li><strong>Change any of the five decisions.</strong> The eight indicators (0–100, higher is better, 50 is the neutral starting point) update at once.</li>
+              <li><strong>Answer the five decisions one at a time.</strong> Example setups to compare with appear with your results.</li>
+              <li><strong>Change any decision.</strong> The eight indicators (0–100, higher is better; 50 is a middle-of-the-road setup, not a campus without facial recognition) update at once.</li>
               <li><strong>Open an indicator</strong> to see exactly how its score was calculated, rule by rule.</li>
               <li><strong>Read the warnings, who gains and who pays, and why the scores changed.</strong> Look for interactions: pairs of decisions that change each other’s effects.</li>
               <li><strong>Try to find a setup that wins on everything.</strong> You will not: that is the point. Then copy the link to share the setup you would defend.</li>

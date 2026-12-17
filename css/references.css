@@ -476,8 +476,19 @@ section.rp-sec {
 
 .rp-tools-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1rem;
+}
+
+/* three tools: a row of three on a laptop, the long Figma AI note spanning two columns on a tablet */
+@media (max-width: 1100px) {
+  .rp-tools-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rp-tool:nth-child(2) {
+    grid-row: span 2;
+  }
 }
 
 .rp-tool {

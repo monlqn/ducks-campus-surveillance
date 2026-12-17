@@ -15,9 +15,9 @@ test('the hero leads into the one simulator rather than showing a second one', (
   assert.ok(!/<(input|select|button)\b/.test(hero), 'the hero meter is a still picture: nothing in it can be changed');
 });
 
-test('Home carries the same hypothetical banner as the other pages', () => {
-  const header = home.slice(home.indexOf('<header'), home.indexOf('</header>'));
-  assert.match(header, /class="banner" role="note"[\s\S]*All scores are hypothetical/);
+test('Home says in its opening that the university is fictional and the scores hypothetical', () => {
+  const hero = home.slice(home.indexOf('class="hp-hero'), home.indexOf('</section>', home.indexOf('class="hp-hero')));
+  assert.match(hero, /class="hp-walk-note"[^>]*>[\s\S]*fictional[\s\S]*All scores are hypothetical/);
 });
 
 test('hero motion rests for reduced motion', () => {
@@ -41,10 +41,12 @@ test('Home sections come in the agreed order', () => {
   for (let i = 1; i < ids.length; i++) assert.ok(at[i] > at[i - 1], `#${ids[i]} should come after #${ids[i - 1]}`);
 });
 
+// Left Home on 18 Dec 2026 after a source check: the free-inquiry fact (Constitution, Penney; not about facial
+// recognition), Clearview (its stolen file held no face data) and the EU emotion-recognition ban (not identification).
 test('every citation Home had is still there', () => {
   const refs = new Set([...home.matchAll(/data-ref="([^"]+)"/g)].map((m) => m[1]));
-  for (const k of ['biostar2019', 'clearview2020', 'nist8280', 'nist8311', 'constitution1987', 'penney2016', 'swedishDpa2019',
-    'nyIts2023', 'dpa2012', 'npcCctv2024', 'ople1998', 'vivares2014', 'euAiAct2024']) assert.ok(refs.has(k), `citation ${k} lost`);
+  for (const k of ['biostar2019', 'nist8280', 'nist8311', 'swedishDpa2019',
+    'nyIts2023', 'dpa2012', 'npcCctv2024', 'ople1998', 'vivares2014']) assert.ok(refs.has(k), `citation ${k} lost`);
 });
 
 test('all ten stakeholders appear once, each as a card heading', () => {
@@ -55,7 +57,7 @@ test('all ten stakeholders appear once, each as a card heading', () => {
   }
 });
 
-test('the four facts lead with their figures', () => {
+test('the three facts lead with their figures', () => {
   const figs = [...home.matchAll(/<p class="fact-figure">([^<]+)<\/p>/g)].map((m) => m[1].replace(/ /g, ' ').trim());
-  assert.deepEqual(figs, ['Can’t be reset', '10–100×', 'Free inquiry', 'Sweden · New York']);
+  assert.deepEqual(figs, ['Can’t be reset', '10–100×', 'Sweden · New York']);
 });

@@ -16,6 +16,19 @@ const IND = model.indicators;
 
 // Presentation only: which Lucide icon stands for each decision and indicator.
 const VAR_ICON = { consent: 'hand', coverage: 'cctv', retention: 'hourglass', review: 'scan-eye', storage: 'server' };
+// One illustration per decision, beside its question (desktop and tablet; phones keep the first option on screen).
+// The alt text says what is drawn, nothing more: the question carries the meaning.
+const VAR_IMAGE = {
+  consent: 'A campus entrance split into two lanes: one student walks under a security camera, another taps an ID card on a reader.',
+  coverage: 'A campus seen from above with security cameras at the gate, along a covered corridor and in the corner of a classroom.',
+  review: 'A staff member at a desk, seen from behind, comparing two grey silhouettes on a computer screen.',
+  storage: 'Two places side by side: a small server room on campus, and a large fenced data centre in a distant city.',
+  retention: 'A long records archive with tall shelves of identical boxes, full towards the back.',
+};
+// The step redraws on every choice; one element per decision keeps its picture from reloading or flickering.
+const qimgs = {};
+const qimg = (id) =>
+  (qimgs[id] ??= h('img', { class: 'sx-qimg', src: `./img/decision-${id}.webp`, width: 640, height: 480, alt: VAR_IMAGE[id], decoding: 'async' }));
 const IND_ICON = { EQ: 'scale', GV: 'landmark', FO: 'wallet', CE: 'leaf', PR: 'lock', SA: 'eye-off', CS: 'shield', EF: 'target' };
 
 // ---------------------------------------------------------------- Centre-out bars
@@ -128,8 +141,14 @@ function animateResults() {
 
 const query = new URLSearchParams(location.search);
 const fromLink = VARS.some((v) => query.has(v.id));
-let config = fromLink ? searchToConfig(location.search, model) : {};
-let view = fromLink ? 'results' : 0;
+// A link from Home's first question carries one answer and a step (?consent=optin&step=2): only the answers it
+// names are kept, and the visitor goes on from that step. Any other link is a whole setup and opens the results.
+const startStep = Number(query.get('step'));
+const resume = fromLink && Number.isInteger(startStep) && startStep >= 1 && startStep <= VARS.length;
+let config = !fromLink ? {} : resume
+  ? Object.fromEntries(VARS.filter((v) => v.options.some((o) => o.id === query.get(v.id))).map((v) => [v.id, query.get(v.id)]))
+  : searchToConfig(location.search, model);
+let view = !fromLink ? 0 : resume ? startStep - 1 : 'results';
 let result = evaluate(model, config);
 let previous = null; // the result before the last change, for the moves shown on the meter
 let selectedTile = null; // the indicator whose calculation is open on the results
@@ -412,6 +431,7 @@ function renderStep({ keepFocus = false } = {}) {
         h('span', { class: 'sx-qcount' }, `Decision ${i + 1} of ${VARS.length}`),
       ),
       h('h2', { id: 'q-h', tabindex: '-1' }, v.question),
+      qimg(v.id),
     ),
     // The instruction comes before the options, where it is read before acting.
     h('p', { class: 'sx-hint' }, canHover() ? 'Point at an option to preview its effect on the scores, then choose one.' : 'Choose one to see its effect on the scores.'),
@@ -910,7 +930,7 @@ function renderCalc() {
       { class: 'sx-table' },
       h('caption', { class: 'visually-hidden' }, `Calculation of ${ind.name}`),
       h('tbody', {}, [
-        h('tr', {}, h('td', {}, 'Starting point for every indicator'), h('td', { class: 'num' }, model.baseline)),
+        h('tr', {}, h('td', {}, 'Starting point for every indicator: a middle-of-the-road setup, not a campus without facial recognition'), h('td', { class: 'num' }, model.baseline)),
         ...parts.map(({ f, n }) => h('tr', {}, h('td', {}, h('a', { href: `./model.html#${f.id}` }, ruleName(f))), h('td', { class: `num ${n > 0 ? 'up' : 'down'}` }, signed(n)))),
         parts.length ? null : h('tr', {}, h('td', { class: 'muted' }, 'No rule changes this indicator in this setup.'), h('td')),
         h('tr', { class: 'total' }, h('th', { scope: 'row' }, 'Total'), h('td', { class: 'num' }, raw < 0 ? `−${-raw}` : raw)),
