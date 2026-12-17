@@ -108,11 +108,7 @@ export default function mount() {
   nums.forEach(({ el, to }, i) => Number.isFinite(to) && countUp(el, 0, to, 900, 350 + i * 90));
   if (counts) arrivals.push({ container: counts, shown: true, onIn: runCounts, onReset: () => nums.forEach(({ el }) => setNow(el, 0)) });
 
-  // The committee's decisions, the timeline and the steps: a line draws down each as it is read.
-  const branches = document.querySelector('.hp-decisions .branches');
-  trackLine(branches, branches ? [...branches.children] : []);
-  const years = document.querySelector('.hp-timeline ol');
-  trackLine(years, years ? [...years.children] : []);
+  // The how-to steps: a line draws down them as they are read.
   const steps = document.querySelector('.hp-steps');
   trackLine(steps, steps ? [...steps.children] : []);
 

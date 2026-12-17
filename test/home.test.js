@@ -43,9 +43,11 @@ test('Home sections come in the agreed order', () => {
 
 // Left Home on 18 Dec 2026 after a source check: the free-inquiry fact (Constitution, Penney; not about facial
 // recognition), Clearview (its stolen file held no face data) and the EU emotion-recognition ban (not identification).
+// The two evidence cards (error rates; Sweden and New York) left Home the same day: the brief puts evidence on the
+// model, and both facts already appear in the model's rules and on the Model page.
 test('every citation Home had is still there', () => {
   const refs = new Set([...home.matchAll(/data-ref="([^"]+)"/g)].map((m) => m[1]));
-  for (const k of ['biostar2019', 'nist8280', 'nist8311', 'swedishDpa2019',
+  for (const k of ['biostar2019',
     'nyIts2023', 'dpa2012', 'npcCctv2024', 'ople1998', 'vivares2014']) assert.ok(refs.has(k), `citation ${k} lost`);
 });
 
@@ -57,7 +59,3 @@ test('all ten stakeholders appear once, each as a card heading', () => {
   }
 });
 
-test('the three facts lead with their figures', () => {
-  const figs = [...home.matchAll(/<p class="fact-figure">([^<]+)<\/p>/g)].map((m) => m[1].replace(/ /g, ' ').trim());
-  assert.deepEqual(figs, ['Can’t be reset', '10–100×', 'Sweden · New York']);
-});
