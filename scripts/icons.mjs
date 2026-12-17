@@ -17,6 +17,8 @@ const NAMES = [
   'zap', 'triangle-alert', 'users', 'share-2', 'check', 'arrow-left', 'arrow-right', 'rotate-ccw', 'pencil', 'copy', 'flag', 'arrow-down-to-line',
   // References page: kinds of source, search, the two AI tools
   'gavel', 'book-open', 'flask-conical', 'globe', 'scroll-text', 'search', 'x', 'external-link', 'code-xml', 'image',
+  // Home: the people groups fold on a phone
+  'chevron-down',
 ];
 
 const dir = process.env.LUCIDE_DIR ?? new URL('../node_modules/lucide-react/dist/esm/icons/', import.meta.url);

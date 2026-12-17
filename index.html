@@ -8,10 +8,11 @@
   <link rel="icon" href="./img/ducks-logo-32.png" type="image/png">
   <link rel="apple-touch-icon" href="./img/ducks-logo-180.png">
   <link rel="stylesheet" href="./css/site.css">
+  <link rel="stylesheet" href="./css/home.css">
   <script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
 </head>
 <body>
-  <header class="site-header site-header--over nav">
+  <header class="site-header">
     <a class="skip" href="#main">Skip to content</a>
     <div class="inner">
       <a class="brand" href="./index.html">
@@ -28,62 +29,51 @@
         </ul>
       </nav>
     </div>
+    <div class="banner" role="note">
+      <div class="inner"><strong>All scores are hypothetical.</strong> <span class="banner-more">This simulator illustrates ethical trade-offs; it does not predict real outcomes.</span> The university presented in this scenario is fictional.</div>
+    </div>
   </header>
-  <main id="main" class="home">
-    <section class="hero" aria-labelledby="home-h" data-enter>
-      <div class="wrap">
-        <div class="hero-copy">
-          <p class="hero-notice"><strong>All scores are hypothetical.</strong> The university is fictional; the simulator shows trade-offs, not predictions.</p>
+
+  <main id="main" class="hp">
+    <!-- The first screen: what this is, the way in, and the simulator's own meter at the Balanced setup,
+         read off js/model.js (a still picture of the real scores: nothing to change here). -->
+    <section class="hp-hero" aria-labelledby="home-h" data-enter>
+      <div class="hp-wrap hp-hero-grid">
+        <div class="hp-hero-text">
           <h1 id="home-h">Faces on Campus</h1>
-          <div class="hero-row">
-            <div class="hero-pitch">
-              <p class="hero-lead">An ethics simulator exploring the use of facial recognition technology at a Philippine state university. Make the decisions faced by the university committee and discover who benefits and who may be negatively affected.</p>
-              <div class="hero-actions">
-                <a class="button" href="./simulator.html">Open the simulator</a>
-                <a class="button button--quiet" href="./model.html">How the model works</a>
-              </div>
-            </div>
-            <ul class="hero-facts" data-hero-facts>
-              <li><strong data-count="variables">5</strong>decisions to make</li>
-              <li><strong data-count="indicators">8</strong>indicators scored</li>
-              <li><strong data-count="references">36</strong>sources cited</li>
-            </ul>
+          <p class="hp-lead">An ethics simulator exploring the use of facial recognition technology at a Philippine state university. Make the decisions faced by the university committee and discover who benefits and who may be negatively affected.</p>
+          <div class="hp-actions">
+            <a class="button" href="./simulator.html">Open the simulator</a>
+            <a class="button button--quiet" href="./model.html">How the model works</a>
+          </div>
+          <ul class="hp-counts">
+            <li><span class="hp-count-icon" data-icon="gavel"></span><span><strong data-count="variables">5</strong> decisions to make</span></li>
+            <li><span class="hp-count-icon" data-icon="target"></span><span><strong data-count="indicators">8</strong> indicators scored</span></li>
+            <li><span class="hp-count-icon" data-icon="book-open"></span><span><strong data-count="references">36</strong> sources cited</span></li>
+          </ul>
+        </div>
+        <div class="hp-meter" data-hero-meter>
+          <div class="hp-meter-head">
+            <p class="hp-meter-title" id="meter-title">Balanced setup</p>
+            <span class="sim-tag">Hypothetical scores</span>
+          </div>
+          <div class="hp-meter-body">
+            <p class="hp-axis" aria-hidden="true"><span>0</span><b>50</b><span>100</span></p>
+            <ul class="hp-rows" aria-labelledby="meter-title"></ul>
+          </div>
+          <div class="hp-meter-foot">
+            <p class="hp-legend"><span><i class="hp-key up"></i>Gains (above 50)</span><span><i class="hp-key down"></i>Pays (below 50)</span></p>
+            <a class="hp-meter-link" href="./simulator.html">Change it in the simulator</a>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="home-presentation" aria-labelledby="video-h">
-      <div class="wrap">
-        <h2 id="video-h">Our presentation (10–12 minutes)</h2>
-        <div class="presentation-grid">
-          <div class="video">
-            <!-- When the video is uploaded, replace the .placeholder div with:
-            <iframe src="https://www.youtube-nocookie.com/embed/VIDEO_ID" title="Faces on Campus: group DUCKS presentation and demo" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>
-            -->
-            <div class="placeholder"><div><strong>Video coming soon</strong><p>The recorded presentation and demo will be embedded here.</p></div></div>
-          </div>
-          <div class="team-card">
-            <img class="team-logo" src="./img/ducks-logo-512.png" alt="" width="72" height="72" loading="lazy">
-            <h3 id="group-h" class="team-word"><span id="group-name">Group DUCKS</span></h3>
-            <p class="team-note">IS 201 Computer Ethics · UP Open University</p>
-            <ul id="members">
-          <li>Laquian, Rheimon J.</li>
-          <li>Legaspi, Charmaine Andrea G.</li>
-          <li>Simon, Marizen G.</li>
-          <li>Urag, Joshua Alexis M.</li>
-          <li>Valencia, Blessed</li>
-        </ul>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="home-why" aria-labelledby="why-h">
-      <div class="wrap">
+    <section class="hp-sec hp-why" aria-labelledby="why-h">
+      <div class="hp-wrap">
         <h2 id="why-h">Why face data on campus matters</h2>
-        <ol class="facts">
-          <li class="fact">
+        <ol class="hp-facts">
+          <li class="hp-fact">
             <div data-ui class="fx fx-reset" aria-hidden="true">
               <div class="fx-row"><span>Password</span><span class="fx-dots">••••••••</span><span class="fx-btn">Reset</span></div>
               <div class="fx-row"><span>Face</span><span class="fx-face"></span><span class="fx-btn is-off">No reset</span></div>
@@ -92,7 +82,7 @@
             <h3>A face cannot be changed</h3>
             <p>A compromised password can be changed, but compromised biometric information cannot be replaced as easily. Large biometric databases have already leaked (<a href="./references.html#ref-biostar2019" data-ref="biostar2019">O’Neill, 2019</a>), and a facial recognition company’s client list was stolen (<a href="./references.html#ref-clearview2020" data-ref="clearview2020">Bonifacic, 2020</a>).</p>
           </li>
-          <li class="fact">
+          <li class="hp-fact">
             <div data-ui class="fx fx-bars" aria-hidden="true">
               <div class="fx-bar"><span style="--w: 6%"></span><em>1×</em></div>
               <div class="fx-bar"><span style="--w: 33%"></span><em>10×</em></div>
@@ -103,7 +93,7 @@
             <h3>Error rates by group</h3>
             <p>The largest independent test found false-match rates differing by 10 to over 100 times between demographic groups (<a href="./references.html#ref-nist8280" data-ref="nist8280">Grother et al., 2019</a>), and face coverings such as masks pushed error rates of the best algorithms to between 5% and 50% (<a href="./references.html#ref-nist8311" data-ref="nist8311">NIST, 2020</a>).</p>
           </li>
-          <li class="fact">
+          <li class="hp-fact">
             <div data-ui class="fx fx-doc" aria-hidden="true">
               <p class="fx-doc-head">1987 Constitution · Art. XIV, Sec. 5(2)</p>
               <p class="fx-doc-body">“Academic freedom shall be enjoyed in all institutions of higher learning.”</p>
@@ -112,12 +102,12 @@
             <h3>Campuses and free inquiry</h3>
             <p>The Constitution guarantees academic freedom in higher education (<a href="./references.html#ref-constitution1987" data-ref="constitution1987">Phil. Const., 1987</a>), and people change what they say and read when they believe they are watched (<a href="./references.html#ref-penney2016" data-ref="penney2016">Penney, 2016</a>).</p>
           </li>
-          <li class="fact">
+          <li class="hp-fact">
             <div data-ui class="fx fx-list" aria-hidden="true">
               <div class="fx-row"><span class="fx-year">2019</span><span>Sweden</span><span class="fx-tag">Fine</span></div>
               <div class="fx-row"><span class="fx-year">2023</span><span>New York</span><span class="fx-tag">Risks outweigh</span></div>
             </div>
-            <p class="fact-figure">Sweden · New York</p>
+            <p class="fact-figure">Sweden · New York</p>
             <h3>International regulatory responses to facial recognition</h3>
             <p>Sweden fined a school for taking attendance by camera (<a href="./references.html#ref-swedishDpa2019" data-ref="swedishDpa2019">Swedish Authority for Privacy Protection, 2019</a>); New York concluded the risks in schools “may outweigh the benefits” (<a href="./references.html#ref-nyIts2023" data-ref="nyIts2023">NY ITS, 2023</a>).</p>
           </li>
@@ -125,120 +115,144 @@
       </div>
     </section>
 
-    <section class="home-context" aria-labelledby="scenario-h">
-      <div class="wrap split">
-        <div class="split-text">
+    <!-- The scenario and its legal setting side by side; each column ends in its panel, and the two panels
+         start on one line (subgrid), whatever the length of the text above them. -->
+    <section class="hp-sec hp-band hp-scene" aria-labelledby="scenario-h">
+      <div class="hp-wrap hp-scene-grid">
+        <article class="hp-scene-col">
           <h2 id="scenario-h">The scenario: one state university</h2>
-          <p>A public university in the Philippines is considering implementing a facial recognition system. The proposed technology would automatically identify students for attendance monitoring and assist campus security in identifying unauthorized individuals. A university committee must determine how the system will operate, including participation requirements, camera placement, data retention periods, human oversight, and biometric data storage.</p>
-          <p>The university presented in this scenario is fictional. The simulation explores the ethical considerations that a Philippine university may encounter when evaluating the potential implementation of facial recognition technology.</p>
-        </div>
-        <div class="panel decisions" data-decisions data-ui aria-label="The five decisions the committee makes"></div>
-      </div>
-    </section>
-
-    <section class="home-setting" aria-labelledby="setting-h">
-      <div class="wrap split">
-        <div class="split-text">
+          <div class="hp-prose">
+            <p>A public university in the Philippines is considering implementing a facial recognition system. The proposed technology would automatically identify students for attendance monitoring and assist campus security in identifying unauthorized individuals. A university committee must determine how the system will operate, including participation requirements, camera placement, data retention periods, human oversight, and biometric data storage.</p>
+            <p>The university presented in this scenario is fictional. The simulation explores the ethical considerations that a Philippine university may encounter when evaluating the potential implementation of facial recognition technology.</p>
+          </div>
+          <div class="hp-panel hp-decisions" data-decisions data-ui aria-label="The five decisions the committee makes"></div>
+        </article>
+        <article class="hp-scene-col">
           <h2 id="setting-h">The Philippine setting</h2>
-          <p>The Philippine Data Privacy Act of 2012 (Republic Act No. 10173) establishes principles of transparency, legitimate purpose, and proportionality in personal data processing. Where consent is relied upon as the lawful basis for processing, it must be freely given, specific, and informed. (<a href="./references.html#ref-dpa2012" data-ref="dpa2012">RA 10173, 2012</a>). The National Privacy Commission treats facial recognition as video analytics, expects a privacy impact assessment, and asks whether a purpose could be met by less intrusive means (<a href="./references.html#ref-npcCctv2024" data-ref="npcCctv2024">NPC, 2024</a>).</p>
-          <p>In the 1998 case Ople v. Torres, the Philippine Supreme Court invalidated an executive order establishing a national computerized identification system, raising concerns about privacy and the potential misuse of personal information.(<a href="./references.html#ref-ople1998" data-ref="ople1998">Ople v. Torres, 1998</a>), and it has held that the writ of habeas data reaches schools that collect data on students (<a href="./references.html#ref-vivares2014" data-ref="vivares2014">Vivares v. St. Theresa’s College, 2014</a>). No Philippine law bans emotion recognition in schools, as the EU does (<a href="./references.html#ref-euAiAct2024" data-ref="euAiAct2024">EU AI Act, 2024</a>).</p>
-        </div>
-        <div class="panel timeline" data-ui>
-          <ol>
-            <li><span class="tl-year">1987</span><span>The Constitution guarantees academic freedom</span></li>
-            <li><span class="tl-year">1998</span><span>Ople v. Torres strikes down a national biometric ID</span></li>
-            <li><span class="tl-year">2012</span><span>The Data Privacy Act (RA 10173)</span></li>
-            <li><span class="tl-year">2014</span><span>Vivares: habeas data reaches schools</span></li>
-            <li><span class="tl-year">2024</span><span>NPC guidance on CCTV and video analytics</span></li>
-            <li><span class="tl-year">2024</span><span>EU AI Act bans emotion recognition in schools</span></li>
-          </ol>
+          <div class="hp-prose">
+            <p>The Philippine Data Privacy Act of 2012 (Republic Act No. 10173) establishes principles of transparency, legitimate purpose, and proportionality in personal data processing. Where consent is relied upon as the lawful basis for processing, it must be freely given, specific, and informed. (<a href="./references.html#ref-dpa2012" data-ref="dpa2012">RA 10173, 2012</a>). The National Privacy Commission treats facial recognition as video analytics, expects a privacy impact assessment, and asks whether a purpose could be met by less intrusive means (<a href="./references.html#ref-npcCctv2024" data-ref="npcCctv2024">NPC, 2024</a>).</p>
+            <p>In the 1998 case Ople v. Torres, the Philippine Supreme Court invalidated an executive order establishing a national computerized identification system, raising concerns about privacy and the potential misuse of personal information.(<a href="./references.html#ref-ople1998" data-ref="ople1998">Ople v. Torres, 1998</a>), and it has held that the writ of habeas data reaches schools that collect data on students (<a href="./references.html#ref-vivares2014" data-ref="vivares2014">Vivares v. St. Theresa’s College, 2014</a>). No Philippine law bans emotion recognition in schools, as the EU does (<a href="./references.html#ref-euAiAct2024" data-ref="euAiAct2024">EU AI Act, 2024</a>).</p>
+          </div>
+          <div class="hp-panel hp-timeline" data-ui>
+            <ol>
+              <li><span class="hp-year">1987</span><span>The Constitution guarantees academic freedom</span></li>
+              <li><span class="hp-year">1998</span><span>Ople v. Torres strikes down a national biometric ID</span></li>
+              <li><span class="hp-year">2012</span><span>The Data Privacy Act (RA 10173)</span></li>
+              <li><span class="hp-year">2014</span><span>Vivares: habeas data reaches schools</span></li>
+              <li><span class="hp-year">2024</span><span>NPC guidance on CCTV and video analytics</span></li>
+              <li><span class="hp-year">2024</span><span>EU AI Act bans emotion recognition in schools</span></li>
+            </ol>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="hp-sec hp-people" aria-labelledby="stakeholders-h">
+      <div class="hp-wrap">
+        <h2 id="stakeholders-h">The people affected</h2>
+        <div class="hp-groups">
+          <details class="hp-group" open>
+            <summary><h3><span class="hp-group-icon" data-icon="users"></span>On campus</h3><span class="hp-chev" data-icon="chevron-down"></span></summary>
+            <ul class="hp-stakes">
+              <li class="hp-stake"><h4>Students</h4><p class="want"><span>Wants</span>Fair attendance records, a safe campus, freedom to move and speak</p><p class="risk"><span>Risks</span>Wrong absences and false flags; a lasting record of where they were and with whom</p></li>
+              <li class="hp-stake"><h4>Students at greater risk of identification errors</h4><p class="want"><span>Wants</span>Equal treatment</p><p class="risk"><span>Risks</span>More errors: students who wear the niqab or a mask, students with disabilities or facial differences, groups with higher error rates</p></li>
+              <li class="hp-stake"><h4>Student organisations</h4><p class="want"><span>Wants</span>Freedom to meet and organise</p><p class="risk"><span>Risks</span>A chilling effect on assembly and dissent</p></li>
+              <li class="hp-stake"><h4>Faculty</h4><p class="want"><span>Wants</span>Less time on roll calls; academic freedom in class</p><p class="risk"><span>Risks</span>Disputes involving automatically generated attendance records; concerns about classroom surveillance</p></li>
+            </ul>
+          </details>
+          <details class="hp-group" open>
+            <summary><h3><span class="hp-group-icon" data-icon="server"></span>Running the system</h3><span class="hp-chev" data-icon="chevron-down"></span></summary>
+            <ul class="hp-stakes">
+              <li class="hp-stake"><h4>Security guards and administrators</h4><p class="want"><span>Wants</span>Faster, cheaper attendance and security</p><p class="risk"><span>Risks</span>False alarms, over-reliance on the machine, legal exposure</p></li>
+              <li class="hp-stake"><h4>IT office and Data Protection Officer</h4><p class="want"><span>Wants</span>A system they can secure and defend</p><p class="risk"><span>Risks</span>Accountability for data breaches involving sensitive biometric information</p></li>
+              <li class="hp-stake"><h4>The vendor</h4><p class="want"><span>Wants</span>A contract</p><p class="risk"><span>Risks</span>Reputational damage resulting from system failures or data breaches</p></li>
+            </ul>
+          </details>
+          <details class="hp-group" open>
+            <summary><h3><span class="hp-group-icon" data-icon="landmark"></span>Beyond the gate</h3><span class="hp-chev" data-icon="chevron-down"></span></summary>
+            <ul class="hp-stakes">
+              <li class="hp-stake"><h4>Parents</h4><p class="want"><span>Wants</span>Their children’s safety and data protection</p><p class="risk"><span>Risks</span>Data about their children held by a third party</p></li>
+              <li class="hp-stake"><h4>National Privacy Commission</h4><p class="want"><span>Wants</span>Compliance with the Data Privacy Act</p><p class="risk"><span>Risks</span>A precedent for every other school</p></li>
+              <li class="hp-stake"><h4>CHED and DICT</h4><p class="want"><span>Wants</span>Good governance of universities; government use of cloud services</p><p class="risk"><span>Risks</span>Policies that push adoption ahead of safeguards</p></li>
+            </ul>
+          </details>
         </div>
       </div>
     </section>
 
-    <section class="home-affected" aria-labelledby="stakeholders-h">
-      <div class="wrap">
-        <div class="g-row">
-          <h2 id="stakeholders-h">The people affected</h2>
-          <details class="stake-group" open>
-            <summary><h3>On campus</h3></summary>
-            <ul class="stakes">
-                <li class="stake"><h4>Students</h4><p class="want"><span>Wants</span>Fair attendance records, a safe campus, freedom to move and speak</p><p class="risk"><span>Risks</span>Wrong absences and false flags; a lasting record of where they were and with whom</p></li>
-                <li class="stake"><h4>Students at greater risk of identification errors</h4><p class="want"><span>Wants</span>Equal treatment</p><p class="risk"><span>Risks</span>More errors: students who wear the niqab or a mask, students with disabilities or facial differences, groups with higher error rates</p></li>
-                <li class="stake"><h4>Student organisations</h4><p class="want"><span>Wants</span>Freedom to meet and organise</p><p class="risk"><span>Risks</span>A chilling effect on assembly and dissent</p></li>
-                <li class="stake"><h4>Faculty</h4><p class="want"><span>Wants</span>Less time on roll calls; academic freedom in class</p><p class="risk"><span>Risks</span>Disputes involving automatically generated attendance records; concerns about classroom surveillance</p></li>
-            </ul>
-          </details>
-          <details class="stake-group" open>
-            <summary><h3>Running the system</h3></summary>
-            <ul class="stakes">
-                <li class="stake"><h4>Security guards and administrators</h4><p class="want"><span>Wants</span>Faster, cheaper attendance and security</p><p class="risk"><span>Risks</span>False alarms, over-reliance on the machine, legal exposure</p></li>
-                <li class="stake"><h4>IT office and Data Protection Officer</h4><p class="want"><span>Wants</span>A system they can secure and defend</p><p class="risk"><span>Risks</span>Accountability for data breaches involving sensitive biometric information</p></li>
-                <li class="stake"><h4>The vendor</h4><p class="want"><span>Wants</span>A contract</p><p class="risk"><span>Risks</span>Reputational damage resulting from system failures or data breaches</p></li>
-            </ul>
-          </details>
-        </div>
-        <div class="g-row">
-          <details class="stake-group" open>
-            <summary><h3>Beyond the gate</h3></summary>
-            <ul class="stakes">
-                <li class="stake"><h4>Parents</h4><p class="want"><span>Wants</span>Their children’s safety and data protection</p><p class="risk"><span>Risks</span>Data about their children held by a third party</p></li>
-                <li class="stake"><h4>National Privacy Commission</h4><p class="want"><span>Wants</span>Compliance with the Data Privacy Act</p><p class="risk"><span>Risks</span>A precedent for every other school</p></li>
-                <li class="stake"><h4>CHED and DICT</h4><p class="want"><span>Wants</span>Good governance of universities; government use of cloud services</p><p class="risk"><span>Risks</span>Policies that push adoption ahead of safeguards</p></li>
-            </ul>
-          </details>
-          <div class="ledger" data-ledger data-ui></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="home-question statement" aria-labelledby="question-h" data-moment="word-highlight">
-      <div class="wrap">
+    <section class="hp-question" aria-labelledby="question-h" data-moment="word-highlight">
+      <div class="hp-wrap">
         <h2 id="question-h">Guiding question</h2>
-        <blockquote class="statement-text" data-words>How can technological decisions be modeled to demonstrate their consequences for equity, governance, and sustainability?</blockquote>
+        <blockquote class="hp-q-text" data-words>How can technological decisions be modeled to demonstrate their consequences for equity, governance, and sustainability?</blockquote>
       </div>
     </section>
 
-    <section class="home-how" aria-labelledby="how-h">
-      <div class="wrap split">
-        <div class="split-text">
-          <h2 id="how-h">How to use the simulator</h2>
-          <ol class="steps">
-        <li><strong>Pick a preset</strong> or start from the Balanced setup.</li>
-        <li><strong>Change any of the five decisions.</strong> The eight indicators (0–100, higher is better, 50 is the neutral starting point) update at once.</li>
-        <li><strong>Open an indicator</strong> to see exactly how its score was calculated, rule by rule.</li>
-        <li><strong>Read the warnings, who gains and who pays, and why the scores changed.</strong> Look for interactions: pairs of decisions that change each other’s effects.</li>
-        <li><strong>Try to find a setup that wins on everything.</strong> You will not: that is the point. Then copy the link to share the setup you would defend.</li>
-      </ol>
-          <p class="how-note">Every rule, its evidence and its limits are on <a href="./model.html">How the model works</a>. All values are hypothetical: the simulator shows trade-offs, it does not predict outcomes.</p>
-          <div class="how-actions"><a class="button" href="./simulator.html">Open the simulator</a></div>
+    <section class="hp-sec hp-film" aria-labelledby="video-h">
+      <div class="hp-wrap">
+        <h2 id="video-h">Our presentation (10–12 minutes)</h2>
+        <div class="hp-film-grid">
+          <div class="hp-video">
+            <!-- When the video is uploaded, replace the .hp-placeholder div with:
+            <iframe src="https://www.youtube-nocookie.com/embed/VIDEO_ID" title="Faces on Campus: group DUCKS presentation and demo" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>
+            -->
+            <div class="hp-placeholder"><div><strong>Video coming soon</strong><p>The recorded presentation and demo will be embedded here.</p></div></div>
+          </div>
+          <div class="hp-team">
+            <div class="hp-team-head">
+              <img src="./img/ducks-logo-180.png" alt="" width="56" height="56" loading="lazy">
+              <div>
+                <h3 id="group-h"><span id="group-name">DUCKS</span></h3>
+                <p>IS 201 Computer Ethics · UP Open University</p>
+              </div>
+            </div>
+            <ul id="members">
+              <li>Laquian, Rheimon J.</li>
+              <li>Legaspi, Charmaine Andrea G.</li>
+              <li>Simon, Marizen G.</li>
+              <li>Urag, Joshua Alexis M.</li>
+              <li>Valencia, Blessed</li>
+            </ul>
+          </div>
         </div>
-        <div class="panel trace" data-rule-trace data-ui></div>
+      </div>
+    </section>
+
+    <section class="hp-sec hp-band hp-how" aria-labelledby="how-h">
+      <div class="hp-wrap">
+        <div class="hp-how-grid">
+          <div>
+            <h2 id="how-h">How to use the simulator</h2>
+            <ol class="hp-steps">
+              <li><strong>Pick a preset</strong> or start from the Balanced setup.</li>
+              <li><strong>Change any of the five decisions.</strong> The eight indicators (0–100, higher is better, 50 is the neutral starting point) update at once.</li>
+              <li><strong>Open an indicator</strong> to see exactly how its score was calculated, rule by rule.</li>
+              <li><strong>Read the warnings, who gains and who pays, and why the scores changed.</strong> Look for interactions: pairs of decisions that change each other’s effects.</li>
+              <li><strong>Try to find a setup that wins on everything.</strong> You will not: that is the point. Then copy the link to share the setup you would defend.</li>
+            </ol>
+          </div>
+          <div>
+            <div class="hp-panel hp-trace" data-rule-trace data-ui></div>
+            <p class="hp-how-note">Every rule, its evidence and its limits are on <a href="./model.html">How the model works</a>. All values are hypothetical: the simulator shows trade-offs, it does not predict outcomes.</p>
+          </div>
+        </div>
+        <div class="hp-close">
+          <p>Find the setup you would defend.</p>
+          <a class="button" href="./simulator.html">Open the simulator</a>
+        </div>
       </div>
     </section>
   </main>
-  <footer class="site-footer site-footer--close closing">
-    <div class="wrap">
-      <div class="close">
-        <p class="close-line">Find the setup you would defend.</p>
-        <a class="button" href="./simulator.html">Open the simulator</a>
-      </div>
-      <div class="foot-cols">
-        <a class="footer-brand" href="./index.html">
-          <img src="./img/ducks-logo-180.png" alt="" width="48" height="48" loading="lazy">
-          <span class="brand-word">DUCKS</span>
-          <span class="footer-product">Faces on Campus</span>
-        </a>
-        <nav class="foot-links" aria-label="Pages">
-          <a href="./index.html">Home</a>
-          <a href="./simulator.html">Simulator</a>
-          <a href="./model.html">How the model works</a>
-          <a href="./references.html">References, AI use &amp; contributions</a>
-        </nav>
-        <div class="footer-text">
-          <p>Group DUCKS · IS 201 Computer Ethics · University of the Philippines Open University · Final project, AY 2026–2027.</p>
-          <p>A student project. Not affiliated with any vendor, and not official university material. No real faces, camera feeds or visitor data are used.</p>
-        </div>
+
+  <footer class="site-footer">
+    <div class="inner">
+      <a class="footer-brand" href="./index.html">
+        <img src="./img/ducks-logo-180.png" alt="" width="48" height="48" loading="lazy">
+        <span class="brand-word">DUCKS</span>
+        <span class="footer-product">Faces on Campus</span>
+      </a>
+      <div class="footer-text">
+      <p>DUCKS · IS 201 Computer Ethics · University of the Philippines Open University · Final project, AY 2026–2027.</p>
+      <p>This is a student project and is not affiliated with any technology vendor or officially endorsed by a university. The simulator does not collect or process real facial images, live camera feeds, or biometric information from visitors.</p>
       </div>
     </div>
   </footer>

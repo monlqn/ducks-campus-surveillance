@@ -1,0 +1,1175 @@
+/*
+  Home: the landing page. Loaded after site.css on index.html only; every class here starts with hp- so the
+  older Home rules in site.css (.hero, .home-*, .fact, .stake …) cannot reach it. The look is the simulator's:
+  the warm ground, sheets lifted off it (--card), the action green, the dark lake for the one band that wants
+  depth, and the meaning colours: relief (green) adds, harm (orange-red) takes away.
+
+  The page is a sequence of sections each as tall as what it holds (no screen-filling): one rhythm (--sec)
+  above and below every section, two surface bands to separate the parts, the dark band for the question.
+
+  Motion, and why each moves (each is off under prefers-reduced-motion):
+    hero text     enters once on load, in a short cascade              the page arrives, it does not pop
+    hero meter    bars grow from 50 to their scores after the text     shows what the simulator does
+    buttons       step on hover, press on click                        confirms the click was heard
+    question      words turn to ink as they cross the screen           the one dealt moment
+*/
+
+.hp {
+  --card: #fffdf9;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --level: color-mix(in srgb, var(--ink-muted) 40%, var(--track));
+  --lift: 0 1px 2px rgb(16 41 44 / 0.06), 0 10px 28px -12px rgb(16 41 44 / 0.22);
+  --sec: clamp(3.5rem, 6.5vw, 5.75rem);
+  --edge: min(100% - 2 * var(--gut), var(--wrap));
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+.hp-wrap {
+  width: var(--edge);
+  margin-inline: auto;
+}
+
+.hp .icon {
+  width: 1em;
+  height: 1em;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.hp [data-icon] {
+  display: inline-grid;
+  place-items: center;
+}
+
+/* No terracotta dash over the headings on this page either. */
+.hp h2::before {
+  display: none;
+}
+
+.hp h2 {
+  margin: 0 0 clamp(1.5rem, 2.6vw, 2.25rem);
+  font-size: clamp(1.85rem, 3.3vw, 2.6rem);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+}
+
+.hp-sec {
+  padding-block: var(--sec);
+}
+
+/* A surface band: the same rhythm on the darker sand, full width, so two neighbouring parts read apart. */
+.hp-band {
+  background: var(--surface);
+  border-block: 1px solid var(--line);
+}
+
+/* The sheet every panel and card is cut from: the simulator's meter material. */
+.hp-panel,
+.hp-meter,
+.hp-fact,
+.hp-stake,
+.hp-team {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+}
+
+/* ================================================================ Hero */
+
+.hp-hero {
+  padding-block: clamp(2.5rem, 5.5vw, 4.75rem) clamp(3rem, 6vw, 5.25rem);
+}
+
+.hp-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: clamp(2.5rem, 5vw, 4.5rem);
+  align-items: center;
+}
+
+.hp-hero h1 {
+  margin: 0 0 1.5rem;
+  font-size: clamp(2.9rem, 6.6vw, 5.6rem);
+  font-weight: 600;
+  line-height: 0.98;
+  letter-spacing: -0.04em;
+  max-width: 9ch;
+}
+
+.hp-lead {
+  margin: 0 0 2rem;
+  font-size: clamp(1.1rem, 1.45vw, 1.27rem);
+  line-height: 1.55;
+  color: var(--ink-muted);
+  max-width: 34rem;
+}
+
+.hp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.hp .button {
+  min-height: 48px;
+  transition: background-color 150ms ease, transform 120ms var(--ease-out), box-shadow 150ms ease;
+}
+
+.hp .button:active {
+  transform: scale(0.97);
+}
+
+/* The project's three counts, read off the model: small and quiet under the buttons, never a stats row. */
+.hp-counts {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.75rem;
+  margin: 2.25rem 0 0;
+  padding: 1.5rem 0 0;
+  border-top: 1px solid var(--line);
+  color: var(--ink-muted);
+  font-size: 0.95rem;
+}
+
+.hp-counts li {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.hp-counts strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.hp-count-icon {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 10px;
+  background: var(--action-soft);
+  color: var(--action);
+  font-size: 1.05rem;
+}
+
+/* ---- The meter: the simulator's card, at the Balanced setup ---- */
+
+.hp-meter {
+  container: hpmeter / inline-size;
+  overflow: hidden;
+  box-shadow: var(--lift);
+}
+
+.hp-meter-head,
+.hp-meter-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 1rem 1.4rem;
+  background: var(--ground);
+}
+
+.hp-meter-head {
+  border-bottom: 1px solid var(--line);
+}
+
+.hp-meter-foot {
+  border-top: 1px solid var(--line);
+  font-size: 0.9rem;
+}
+
+.hp-meter-title {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.hp-meter-body {
+  padding: 1rem 1.4rem 1.15rem;
+}
+
+/* icon | name | bar | score | move; the axis takes the bar's column so 0, 50 and 100 sit over it. */
+.hp-row,
+.hp-axis {
+  display: grid;
+  grid-template-columns: 1.2rem 7.2rem minmax(0, 1fr) 2rem 2.4rem;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.hp-axis {
+  margin: 0 0 0.35rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.hp-axis span:first-child {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: start;
+}
+
+.hp-axis b {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: center;
+  color: var(--ink);
+}
+
+.hp-axis span:last-child {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: end;
+}
+
+.hp-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.15rem;
+}
+
+.hp-row {
+  padding-block: 0.42rem;
+}
+
+.hp-rowicon {
+  display: grid;
+  color: var(--ink-muted);
+  font-size: 1.1rem;
+}
+
+.hp-rowname {
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hp-track {
+  position: relative;
+  height: 0.75rem;
+  border-radius: 4px;
+  background: var(--track);
+}
+
+.hp-level,
+.hp-gain,
+.hp-loss {
+  position: absolute;
+  inset: 0;
+  transition: clip-path 760ms var(--ease-out);
+}
+
+.hp-level {
+  background: var(--level);
+}
+
+.hp-gain {
+  background: var(--relief);
+}
+
+.hp-loss {
+  background: var(--harm);
+}
+
+.hp-base {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  left: 50%;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--ink);
+}
+
+.hp-val {
+  font-weight: 700;
+  text-align: right;
+}
+
+.hp-delta {
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-align: right;
+  color: var(--ink-muted);
+}
+
+.hp-delta.up {
+  color: var(--relief);
+}
+
+.hp-delta.down {
+  color: var(--harm);
+}
+
+.hp-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0;
+  color: var(--ink-muted);
+}
+
+.hp-key {
+  display: inline-block;
+  width: 0.9rem;
+  height: 0.6rem;
+  margin-right: 0.4rem;
+  border-radius: 2px;
+  vertical-align: 0.05em;
+}
+
+.hp-key.up {
+  background: var(--relief);
+}
+
+.hp-key.down {
+  background: var(--harm);
+}
+
+.hp-meter-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+  color: var(--action);
+}
+
+/* A narrow card (a phone): each indicator on two lines, its name, score and move above, the bar across the
+   whole card under them, so no name is cut short. The axis goes: the 50 line on every bar says it. */
+@container hpmeter (max-width: 26rem) {
+  .hp-row {
+    grid-template-columns: 1.1rem minmax(0, 1fr) auto auto;
+    grid-template-areas: 'icon name val delta' 'track track track track';
+    gap: 0.4rem 0.6rem;
+    padding-block: 0.45rem;
+  }
+
+  .hp-rowicon {
+    grid-area: icon;
+  }
+
+  .hp-rowname {
+    grid-area: name;
+  }
+
+  .hp-val {
+    grid-area: val;
+  }
+
+  .hp-delta {
+    grid-area: delta;
+    min-width: 2.1rem;
+  }
+
+  .hp-track {
+    grid-area: track;
+  }
+
+  .hp-axis {
+    display: none;
+  }
+
+  .hp-meter-head,
+  .hp-meter-foot,
+  .hp-meter-body {
+    padding-inline: 1.1rem;
+  }
+}
+
+/* The hero enters once on load: the text in a short cascade, then the card; its bars grow after (home.js). */
+@keyframes hp-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+[data-enter] .hp-hero-text > *,
+[data-enter] .hp-meter {
+  animation: hp-enter 560ms var(--ease-out) both;
+}
+
+[data-enter] .hp-hero-text > :nth-child(2) {
+  animation-delay: 60ms;
+}
+
+[data-enter] .hp-hero-text > :nth-child(3) {
+  animation-delay: 110ms;
+}
+
+[data-enter] .hp-hero-text > :nth-child(4) {
+  animation-delay: 150ms;
+}
+
+[data-enter] .hp-meter {
+  animation-delay: 120ms;
+}
+
+/* ================================================================ Why it matters */
+
+.hp-facts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.hp-fact {
+  display: flex;
+  flex-direction: column;
+  padding: 0.75rem 0.75rem 1.4rem;
+}
+
+/* The fact's small picture sits in a ground-coloured well at the top of its card, all four the same height. */
+.hp-fact .fx {
+  min-height: 8.25rem;
+  margin-bottom: 1.25rem;
+  background: var(--ground);
+  border-radius: 14px;
+}
+
+.hp-fact .fx-row {
+  background: var(--card);
+}
+
+.hp-fact .fx-bar span {
+  background: var(--harm);
+}
+
+.hp-fact .fx-doc-head,
+.hp-fact .fx-tag {
+  color: var(--harm);
+}
+
+.hp-fact .fact-figure,
+.hp-fact h3,
+.hp-fact > p:last-child {
+  padding-inline: 0.65rem;
+}
+
+.hp-fact .fact-figure {
+  align-self: stretch;
+  margin: 0 0 0.35rem;
+  /* !important only to beat the old Home rule in site.css (.fact-figure), which carries its own !important */
+  font-size: 1.55rem !important;
+  font-weight: 700;
+  line-height: 1.1 !important;
+  letter-spacing: -0.02em;
+  color: var(--action);
+}
+
+.hp-fact h3 {
+  margin: 0 0 0.65rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.hp-fact > p:last-child {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: var(--ink-muted);
+}
+
+/* ================================================================ The scenario and its setting */
+
+/* Two columns, three shared rows (heading, text, panel), so both panels start on one line. */
+.hp-scene-grid {
+  display: grid;
+  /* The setting has half again as many words as the scenario, so it takes the wider column and the two
+     texts end close to one line. */
+  grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
+  grid-template-rows: auto auto 1fr;
+  column-gap: clamp(2rem, 4.5vw, 4rem);
+}
+
+.hp-scene-col {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+}
+
+.hp-prose p {
+  font-size: 1.03rem;
+  line-height: 1.7;
+  max-width: 44rem;
+}
+
+.hp-prose {
+  margin-bottom: 1.25rem;
+}
+
+.hp-panel {
+  padding: 1.35rem 1.4rem;
+}
+
+/* The committee, then its five decisions on a line hanging from it. */
+.hp-decisions .hub {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  margin: 0 0 1rem;
+  padding: 0.85rem 1.1rem;
+  background: var(--lake-deep);
+  color: var(--lake-ink);
+  border-radius: 12px;
+}
+
+.hp-decisions .hub span {
+  font-weight: 700;
+  font-size: 1.08rem;
+}
+
+.hp-decisions .hub small {
+  color: var(--lake-muted);
+  font-size: 0.92rem;
+}
+
+.hp-decisions .branches {
+  list-style: none;
+  margin: 0 0 0 1.1rem;
+  padding: 0 0 0 1.1rem;
+  border-left: 2px solid var(--line-strong);
+}
+
+.hp-decisions .branches li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 8.5rem minmax(0, 1fr);
+  gap: 0.25rem 1rem;
+  padding: 0.55rem 0;
+  font-size: 0.95rem;
+}
+
+.hp-decisions .branches li::before {
+  content: '';
+  position: absolute;
+  left: -1.1rem;
+  top: 1.15rem;
+  width: 0.8rem;
+  height: 2px;
+  background: var(--line-strong);
+}
+
+.hp-decisions .branches li + li {
+  border-top: 1px solid var(--line);
+}
+
+.hp-decisions .branches span {
+  color: var(--ink-muted);
+}
+
+/* The law on a line of years. */
+.hp-timeline {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Beside the taller decisions panel the years spread down the whole panel instead of leaving its foot empty. */
+.hp-timeline ol {
+  flex: 1;
+  display: grid;
+  align-content: space-between;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  position: relative;
+}
+
+.hp-timeline ol::before {
+  content: '';
+  position: absolute;
+  left: 3.05rem;
+  top: 0.9rem;
+  bottom: 0.9rem;
+  width: 2px;
+  background: var(--line-strong);
+}
+
+.hp-timeline li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.55rem minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: baseline;
+  padding: 0.55rem 0;
+  font-size: 0.95rem;
+}
+
+.hp-timeline li::before {
+  content: '';
+  position: absolute;
+  left: 2.82rem;
+  top: 0.95rem;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--card);
+  border: 2px solid var(--action);
+}
+
+.hp-year {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--action);
+}
+
+/* ================================================================ The people affected */
+
+.hp-groups {
+  display: grid;
+  gap: 2rem;
+}
+
+/* Each group is a disclosure: open everywhere, a plain heading on wide screens; on a phone all but the first
+   fold (home.js), and the heading becomes a 48px row with a chevron. */
+.hp-group summary {
+  display: flex;
+  align-items: center;
+  color: var(--ink);
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0 0 0.9rem;
+  list-style: none;
+}
+
+.hp-group summary::-webkit-details-marker {
+  display: none;
+}
+
+/* site.css draws its own arrow before every summary; this one carries the chevron at the right instead. */
+.hp-group > summary::before {
+  content: none;
+}
+
+.hp-group h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 700;
+}
+
+.hp-chev {
+  display: none !important;
+  color: var(--ink-muted);
+  font-size: 1.2rem;
+  transition: transform 200ms var(--ease-out);
+}
+
+.hp-group[open] .hp-chev {
+  transform: rotate(180deg);
+}
+
+@media (min-width: 40.01rem) {
+  .hp-group summary {
+    pointer-events: none;
+  }
+}
+
+.hp-group-icon {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 10px;
+  background: var(--lake-deep);
+  color: var(--lake-ink);
+  font-size: 1rem;
+}
+
+.hp-stakes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+/* Wide screens: each group on one row, its people in equal columns (four on campus, three in the others),
+   so every row ends on the right edge and no column runs on past the others. */
+@media (min-width: 60.01rem) {
+  .hp-stakes {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+  }
+}
+
+.hp-stake {
+  padding: 1.05rem 1.2rem 1.1rem;
+}
+
+.hp-stake h4 {
+  margin: 0 0 0.6rem;
+  font-size: 1.02rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+/* Wants and Risks: a short label in its meaning colour, the text in ink beside it. */
+.hp-stake p {
+  display: grid;
+  grid-template-columns: 3.4rem minmax(0, 1fr);
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.hp-stake p + p {
+  margin-top: 0.35rem;
+}
+
+.hp-stake p span {
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.85;
+}
+
+.hp-stake .want span {
+  color: var(--relief);
+}
+
+.hp-stake .risk span {
+  color: var(--harm);
+}
+
+/* ================================================================ The guiding question */
+
+.hp-question {
+  background: var(--lake-deep);
+  color: var(--lake-ink);
+  padding-block: clamp(3.75rem, 7vw, 6rem);
+}
+
+.hp-question h2 {
+  color: var(--lake-muted);
+  font-size: clamp(1.1rem, 1.6vw, 1.3rem);
+  font-weight: 600;
+  letter-spacing: 0;
+  margin-bottom: 1.25rem;
+}
+
+.hp-q-text {
+  margin: 0;
+  max-width: 24ch;
+  font-size: clamp(2rem, 4.6vw, 3.9rem);
+  font-weight: 500;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.hp-q-text.is-live .w {
+  color: color-mix(in srgb, var(--lake-ink) 38%, transparent);
+  transition: color 260ms ease;
+}
+
+.hp-q-text.is-live .w.on {
+  color: var(--lake-ink);
+}
+
+.hp-q-text.is-live .w.strong.on {
+  color: var(--scan);
+}
+
+.hp-question :focus-visible {
+  outline-color: var(--scan);
+}
+
+/* ================================================================ Our presentation */
+
+.hp-film-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: stretch;
+}
+
+.hp-video {
+  position: relative;
+  /* 16:9 from the column's width, never from the row's height: a taller members card beside it (a tablet)
+     would otherwise stretch the film wider than its column, over the card. */
+  align-self: start;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: var(--lake-deep);
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.hp-video iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.hp-placeholder {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  text-align: center;
+  color: var(--lake-ink);
+  background: radial-gradient(circle at 50% 42%, rgb(54 193 196 / 0.18), transparent 58%), var(--lake-deep);
+}
+
+.hp-placeholder strong {
+  font-size: 1.3rem;
+}
+
+.hp-placeholder p {
+  margin: 0.4rem 0 0;
+  color: var(--lake-muted);
+}
+
+.hp-team {
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem;
+}
+
+/* The group's name is the card's headline: the logo, then DUCKS set large and spaced like the wordmark in the
+   header, then the course; the members gather at the foot of the card. */
+.hp-team-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.hp-team-head img {
+  width: 3.75rem;
+  height: 3.75rem;
+  border-radius: 50%;
+}
+
+.hp-team h3 {
+  margin: 0 0 0.35rem;
+  font-size: clamp(2rem, 3.2vw, 2.6rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.14em;
+}
+
+.hp-team-head p {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--ink-muted);
+}
+
+.hp-team ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.15rem;
+  /* The group at the top of the card, its members together at the foot, level with the bottom of the video. */
+  margin-top: auto;
+}
+
+/* The names as a plain list: no dividers, no numbers (#members in site.css draws both, hence the id here). */
+.hp-team #members li {
+  padding: 0.3rem 0;
+  font-size: 1.08rem;
+  font-weight: 600;
+  border-top: 0;
+}
+
+.hp-team #members li::before {
+  content: none;
+}
+
+/* ================================================================ How to use */
+
+.hp-how-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: clamp(2rem, 5vw, 4.5rem);
+  align-items: start;
+}
+
+/* The steps are a sequence, so they carry their numbers: the action green in a ground-coloured disc. */
+.hp-steps {
+  list-style: none;
+  counter-reset: step;
+  margin: 0 0 1.5rem;
+  padding: 0;
+}
+
+.hp-steps li {
+  counter-increment: step;
+  position: relative;
+  padding: 0.85rem 0 0.85rem 3rem;
+  font-size: 1.02rem;
+  line-height: 1.55;
+  color: var(--ink-muted);
+}
+
+.hp-steps li + li {
+  border-top: 1px solid var(--line);
+}
+
+.hp-steps li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0.8rem;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--action);
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+
+.hp-steps strong {
+  color: var(--ink);
+}
+
+.hp-how-note {
+  margin: 1.25rem 0.25rem 0;
+  font-size: 0.95rem;
+  color: var(--ink-muted);
+  max-width: 40rem;
+}
+
+/* One indicator traced rule by rule (home.js): the simulator's calculation, read straight down. */
+.hp-trace .trace-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0 0 0.75rem;
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.hp-trace .trace-score {
+  font-size: 2.4rem;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.hp-trace .trace-rows {
+  list-style: none;
+  margin: 0 0 0.5rem;
+  padding: 0;
+}
+
+.hp-trace .trace-rows li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.6rem 0;
+  font-size: 0.95rem;
+  border-top: 1px solid var(--line);
+}
+
+.hp-trace .trace-rows .num {
+  font-weight: 700;
+}
+
+.hp-trace .trace-start {
+  color: var(--ink-muted);
+}
+
+.hp-trace .up .num {
+  color: var(--relief);
+}
+
+.hp-trace .down .num {
+  color: var(--harm);
+}
+
+.hp-trace .trace-open {
+  font-weight: 700;
+  color: var(--action);
+}
+
+/* The close: the last word and the way in, on one line across the section. */
+.hp-close {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem 2rem;
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+  padding: clamp(1.5rem, 3vw, 2.25rem) clamp(1.5rem, 3vw, 2.5rem);
+  background: var(--lake-deep);
+  border-radius: 20px;
+}
+
+.hp-close p {
+  margin: 0;
+  font-size: clamp(1.6rem, 3vw, 2.4rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  color: var(--lake-ink);
+}
+
+.hp-close .button {
+  background: var(--lake-ink);
+  color: var(--lake-deep);
+  box-shadow: none;
+}
+
+.hp-close .button:focus-visible {
+  outline-color: var(--scan);
+}
+
+/* ================================================================ Hover (pointer devices only) */
+
+@media (hover: hover) and (pointer: fine) {
+  .hp-meter-link:hover,
+  .hp-trace .trace-open:hover {
+    color: var(--action-hover);
+  }
+
+  .hp-close .button:hover {
+    background: #ffffff;
+    color: var(--lake-deep);
+  }
+}
+
+/* ================================================================ Narrower screens */
+
+@media (max-width: 75rem) {
+  .hp-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 60rem) {
+  .hp-hero-grid,
+  .hp-how-grid,
+  .hp-film-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hp-hero h1 {
+    max-width: none;
+  }
+
+  .hp-scene-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    row-gap: var(--sec);
+  }
+
+  .hp-scene-col {
+    grid-row: auto;
+    grid-template-rows: none;
+  }
+
+  .hp-stakes {
+    grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  }
+
+  .hp-team ul {
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    column-gap: 1.5rem;
+  }
+
+  .hp-team ul {
+    align-content: start;
+  }
+}
+
+@media (max-width: 40rem) {
+  .hp-facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hp-groups {
+    gap: 0;
+  }
+
+  .hp-group {
+    border-top: 1px solid var(--line);
+  }
+
+  .hp-group:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .hp-group summary {
+    min-height: 3.5rem;
+    margin: 0;
+    cursor: pointer;
+  }
+
+  .hp-group[open] summary {
+    margin-bottom: 0.5rem;
+  }
+
+  .hp-group[open] .hp-stakes {
+    padding-bottom: 1.25rem;
+  }
+
+  .hp-chev {
+    display: inline-grid !important;
+  }
+
+  .hp-actions .button {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+
+  .hp-decisions .branches li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hp-panel {
+    padding: 1.1rem;
+  }
+
+  .hp-close .button {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+}
+
+/* ================================================================ Reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+  [data-enter] .hp-hero-text > *,
+  [data-enter] .hp-meter {
+    animation: none;
+  }
+
+  .hp-level,
+  .hp-gain,
+  .hp-loss,
+  .hp .button,
+  .hp-chev,
+  .hp-q-text.is-live .w {
+    transition: none;
+  }
+}

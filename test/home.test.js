@@ -1,4 +1,4 @@
-// Home: a hero that leads into the simulator, the agreed section order, and nothing of today's content lost.
+// Home: a landing that leads into the simulator, the agreed section order (17 Dec 2026), and nothing of its text lost.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -10,13 +10,14 @@ const css = read('css/site.css');
 test('the hero leads into the one simulator rather than showing a second one', () => {
   assert.ok(!home.includes('hero-lake'), 'the lake picture is gone');
   assert.ok(!home.includes('data-hero-sim'), 'no preview simulator mounts on Home');
-  const hero = home.slice(home.indexOf('class="hero'), home.indexOf('</section>', home.indexOf('class="hero')));
+  const hero = home.slice(home.indexOf('class="hp-hero'), home.indexOf('</section>', home.indexOf('class="hp-hero')));
   assert.match(hero, /<a class="button" href="\.\/simulator\.html">/, 'the first button opens the simulator');
+  assert.ok(!/<(input|select|button)\b/.test(hero), 'the hero meter is a still picture: nothing in it can be changed');
 });
 
-test('the hypothetical notice sits in the hero on Home', () => {
-  const hero = home.slice(home.indexOf('class="hero'), home.indexOf('</section>', home.indexOf('class="hero')));
-  assert.match(hero, /All scores are hypothetical/);
+test('Home carries the same hypothetical banner as the other pages', () => {
+  const header = home.slice(home.indexOf('<header'), home.indexOf('</header>'));
+  assert.match(header, /class="banner" role="note"[\s\S]*All scores are hypothetical/);
 });
 
 test('hero motion rests for reduced motion', () => {
@@ -34,7 +35,7 @@ test('the one typeface is self-hosted with its licence', () => {
 });
 
 test('Home sections come in the agreed order', () => {
-  const ids = ['home-h', 'video-h', 'group-h', 'why-h', 'scenario-h', 'setting-h', 'stakeholders-h', 'question-h', 'how-h'];
+  const ids = ['home-h', 'why-h', 'scenario-h', 'setting-h', 'stakeholders-h', 'question-h', 'video-h', 'group-h', 'how-h'];
   const at = ids.map((id) => home.indexOf(`id="${id}"`));
   ids.forEach((id, i) => assert.ok(at[i] > -1, `#${id} missing`));
   for (let i = 1; i < ids.length; i++) assert.ok(at[i] > at[i - 1], `#${ids[i]} should come after #${ids[i - 1]}`);
