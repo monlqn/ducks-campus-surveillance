@@ -5,6 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>How the model works · Faces on Campus</title>
   <meta name="description" content="Every rule, interaction, assumption and limitation behind the simulator’s hypothetical scores.">
+  <!-- Link previews (Messenger, Facebook, course forums). Previews need full addresses, not ./ paths. -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Faces on Campus">
+  <meta property="og:title" content="How the model works · Faces on Campus">
+  <meta property="og:description" content="Every rule, interaction, assumption and limitation behind the simulator’s hypothetical scores.">
+  <meta property="og:url" content="https://monlqn.github.io/ducks-campus-surveillance/model.html">
+  <meta property="og:image" content="https://monlqn.github.io/ducks-campus-surveillance/img/og-campus-gate.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Illustration of a fictional state-university gate with a security camera watching students walk in.">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="./img/ducks-logo-32.png" type="image/png">
   <link rel="apple-touch-icon" href="./img/ducks-logo-180.png">
   <link rel="stylesheet" href="./css/site.css">
@@ -88,7 +99,7 @@
           <ol class="mp-steps">
           <li class="mp-step" data-step="0">
             <span class="mp-step-n">1</span>
-            <div><h3>Baseline score of 50</h3><p>Each consequence indicator begins with a hypothetical baseline score of 50, which serves as a neutral reference point. Scores above 50 indicate more favorable modeled outcomes, while scores below 50 indicate less favorable outcomes within the corresponding category.</p></div>
+            <div><h3>Baseline score of 50</h3><p>Each consequence indicator begins with a hypothetical baseline score of 50, which stands for a middle-of-the-road facial recognition setup. Scores above 50 mean a setup does better than that reference on the indicator, and scores below 50 mean it does worse. The scores compare facial recognition setups with each other; they do not compare any setup with a campus that has no facial recognition.</p></div>
           </li>
           <li class="mp-step" data-step="1">
             <span class="mp-step-n">2</span>
@@ -121,7 +132,7 @@
       <div class="mp-split">
         <div>
           <h2 id="weights-h">How the weights were set</h2>
-          <p>Existing research does not provide precise numerical measurements of how individual facial recognition policies affect equity in Philippine universities. Therefore, the simulator uses a simplified scoring scale rather than presenting hypothetical values as empirical measurements. Each effect is assigned one of four predefined magnitudes based on the relevance, strength, and directness of the supporting evidence. The justification for each adjustment is documented in the corresponding rule.</p>
+          <p>Existing research does not provide precise numerical measurements of how individual facial recognition policies affect equity in Philippine universities. Therefore, the simulator uses a simplified scoring scale rather than presenting hypothetical values as empirical measurements. Each effect is assigned one of four predefined magnitudes based on how large and how widespread we judge the effect to be. The justification for each adjustment is documented in the corresponding rule.</p>
           <p class="callout"><strong>All numerical values are hypothetical.</strong> They represent the group's reasoned judgments informed by relevant research and ethical principles. They are not empirical measurements or predictions of actual outcomes. Instead, they illustrate the <em>direction</em> and <em>relative significance</em> of trade-offs associated with different policy configurations.</p>
         </div>
         <div class="mp-scale" id="scale"></div>
@@ -201,9 +212,9 @@
         <h3>Coverage against autonomy</h3>
         <p>Installing facial recognition cameras throughout classrooms may increase attendance monitoring and security coverage. However, extensive surveillance may also reduce individual autonomy and create concerns about privacy and academic freedom.</p>
         <ul>
-        <li><strong>Consequences.</strong> More coverage may catch more intruders, but most school attackers in New York’s data were current students (<a href="./references.html#ref-nyIts2023" data-ref="nyIts2023">NY ITS, 2023</a>). The security gain is smaller than it looks; the cost falls on everyone.</li>
+        <li><strong>Consequences.</strong> More coverage may catch more intruders, but a figure New York’s review cites shows 70% of U.S. school shooters from 1980 to 2019 were current students (<a href="./references.html#ref-nyIts2023" data-ref="nyIts2023">NY ITS, 2023</a>). The security gain is smaller than it looks; the cost falls on everyone.</li>
         <li><strong>Duties and rights.</strong> The Constitution says “academic freedom shall be enjoyed in all institutions of higher learning” (<a href="./references.html#ref-constitution1987" data-ref="constitution1987">Phil. Const., 1987</a>). A classroom where every face is identified is a different place to speak and question.</li>
-        <li><strong>Justice.</strong> False matches fall unevenly across groups (<a href="./references.html#ref-nist8280" data-ref="nist8280">Grother et al., 2019</a>). In the Philippines, monitoring on campus is also politically sensitive: the 2021 end of the UP–DND accord was contested by UP as a threat to its campuses (<a href="./references.html#ref-upDnd2021" data-ref="upDnd2021">Regidor, 2021</a>).</li>
+        <li><strong>Justice.</strong> False matches fall unevenly across groups (<a href="./references.html#ref-nist8280" data-ref="nist8280">Grother et al., 2019</a>). In the Philippines, state presence on campus is also politically sensitive: UP contested the Department of National Defense’s 2021 ending of their accord on military and police entry as a threat to academic freedom (<a href="./references.html#ref-upDnd2021" data-ref="upDnd2021">Regidor, 2021</a>).</li>
         </ul>
         </article>
         <article class="mp-lens">
@@ -215,10 +226,10 @@
         </ul>
         </article>
         <article class="mp-lens">
-        <h3>Control against sustainability</h3>
+        <h3>Control against cost</h3>
         <ul>
-        <li><strong>Consequences.</strong> Using campus-based servers may provide the university with greater control over biometric data processing and storage. However, maintaining this infrastructure requires hardware procurement, electricity, maintenance, and eventual equipment disposal. According to ITU and UNITAR (2024), only 22.3% of electronic waste was formally collected and recycled globally in 2022. (<a href="./references.html#ref-ewaste2024" data-ref="ewaste2024">ITU &amp; UNITAR, 2024</a>). A cloud vendor scales easily and the government’s Cloud First policy points that way (<a href="./references.html#ref-dictCloud2020" data-ref="dictCloud2020">Mercurio, 2020</a>), but continuous video sent to data centres adds to fast-rising electricity demand (<a href="./references.html#ref-iea2025" data-ref="iea2025">IEA, 2025</a>).</li>
-        <li><strong>Justice.</strong> In a state university, tuition is free and funded through the national budget (<a href="./references.html#ref-ra10931" data-ref="ra10931">RA 10931, 2017</a>). Money spent running a surveillance system is public money not spent elsewhere.</li>
+        <li><strong>Consequences.</strong> Using campus-based servers may provide the university with greater control over biometric data processing and storage. However, maintaining this infrastructure requires hardware procurement, electricity, maintenance, and eventual equipment disposal. Only 22.3% of electronic waste was formally collected and recycled worldwide in 2022 (<a href="./references.html#ref-ewaste2024" data-ref="ewaste2024">UNITAR, 2024</a>). A cloud vendor scales easily and the government’s Cloud First policy points that way (<a href="./references.html#ref-dictCloud2020" data-ref="dictCloud2020">Mercurio, 2020</a>), but continuous video sent to data centres adds to fast-rising electricity demand (<a href="./references.html#ref-iea2025" data-ref="iea2025">IEA, 2025</a>). Both carry environmental costs and no figure says which is larger, so the model scores storage on control, security and money, not on the environment.</li>
+        <li><strong>Justice.</strong> In a state university, tuition is free for most Filipino undergraduates, paid through the national budget (<a href="./references.html#ref-ra10931" data-ref="ra10931">RA 10931, 2017</a>). Money spent running a surveillance system is public money not spent elsewhere.</li>
         </ul>
         </article>
         <article class="mp-lens">
@@ -254,7 +265,7 @@
         <li><strong>Additive and linear scoring.</strong> The simulator calculates outcomes by adding individual decision effects and predefined interaction adjustments. However, real-world consequences may involve nonlinear relationships, compounding effects, or thresholds that are not fully represented by the model.</li>
         <li><strong>Simplified scoring scale.</strong> Numerical adjustments of 5, 10, 15, and 20 points represent the group's assessment of the relative significance of different consequences. These values are hypothetical and are not derived from direct empirical measurements. Different evaluators may reasonably assign different weights based on their interpretation of the available evidence.</li>
         <li><strong>Limitations in quantitative estimates.</strong> The model does not estimate the probability of identification errors or security breaches, changes in outcomes over time, or the actual financial costs of implementing facial recognition technology. Consequently, the results should not be interpreted as forecasts of real-world performance or expenses.</li>
-        <li><strong>The baseline is a reference point, not a real campus.</strong> 50 does not mean a campus with no cameras scores 50; it is the neutral point the rules are measured from.</li>
+        <li><strong>The baseline is a reference setup, not a campus without cameras.</strong> 50 is a middle-of-the-road facial recognition setup. A score above 50 means better than that setup, not better than having no system: a high Privacy score never means facial recognition improves privacy.</li>
         <li><strong>“Do not deploy” is not an option.</strong> The decisions assume the university proceeds in some form. Not deploying at all, as New York required of its schools (<a href="./references.html#ref-nysed2023" data-ref="nysed2023">Bond, Schoeneck &amp; King, 2023</a>), is a legitimate answer the simulator leaves outside its scope.</li>
         <li><strong>Overlapping indicators.</strong> Privacy, Autonomy and Cybersecurity are related; we kept them separate by what they measure (the data, the watching, the breach), but some evidence touches more than one.</li>
         <li><strong>Technology details left out.</strong> For example, spoofing (fooling the camera with a photo or mask) is not modelled. Children’s faces change, which matters for senior high school students on some campuses (<a href="./references.html#ref-nyIts2023" data-ref="nyIts2023">NY ITS, 2023</a>).</li>
@@ -264,7 +275,7 @@
         <article>
         <h3>Where the evidence comes from</h3>
         <ul>
-        <li>We found no documented, institution-wide facial recognition attendance system at a Philippine university. Most case evidence is from the United States, Europe and Australia (for example Lockport, where a civil liberties group sued over a school system’s approval: <a href="./references.html#ref-nyclu2020" data-ref="nyclu2020">NYCLU, 2020</a>). We assume their mechanisms carry over; the size of effects may not.</li>
+        <li>We found no documented, institution-wide facial recognition attendance system at a Philippine university. Most case evidence is from the United States and Europe (for example Lockport, where a civil liberties group sued over a school system’s approval: <a href="./references.html#ref-nyclu2020" data-ref="nyclu2020">NYCLU, 2020</a>). We assume their mechanisms carry over; the size of effects may not.</li>
         <li>The accuracy evidence comes from tests of algorithms, not of a deployed campus system.</li>
         <li>Several sources could only be confirmed through reputable secondary reports.</li>
         </ul>
@@ -280,7 +291,7 @@
       </div>
       <article class="callout mp-hypo">
         <h3>What is hypothetical</h3>
-        <p><strong>All numerical scoring values</strong>, including decision effects, interaction adjustments, and preset scores, are hypothetical. The university and the “Typical Philippine State University Proposal” are fictional scenarios developed for educational purposes. The cited laws, cases, and research studies refer to real-world sources.</p>
+        <p><strong>All numerical scoring values</strong>, including decision effects, interaction adjustments, and preset scores, are hypothetical. The university and the “Hypothetical PH state-university proposal” are fictional scenarios developed for educational purposes. The cited laws, cases, and research studies refer to real-world sources.</p>
         </article>
     </section>
 

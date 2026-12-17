@@ -52,8 +52,8 @@ Collected 2026-11-23. VERIFIED = primary source opened. (secondary) = confirmed 
 - ISO/IEC 30107-1:2023 presentation attack detection. — VERIFIED (secondary)
 
 ## 5. Security
-- Suprema BioStar 2 (2019): ~27.8M records, faces/fingerprints of 1M+ exposed. — O'Neill, P. H. (2019). MIT Technology Review. https://www.technologyreview.com/2019/08/14/133723/data-leak-exposes-unchangeable-biometric-data-of-over-1-million-people/ — VERIFIED (secondary)
-- Clearview AI client list breach (2020). — VERIFIED (secondary)
+- Suprema BioStar 2 (2019): ~27.8M records exposed, including the fingerprints of over 1 million people and facial-recognition data (the 1M figure counts fingerprints only). — O'Neill, P. H. (2019). MIT Technology Review. https://www.technologyreview.com/2019/08/14/133723/data-leak-exposes-unchangeable-biometric-data-of-over-1-million-people/ — VERIFIED (secondary)
+- Clearview AI client list breach (2020). — VERIFIED (secondary). *No longer cited (18 Dec 2026): the stolen file was a client list, with no face data.*
 - NIST PAD test: 82 algorithms, none caught all 9 attack types. — NISTIR 8491 (2023). https://doi.org/10.6028/NIST.IR.8491 — VERIFIED — **Not cited on the site** (dropped 2026-12-14).
 
 ## 6. Sustainability
@@ -62,7 +62,7 @@ Collected 2026-11-23. VERIFIED = primary source opened. (secondary) = confirmed 
 - Edge vs cloud energy for continuous video analytics: NO credible figure. Keep this rule qualitative and labeled hypothetical.
 
 ## 7. Social effects
-- Wikipedia terrorism-article views fell ~20–30% after 2013 NSA revelations. — Penney, J. W. (2016). Chilling effects. *Berkeley Technology Law Journal, 31*(1), 117–182. — VERIFIED
+- Wikipedia terrorism-article views fell ~20–30% after 2013 NSA revelations. — Penney, J. W. (2016). Chilling effects. *Berkeley Technology Law Journal, 31*(1), 117–182. — VERIFIED. *No longer cited (18 Dec 2026): online reading, not facial recognition on campus.*
 - CDT (2023): 38% of teachers know a student contacted by law enforcement due to monitoring; 29% of LGBTQ+ students outed; 33% report FRT entry cameras. — Center for Democracy & Technology. (2023). *Off task.* https://cdt.org/wp-content/uploads/2023/09/091923-CDT-Off-Task-web.pdf — VERIFIED
 
 ## 8. Codes

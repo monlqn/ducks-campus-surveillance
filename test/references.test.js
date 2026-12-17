@@ -26,3 +26,9 @@ test('in-text citations are unique, so a reader can tell sources apart', () => {
   const dupes = [...byCite].filter(([, keys]) => keys.length > 1);
   assert.deepEqual(dupes, [], 'add a/b suffixes (e.g. NPC (2017a)) where two sources share a citation');
 });
+
+test('italic marks in each reference come in pairs, so no stray asterisk shows', () => {
+  for (const [key, ref] of Object.entries(references)) {
+    assert.equal((ref.apa.match(/\*/g) ?? []).length % 2, 0, `${key}: ${ref.apa}`);
+  }
+});

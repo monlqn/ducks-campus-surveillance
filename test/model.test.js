@@ -151,11 +151,11 @@ test('real trade-offs: no configuration is best on every indicator, or dominates
 
 test('presets produce the expected scores (update with intent when a rule changes)', () => {
   const expected = {
-    balanced: { EQ: 60, GV: 75, FO: 30, CE: 55, PR: 75, SA: 60, CS: 55, EF: 55 },
-    'ph-proposal': { EQ: 45, GV: 40, FO: 55, CE: 45, PR: 25, SA: 30, CS: 30, EF: 85 },
-    lockport: { EQ: 10, GV: 25, FO: 45, CE: 35, PR: 50, SA: 30, CS: 55, EF: 50 },
-    'privacy-first': { EQ: 75, GV: 95, FO: 40, CE: 75, PR: 85, SA: 90, CS: 60, EF: 45 },
-    'security-max': { EQ: 0, GV: 0, FO: 40, CE: 5, PR: 0, SA: 0, CS: 25, EF: 65 },
+    balanced: { EQ: 60, GV: 75, FO: 30, CE: 60, PR: 75, SA: 60, CS: 55, EF: 55 },
+    'ph-proposal': { EQ: 45, GV: 40, FO: 55, CE: 40, PR: 25, SA: 30, CS: 30, EF: 85 },
+    lockport: { EQ: 10, GV: 25, FO: 45, CE: 50, PR: 50, SA: 30, CS: 55, EF: 50 },
+    'privacy-first': { EQ: 75, GV: 95, FO: 40, CE: 75, PR: 85, SA: 90, CS: 60, EF: 40 },
+    'security-max': { EQ: 0, GV: 0, FO: 40, CE: 10, PR: 0, SA: 0, CS: 20, EF: 65 },
   };
   assert.deepEqual(Object.keys(expected).sort(), model.presets.map((p) => p.id).sort());
   for (const p of model.presets) assert.deepEqual(evaluate(model, p.config).scores, expected[p.id], p.id);

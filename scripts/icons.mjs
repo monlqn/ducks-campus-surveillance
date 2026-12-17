@@ -19,6 +19,10 @@ const NAMES = [
   'gavel', 'book-open', 'flask-conical', 'globe', 'scroll-text', 'search', 'x', 'external-link', 'code-xml', 'image',
   // Home: the people groups fold on a phone
   'chevron-down',
+  // Home: the reset that only works for a password
+  'key-round', 'scan-face',
+  // References page: the video tool
+  'film',
 ];
 
 const dir = process.env.LUCIDE_DIR ?? new URL('../node_modules/lucide-react/dist/esm/icons/', import.meta.url);

@@ -92,7 +92,7 @@ The simulator is the design base: Home, How the Model Works and References share
 - **Rules:**
   - Five interactions, each on its own pair of decisions (I1–I5).
   - Five legal and ethical warnings.
-  - Five presets: Balanced (the default), Typical PH state-university proposal, Lockport-style, Privacy-first, Security-max.
+  - Five presets: Balanced (the default), Hypothetical PH state-university proposal, Lockport-style, Privacy-first, Security-max.
 - **Data:** no real faces or biometric data anywhere, no AI at run time, no visitor data collected.
 - **Due December 20, 2026, 11:59:59 PM (GMT+8).**
 

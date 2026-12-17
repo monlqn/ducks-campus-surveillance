@@ -10,14 +10,23 @@ const PAGES = ['index.html', 'simulator.html', 'model.html', 'references.html'];
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const html = Object.fromEntries(PAGES.map((p) => [p, read(p)]));
 
-test('exactly the four pages exist, each with the shared nav, banner and footer', () => {
+test('exactly the four pages exist, each with the shared nav and footer', () => {
   for (const [page, s] of Object.entries(html)) {
     for (const target of PAGES) assert.ok(s.includes(`href="./${target}"`), `${page} links to ${target}`);
     assert.match(s, /aria-current="page"/, `${page}: current page marked in the nav`);
-    assert.match(s, /All scores are hypothetical/, `${page}: hypothetical banner`);
+    assert.match(s, /hypothetical/, `${page}: says the numbers are hypothetical`);
     assert.match(s, /<p>DUCKS · IS 201 Computer Ethics/, `${page}: group name in the footer`);
     assert.match(s, /<html lang="en">/, `${page}: language`);
     assert.match(s, /<meta name="viewport"/, `${page}: viewport`);
+  }
+});
+
+// The full banner stands where scores are shown (decided 18 Dec 2026). Home says it in one line in its
+// opening, and References, which shows no scores, says it in its own words where the model is described.
+test('the hypothetical banner stands on the pages that show scores', () => {
+  for (const page of ['simulator.html', 'model.html']) {
+    const header = html[page].slice(html[page].indexOf('<header'), html[page].indexOf('</header>'));
+    assert.match(header, /class="banner" role="note"[\s\S]*All scores are hypothetical/, `${page}: banner`);
   }
 });
 
@@ -29,6 +38,18 @@ test('links and assets are relative and point to files that exist', () => {
       const file = url.slice(2).split(/[?#]/)[0];
       assert.ok(existsSync(new URL(`../${file}`, import.meta.url)), `${page}: missing ${file}`);
     }
+  }
+});
+
+test('every page has a link preview whose image is a file in this repo', () => {
+  const SITE = 'https://monlqn.github.io/ducks-campus-surveillance/';
+  for (const [page, s] of Object.entries(html)) {
+    const image = s.match(/<meta property="og:image" content="([^"]+)">/)?.[1];
+    assert.ok(image, `${page}: og:image`);
+    assert.ok(image.startsWith(SITE), `${page}: og:image must be a full address on the site (previews cannot read ./ paths)`);
+    assert.ok(existsSync(new URL(`../${image.slice(SITE.length)}`, import.meta.url)), `${page}: missing ${image.slice(SITE.length)}`);
+    assert.match(s, /<meta property="og:title" content="[^"]+">/, `${page}: og:title`);
+    assert.match(s, /<meta property="og:image:alt" content="[^"]+">/, `${page}: og:image:alt`);
   }
 });
 
