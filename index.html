@@ -122,22 +122,35 @@
       <!-- The evidence under the try-it: the other three facts as one row of cards, each with its small diagram -->
     </section>
 
-    <!-- The scenario and its legal setting side by side. -->
+    <!-- The scenario, led by its first sentence, beside the three Philippine rules it sits under:
+         the law, the regulator and the courts. The words are the group's; only their setting changed. -->
     <section class="hp-sec hp-band hp-scene" aria-labelledby="scenario-h">
       <div class="hp-wrap hp-scene-grid">
         <article class="hp-scene-col">
           <h2 id="scenario-h">The scenario: one state university</h2>
-          <div class="hp-prose">
-            <p>A public university in the Philippines is considering implementing a facial recognition system. The proposed technology would automatically identify students for attendance monitoring and assist campus security in identifying unauthorized individuals. A university committee must determine how the system will operate, including participation requirements, camera placement, data retention periods, human oversight, and biometric data storage.</p>
-            <p>The university presented in this scenario is fictional. The simulation explores the ethical considerations that a Philippine university may encounter when evaluating the potential implementation of facial recognition technology.</p>
-          </div>
+          <p class="hp-scene-lead">A public university in the Philippines is considering implementing a facial recognition system.</p>
+          <p>The proposed technology would automatically identify students for attendance monitoring and assist campus security in identifying unauthorized individuals. A university committee must determine how the system will operate, including participation requirements, camera placement, data retention periods, human oversight, and biometric data storage.</p>
+          <p>The university presented in this scenario is fictional. The simulation explores the ethical considerations that a Philippine university may encounter when evaluating the potential implementation of facial recognition technology.</p>
         </article>
         <article class="hp-scene-col">
           <h2 id="setting-h">The Philippine setting</h2>
-          <div class="hp-prose">
-            <p>The Philippine Data Privacy Act of 2012 (Republic Act No. 10173) establishes principles of transparency, legitimate purpose, and proportionality in personal data processing. Where consent is relied upon as the lawful basis for processing, it must be freely given, specific, and informed (<a href="./references.html#ref-dpa2012" data-ref="dpa2012">RA 10173, 2012</a>). The National Privacy Commission treats facial recognition as video analytics, expects a privacy impact assessment, and asks whether a purpose could be met by less intrusive means (<a href="./references.html#ref-npcCctv2024" data-ref="npcCctv2024">NPC, 2024</a>).</p>
-            <p>In 1998 the Philippine Supreme Court struck down Administrative Order No. 308, which set up a national computerized ID reference system, over the risk of misuse of personal information (<a href="./references.html#ref-ople1998" data-ref="ople1998">Ople v. Torres, 1998</a>). The Court has also held that the writ of habeas data reaches schools that collect data on students (<a href="./references.html#ref-vivares2014" data-ref="vivares2014">Vivares v. St. Theresa’s College, 2014</a>).</p>
-          </div>
+          <ol class="hp-law">
+            <li>
+              <p class="hp-law-when">2012</p>
+              <h3>The law</h3>
+              <p>The Philippine Data Privacy Act of 2012 (Republic Act No. 10173) establishes principles of transparency, legitimate purpose, and proportionality in personal data processing. Where consent is relied upon as the lawful basis for processing, it must be freely given, specific, and informed (<a href="./references.html#ref-dpa2012" data-ref="dpa2012">RA 10173, 2012</a>).</p>
+            </li>
+            <li>
+              <p class="hp-law-when">2024</p>
+              <h3>The regulator</h3>
+              <p>The National Privacy Commission treats facial recognition as video analytics, expects a privacy impact assessment, and asks whether a purpose could be met by less intrusive means (<a href="./references.html#ref-npcCctv2024" data-ref="npcCctv2024">NPC, 2024</a>).</p>
+            </li>
+            <li>
+              <p class="hp-law-when">1998<span>2014</span></p>
+              <h3>The courts</h3>
+              <p>In 1998 the Philippine Supreme Court struck down Administrative Order No. 308, which set up a national computerized ID reference system, over the risk of misuse of personal information (<a href="./references.html#ref-ople1998" data-ref="ople1998">Ople v. Torres, 1998</a>). The Court has also held that the writ of habeas data reaches schools that collect data on students (<a href="./references.html#ref-vivares2014" data-ref="vivares2014">Vivares v. St. Theresa’s College, 2014</a>).</p>
+            </li>
+          </ol>
         </article>
       </div>
     </section>
@@ -150,8 +163,8 @@
             <summary><h3><span class="hp-group-icon" data-icon="users"></span>On campus</h3><span class="hp-chev" data-icon="chevron-down"></span></summary>
             <ul class="hp-stakes">
               <li class="hp-stake"><h4>Students</h4><p class="want"><span>Wants</span>Fair attendance records, a safe campus, freedom to move and speak</p><p class="risk"><span>Risks</span>Wrong absences and false flags; a lasting record of where they were and with whom</p></li>
-              <li class="hp-stake"><h4>Students at greater risk of identification errors</h4><p class="want"><span>Wants</span>Equal treatment</p><p class="risk"><span>Risks</span>More errors: groups with higher error rates, and students whose faces are covered, such as by a mask (and, we assume, a niqab)</p></li>
-              <li class="hp-stake"><h4>Student organisations</h4><p class="want"><span>Wants</span>Freedom to meet and organise</p><p class="risk"><span>Risks</span>A chilling effect on assembly and dissent</p></li>
+              <li class="hp-stake"><h4>Students at greater risk of identification errors</h4><p class="want"><span>Wants</span>Equal treatment</p><p class="risk"><span>Risks</span>More errors: groups with higher error rates, and students whose faces are partly covered, as by a mask or a niqab</p></li>
+              <li class="hp-stake"><h4>Student organisations</h4><p class="want"><span>Wants</span>Freedom to meet and organise</p><p class="risk"><span>Risks</span>A record of who meets whom, wherever cameras cover shared spaces</p></li>
               <li class="hp-stake"><h4>Faculty</h4><p class="want"><span>Wants</span>Less time on roll calls; academic freedom in class</p><p class="risk"><span>Risks</span>Disputes involving automatically generated attendance records; concerns about classroom surveillance</p></li>
             </ul>
           </details>
@@ -167,7 +180,7 @@
             <summary><h3><span class="hp-group-icon" data-icon="landmark"></span>Beyond the gate</h3><span class="hp-chev" data-icon="chevron-down"></span></summary>
             <ul class="hp-stakes">
               <li class="hp-stake"><h4>Parents</h4><p class="want"><span>Wants</span>Their children’s safety and data protection</p><p class="risk"><span>Risks</span>Data about their children held by a third party</p></li>
-              <li class="hp-stake"><h4>National Privacy Commission</h4><p class="want"><span>Wants</span>Compliance with the Data Privacy Act</p><p class="risk"><span>Risks</span>A precedent for every other school</p></li>
+              <li class="hp-stake"><h4>National Privacy Commission</h4><p class="want"><span>Wants</span>Compliance with the Data Privacy Act</p><p class="risk"><span>Risks</span>A weak decision here sets the bar for every other school</p></li>
               <li class="hp-stake"><h4>CHED and DICT</h4><p class="want"><span>Wants</span>Good governance of universities; government use of cloud services</p><p class="risk"><span>Risks</span>Policies that push adoption ahead of safeguards</p></li>
             </ul>
           </details>

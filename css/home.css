@@ -740,39 +740,126 @@
   }
 }
 
-/* Two columns, three shared rows (heading, text, panel), so both panels start on one line. */
+/* ---- The scenario and its Philippine setting ----
+   Left, the scenario led by its first sentence; right, the three Philippine rules it sits under, each on a
+   row of one card anchored by its year. */
 .hp-scene-grid {
   display: grid;
-  /* The setting has half again as many words as the scenario, so it takes the wider column and the two
-     texts end close to one line. */
-  grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
-  grid-template-rows: auto auto 1fr;
-  column-gap: clamp(2rem, 4.5vw, 4rem);
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: var(--sec) clamp(2.5rem, 5vw, 5rem);
+  align-items: start;
 }
 
-.hp-scene-col {
-  display: grid;
-  grid-row: span 3;
-  grid-template-rows: subgrid;
+.hp-scene-col > h2 {
+  margin: 0 0 1.5rem;
 }
 
-.hp-prose p {
+.hp-scene-col > p {
+  max-width: 40rem;
   font-size: 1.03rem;
   line-height: 1.7;
-  max-width: 44rem;
+  color: var(--ink-muted);
 }
 
-.hp-prose {
-  margin-bottom: 1.25rem;
+.hp-scene-col > .hp-scene-lead {
+  margin: 0 0 1.25rem;
+  font-size: clamp(1.45rem, 2.3vw, 1.95rem);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+/* the card: the page's sheet, cut into three rows by hairlines */
+.hp-law {
+  list-style: none;
+  margin: 0;
+  padding: 0.4rem 1.5rem;
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--line), var(--shadow);
+}
+
+.hp-law li {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  grid-template-areas: 'when name' 'when text';
+  column-gap: 1.25rem;
+  padding: 1.2rem 0;
+}
+
+.hp-law li + li {
+  border-top: 1px solid var(--line);
+}
+
+.hp-law-when {
+  grid-area: when;
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--action);
+}
+
+/* two years stack, the later one quieter */
+.hp-law-when span {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: 1.15rem;
+  color: var(--ink-muted);
+}
+
+.hp-law h3 {
+  grid-area: name;
+  margin: 0.1rem 0 0.4rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.hp-law li > p:last-child {
+  grid-area: text;
+  margin: 0;
+  font-size: 0.98rem;
+  line-height: 1.65;
+}
+
+@media (max-width: 900px) {
+  .hp-scene-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 30rem) {
+  .hp-law {
+    padding-inline: 1.1rem;
+  }
+
+  .hp-law li {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'when' 'name' 'text';
+  }
+
+  .hp-law-when {
+    display: flex;
+    gap: 0.6rem;
+    align-items: baseline;
+    margin-bottom: 0.5rem;
+  }
+
+  .hp-law-when span {
+    margin-top: 0;
+  }
 }
 
 .hp-panel {
   padding: 1.35rem 1.4rem;
 }
-
-/* The committee, then its five decisions on a line hanging from it. */
-
-/* The law on a line of years. */
 
 /* Beside the taller decisions panel the years spread down the whole panel instead of leaving its foot empty. */
 
@@ -1320,17 +1407,6 @@
 
   .hp-hero h1 {
     max-width: none;
-  }
-
-  .hp-scene-grid {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: none;
-    row-gap: var(--sec);
-  }
-
-  .hp-scene-col {
-    grid-row: auto;
-    grid-template-rows: none;
   }
 
   .hp-stakes {
