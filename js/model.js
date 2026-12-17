@@ -44,7 +44,7 @@ export const model = {
       area: 'Required: Equity',
       measures:
         'Who bears the errors and burdens: gaps in false matches between demographic groups, students who cover their faces (niqab, medical masks), students with disabilities or facial differences, and whether an equal alternative exists.',
-      who: 'students the system misreads most: those who cover their faces (niqab, medical masks), students with disabilities or facial differences, and demographic groups with higher error rates',
+      who: 'students at greater risk of identification errors: those who cover their faces (niqab, medical masks), students with disabilities or facial differences, and demographic groups with higher error rates',
     },
     {
       key: 'GV',
