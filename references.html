@@ -4,10 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>References, AI Use, and Contributions · Faces on Campus</title>
-  <meta name="description" content="Sources, our declaration of AI use, and who did what.">
+  <meta name="description" content="Every source behind the simulator's rules, how the group used AI and checked its work, and what each member contributed.">
   <link rel="icon" href="./img/ducks-logo-32.png" type="image/png">
   <link rel="apple-touch-icon" href="./img/ducks-logo-180.png">
   <link rel="stylesheet" href="./css/site.css">
+  <link rel="stylesheet" href="./css/references.css">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -28,80 +29,112 @@
       </nav>
     </div>
     <div class="banner" role="note">
-      <div class="inner"><strong>All scores are hypothetical.</strong> This simulator illustrates ethical trade-offs; it does not predict real outcomes. The university in it is fictional.</div>
+      <div class="inner"><strong>All scores are hypothetical.</strong> This simulator illustrates ethical trade-offs; it does not predict real outcomes. The university presented in this scenario is fictional.</div>
     </div>
   </header>
-  <main id="main">
-    <p class="eyebrow">Page 4 · References, AI Use, and Contributions</p>
-    <h1>References, AI use, and contributions</h1>
-    <p class="lede">Where every rule’s evidence comes from, how we used AI and checked its work, and who did what.</p>
+  <main id="main" class="rp">
+    <div class="rp-intro">
+      <h1>References, AI use, and contributions</h1>
+      <p class="lede">Where every rule’s evidence comes from, how we used AI and checked its work, and what each member contributed.</p>
+    </div>
 
-    <nav class="toc" aria-label="On this page">
+    <nav class="rp-chapters" id="chapters" aria-label="On this page">
       <ol>
-        <li><a href="#refs-h">References</a></li>
-        <li><a href="#ai-h">Declaration of AI use</a></li>
-        <li><a href="#who-h">Who did what</a></li>
+        <li><a href="#references"><span>References</span></a></li>
+        <li><a href="#ai-use"><span>Declaration of AI use</span></a></li>
+        <li><a href="#contributions-sec"><span>Contributions</span></a></li>
       </ol>
     </nav>
 
-    <section aria-labelledby="refs-h">
-      <h2 id="refs-h">References</h2>
-      <div class="prose-w">
-        <p>All <span id="ref-count" class="num">0</span> sources cited on this site, in APA 7th edition style, listed alphabetically. Each entry shows which rules use it.</p>
-        <ul class="small">
-          <li><strong>How a source got in.</strong> Each source was opened and its claim, link and date recorded in our evidence log before it could be cited; the Philippine sources were opened by a group member on 3 December 2026. Sources we could not confirm were left out.</li>
-          <li><strong>Philippine sources first.</strong> Philippine law, Supreme Court decisions and National Privacy Commission issuances are the law that would apply; foreign regulators and cases are used as comparisons.</li>
-          <li><strong>Every number in the model is hypothetical.</strong> The sources support the direction of each rule, not an exact size.</li>
-        </ul>
+    <section class="rp-sec" id="references" aria-labelledby="refs-h">
+      <div class="rp-head">
+        <h2 id="refs-h">References</h2>
+        <p>This list includes all <span id="ref-count" class="num">0</span> sources cited on this site, in APA 7th edition style and alphabetical order. Each entry shows which rules use it.</p>
       </div>
+      <ul class="rp-rules">
+        <li><strong>How sources were chosen.</strong> Before we cited a source, we opened it and recorded its claim, link and date in our evidence log. A group member opened the Philippine sources on 3 December 2026. Sources we could not confirm were left out.</li>
+        <li><strong>Philippine sources first.</strong> Philippine law, Supreme Court decisions and National Privacy Commission issuances would govern a real system, so they come first. Foreign regulators and cases serve as comparisons.</li>
+        <li><strong>Every number in the model is hypothetical.</strong> The sources support the direction of each effect (whether it helps or harms), not its exact size.</li>
+      </ul>
       <noscript><p class="callout">The reference list is built by JavaScript from the same file the simulator uses. Please enable JavaScript to see it.</p></noscript>
-      <div id="reference-list"></div>
+      <div class="rp-refs">
+        <div class="rp-tools" id="ref-tools" hidden>
+          <label class="rp-search">
+            <span class="visually-hidden">Search the sources</span>
+            <span data-icon="search" aria-hidden="true"></span>
+            <input type="search" id="ref-search" placeholder="Search authors, titles, links" autocomplete="off">
+          </label>
+          <div class="rp-kinds" id="ref-kinds" role="group" aria-label="Show sources of one kind"></div>
+          <p class="rp-shown" id="ref-shown" aria-live="polite"></p>
+        </div>
+        <div id="reference-list" class="rp-list"></div>
+      </div>
     </section>
 
-    <section aria-labelledby="ai-h" class="prose">
-      <h2 id="ai-h">Declaration of AI use</h2>
-      <p>The course allows generative AI for research, coding and debugging, provided the group verifies sources, justifies the model and validates results. This is our record.</p>
+    <section class="rp-sec rp-ai" id="ai-use" aria-labelledby="ai-h">
+      <div class="rp-head">
+        <h2 id="ai-h">Declaration of AI use</h2>
+        <p>The course allows generative AI for research, coding and debugging, provided the group verifies sources, justifies the model and validates results. This is our record.</p>
+      </div>
 
-      <h3>Tools</h3>
-      <ul>
-        <li><strong>Claude</strong> (Anthropic), used through Claude Code, an AI coding assistant, in November and December 2026.</li>
-        <li><strong>Figma AI</strong> (image generation, gpt-image-2.5-flare), December 2026: generated the DUCKS logo from the group’s description of the Philippine duck; the group chose it from several versions and cropped it.</li>
-      </ul>
+      <h3 class="rp-label">Tools</h3>
+      <div class="rp-tools-grid">
+        <article class="rp-tool">
+          <span class="rp-tool-mark" data-icon="code-xml" aria-hidden="true"></span>
+          <p><strong>Claude</strong> (Anthropic), used through the AI coding assistant Claude Code in November and December 2026.</p>
+        </article>
+        <article class="rp-tool">
+          <span class="rp-tool-mark rp-tool-mark--img" data-icon="image" aria-hidden="true"></span>
+          <p><strong>Figma AI</strong> (image generation, gpt-image-2.5-flare), used in December 2026 to generate the DUCKS logo from the group’s description of a Philippine duck. The group chose the final logo from several versions and cropped it.</p>
+        </article>
+      </div>
 
-      <h3>What the AI did</h3>
-      <ul>
-        <li><strong>Coding and testing.</strong> Wrote the website’s HTML, CSS and JavaScript, and automated tests that check the model, for example that no combination of decisions scores best on every indicator.</li>
-        <li><strong>Debugging.</strong> Found and fixed layout and logic errors, and flagged sentences that claimed more than their source said.</li>
-      </ul>
+      <div class="rp-split">
+        <div class="rp-col">
+          <article class="rp-card">
+            <h3>What the AI did</h3>
+            <ul>
+              <li><strong>Coding and testing.</strong> Wrote the website’s HTML, CSS and JavaScript, plus automated tests that check the model (for example, that no combination of decisions scores best on every indicator).</li>
+              <li><strong>Debugging.</strong> Found and fixed layout and logic errors, and flagged sentences that claimed more than their source said.</li>
+            </ul>
+          </article>
+          <article class="rp-card rp-card--not">
+            <h3>Where the AI stops</h3>
+            <ul>
+              <li>The AI does not score anything when you use the site. The scores come from written rules in a file anyone can read, shown in full on <a href="./model.html">How the Model Works</a>. No AI is called at run time, and nothing about visitors is collected.</li>
+              <li>The group, not the AI, decided the scale, the weights, the trade-offs and the final wording.</li>
+            </ul>
+          </article>
+        </div>
+        <article class="rp-card rp-card--group">
+          <h3>What the group did</h3>
+          <ul>
+            <li>Chose the scenario, and set the effect-size scale and the evidence rules the AI followed.</li>
+            <li>Designed the scoring model in the group’s shared worksheet: the five decisions and their options, the eight indicators, every score in the matrix, and the five interactions with their written justifications. The site’s scores and interaction explanations come from that matrix, which replaced an earlier seven-decision draft on 14 December 2026.</li>
+            <li>Decided the Philippine focus, approved the plan, and made the design calls (for example, dropping the Skellefteå preset because the simulator cannot represent an attendance-only system).</li>
+            <li>Opened every Philippine source before it entered the reference list (checked 3 December 2026).</li>
+            <li class="rp-todo">Re-opened the other sources in the evidence log and confirmed each cited claim. <em>(To be completed by the group: who checked which, and when.)</em></li>
+            <li class="rp-todo">Each member: which rules and pages you reviewed and rewrote in your own words, which sources you opened, and what you changed. <em>(To be completed by the group.)</em></li>
+          </ul>
+        </article>
+      </div>
 
-      <h3>What the group did</h3>
-      <ul>
-        <li>Chose the scenario and set the effect-size scale and the evidence rules the AI worked from.</li>
-        <li>Designed the scoring model in the group’s shared worksheet: the five decisions and their options, the eight indicators, every score in the matrix, and the five interactions with their written justifications. The site’s scores and interaction explanations are taken from that matrix (applied on 14 December 2026, replacing an earlier seven-decision draft).</li>
-        <li>Decided the Philippine focus, approved the plan, and made the design calls (for example, dropping the Skellefteå preset because the simulator cannot represent an attendance-only system).</li>
-        <li>Opened every Philippine source before it entered the reference list (checked 3 December 2026).</li>
-        <li class="todo-inline">Re-opened the other sources in the evidence log and confirmed each cited claim. <em>(To be completed by the group: who checked which, and when.)</em></li>
-        <li class="todo-inline">Each member: which rules and pages you reviewed and rewrote in your own words, which sources you opened, and what you changed. <em>(To be completed by the group.)</em></li>
-      </ul>
-
-      <h3>How we verified the AI’s output</h3>
-      <ul>
-        <li><strong>Sources.</strong> No citation enters the site until it has been opened and logged; Philippine sources were also opened by a group member. Where a primary source could not be opened, we confirmed the claim through a reputable secondary source. Sources that could not be confirmed were dropped.</li>
-        <li><strong>The model.</strong> Every rule cites at least one checked source and states its assumptions and limits; members defend their assigned rules on video.</li>
-        <li><strong>The results.</strong> Automated tests check every one of the 108 combinations, every rule’s citations, the effect-size scale and the preset scores on every change.</li>
-      </ul>
-
-      <h3>What the AI did not do</h3>
-      <ul>
-        <li>It does not score anything when you use the site. The scores come from written rules in a file anyone can read, shown in full on <a href="./model.html">How the Model Works</a>. No AI is called at run time, and nothing about visitors is collected.</li>
-        <li>The scale, the weights, the trade-offs and the final wording are the group’s responsibility.</li>
-      </ul>
+      <div class="rp-verify">
+        <h3>How we verified the AI’s output</h3>
+        <ol>
+          <li><strong>Sources.</strong> No citation was added until its source had been opened and logged, and a group member personally opened each Philippine source. Where a primary source could not be opened, we confirmed the claim through a reputable secondary source. Sources that could not be confirmed were dropped.</li>
+          <li><strong>The model.</strong> Every rule cites at least one checked source and states its assumptions and limits; members defend their assigned rules on video.</li>
+          <li><strong>The results.</strong> Every time the site changes, automated tests check all 108 combinations, every rule’s citations, the effect-size scale and the preset scores.</li>
+        </ol>
+      </div>
     </section>
 
-    <section aria-labelledby="who-h">
-      <h2 id="who-h">Who did what</h2>
-      <p class="prose-w">Each member owns part of the site, reviews it, rewrites it in their own words, checks its sources and presents it in the video.</p>
-      <div id="contributions" class="table-wrap"></div>
+    <section class="rp-sec" id="contributions-sec" aria-labelledby="who-h">
+      <div class="rp-head">
+        <h2 id="who-h">Contributions</h2>
+        <p>Each member is responsible for part of the site: they review it, rewrite it in their own words, check its sources and present it in the video.</p>
+      </div>
+      <div id="contributions" class="rp-team"></div>
     </section>
   </main>
   <footer class="site-footer">
@@ -113,7 +146,7 @@
       </a>
       <div class="footer-text">
       <p>Group DUCKS · IS 201 Computer Ethics · University of the Philippines Open University · Final project, AY 2026–2027.</p>
-      <p>A student project. Not affiliated with any vendor, and not official university material. No real faces, camera feeds or visitor data are used.</p>
+      <p>This is a student project and is not affiliated with any technology vendor or officially endorsed by a university. The simulator does not collect or process real facial images, live camera feeds, or biometric information from visitors.</p>
       </div>
     </div>
   </footer>

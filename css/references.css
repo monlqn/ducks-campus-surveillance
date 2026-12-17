@@ -1,0 +1,826 @@
+/*
+  References, AI Use, and Contributions. Loaded after site.css on references.html only; every class starts
+  with rp- so it cannot reach another page. Same material as the simulator and the model page: the warm
+  ground, sheets lifted off it, the action green for what you can press, the dark lake once (the checks).
+
+  Motion (off under prefers-reduced-motion): the filter buttons and source links change colour on hover;
+  nothing moves because the page scrolled.
+*/
+
+.rp {
+  --card: #fffdf9;
+  --chap-h: 4.4rem;
+  --lift: 0 1px 2px rgb(16 41 44 / 0.06), 0 10px 28px -12px rgb(16 41 44 / 0.22);
+}
+
+.rp .icon {
+  width: 1em;
+  height: 1em;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.rp button {
+  font: inherit;
+  cursor: pointer;
+}
+
+/* No dash over the headings, as on the simulator and model pages. */
+.rp h2::before {
+  display: none;
+}
+
+.rp h2 {
+  margin-top: 0;
+}
+
+/* ---------------------------------------------------------------- Intro */
+
+.rp-intro {
+  max-width: var(--measure);
+}
+
+.rp-intro h1 {
+  margin-bottom: 0.2em;
+}
+
+.rp-intro .lede {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+/* ---------------------------------------------------------------- Chapter bar (the model page's) */
+
+.rp-chapters {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  margin: 2rem 0 0;
+  padding: 0.6rem 0;
+  background: var(--ground);
+}
+
+.rp-chapters ol {
+  list-style: none;
+  margin: 0;
+  padding: 0.3rem;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(max-content, 1fr);
+  gap: 0.3rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+
+.rp-chapters ol::-webkit-scrollbar {
+  display: none;
+}
+
+.rp-chapters a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 2.75rem;
+  padding: 0.35rem 0.8rem;
+  border: 1.5px solid transparent;
+  border-radius: 14px;
+  color: var(--ink-muted);
+  font-size: 0.92rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease;
+}
+
+.rp-chapters a:hover {
+  color: var(--ink);
+  background: var(--card);
+}
+
+.rp-chapters a[aria-current] {
+  color: var(--ink);
+  background: var(--card);
+  border-color: var(--action);
+  box-shadow: 0 2px 6px -3px rgb(16 41 44 / 0.3);
+}
+
+
+
+
+/* ---------------------------------------------------------------- Sections */
+
+/* section.rp-sec outranks site.css's section[id] { scroll-margin-top: 1rem }: a jump lands the heading just
+   under the chapter bar. */
+section.rp-sec {
+  --sec-pad: 4.5rem;
+  padding-top: var(--sec-pad);
+  scroll-margin-top: calc(var(--chap-h) + 1.65rem - var(--sec-pad));
+}
+
+.rp-chapters + section.rp-sec {
+  --sec-pad: 2rem;
+}
+
+.rp-head {
+  max-width: var(--measure);
+  margin-bottom: 1.5rem;
+}
+
+.rp-head > :last-child {
+  margin-bottom: 0;
+}
+
+/* ---------------------------------------------------------------- References: the three ground rules */
+
+.rp-rules {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.rp-rules li {
+  margin: 0;
+  padding: 1.1rem 1.25rem;
+  background: var(--surface);
+  border-radius: 18px;
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+
+.rp-rules strong {
+  display: block;
+  margin-bottom: 0.3rem;
+  font-size: 1rem;
+}
+
+/* ---------------------------------------------------------------- References: filters beside the list */
+
+.rp-refs {
+  display: grid;
+  grid-template-columns: 16.5rem minmax(0, 1fr);
+  gap: 2rem;
+  align-items: start;
+  margin-top: 2rem;
+}
+
+.rp-tools {
+  position: sticky;
+  top: calc(var(--chap-h) + 1rem);
+  display: grid;
+  gap: 0.9rem;
+}
+
+.rp-tools[hidden] {
+  display: none;
+}
+
+.rp-search {
+  position: relative;
+  display: block;
+}
+
+.rp-search .icon {
+  position: absolute;
+  left: 0.9rem;
+  top: 50%;
+  translate: 0 -50%;
+  color: var(--ink-muted);
+  pointer-events: none;
+}
+
+.rp-search input {
+  width: 100%;
+  min-height: 2.9rem;
+  padding: 0.5rem 0.9rem 0.5rem 2.5rem;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.95rem;
+}
+
+.rp-search input:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--action) 35%, transparent);
+  border-color: var(--action);
+}
+
+.rp-kinds {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.3rem;
+  background: var(--surface);
+  border-radius: 18px;
+}
+
+.rp-kind-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  padding: 0.4rem 0.75rem;
+  border: 1.5px solid transparent;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--ink-muted);
+  font-weight: 700;
+  font-size: 0.93rem;
+  text-align: left;
+  transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease;
+}
+
+.rp-kind-btn:hover {
+  color: var(--ink);
+  background: var(--card);
+}
+
+.rp-kind-btn[aria-pressed='true'] {
+  color: var(--ink);
+  background: var(--card);
+  border-color: var(--action);
+  box-shadow: 0 2px 6px -3px rgb(16 41 44 / 0.3);
+}
+
+.rp-kind-btn .rp-n {
+  margin-left: auto;
+  color: var(--ink-muted);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.rp-shown {
+  margin: 0;
+  padding-left: 0.4rem;
+  color: var(--ink-muted);
+  font-size: 0.85rem;
+}
+
+/* Each kind keeps one colour, on its icon only; the words stay in text ink. */
+.rp-kind-btn[data-kind='ph'] .icon,
+.rp-kind--ph .icon {
+  color: var(--roof-deep);
+}
+
+.rp-kind-btn[data-kind='abroad'] .icon,
+.rp-kind--abroad .icon {
+  color: var(--lake);
+}
+
+.rp-kind-btn[data-kind='research'] .icon,
+.rp-kind--research .icon {
+  color: var(--action);
+}
+
+.rp-kind-btn[data-kind='codes'] .icon,
+.rp-kind--codes .icon {
+  color: var(--mid-fill);
+}
+
+.rp-kind-btn[data-kind='lessons'] .icon,
+.rp-kind--lessons .icon,
+.rp-kind--other .icon {
+  color: var(--ink-muted);
+}
+
+/* ---------------------------------------------------------------- References: the list */
+
+.rp-list {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  box-shadow: var(--lift);
+  overflow: hidden;
+}
+
+.rp-ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  /* Rows sit 1px apart on a line-coloured ground, so the dividers follow whatever the filter leaves showing. */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr); /* the column never grows past the sheet to fit a long chip */
+  gap: 1px;
+  background: var(--line);
+}
+
+.rp-ref {
+  padding: 1.15rem 1.5rem 1.25rem;
+  background: var(--card);
+  scroll-margin-top: calc(var(--chap-h) + 1rem);
+  transition: background-color 400ms ease;
+}
+
+.rp-ref[hidden] {
+  display: none;
+}
+
+.rp-ref:target {
+  background: var(--action-soft);
+  box-shadow: inset 4px 0 0 var(--action);
+}
+
+.rp-kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--ink-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.rp-ref .apa {
+  margin: 0.35rem 0 0;
+  padding-left: 1.75em;
+  text-indent: -1.75em; /* APA hanging indent */
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.rp-author {
+  font-weight: 700;
+}
+
+.rp-url {
+  color: var(--action);
+  font-size: 0.88rem;
+  overflow-wrap: anywhere;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+
+.rp-used {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.7rem;
+  padding-left: 1.75em;
+}
+
+.rp-used-k {
+  margin-right: 0.15rem;
+  color: var(--ink-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.rp-used ul {
+  display: contents;
+  list-style: none;
+}
+
+.rp-used li {
+  display: contents;
+}
+
+.rp-used a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 2rem;
+  padding: 0.2rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--ground);
+  color: var(--ink);
+  font-size: 0.82rem;
+  text-decoration: none;
+  transition: background-color 200ms ease, border-color 200ms ease;
+}
+
+.rp-used a .icon {
+  color: var(--action);
+}
+
+.rp-used a span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rp-used a:hover {
+  background: var(--action-soft);
+  border-color: color-mix(in srgb, var(--action) 40%, var(--line));
+}
+
+.rp-unused {
+  margin: 0.6rem 0 0;
+  padding-left: 1.75em;
+  color: var(--ink-muted);
+  font-size: 0.85rem;
+}
+
+.rp-empty {
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+  color: var(--ink-muted);
+}
+
+.rp-empty[hidden] {
+  display: none;
+}
+
+.rp-empty p {
+  margin: 0 0 1rem;
+}
+
+.rp-clear {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  padding: 0.4rem 1rem;
+  border: 1.5px solid var(--action);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--action);
+  font-weight: 700;
+}
+
+.rp-clear:hover {
+  background: var(--action-soft);
+}
+
+/* ---------------------------------------------------------------- AI use */
+
+.rp-label {
+  margin: 0 0 0.75rem;
+  color: var(--roof-deep);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.rp-tools-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.rp-tool {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1.15rem 1.25rem;
+  background: var(--surface);
+  border-radius: 18px;
+}
+
+.rp-tool p {
+  margin: 0;
+  line-height: 1.55;
+}
+
+.rp-tool-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 14px;
+  background: var(--action-soft);
+  color: var(--action);
+  font-size: 1.3rem;
+}
+
+.rp-tool-mark--img {
+  background: var(--mid-soft);
+  color: var(--mid);
+}
+
+.rp-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 1rem;
+  margin-top: 1rem;
+  align-items: stretch;
+}
+
+.rp-col {
+  display: grid;
+  grid-template-rows: auto 1fr; /* the second card runs down to the group card's foot */
+  gap: 1rem;
+}
+
+.rp-card {
+  padding: 1.4rem 1.5rem 1.5rem;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+}
+
+.rp-card h3 {
+  margin: 0 0 0.8rem;
+  font-size: 1.15rem;
+}
+
+.rp-card ul {
+  margin: 0;
+  padding-left: 1.15rem;
+}
+
+.rp-card li {
+  line-height: 1.6;
+}
+
+.rp-card li + li {
+  margin-top: 0.6rem;
+}
+
+.rp-card--not {
+  background: var(--surface);
+  border-color: transparent;
+}
+
+.rp-card--group {
+  border: 1.5px solid color-mix(in srgb, var(--action) 45%, var(--line));
+  box-shadow: var(--lift);
+}
+
+.rp-card--group h3 {
+  color: var(--action);
+}
+
+/* A line the group still has to write: an open slot, not a finished claim. */
+.rp-card .rp-todo {
+  list-style: none;
+  margin-left: -1.15rem;
+  padding: 0.7rem 0.9rem;
+  border: 1.5px dashed var(--mid-line);
+  border-radius: 12px;
+  background: var(--mid-soft);
+}
+
+.rp-todo em {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--mid);
+  font-style: normal;
+  font-weight: 700;
+  font-size: 0.88rem;
+}
+
+/* The checks: the one dark panel on the page. */
+.rp-verify {
+  margin-top: 1rem;
+  padding: 1.75rem 2rem 2rem;
+  border-radius: 24px;
+  background: var(--lake-deep);
+  color: var(--lake-ink);
+}
+
+.rp-verify h3 {
+  margin: 0 0 1.25rem;
+  color: var(--lake-ink);
+  font-size: 1.15rem;
+}
+
+.rp-verify ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.75rem;
+  counter-reset: check;
+}
+
+.rp-verify li {
+  counter-increment: check;
+  color: var(--lake-muted);
+  line-height: 1.6;
+}
+
+.rp-verify li::before {
+  content: counter(check);
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  margin-bottom: 0.75rem;
+  border: 1.5px solid var(--scan);
+  border-radius: 50%;
+  color: var(--scan);
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.rp-verify strong {
+  display: block;
+  margin-bottom: 0.25rem;
+  color: var(--lake-ink);
+  font-size: 1.05rem;
+}
+
+/* ---------------------------------------------------------------- Who did what */
+
+.rp-members {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  /* A filled card takes a 2 by 2 block; the empty ones stack beside it, so no slot is stretched or left blank. */
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-flow: dense;
+  gap: 1rem;
+}
+
+.rp-member {
+  margin: 0;
+  padding: 1.25rem 1.4rem 1.4rem;
+  border: 1.5px dashed var(--line-strong);
+  border-radius: 20px;
+}
+
+.rp-member.is-filled {
+  grid-column: span 2;
+  grid-row: span 2;
+  border: 1px solid var(--line);
+  background: var(--card);
+  box-shadow: var(--lift);
+}
+
+.rp-member-head {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.rp-member h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.3;
+}
+
+.rp-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--ink-muted);
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.is-filled .rp-avatar {
+  background: var(--action);
+  color: var(--on-action);
+}
+
+
+.rp-parts {
+  list-style: none;
+  margin: 1.1rem 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem 1.5rem;
+}
+
+.rp-parts li {
+  margin: 0;
+  padding-left: 0.85rem;
+  border-left: 3px solid var(--relief-line);
+  line-height: 1.5;
+}
+
+.rp-parts strong {
+  display: block;
+  font-size: 0.95rem;
+}
+
+.rp-parts span {
+  color: var(--ink-muted);
+  font-size: 0.92rem;
+}
+
+.rp-pending {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 1rem 0 0;
+  color: var(--ink-muted);
+  font-size: 0.92rem;
+}
+
+/* ---------------------------------------------------------------- Narrower screens */
+
+@media (max-width: 75rem) {
+  .rp-refs {
+    grid-template-columns: 14.5rem minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+
+  .rp-members {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rp-member.is-filled {
+    grid-row: auto;
+  }
+}
+
+@media (max-width: 60rem) {
+  .rp-rules {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.6rem;
+  }
+
+  .rp-refs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* The filters become one row that scrolls sideways, under the search. */
+  .rp-tools {
+    position: static;
+  }
+
+  .rp-kinds {
+    grid-auto-flow: column;
+    grid-auto-columns: max-content;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .rp-kinds::-webkit-scrollbar {
+    display: none;
+  }
+
+  .rp-split,
+  .rp-verify ol {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rp-verify ol {
+    gap: 1.25rem;
+  }
+}
+
+@media (max-width: 40rem) {
+  section.rp-sec {
+    --sec-pad: 3.25rem;
+  }
+
+  .rp-chapters + section.rp-sec {
+    --sec-pad: 2rem;
+  }
+
+  .rp-chapters a {
+    padding: 0.35rem 0.7rem;
+  }
+
+  .rp-tools-grid,
+  .rp-members,
+  .rp-parts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rp-member.is-filled {
+    grid-column: auto;
+  }
+
+  .rp-ref {
+    padding: 1rem 1.1rem 1.1rem;
+  }
+
+  .rp-ref .apa,
+  .rp-used,
+  .rp-unused {
+    padding-left: 1.25em;
+  }
+
+  .rp-ref .apa {
+    text-indent: -1.25em;
+  }
+
+  .rp-card,
+  .rp-verify {
+    padding: 1.25rem 1.2rem 1.35rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rp *,
+  .rp *::before,
+  .rp *::after {
+    transition-duration: 0ms !important;
+  }
+}
