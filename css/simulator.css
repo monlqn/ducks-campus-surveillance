@@ -1407,7 +1407,44 @@
   line-height: 1.3;
 }
 
-.sx-event span {
+.sx-event-note {
+  color: var(--ink-muted);
+}
+
+/* A warning's full text, opened in place: the law behind it, readable without leaving the setup. */
+.sx-why {
+  margin-top: 0.35rem;
+}
+
+.sx-why > summary {
+  font-weight: 700;
+  font-size: 0.933rem;
+}
+
+@media (pointer: coarse) {
+  .sx-why {
+    margin-top: 0;
+  }
+
+  .sx-why > summary {
+    min-height: 44px;
+    align-items: center;
+  }
+
+  /* The 44px row already carries space under its text; while shut it stands in for the card's bottom padding. */
+  .sx-why:not([open]) {
+    margin-bottom: -0.6rem;
+  }
+}
+
+.sx-why > p {
+  margin: 0.5rem 0 0;
+  max-width: 68ch;
+  color: var(--ink);
+}
+
+.sx-why > p.small {
+  margin-top: 0.45rem;
   color: var(--ink-muted);
 }
 
