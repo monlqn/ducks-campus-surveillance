@@ -135,6 +135,7 @@ let previous = null; // the result before the last change, for the moves shown o
 let selectedTile = null; // the indicator whose calculation is open on the results
 let backToResults = false; // set when a decision is reopened after all five were made
 let shown = null; // the view on screen, to tell a new step (animate in) from a re-render
+const openFlags = new Set(); // warnings opened in the feed under the meter, kept open as the feed redraws
 
 // ---------------------------------------------------------------- Change the configuration
 
@@ -656,17 +657,32 @@ function renderEvents() {
         'li',
         { class: `sx-event int${previous && !before.has(f.id) ? ' new' : ''}` },
         icon('zap'),
-        h('div', {}, h('strong', {}, `${it.id} · ${it.title}`), h('span', {}, `${f.label}: ${effectText(f.effects)}`)),
+        h('div', {}, h('strong', {}, `${it.id} · ${it.title}`), h('span', { class: 'sx-event-note' }, `${f.label}: ${effectText(f.effects)}`)),
       );
     }),
-    ...result.flags.map((f) =>
-      h(
+    ...result.flags.map((f) => {
+      // The warning's full text and sources open in place, so the law behind it is readable mid-setup.
+      const more = h(
+        'details',
+        { class: 'sx-why', open: openFlags.has(f.id) },
+        h('summary', {}, 'Why it’s a warning'),
+        h('p', {}, f.body),
+        h('p', { class: 'small' }, citeLinks(f.evidence)),
+      );
+      more.addEventListener('toggle', () => (more.open ? openFlags.add(f.id) : openFlags.delete(f.id)));
+      return h(
         'li',
         { class: `sx-event flag${previous && !flagsBefore.has(f.id) ? ' new' : ''}` },
         icon('triangle-alert'),
-        h('div', {}, h('strong', {}, h('span', { class: 'visually-hidden' }, 'Warning: '), f.title), h('span', {}, 'A legal or ethical warning. It does not change the scores.')),
-      ),
-    ),
+        h(
+          'div',
+          {},
+          h('strong', {}, h('span', { class: 'visually-hidden' }, 'Warning: '), f.title),
+          h('span', { class: 'sx-event-note' }, 'A legal or ethical warning. It does not change the scores.'),
+          more,
+        ),
+      );
+    }),
   ];
   $('events').replaceChildren(
     items.length
