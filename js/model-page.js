@@ -291,7 +291,8 @@ function renderIndicators() {
     const card = h(
       'article',
       { class: 'mp-ind-card' },
-      h('div', { class: 'mp-ind-top' }, h('span', { class: 'mp-ind-icon' }, icon(IND_ICON[i.key])), h('p', { class: 'mp-area' }, i.area)),
+      // the same pill as the Build a score tab, so the short name used further down is tied to this card; the code heads the rules table
+      h('div', { class: 'mp-ind-top' }, h('span', { class: 'mp-ind-name' }, icon(IND_ICON[i.key]), h('span', {}, i.short), h('abbr', { class: 'mp-ind-code', title: `${i.key} in the rules table` }, i.key)), h('p', { class: 'mp-area' }, i.area)),
       h('h3', {}, i.name),
       h('p', { class: 'mp-measures' }, i.measures),
       h('div', { class: 'mp-hist' }, svg, you),
