@@ -37,12 +37,12 @@
 
     <nav class="mp-chapters" id="chapters" aria-label="On this page">
       <ol>
-          <li><a href="#build"><span class="mp-chap-t">Build a score</span></a></li>
-          <li><a href="#calc"><span class="mp-chap-t">Calculation</span></a></li>
-          <li><a href="#indicators"><span class="mp-chap-t">Indicators</span></a></li>
-          <li><a href="#weights"><span class="mp-chap-t">Weights</span></a></li>
-          <li><a href="#rules"><span class="mp-chap-t">Rules</span></a></li>
           <li><a href="#reaches"><span class="mp-chap-t">People</span></a></li>
+          <li><a href="#indicators"><span class="mp-chap-t">Indicators</span></a></li>
+          <li><a href="#calc"><span class="mp-chap-t">Calculation</span></a></li>
+          <li><a href="#weights"><span class="mp-chap-t">Weights</span></a></li>
+          <li><a href="#build"><span class="mp-chap-t">Build a score</span></a></li>
+          <li><a href="#rules"><span class="mp-chap-t">Rules</span></a></li>
           <li><a href="#interactions"><span class="mp-chap-t">Interactions</span></a></li>
           <li><a href="#wins"><span class="mp-chap-t">No winner</span></a></li>
           <li><a href="#presets"><span class="mp-chap-t">Presets</span></a></li>
@@ -53,25 +53,21 @@
       </ol>
     </nav>
 
-    <section class="mp-sec" id="build" aria-labelledby="build-h">
+    <section class="mp-sec" id="reaches" aria-labelledby="reaches-h">
       <div class="mp-head">
-        <h2 id="build-h">Watch one score being built</h2>
-        <p>Every score is calculated using predefined rules. When a specific decision option is selected, the corresponding consequence indicators are adjusted based on documented evidence and ethical reasoning. The simulator does not use AI to calculate scores, and the rules are transparent. The explanations below are generated from the same data source used by the simulator. <a href="#rules">See the rule behind each step</a></p>
+        <h2 id="reaches-h">Who each decision reaches</h2>
+        <p>Every decision lands on particular people. Under each, the groups its rules name, in the words of those rules, and the source the rule cites. Home lists what each group wants and risks.</p>
       </div>
-      <div class="mp-card mp-app">
-        <div class="mp-card-head">
-          <h3>Your setup <span class="mp-preset" id="app-preset"></span></h3>
-          <span class="sim-tag">Hypothetical scores</span>
-        </div>
-        <div class="mp-app-body">
-          <ol class="mp-choices" id="app-rows" aria-label="The five decisions"></ol>
-          <div class="mp-app-score">
-            <div class="mp-inds" id="app-inds" role="radiogroup" aria-label="Indicator to follow"></div>
-            <div id="app-fall" aria-live="polite"></div>
-          </div>
-        </div>
-        <p class="formula mp-formula">score = clamp(0, 100, 50 + effects of the five chosen options + effects of every interaction that fires)</p>
+      <ol class="mp-reach" id="reach-rows"></ol>
+    </section>
+
+    <section class="mp-sec" id="indicators" aria-labelledby="indicators-h">
+      <div class="mp-head mp-head--two">
+        <h2 id="indicators-h">Eight indicators, never one total</h2>
+        <p><strong>No overall score.</strong> The consequence indicators are evaluated separately rather than combined into a single score. This approach allows users to consider the trade-offs between competing ethical objectives, such as equity, privacy, sustainability, and operational effectiveness, without the simulator automatically determining which policy is best.</p>
+        <p>Equity and Social Justice, Technology Governance and Responsible Innovation, and Computing and Sustainability represent the three required areas of the project. Additional indicators address privacy, surveillance and autonomy, cybersecurity, and operational effectiveness. Together, these indicators demonstrate how different institutional decisions may produce competing ethical, social, technological, and operational consequences.</p>
       </div>
+      <div class="mp-inds-grid" id="ind-cards"></div>
     </section>
 
     <section class="mp-sec" id="calc" aria-labelledby="calc-h">
@@ -101,15 +97,6 @@
       </div>
     </section>
 
-    <section class="mp-sec" id="indicators" aria-labelledby="indicators-h">
-      <div class="mp-head mp-head--two">
-        <h2 id="indicators-h">Eight indicators, never one total</h2>
-        <p><strong>No overall score.</strong> The consequence indicators are evaluated separately rather than combined into a single score. This approach allows users to consider the trade-offs between competing ethical objectives, such as equity, privacy, sustainability, and operational effectiveness, without the simulator automatically determining which policy is best.</p>
-        <p>Equity and Social Justice, Technology Governance and Responsible Innovation, and Computing and Sustainability represent the three required areas of the project. Additional indicators address privacy, surveillance and autonomy, cybersecurity, and operational effectiveness. Together, these indicators demonstrate how different institutional decisions may produce competing ethical, social, technological, and operational consequences.</p>
-      </div>
-      <div class="mp-inds-grid" id="ind-cards"></div>
-    </section>
-
     <section class="mp-sec" id="weights" aria-labelledby="weights-h">
       <div class="mp-split">
         <div>
@@ -133,6 +120,27 @@
       </div>
     </section>
 
+    <section class="mp-sec" id="build" aria-labelledby="build-h">
+      <div class="mp-head">
+        <h2 id="build-h">Watch one score being built</h2>
+        <p>Every score is calculated using predefined rules. When a specific decision option is selected, the corresponding consequence indicators are adjusted based on documented evidence and ethical reasoning. The simulator does not use AI to calculate scores, and the rules are transparent. The explanations below are generated from the same data source used by the simulator. <a href="#rules">See the rule behind each step</a></p>
+      </div>
+      <div class="mp-card mp-app">
+        <div class="mp-card-head">
+          <h3>Your setup <span class="mp-preset" id="app-preset"></span></h3>
+          <span class="sim-tag">Hypothetical scores</span>
+        </div>
+        <div class="mp-app-body">
+          <ol class="mp-choices" id="app-rows" aria-label="The five decisions"></ol>
+          <div class="mp-app-score">
+            <div class="mp-inds" id="app-inds" role="radiogroup" aria-label="Indicator to follow"></div>
+            <div id="app-fall" aria-live="polite"></div>
+          </div>
+        </div>
+        <p class="formula mp-formula">score = clamp(0, 100, 50 + effects of the five chosen options + effects of every interaction that fires)</p>
+      </div>
+    </section>
+
     <section class="mp-sec" id="rules" aria-labelledby="rules-h">
       <div class="mp-head">
         <h2 id="rules-h">Decision rules and their evidence</h2>
@@ -143,14 +151,6 @@
         <div class="mx" id="rules-table" role="table" aria-label="The effect of each option on the eight indicators"></div>
         <article class="mp-card mp-why" id="rules-why" aria-live="polite"></article>
       </div>
-    </section>
-
-    <section class="mp-sec" id="reaches" aria-labelledby="reaches-h">
-      <div class="mp-head">
-        <h2 id="reaches-h">Who each decision reaches</h2>
-        <p>Every decision lands on particular people. Under each, the groups its rules name, in the words of those rules, and the source the rule cites. Home lists what each group wants and risks.</p>
-      </div>
-      <ol class="mp-reach" id="reach-rows"></ol>
     </section>
 
     <section class="mp-sec" id="interactions" aria-labelledby="interactions-h">
