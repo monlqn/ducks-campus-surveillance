@@ -210,25 +210,6 @@ a {
   border-radius: 4px;
 }
 
-/* Moving between the four pages: a short crossfade instead of a hard cut (browsers that support cross-page
-   view transitions; others just load the page). The header is the same on every page, so it reads as
-   staying still. Off for anyone who asks for less motion. */
-@view-transition {
-  navigation: auto;
-}
-
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 180ms;
-  animation-timing-function: ease-out;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  @view-transition {
-    navigation: none;
-  }
-}
-
 h1,
 h2,
 h3,
