@@ -8,14 +8,18 @@ import { members } from '../js/team.js';
 
 const PAGES = ['index.html', 'simulator.html', 'model.html', 'references.html'];
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
-const html = Object.fromEntries(PAGES.map((p) => [p, read(p)]));
+import { render } from './shell.js';
+
+const raw = Object.fromEntries(PAGES.map((p) => [p, read(p)]));
+// what a visitor gets: the page with the shared header and footer from js/shell.js written in
+const html = Object.fromEntries(PAGES.map((p) => [p, render(raw[p])]));
 
 test('exactly the four pages exist, each with the shared nav and footer', () => {
   for (const [page, s] of Object.entries(html)) {
     for (const target of PAGES) assert.ok(s.includes(`href="./${target}"`), `${page} links to ${target}`);
     assert.match(s, /aria-current="page"/, `${page}: current page marked in the nav`);
     assert.match(s, /hypothetical/, `${page}: says the numbers are hypothetical`);
-    assert.match(s, /<p>DUCKS · IS 201 Computer Ethics/, `${page}: group name in the footer`);
+    assert.match(s, /<p class="foot-course">IS 201 Computer Ethics/, `${page}: the course in the footer`);
     assert.match(s, /<html lang="en">/, `${page}: language`);
     assert.match(s, /<meta name="viewport"/, `${page}: viewport`);
   }
@@ -83,4 +87,36 @@ test('Home lists the same members as js/team.js (so names show even without Java
   const list = html['index.html'].match(/<ul id="members">([\s\S]*?)<\/ul>/)[1];
   const names = [...list.matchAll(/<li>([^<]+)<\/li>/g)].map((m) => m[1].trim());
   assert.deepEqual(names, members.map((m) => m.name));
+});
+
+// Plain HTML has no includes, so the header and footer are copied into each page. They must stay identical:
+// only the current page's aria-current and the film variant on Home may differ.
+test('the header and the footer are written once, in js/shell.js, and every page uses them', () => {
+  const pageOf = { 'index.html': 'home', 'simulator.html': 'simulator', 'model.html': 'model', 'references.html': 'references' };
+  for (const page of PAGES) {
+    assert.match(raw[page], /<script src="\.\/js\/shell\.js"><\/script>/, `${page}: loads the shell`);
+    assert.ok(raw[page].indexOf('shell.js') < raw[page].indexOf('<body'), `${page}: the shell loads in <head>, before the body is read`);
+    assert.match(raw[page], new RegExp(`<site-header page="${pageOf[page]}"`), `${page}: names itself to the shell`);
+    assert.match(raw[page], /<site-footer><\/site-footer>/, `${page}: footer from the shell`);
+    assert.ok(!/<header|<footer|class="site-nav"/.test(raw[page]), `${page}: no header, footer or nav of its own`);
+    assert.equal((html[page].match(/aria-current="page"/g) ?? []).length, 1, `${page}: exactly one current page`);
+  }
+});
+test('the simulator is one workspace: the scores, and "Why the scores moved" that opens over them', () => {
+  const sim = html['simulator.html'];
+  assert.match(sim, /<body class="wide ws">/);
+  const right = sim.slice(sim.indexOf('<div class="ws-right">'));
+  assert.ok(right.indexOf('id="meter-wrap"') < right.indexOf('class="ws-more"'), 'the scores come first, the bar under them');
+  assert.match(sim, /<button type="button" class="ws-more-toggle" aria-expanded="false" aria-controls="ws-more-body">/);
+  for (const id of ['ws-why', 'meter-under', 'events']) {
+    assert.ok(sim.indexOf(`id="${id}"`) > sim.indexOf('id="ws-more-body"'), `#${id} sits inside the why panel`);
+  }
+});
+
+test('every page folds its links behind one Menu button on a phone, and loads the script that runs it', () => {
+  for (const page of PAGES) {
+    assert.match(html[page], /<button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" hidden>Menu<\/button>/, page);
+    assert.match(html[page], /<nav class="site-nav" id="site-nav" aria-label="Main">/, page);
+    assert.match(raw[page], /<script type="module" src="\.\/js\/nav\.js"><\/script>/, page);
+  }
 });

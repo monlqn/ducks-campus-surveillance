@@ -75,7 +75,6 @@
 .hp-panel,
 .hp-meter,
 .hp-fact,
-.hp-stake,
 .hp-team {
   background: var(--card);
   border: 1px solid var(--line);
@@ -863,123 +862,234 @@
 
 /* Beside the taller decisions panel the years spread down the whole panel instead of leaving its foot empty. */
 
-/* ================================================================ The people affected */
+/* ================================================================ The people affected
+   The ten groups on the left; the chosen one's profile on the right: what it wants and risks (the group's words),
+   then each decision that reaches it, with the line and source from that decision's rules (js/model.js). */
 
-.hp-groups {
+.hp-people-head {
   display: grid;
-  gap: 2rem;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1rem 3rem;
+  align-items: end;
+  margin-bottom: clamp(1.75rem, 3vw, 2.5rem);
 }
 
-/* Each group is a disclosure: open everywhere, a plain heading on wide screens; on a phone all but the first
-   fold (home.js), and the heading becomes a 48px row with a chevron. */
-.hp-group summary {
-  display: flex;
-  align-items: center;
-  color: var(--ink);
-  justify-content: space-between;
-  gap: 1rem;
-  margin: 0 0 0.9rem;
-  list-style: none;
-}
-
-.hp-group summary::-webkit-details-marker {
-  display: none;
-}
-
-/* site.css draws its own arrow before every summary; this one carries the chevron at the right instead. */
-.hp-group > summary::before {
-  content: none;
-}
-
-.hp-group h3 {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
+.hp-people-head h2 {
   margin: 0;
-  font-size: 1.12rem;
-  font-weight: 700;
 }
 
-.hp-chev {
-  display: none !important;
+.hp-people-head p {
+  margin: 0;
   color: var(--ink-muted);
-  font-size: 1.2rem;
-  transition: transform 200ms var(--ease-out);
+  font-size: 1.02rem;
+  line-height: 1.6;
 }
 
-.hp-group[open] .hp-chev {
-  transform: rotate(180deg);
+.hp-people-head a {
+  color: var(--action);
+  font-weight: 600;
 }
 
-@media (min-width: 40.01rem) {
-  .hp-group summary {
-    pointer-events: none;
-  }
+.hp-person {
+  display: grid;
+  grid-template-columns: 17rem minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
 }
 
-.hp-group-icon {
-  width: 2rem;
-  height: 2rem;
-  border-radius: 10px;
-  background: var(--lake-deep);
-  color: var(--lake-ink);
-  font-size: 1rem;
-}
-
-.hp-stakes {
+/* The picker: a quiet list of names; the chosen one fills with the action colour. */
+.hp-pick {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 0.75rem;
+  gap: 0.3rem;
 }
 
-/* Wide screens: each group on one row, its people in equal columns (four on campus, three in the others),
-   so every row ends on the right edge and no column runs on past the others. */
-@media (min-width: 60.01rem) {
-  .hp-stakes {
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(0, 1fr);
-  }
-}
-
-.hp-stake {
-  padding: 1.05rem 1.2rem 1.1rem;
-}
-
-.hp-stake h4 {
-  margin: 0 0 0.6rem;
-  font-size: 1.02rem;
-  font-weight: 700;
+.hp-pick button {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.55rem 0.9rem;
+  border-radius: 12px;
+  font-size: 0.95rem;
+  font-weight: 600;
   line-height: 1.3;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color 180ms var(--ease-out), color 180ms var(--ease-out), transform 160ms var(--ease-out);
 }
 
-/* Wants and Risks: a short label in its meaning colour, the text in ink beside it. */
-.hp-stake p {
-  display: grid;
-  grid-template-columns: 3.4rem minmax(0, 1fr);
-  gap: 0.5rem;
+.hp-pick button:hover {
+  background: var(--surface);
+}
+
+.hp-pick button:active {
+  transform: scale(0.98);
+}
+
+.hp-pick button:focus-visible {
+  outline: 2px solid var(--action);
+  outline-offset: 2px;
+}
+
+.hp-pick button[aria-pressed='true'] {
+  background: var(--action);
+  color: #fff;
+}
+
+/* The profile: the simulator's card, on the scenario's ledger lines. */
+.hp-profile {
+  padding: clamp(1.25rem, 2.5vw, 2rem);
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--line), var(--shadow);
+}
+
+.hp-profile h3 {
+  margin: 0 0 1rem;
+  font-size: clamp(1.5rem, 2.4vw, 2rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+.hp-facts {
   margin: 0;
-  font-size: 0.92rem;
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  gap: 0.6rem 1.25rem;
+  align-items: baseline;
+}
+
+.hp-facts dt {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.hp-facts dd {
+  margin: 0;
+  font-size: 1.05rem;
   line-height: 1.5;
 }
 
-.hp-stake p + p {
-  margin-top: 0.35rem;
-}
-
-.hp-stake p span {
-  font-size: 0.8rem;
-  font-weight: 700;
-  line-height: 1.85;
-}
-
-.hp-stake .want span {
+.hp-facts .want {
   color: var(--relief);
 }
 
-.hp-stake .risk span {
+.hp-facts .risk {
   color: var(--harm);
+}
+
+.hp-facts .risk + dd {
+  font-weight: 600;
+}
+
+.hp-reach-h {
+  margin: 1.75rem 0 0.25rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.hp-reach {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.hp-reach li {
+  display: grid;
+  grid-template-columns: 2.4rem minmax(0, 1fr);
+  column-gap: 0.9rem;
+  padding: 0.95rem 0;
+}
+
+.hp-reach li + li {
+  border-top: 1px solid var(--line);
+}
+
+.hp-reach-ic {
+  grid-row: span 3;
+  display: inline-grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 11px;
+  background: var(--lake-deep);
+  color: var(--lake-ink);
+  font-size: 1.1rem;
+}
+
+.hp-reach h4 {
+  margin: 0.05rem 0 0.2rem;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--action);
+}
+
+.hp-reach p {
+  margin: 0;
+  font-size: 0.97rem;
+  line-height: 1.55;
+}
+
+.hp-reach .cite {
+  margin-top: 0.3rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.hp-reach .cite a {
+  color: var(--action);
+}
+
+@media (max-width: 60rem) {
+  .hp-people-head,
+  .hp-person {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Phones and tablets: the names become one row that scrolls sideways above the profile. */
+  .hp-pick {
+    display: flex;
+    gap: 0.4rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-inline: calc(-1 * var(--gut));
+    padding: 0.2rem var(--gut);
+  }
+
+  .hp-pick button {
+    width: auto;
+    white-space: nowrap;
+    border-radius: 999px;
+    background: var(--card);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+
+  .hp-pick button[aria-pressed='true'] {
+    box-shadow: none;
+  }
+}
+
+@media (max-width: 30rem) {
+  .hp-facts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.15rem;
+  }
+
+  .hp-facts dd + dt {
+    margin-top: 0.6rem;
+  }
 }
 
 /* ================================================================ The guiding question */
@@ -1116,8 +1226,23 @@
   padding: 0;
   display: grid;
   gap: 0.15rem;
-  /* The group at the top of the card, its members together at the foot, level with the bottom of the video. */
+}
+
+/* The group at the top of the card, its members together at the foot, level with the bottom of the video;
+   a hairline and a label anchor them, so the space above reads as the card's layout, not a gap. */
+.hp-team-members {
   margin-top: auto;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+
+.hp-team-label {
+  margin: 0 0 0.4rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
 }
 
 /* The names as a plain list: no dividers, no numbers (#members in site.css draws both, hence the id here). */
@@ -1132,136 +1257,43 @@
   content: none;
 }
 
-/* ================================================================ How to use */
-
-.hp-how-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  gap: clamp(2rem, 5vw, 4.5rem);
-  align-items: start;
-}
-
-/* The steps are a sequence, so they carry their numbers: the action green in a ground-coloured disc. */
-.hp-steps {
-  list-style: none;
-  counter-reset: step;
-  margin: 0 0 1.5rem;
-  padding: 0;
-}
-
-.hp-steps li {
-  counter-increment: step;
-  position: relative;
-  padding: 0.85rem 0 0.85rem 3rem;
-  font-size: 1.02rem;
-  line-height: 1.55;
-  color: var(--ink-muted);
-}
-
-.hp-steps li + li {
-  border-top: 1px solid var(--line);
-}
-
-.hp-steps li::before {
-  content: counter(step);
-  position: absolute;
-  left: 0;
-  top: 0.8rem;
-  display: grid;
-  place-items: center;
-  width: 2rem;
-  height: 2rem;
-  border-radius: 50%;
-  background: var(--card);
-  border: 1px solid var(--line);
-  color: var(--action);
-  font-weight: 700;
-  font-size: 0.92rem;
-}
-
-.hp-steps strong {
-  color: var(--ink);
-}
-
-.hp-how-note {
-  margin: 1.25rem 0.25rem 0;
-  font-size: 0.95rem;
-  color: var(--ink-muted);
-  max-width: 40rem;
-}
-
-/* One indicator traced rule by rule (home.js): the simulator's calculation, read straight down. */
-.hp-trace .trace-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  margin: 0 0 0.75rem;
-  font-weight: 700;
-  font-size: 1.1rem;
-}
-
-.hp-trace .trace-score {
-  font-size: 2.4rem;
-  line-height: 1;
-  letter-spacing: -0.03em;
-}
-
-.hp-trace .trace-rows {
-  list-style: none;
-  margin: 0 0 0.5rem;
-  padding: 0;
-}
-
-.hp-trace .trace-rows li {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.6rem 0;
-  font-size: 0.95rem;
-  border-top: 1px solid var(--line);
-}
-
-.hp-trace .trace-rows .num {
-  font-weight: 700;
-}
-
-.hp-trace .trace-start {
-  color: var(--ink-muted);
-}
-
-.hp-trace .up .num {
-  color: var(--relief);
-}
-
-.hp-trace .down .num {
-  color: var(--harm);
-}
-
-.hp-trace .trace-open {
-  font-weight: 700;
-  color: var(--action);
-}
+/* ================================================================ The close */
 
 /* The close: the last word and the way in, on one line across the section. */
+.hp-end {
+  padding-block: 0 var(--sec);
+}
+
 .hp-close {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 1.25rem 2rem;
-  margin-top: clamp(2.5rem, 5vw, 4rem);
-  padding: clamp(1.5rem, 3vw, 2.25rem) clamp(1.5rem, 3vw, 2.5rem);
+  padding: clamp(1.75rem, 3.5vw, 2.75rem) clamp(1.5rem, 3.5vw, 3rem);
   background: var(--lake-deep);
   border-radius: 20px;
 }
 
-.hp-close p {
+.hp-close h2 {
   margin: 0;
   font-size: clamp(1.6rem, 3vw, 2.4rem);
   font-weight: 600;
   line-height: 1.1;
   letter-spacing: -0.03em;
   color: var(--lake-ink);
+}
+
+.hp-close p {
+  margin: 0.6rem 0 0;
+  font-size: 1.02rem;
+  line-height: 1.55;
+  color: var(--lake-muted);
+}
+
+.hp-close p a {
+  color: var(--lake-ink);
+  font-weight: 600;
 }
 
 .hp-close .button {
@@ -1277,8 +1309,7 @@
 /* ================================================================ Hover (pointer devices only) */
 
 @media (hover: hover) and (pointer: fine) {
-  .hp-meter-link:hover,
-  .hp-trace .trace-open:hover {
+  .hp-meter-link:hover {
     color: var(--action-hover);
   }
 
@@ -1288,74 +1319,7 @@
   }
 }
 
-/* ================================================================ Scroll and arrival (js/home-scroll.js)
-   Every waiting state below hangs off a class the script adds (.is-tracking, .is-waiting), so without script,
-   and under reduced motion, where the script does nothing, the page stands finished. */
-
-/* ---- Lines that draw as a list is read: the how-to steps ----
-   --p (0 to 1) is how far the teal has drawn; an item lights up once the reading line passes it. */
-.hp-steps.is-tracking {
-  position: relative;
-}
-
-.hp-steps.is-tracking::after {
-  content: '';
-  position: absolute;
-  width: 2px;
-  background: var(--action);
-  transform: scaleY(var(--p, 0));
-  transform-origin: top;
-}
-
-/* The steps get a rail of their own, behind their numbers: a hairline track and the teal over it. */
-.hp-steps.is-tracking::before {
-  content: '';
-  position: absolute;
-  left: calc(1rem - 1px);
-  top: 1.8rem;
-  bottom: 1.8rem;
-  width: 2px;
-  background: var(--line);
-}
-
-.hp-steps.is-tracking::after {
-  left: calc(1rem - 1px);
-  top: 1.8rem;
-  bottom: 1.8rem;
-}
-
-.hp-steps.is-tracking li::before {
-  z-index: 1;
-  transition: background-color 260ms ease, color 260ms ease, border-color 260ms ease;
-}
-
-.hp-steps.is-tracking li.is-reached::before {
-  background: var(--action);
-  border-color: var(--action);
-  color: var(--on-action);
-}
-
-.hp-steps.is-tracking li strong {
-  color: var(--ink-muted);
-  transition: color 260ms ease;
-}
-
-.hp-steps.is-tracking li.is-reached strong {
-  color: var(--ink);
-}
-
-/* ---- Groups that arrive once, one item after another: the people affected, the trace's rules ---- */
-.is-waiting > * {
-  opacity: 0;
-  transform: translateY(10px);
-}
-
-.is-waiting.is-in > * {
-  opacity: 1;
-  transform: none;
-  transition: opacity 320ms ease, transform 480ms var(--ease-out);
-  transition-delay: calc(var(--i, 0) * var(--gap, 55ms));
-}
+/* ================================================================ Scroll (pure CSS) */
 
 /* ---- The campus gate comes into focus: it starts a little close and settles as it scrolls into view.
    Pure CSS, where the browser has scroll-driven animation; elsewhere, and under reduced motion, it stands. ---- */
@@ -1400,17 +1364,12 @@
 
 @media (max-width: 60rem) {
   .hp-hero-grid,
-  .hp-how-grid,
   .hp-film-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 
   .hp-hero h1 {
     max-width: none;
-  }
-
-  .hp-stakes {
-    grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
   }
 
   .hp-team ul {
@@ -1426,36 +1385,6 @@
 @media (max-width: 40rem) {
   .hp-facts {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .hp-groups {
-    gap: 0;
-  }
-
-  .hp-group {
-    border-top: 1px solid var(--line);
-  }
-
-  .hp-group:last-child {
-    border-bottom: 1px solid var(--line);
-  }
-
-  .hp-group summary {
-    min-height: 3.5rem;
-    margin: 0;
-    cursor: pointer;
-  }
-
-  .hp-group[open] summary {
-    margin-bottom: 0.5rem;
-  }
-
-  .hp-group[open] .hp-stakes {
-    padding-bottom: 1.25rem;
-  }
-
-  .hp-chev {
-    display: inline-grid !important;
   }
 
   .hp-actions .button {
@@ -1485,7 +1414,6 @@
   .hp-gain,
   .hp-loss,
   .hp .button,
-  .hp-chev,
   .hp-q-text.is-live .w {
     transition: none;
   }
@@ -1850,9 +1778,21 @@
   color: var(--action);
 }
 
-.hp-decide-opt em::after {
-  content: ' →';
+.hp-decide-opt em {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
 }
+
+.hp-decide-opt em::after {
+  content: '';
+  width: 1.05em;
+  height: 1.05em;
+  background: currentColor;
+  -webkit-mask: var(--icon-arrow-right) center / contain no-repeat;
+  mask: var(--icon-arrow-right) center / contain no-repeat;
+}
+
 
 @media (hover: hover) and (pointer: fine) {
   .hp-decide-opt:hover {
@@ -1871,7 +1811,8 @@
 }
 
 .hp-decide-opt[aria-pressed='true'] em::after {
-  content: ' ✓';
+  -webkit-mask-image: var(--icon-check);
+  mask-image: var(--icon-check);
 }
 
 .hp-decide-opts.has-pick .hp-decide-opt[aria-pressed='false'] {
@@ -2244,27 +2185,18 @@
   }
 }
 
-/* ---- Home's header floats over the film ----
-   One bar of dark frosted glass, inset from the top and the page edges, instead of a strip above the film:
-   the first frame fills the screen and stays clean, and the links read on the glass whatever the frame
-   behind them. It scrolls away with the page (not fixed). */
+/* ---- Home's header over the film ----
+   The same bar as every page (css/site.css), in dark frosted glass so the links read whatever frame is behind
+   them. It sits over the film and scrolls away with it. */
 .site-header--film {
   position: absolute;
   inset: 0 0 auto;
   z-index: 5;
-  padding-top: clamp(0.75rem, 1.6vw, 1.25rem);
   background: none;
   color: var(--lake-ink);
 }
 
-.site-header--film::after {
-  display: none;
-}
-
 .site-header--film > .inner {
-  min-height: 0;
-  padding: 0.45rem 0.5rem 0.45rem 0.6rem;
-  border-radius: 999px;
   background: rgb(16 41 44 / 0.58);
   box-shadow: inset 0 0 0 1px rgb(243 237 226 / 0.14), 0 12px 32px -16px rgb(0 0 0 / 0.5);
   backdrop-filter: blur(16px) saturate(1.15);
@@ -2272,25 +2204,18 @@
 }
 
 .site-header--film .brand,
-.site-header--film .site-nav a,
-.site-header--film .site-nav a[aria-current='page'] {
+.site-header--film .site-nav a {
   color: var(--lake-ink);
 }
 
-.site-header--film .brand-logo {
-  width: 2.1rem;
-  height: 2.1rem;
-}
-
-.site-header--film .brand-product {
+.site-header--film .brand-by {
   color: var(--lake-muted);
-  border-left-color: rgb(243 237 226 / 0.3);
 }
 
-/* the current page is a filled pill on the glass, not an underline */
+/* the current page: the same filled pill, in the film's cream */
 .site-header--film .site-nav a[aria-current='page'] {
-  text-decoration: none;
-  background: rgb(243 237 226 / 0.16);
+  background: var(--lake-ink);
+  color: var(--lake-deep);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -2298,31 +2223,30 @@
     background: rgb(243 237 226 / 0.12);
     color: var(--lake-ink);
   }
+
+  .site-header--film .site-nav a[aria-current='page']:hover {
+    background: #ffffff;
+    color: var(--lake-deep);
+  }
+}
+
+/* the phone menu in the film's materials: a cream button, the panel in the same dark glass */
+@media (max-width: 59.99rem) {
+  .site-header--film.has-menu .nav-toggle {
+    background: var(--lake-ink);
+    color: var(--lake-deep);
+  }
+
+  .site-header--film.has-menu .site-nav {
+    background: rgb(16 41 44 / 0.97);
+    box-shadow: inset 0 0 0 1px rgb(243 237 226 / 0.14), 0 22px 44px -18px rgb(0 0 0 / 0.6);
+    backdrop-filter: blur(16px) saturate(1.15);
+    -webkit-backdrop-filter: blur(16px) saturate(1.15);
+  }
 }
 
 .site-header--film :focus-visible {
   outline-color: var(--scan);
-}
-
-/* a phone wraps the bar to two rows: rounded corners instead of round ends */
-@media (max-width: 60rem) {
-  .site-header--film > .inner {
-    border-radius: 22px;
-    padding: 0.7rem 0.75rem 0.6rem;
-    row-gap: 0.4rem;
-  }
-
-  .site-header--film .brand {
-    padding-left: 0.15rem;
-  }
-}
-
-/* site.css pulls a phone's links left to line the first word up with the logo; on the glass the current
-   page's pill would be cut by the bar's edge, so the links start inside it */
-@media (max-width: 46rem) {
-  .site-header--film .site-nav ul {
-    margin-inline-start: 0;
-  }
 }
 
 /* the opening's words keep clear of the header on short screens */

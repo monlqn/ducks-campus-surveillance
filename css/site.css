@@ -24,6 +24,10 @@
 }
 
 :root {
+  /* the site's one ease-out (the pages' own styles use the same curve) */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  /* the card sheet, lifted off the warm ground; the pages' own styles set the same value for their content */
+  --card: #fffdf9;
   /* Ground: the warm horizon */
   --ground: #f8f3ea;
   --surface: #efe7da;
@@ -320,28 +324,37 @@ li {
   color: var(--on-action);
 }
 
+/* js/shell.js writes the header and footer into these two elements; they add no box of their own, so the
+   header and footer lay out exactly as if they were written in the page. */
+site-header,
+site-footer {
+  display: contents;
+}
+
 .site-header {
   background: var(--ground);
+  padding-top: clamp(0.75rem, 1.6vw, 1.25rem);
 }
 
-/* A deep-lake line closes the header on every page. */
-.site-header::after {
-  content: '';
-  display: block;
-  height: 3px;
-  background: var(--lake-deep);
+/* The banner, where a page has one, stands clear of the bar. */
+.site-header > .banner {
+  margin-top: clamp(0.75rem, 1.6vw, 1.1rem);
 }
 
+/* One header on every page: a floating rounded bar, inset from the top and the page edges, the current page a
+   filled pill. Only its material changes: a light card here, dark glass over Home's film (css/home.css). */
 .site-header > .inner {
   width: min(100% - 2 * var(--gut), var(--wrap));
-  min-height: var(--head);
   margin: 0 auto;
-  padding: 0.7rem 0;
+  padding: 0.45rem 0.5rem 0.45rem 0.6rem;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem 2rem;
+  border-radius: 999px;
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--line), 0 12px 28px -20px rgb(16 41 44 / 0.45);
 }
 
 .brand {
@@ -360,28 +373,37 @@ li {
 }
 
 .brand-logo {
-  width: 2.5rem;
-  height: 2.5rem;
+  width: 2.1rem;
+  height: 2.1rem;
   flex: none;
 }
 
-.brand-word {
-  font-family: var(--font-sans);
-  font-weight: 600;
+/* The lockup: the project's name leads; the group signs under it. The duck is the group's logo, so it sits with both. */
+.brand-text {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.brand-name {
   font-size: 1.05rem;
-  letter-spacing: 0.28em;
+  font-weight: 700;
+  letter-spacing: -0.005em;
 }
 
-.brand-product {
-  font-family: var(--font-serif);
-  font-size: 1rem;
+.brand-by {
+  font-size: 0.75rem;
+  font-weight: 500;
   color: var(--ink-muted);
-  padding-left: 0.75rem;
-  border-left: 1px solid var(--line-strong);
 }
 
+.brand-word {
+  font-weight: 700;
+  letter-spacing: 0.2em;
+}
+
+/* Phones: the logo and the project's name; the group is in the footer and on Home. */
 @media (max-width: 30rem) {
-  .brand-product {
+  .site-header .brand-by {
     display: none;
   }
 }
@@ -428,10 +450,28 @@ li {
 }
 
 .site-nav a[aria-current='page'] {
-  color: var(--ink);
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.45em;
+  background: var(--action);
+  color: var(--on-action);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .site-nav a[aria-current='page']:hover {
+    background: var(--action-hover);
+    color: var(--on-action);
+  }
+}
+
+/* A phone wraps the bar to two rows: rounded corners instead of round ends. */
+@media (max-width: 60rem) {
+  .site-header > .inner {
+    border-radius: 22px;
+    padding: 0.7rem 0.75rem;
+    row-gap: 0.4rem;
+  }
+
+  .brand {
+    padding-left: 0.15rem;
+  }
 }
 
 /* Phones: the short labels keep the four links on one row; it can still scroll sideways
@@ -451,13 +491,185 @@ li {
     flex-wrap: nowrap;
     width: max-content;
     gap: 0;
-    /* the first word lines up with the logo above, not the link's padding */
-    margin-inline-start: -0.6rem;
   }
 
   /* 44px tall to tap; narrower sides so the four short labels fit a 320px phone. */
   .site-nav a {
     padding: 0.75rem 0.6rem;
+  }
+}
+
+/* ---- Phone header ----
+   Under 60rem the bar no longer has room for the name and four links on one row. Rather than wrap into a
+   tall two-row box, it stays the same one-row bar as on a laptop: the logo and name, and a Menu button
+   that opens the four pages as a panel hanging from the bar, full names, current page filled. Only with
+   js/nav.js (.has-menu); without it the links wrap into the bar as before. */
+.nav-toggle {
+  display: none;
+}
+
+@media (max-width: 59.99rem) {
+  .site-header.has-menu > .inner {
+    position: relative;
+    flex-wrap: nowrap;
+    border-radius: 999px;
+    padding: 0.35rem 0.35rem 0.35rem 0.55rem;
+  }
+
+  .site-header.has-menu .nav-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 44px;
+    padding: 0 1.05rem 0 0.9rem;
+    border: 0;
+    border-radius: 999px;
+    background: var(--action);
+    color: var(--on-action);
+    font: inherit;
+    font-size: 0.93rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .site-header.has-menu .nav-toggle svg {
+    width: 1.15rem;
+    height: 1.15rem;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .site-header.has-menu .site-nav {
+    display: none;
+    opacity: 0;
+    transform: translateY(-6px) scale(0.96);
+    transform-origin: top right; /* it grows out of the Menu button */
+    transition:
+      opacity 150ms var(--ease-out),
+      transform 150ms var(--ease-out),
+      display 150ms allow-discrete;
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    left: 0;
+    right: 0;
+    z-index: 30;
+    width: auto;
+    overflow: visible;
+    padding: 0.45rem;
+    border-radius: 22px;
+    background: var(--card);
+    box-shadow: inset 0 0 0 1px var(--line), 0 22px 44px -18px rgb(16 41 44 / 0.5);
+  }
+
+  .site-header.has-menu.menu-open .site-nav {
+    display: block;
+    opacity: 1;
+    transform: none;
+    transition-duration: 240ms;
+  }
+
+  @starting-style {
+    .site-header.has-menu.menu-open .site-nav {
+      opacity: 0;
+      transform: translateY(-6px) scale(0.96);
+    }
+  }
+
+  /* the four pages settle in one after another, 35ms apart */
+  .site-header.has-menu.menu-open .site-nav li {
+    animation: nav-item 280ms var(--ease-out) both;
+  }
+
+  .site-header.has-menu.menu-open .site-nav li:nth-child(2) { animation-delay: 35ms; }
+  .site-header.has-menu.menu-open .site-nav li:nth-child(3) { animation-delay: 70ms; }
+  .site-header.has-menu.menu-open .site-nav li:nth-child(4) { animation-delay: 105ms; }
+
+  /* the button answers the press, and its icon turns from the three lines into the cross */
+  .site-header.has-menu .nav-toggle {
+    transition: transform 160ms var(--ease-out), background-color 160ms var(--ease-out);
+  }
+
+  .site-header.has-menu .nav-toggle:active {
+    transform: scale(0.96);
+  }
+
+  .site-header.menu-touched .nav-toggle svg {
+    animation: nav-icon 240ms var(--ease-out);
+  }
+
+  .site-header.has-menu .site-nav ul {
+    display: grid;
+    width: auto;
+    gap: 0.2rem;
+  }
+
+  .site-header.has-menu .site-nav a {
+    padding: 0.85rem 1rem;
+    border-radius: 16px;
+    font-size: 1rem;
+    white-space: normal;
+  }
+
+  .site-header.has-menu .nav-full {
+    display: inline;
+  }
+
+  .site-header.has-menu .nav-short {
+    display: none;
+  }
+}
+
+@media (max-width: 59.99rem) and (hover: hover) and (pointer: fine) {
+  .site-header.has-menu .nav-toggle:hover {
+    background: var(--action-hover);
+  }
+}
+
+@keyframes nav-item {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes nav-icon {
+  from {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.6);
+  }
+}
+
+/* reduced motion: the panel and its links only fade; the icon simply changes */
+@media (prefers-reduced-motion: reduce) {
+  .site-header.has-menu .site-nav,
+  .site-header.has-menu.menu-open .site-nav {
+    transform: none;
+  }
+
+  @starting-style {
+    .site-header.has-menu.menu-open .site-nav {
+      transform: none;
+    }
+  }
+
+  .site-header.has-menu.menu-open .site-nav li {
+    animation-name: nav-fade;
+  }
+
+  .site-header.menu-touched .nav-toggle svg,
+  .site-header.has-menu .nav-toggle:active {
+    animation: none;
+    transform: none;
+  }
+}
+
+@keyframes nav-fade {
+  from {
+    opacity: 0;
   }
 }
 
@@ -560,6 +772,13 @@ blockquote.callout {
   max-width: var(--measure);
 }
 
+/* Lucide's arrow-right and check (the paths in js/icons.js), as a mask so CSS can draw it after any link label in the
+   text's own colour, without a script. Used by every button link and Home's "Choose this". */
+:root {
+  --icon-arrow-right: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3Cpath d='m12 5 7 7-7 7'/%3E%3C/svg%3E");
+  --icon-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+}
+
 .button {
   display: inline-flex;
   align-items: center;
@@ -587,7 +806,13 @@ blockquote.callout {
 }
 
 a.button::after {
-  content: '→';
+  content: '';
+  flex: none;
+  width: 1.1em;
+  height: 1.1em;
+  background: currentColor;
+  -webkit-mask: var(--icon-arrow-right) center / contain no-repeat;
+  mask: var(--icon-arrow-right) center / contain no-repeat;
   transition: transform 0.15s ease;
 }
 
@@ -1848,11 +2073,6 @@ main.home .home-question h2 {
   display: none;
 }
 
-/* On the deep lake the ring takes the scan line's teal, so focus reads at 3:1 or more. */
-.site-footer :focus-visible {
-  outline-color: var(--scan);
-}
-
 .how-actions {
   margin-top: 1.5rem;
 }
@@ -1863,83 +2083,103 @@ main.home .home-question h2 {
     --head: 112px;
   }
 
-  .site-header > .inner {
-    height: var(--head);
-    align-content: center;
-  }
 }
 
-/* ---- Footer ---- */
+/* ---- Footer ----
+   Quiet, on the sand: the page's last strong thing is above it (Home's dark close, the simulator's results).
+   The brand and the four pages on one line; the disclaimer, which matters for a face-recognition project, in
+   ink; the course line last. */
 
 .site-footer {
-  background: var(--lake-deep);
-  color: var(--lake-muted);
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  color: var(--ink-muted);
   font-size: 0.9rem;
-}
-
-/* The logo's scan line closes the page. */
-.site-footer::before {
-  content: '';
-  display: block;
-  height: 2px;
-  background: var(--scan);
-  opacity: 0.55;
 }
 
 .site-footer .inner {
   width: min(100% - 2 * var(--gut), var(--wrap));
   margin: 0 auto;
-  padding: 2.5rem 1.25rem 2.75rem;
+  padding: 2.25rem 0 2.5rem;
   display: grid;
-  gap: 1.5rem;
-  align-items: center;
+  gap: 1.1rem;
 }
 
-@media (min-width: 56rem) {
-  .site-footer .inner {
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 3rem;
-  }
+.foot-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--line);
 }
 
 .footer-brand {
   display: flex;
   align-items: center;
   gap: 0.8rem;
-  color: var(--lake-ink);
+  color: var(--ink);
   text-decoration: none;
   line-height: 1;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .footer-brand:hover {
-    color: #ffffff;
-  }
-}
-
 .footer-brand img {
-  width: 3rem;
-  height: 3rem;
+  width: 2.75rem;
+  height: 2.75rem;
   flex: none;
 }
 
-.footer-product {
-  font-family: var(--font-serif);
-  color: var(--lake-muted);
-  padding-left: 0.8rem;
-  border-left: 1px solid rgb(169 188 188 / 0.35);
+.footer-brand .brand-name {
+  font-size: 1.1rem;
 }
 
-.footer-text p {
-  margin: 0 0 0.4rem;
+.foot-nav ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
 }
 
-.footer-text p:first-child {
-  color: var(--lake-ink);
+.site-footer .foot-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
 }
 
-.site-footer a {
-  color: var(--lake-ink);
+@media (hover: hover) and (pointer: fine) {
+  .site-footer .foot-nav a:hover,
+  .footer-brand:hover .brand-name {
+    color: var(--action);
+  }
+}
+
+.foot-note {
+  margin: 0;
+  max-width: 60rem;
+  color: var(--ink);
+  line-height: 1.55;
+}
+
+.foot-course {
+  margin: 0;
+  font-size: 0.84rem;
+}
+
+.site-footer :focus-visible {
+  outline-color: var(--action);
+}
+
+@media (max-width: 40rem) {
+  .foot-nav ul {
+    display: grid;
+    gap: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2095,10 +2335,6 @@ details[open] > summary::before {
   background: var(--ink);
   color: var(--inv-ink);
   border-color: var(--ink);
-}
-
-.preset[aria-pressed='true']::before {
-  content: '✓ ';
 }
 
 /* On the simulator, the intro runs full width so it takes as few lines as possible. */
@@ -2408,30 +2644,6 @@ body.wide .lede {
   flex-wrap: wrap;
   gap: 0.5rem 1rem;
   margin-top: 0.9rem;
-}
-
-.next-button {
-  font: inherit;
-  font-size: 0.92rem;
-  font-weight: 700;
-  color: var(--action);
-  background: var(--action-soft);
-  border: 1px solid #b9d6cd;
-  border-radius: 999px;
-  padding: 0.4rem 0.95rem;
-  cursor: pointer;
-  text-decoration: none;
-}
-
-.next-button::after {
-  content: ' →';
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .next-button:hover {
-    background: #d6e8e1;
-    color: var(--action-hover);
-  }
 }
 
 /* What your setup means: tabs */

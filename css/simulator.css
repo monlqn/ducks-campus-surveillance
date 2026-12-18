@@ -1635,6 +1635,32 @@
   max-width: var(--measure);
 }
 
+/* The no-winner line: the project's point, worked out from every setup (js/simulator.js, NO_WINNER). */
+.sx-nowin {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  max-width: var(--measure);
+  margin: 0.9rem 0 0;
+  padding: 0.7rem 0.95rem;
+  border-radius: 12px;
+  background: var(--action-soft);
+  color: var(--ink);
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.sx-nowin[hidden] {
+  display: none;
+}
+
+.sx-nowin .icon {
+  flex: none;
+  margin-top: 0.15rem;
+  color: var(--action);
+  font-size: 1.1rem;
+}
+
 .sx-sub {
   margin: 2.25rem 0 0.9rem;
   font-size: 1.15rem;
@@ -2226,4 +2252,377 @@
     animation: none !important;
     transition-property: background-color, border-color, color, opacity !important;
   }
+}
+
+/* ---------------------------------------------------------------- Workspace */
+/* Desktop, tablet and a half-screen window (48rem wide and 40rem tall or more): the simulator is one screen. The decision on the
+   left with Back / Next pinned to its foot; on the right the eight scores, and "Why the scores moved" as a bar
+   under them that opens over them. The page never scrolls; a panel does if it must. Results stays a page.
+   Phones and short screens keep the scrolling page: the explanation in the chosen card, the dock. */
+
+/* Outside the workspace (phones, narrow or short windows): the page scrolls as before. The explanation is in
+   the chosen card, and js/simulator.js puts the notes and warnings back inside the scores card, so the "Why
+   the scores moved" box and the bar's own Next are not shown at all. */
+.ws-right {
+  display: grid;
+  align-content: start;
+}
+
+.ws-more,
+.ws-more-head,
+.ws-why,
+.sx-navfwd {
+  display: none;
+}
+
+/* Every size, phones included: the simulator opens on the first decision. The page title stays for screen
+   readers; the intro paragraph goes (Home sets the scene); the footer waits for the results. */
+body.ws .sx-intro {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+body.ws .sx-intro .lede { display: none; }
+body.ws:not(:has(#results:not([hidden]))) .site-footer { display: none; }
+/* The page's own top and bottom space was for the title and the footer; while choosing, the step bar starts
+   one gutter under the notice, and the space under the last card is the room the score dock needs. */
+body.ws:not(:has(#results:not([hidden]))) main.sx { padding-top: 1rem; padding-bottom: 0; }
+body.ws:not(:has(#results:not([hidden]))) .sx-steps { margin-top: 0; }
+/* The dock steps away whenever the scores card is on screen, and at the foot of the page it always is, so
+   the foot needs only the gutter, not the dock's height. */
+body.ws:not(:has(#results:not([hidden]))) .sx-stage { padding-bottom: 1.5rem; }
+
+@media (min-width: 48rem) and (min-height: 40rem) and (not ((max-width: 52.99rem) and (max-height: 47.49rem))) {
+  html:has(body.ws):not(:has(#results:not([hidden]))) { overflow-x: hidden; overflow-y: scroll; } /* the workspace fits the window and never scrolls; its (empty) scrollbar track stays, as on every other page, so the header sits in the same place on all four */
+
+  body.ws:not(:has(#results:not([hidden]))) {
+    height: 100dvh;
+    overflow: hidden;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+
+
+
+  body.ws:not(:has(#results:not([hidden]))) main.sx {
+    min-height: 0;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    padding-block: 0.9rem var(--ws-edge);
+  }
+  /* The header is the shared one, untouched here. The workspace lines up under it: the same gutter and
+     the same --wrap as every page. Up to that width the space left, right and below the panels is one
+     value, --ws-edge (the site's --gut); past it the sides widen to centre the column, and the space below grows with them a little
+     (to 2.5rem) so the foot of the panels never reads as the tight edge. */
+  body.ws { --ws-edge: var(--gut); }
+  body.ws:not(:has(#results:not([hidden]))) .sx-stage { padding-bottom: 0; } /* the phone's foot space; here main's own edge is the foot */
+  body.ws:not(:has(#results:not([hidden]))) main.sx { width: min(100% - 2 * var(--ws-edge), var(--wrap)); max-width: none; }
+  body.ws:not(:has(#results:not([hidden]))) main.sx {
+    /* the visible side margin (gutter plus the kept scrollbar room), so the three edges match; at most 4rem */
+    padding-bottom: min((100vw - min(100% - 2 * var(--ws-edge), var(--wrap))) / 2, 4rem);
+  }
+
+  /* the setup bar: compact, no big background symbols */
+  body.ws .sx-steps { margin: 0 0 0.9rem; }
+  body.ws .sx-seg button { padding: 0.55rem 0.8rem 0.6rem; gap: 0.2rem; }
+  body.ws .sx-seg:not(.sx-segres) button { padding-right: 0.8rem; }
+  body.ws .sx-seg:not(.sx-segres) .sx-segtop { margin-right: 0; }
+  body.ws .sx-seggraphic { display: none; }
+  body.ws .sx-steplabel { font-size: 0.98rem; }
+
+  /* two columns: the decision, and the scores over the why */
+  body.ws .sx-stage {
+    min-height: 0;
+    height: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    align-items: stretch;
+    gap: 1rem 1.25rem;
+    padding-bottom: 0;
+  }
+  body.ws #step { grid-column: 1; grid-row: 1 / 3; }
+  /* narrower screens: the scores fill the right column; the why is a bar under them that opens over them */
+  body.ws .ws-right {
+    grid-column: 2; grid-row: 1 / 3;
+    position: relative;
+    min-height: 0;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 0.75rem;
+  }
+  body.ws .ws-right .sx-meter { height: 100%; }
+  body.ws .sx-meter { grid-template-rows: auto minmax(0, 1fr); }
+  body.ws .sx-meter-body { display: flex; flex-direction: column; }
+  body.ws #meter { flex: 1; align-content: space-evenly; }
+  body.ws .ws-right .ws-more-body { display: none; }
+  body.ws .ws-right .ws-more-head { border-bottom: 0; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+  body.ws .ws-right.is-open .ws-more {
+    position: absolute; inset: 0; z-index: 3;
+    box-shadow: 0 18px 40px -20px rgb(16 41 44 / 0.45);
+  }
+  body.ws .ws-right.is-open .ws-more-head { border-bottom: 1px solid var(--line); }
+  body.ws .ws-right.is-open .ws-more-body { display: block; }
+
+  body.ws .ws-more-toggle {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    min-height: 2.5rem; padding: 0 1rem;
+    border: 1px solid var(--line-strong); border-radius: 999px;
+    background: var(--card); color: var(--action); font: inherit; font-weight: 700; font-size: 0.92rem;
+    cursor: pointer;
+  }
+  body.ws .ws-more-toggle::after {
+    content: ''; width: 1em; height: 1em; background: currentColor;
+    -webkit-mask: var(--icon-arrow-right) center / contain no-repeat; mask: var(--icon-arrow-right) center / contain no-repeat;
+  }
+  body.ws .ws-close-t { display: none; }
+  body.ws .ws-right.is-open .ws-open-t { display: none; }
+  body.ws .ws-right.is-open .ws-close-t { display: inline; }
+  body.ws .ws-right.is-open .ws-more-toggle::after { display: none; }
+  body.ws .ws-right.is-open .ws-more-toggle::before {
+    content: ''; width: 1em; height: 1em; background: currentColor;
+    -webkit-mask: var(--icon-arrow-right) center / contain no-repeat; mask: var(--icon-arrow-right) center / contain no-repeat;
+    transform: scaleX(-1);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    body.ws .ws-more-toggle:hover { background: var(--action-soft); }
+  }
+
+
+  /* ---- The decision ---- */
+  body.ws .sx-step {
+    position: relative;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    padding: 1.4rem 1.6rem 0;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 20px;    scroll-padding: 1rem 0 6.5rem; /* room for the pinned bar */
+  }
+
+  body.ws .sx-step .sx-qhead { margin-bottom: 1rem; }
+  body.ws .sx-step h2 { font-size: clamp(1.6rem, 2.2vw, 2.2rem); }
+  body.ws .sx-qimg { width: clamp(7rem, 9vw, 9.5rem); }
+  body.ws .sx-opts { margin-bottom: 1.25rem; }
+  body.ws .sx-optwhy { display: none !important; }
+  body.ws .sx-optgo { display: none; }
+  body.ws .sx-navfwd { display: inline-flex; }
+  body.ws .ws-why, body.ws .ws-more-head { display: block; }
+
+  /* Back and Next: a bar pinned to the panel's foot, clear of the options above it */
+  body.ws .sx-nav,
+  body.ws .sx-nav:empty {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    gap: 0.75rem;
+    margin: auto -1.6rem 0;
+    padding: 0.9rem 1.6rem 1.1rem;
+    background: var(--card);
+    border-top: 1px solid var(--line);
+    box-shadow: 0 -12px 20px -18px rgb(16 41 44 / 0.5);
+  }
+  body.ws .sx-nav .button { white-space: nowrap; }
+  body.ws .sx-nav .sx-fwd[disabled] { opacity: 0.45; box-shadow: none; }
+
+  /* ---- The scores ---- */
+  body.ws .sx-meter {
+    position: relative;
+    top: auto;
+    margin: 0;
+    min-height: 0;
+    max-height: none;
+    overflow: hidden;
+    align-content: start;
+  }
+  body.ws .sx-meter-head { padding-block: 0.8rem; }
+  body.ws .sx-meter-head h2 { font-size: 1.3rem; }
+  body.ws .sx-meter-body { padding-block: 0.8rem 1rem; }
+  body.ws .sx-meter-note { margin-bottom: 0.4rem; font-size: 0.85rem; }
+  body.ws .sx-row, body.ws .sx-axis { padding-block: 0.32rem; }
+
+  /* ---- Why the scores moved ---- */
+  body.ws .ws-more {
+    position: relative; /* hidden screen-reader labels inside stay inside this panel */
+    min-height: 0;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    overflow: hidden;
+  }
+
+  body.ws .ws-more-head {
+    padding: 0.8rem 1.4rem;
+    background: var(--ground);
+    border-bottom: 1px solid var(--line);
+  }
+  body.ws .ws-more-head h2 { margin: 0; font-size: 1.3rem; line-height: 1.15; }
+
+  body.ws .ws-more-body {
+    position: relative;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    padding-bottom: 1.5rem;
+    /* text leaving the bottom fades instead of being cut by the edge; the padding keeps the last line clear */
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 1.5rem), transparent);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 1.5rem), transparent);
+  }
+
+  body.ws .ws-why { padding: 1.1rem 1.4rem 0.25rem; }
+  body.ws .ws-why h3 { display: grid; gap: 0.2rem; margin: 0 0 0.55rem; }
+  body.ws .ws-why-k {
+    font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--action);
+  }
+  body.ws .ws-why-o { font-size: 1.1rem; color: var(--ink); line-height: 1.3; }
+  body.ws .ws-why p { margin: 0; font-size: 0.95rem; line-height: 1.6; }
+  body.ws .ws-why .sx-optsrc { margin-top: 0.65rem; font-size: 0.85rem; color: var(--ink-muted); }
+  body.ws .ws-why-empty { color: var(--ink-muted); }
+
+  body.ws .ws-more-body > .sx-under { margin: 1rem 1.4rem 0; }
+  body.ws .ws-more .sx-events { background: none; border-top: 0; padding: 1rem 1.4rem 0; }
+  body.ws .ws-more .sx-events:empty { display: none; }
+}
+
+/* tablets: no picture or hint, tighter sides */
+@media (min-width: 48rem) and (max-width: 74.99rem) and (min-height: 40rem) and (not ((max-width: 52.99rem) and (max-height: 47.49rem))) {
+  body.ws .sx-qimg { display: none; }
+  body.ws .sx-qhead { display: block; }
+  body.ws .sx-hint { display: none; }
+  body.ws .sx-step { padding-inline: 1.25rem; }
+  body.ws .sx-nav, body.ws .sx-nav:empty { margin-inline: -1.25rem; padding-inline: 1.25rem; }
+  body.ws .sx-nav .button { padding-inline: 1rem; font-size: 0.92rem; }
+}
+
+/* laptop-height screens (768) */
+@media (min-width: 48rem) and (min-height: 40rem) and (not ((max-width: 52.99rem) and (max-height: 47.49rem))) and (max-height: 52rem) {
+  body.ws:not(:has(#results:not([hidden]))) main.sx { padding-top: 0.7rem; }
+
+  body.ws .sx-steps { margin-bottom: 0.7rem; }
+  body.ws .sx-seg button { padding-block: 0.45rem 0.5rem; }
+  body.ws .sx-meter-head, body.ws .ws-more-head { padding-block: 0.65rem; }
+  body.ws .sx-meter-body { padding-block: 0.6rem 0.75rem; }
+  body.ws .sx-meter-note { font-size: 0.8rem; line-height: 1.4; }
+  body.ws .sx-row, body.ws .sx-axis { padding-block: 0.12rem; }
+  /* rows set tight, so all eight scores fit above a foot margin as wide as the sides */
+  body.ws .sx-row { line-height: 1.2; }
+  body.ws .sx-row .sx-val { min-height: 0; line-height: 1.15; }
+  body.ws .sx-step { padding-top: 0.95rem; }
+  body.ws .sx-step .sx-qhead { margin-bottom: 0.6rem; }
+  body.ws .sx-opts { margin-bottom: 0.9rem; }
+  body.ws .sx-nav, body.ws .sx-nav:empty { padding-block: 0.7rem 0.8rem; }
+  body.ws .sx-step h2 { font-size: clamp(1.45rem, 2vw, 1.9rem); }
+  body.ws .sx-hint { display: none; }
+  body.ws .sx-optdetail { font-size: 0.9rem; }
+}
+
+/* Short windows (a laptop's page area under the browser's own bars is often 650-720px): every score must
+   still show. The step bar keeps one line per decision, the bars and rows tighten, and if the eight rows
+   still do not fit, the scores panel scrolls rather than cut a row off. */
+@media (min-width: 48rem) and (min-height: 40rem) and (not ((max-width: 52.99rem) and (max-height: 47.49rem))) {
+  body.ws .sx-meter-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+}
+
+@media (min-width: 48rem) and (min-height: 40rem) and (not ((max-width: 52.99rem) and (max-height: 47.49rem))) and (max-height: 47.99rem) {
+  body.ws:not(:has(#results:not([hidden]))) main.sx { padding-top: 0.55rem; }
+  body.ws .sx-steps { margin-bottom: 0.55rem; }
+  body.ws .sx-seg button { padding-block: 0.35rem 0.4rem; }
+  /* short windows: each step shows its name and its check; the chosen answer is on the decision itself */
+  body.ws .sx-stepline { display: none; }
+  body.ws .sx-stage, body.ws .ws-right { gap: 0.75rem; }
+  body.ws .sx-meter-head { padding-block: 0.5rem; }
+  body.ws .sx-meter-head h2, body.ws .ws-more-head h2 { font-size: 1.15rem; }
+  body.ws .sx-meter-body { padding-block: 0.4rem 0.2rem; }
+  body.ws .sx-meter-note { font-size: 0.76rem; line-height: 1.35; margin-bottom: 0.2rem; }
+  body.ws .sx-row, body.ws .sx-axis { padding-block: 0.05rem; }
+  body.ws .sx-axis { padding-block: 0; }
+  body.ws .sx-meter-note { margin-bottom: 0; }
+  body.ws .ws-right:not(.is-open) .ws-more-head { padding-block: 0.4rem; }
+  body.ws .ws-more-toggle { padding-block: 0.3rem; font-size: 0.85rem; }
+  body.ws .sx-step h2 { font-size: clamp(1.3rem, 1.8vw, 1.65rem); }
+  body.ws .sx-qimg { width: 6.5rem; }
+}
+
+/* 768-959px (a half-screen window, a tablet): the phone dock is not needed beside the scores, and each step
+   keeps to one line so the step bar stays one row. */
+@media (min-width: 48rem) and (min-height: 40rem) and (not ((max-width: 52.99rem) and (max-height: 47.49rem))) {
+  body.ws .sx-dock { display: none; }
+}
+
+@media (min-width: 48rem) and (max-width: 59.99rem) and (min-height: 40rem) and (not ((max-width: 52.99rem) and (max-height: 47.49rem))) {
+  body.ws .sx-segtop { flex-direction: row; align-items: center; gap: 0.45rem; }
+  body.ws .sx-stepline { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 0.8rem; }
+  body.ws .sx-steplabel { font-size: 0.88rem; }
+  body.ws .sx-stage, body.ws .ws-right { gap: 0.75rem; }
+  body.ws .sx-meter-note { font-size: 0.76rem; }
+  body.ws .ws-more-head h2, body.ws .sx-meter-head h2 { font-size: 1.1rem; }
+}
+
+/* 768-959px workspace: the step name in Back / Next is left to the step bar above (still read out), and the
+   scores keep one line each, with a shorter name column, so all eight fit without scrolling. */
+@media (min-width: 48rem) and (max-width: 59.99rem) and (min-height: 40rem) and (not ((max-width: 52.99rem) and (max-height: 47.49rem))) {
+  body.ws .sx-nav .sx-navto {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  body.ws .sx-nav .button { padding-inline: 1.1rem; }
+
+  @container meter (max-width: 27rem) {
+    body.ws .sx-meter-head,
+    body.ws .sx-meter-body { padding-inline: 0.9rem; }
+
+    body.ws .sx-row,
+    body.ws .sx-axis {
+      grid-template-columns: 1.1rem 7.3rem minmax(0, 1fr) 2rem 2.6rem;
+      grid-template-areas: none;
+      gap: 0.45rem;
+      row-gap: 0;
+      padding-bottom: 0.5rem;
+    }
+
+    body.ws .sx-row > * { grid-area: auto; }
+    body.ws .sx-axis > span { grid-column: 3; }
+    /* the bars are short here: the start line keeps its number, the note above says it is the start */
+    body.ws .sx-axis .ax-word { display: none; }
+  }
+}
+
+/* Workspace step bar: one line for the name and one for the answer, at any width, so the bar never grows
+   into three-line tiles and takes the scores' height. The full answer is on the decision itself. */
+@media (min-width: 48rem) and (min-height: 40rem) and (not ((max-width: 52.99rem) and (max-height: 47.49rem))) {
+  body.ws .sx-steplabel { white-space: nowrap; }
+  body.ws .sx-stepline { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+}
+
+@media (min-width: 48rem) and (max-width: 74.99rem) and (min-height: 40rem) and (not ((max-width: 52.99rem) and (max-height: 47.49rem))) {
+  body.ws .sx-steplabel { font-size: 0.86rem; }
+  body.ws .sx-segtop { flex-direction: row; align-items: center; gap: 0.4rem; }
+  body.ws .sx-seg button { padding-inline: 0.6rem; }
+}
+
+/* Under 960px the tiles are too narrow for a name on one line: the name may take two, and the answer line
+   (also on the decision itself) is left out, so the bar stays the same height. */
+@media (min-width: 48rem) and (max-width: 59.99rem) and (min-height: 40rem) and (not ((max-width: 52.99rem) and (max-height: 47.49rem))) {
+  body.ws .ws-more-toggle { white-space: nowrap; flex: none; }
+  body.ws .ws-more-head h2 { font-size: 1.05rem; }
+  body.ws .sx-steplabel { white-space: normal; line-height: 1.15; font-size: 0.78rem; }
+  body.ws .sx-stepline { display: none; }
+  body.ws .sx-segtop { gap: 0.5rem; } /* clear of the done badge on the icon corner */
+  body.ws .sx-seg button { padding-inline: 0.4rem; }
+  /* the scores card is narrow here: the values sit on the row's own line height */
+  body.ws .sx-row .sx-val { min-height: 0; line-height: 1.15; }
 }

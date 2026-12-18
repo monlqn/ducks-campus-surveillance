@@ -44,8 +44,8 @@ export const model = {
       short: 'Equity',
       area: 'Required: Equity',
       measures:
-        'Who bears the errors and burdens: gaps in false matches between demographic groups, students who cover their faces (niqab, medical masks), students with disabilities or facial differences, and whether an equal alternative exists.',
-      who: 'students at greater risk of identification errors: those who cover their faces (niqab, medical masks), students with disabilities or facial differences, and demographic groups with higher error rates',
+        'Who bears the errors and burdens: gaps in false matches between demographic groups, students who cover their faces (niqab, medical masks), and whether an equal alternative exists.',
+      who: 'students at greater risk of identification errors: those who cover their faces (niqab, medical masks), and demographic groups with higher error rates',
     },
     {
       key: 'GV',
@@ -112,12 +112,34 @@ export const model = {
     },
   ],
 
+  // The people affected (the group's own wants and risks; Home shows them). Which decisions reach each one is in
+  // each variable's `reaches`, so a person is never listed without the rule and source that involve them.
+  stakeholders: [
+    { id: 'students', name: 'Students', want: 'Fair attendance records, a safe campus, freedom to move and speak', risk: 'Wrong absences and false flags; a lasting record of where they were and with whom' },
+    { id: 'atrisk', name: 'Students at greater risk of identification errors', want: 'Equal treatment', risk: 'More errors: groups with higher error rates, and students whose faces are partly covered, as by a mask or a niqab' },
+    { id: 'orgs', name: 'Student organisations', want: 'Freedom to meet and organise', risk: 'A record of who meets whom, wherever cameras cover shared spaces' },
+    { id: 'faculty', name: 'Faculty', want: 'Less time on roll calls; academic freedom in class', risk: 'Disputes involving automatically generated attendance records; concerns about classroom surveillance' },
+    { id: 'guards', name: 'Security guards and administrators', want: 'Faster, cheaper attendance and security', risk: 'False alarms, over-reliance on the machine, legal exposure' },
+    { id: 'it', name: 'IT office and Data Protection Officer', want: 'A system they can secure and defend', risk: 'Accountability for breaches of biometric data that cannot be replaced' },
+    { id: 'vendor', name: 'The vendor', want: 'A contract', risk: 'Liability when its systems leak data, as BioStar 2’s did' },
+    { id: 'parents', name: 'Parents', want: 'Their children’s data protection', risk: 'Data about their children held by a third party' },
+    { id: 'npc', name: 'National Privacy Commission', want: 'Compliance with the Data Privacy Act', risk: 'Breaches it must be told about within 72 hours, even when a vendor holds the data' },
+    { id: 'dict', name: 'DICT', want: 'Government use of cloud services', risk: 'Policies that push adoption ahead of safeguards' },
+  ],
+
   variables: [
     // ---------------------------------------------------------------- Consent
     {
       id: 'consent',
       label: 'Consent',
       question: 'Can a student say no to face scanning?',
+      // Who this decision reaches: each line is taken from this decision's rules below; evidence: null means the
+      // line restates the option itself rather than a source.
+      reaches: [
+        { who: 'students', line: 'Made mandatory, every student’s face is taken, with “no other way to record attendance or enter”.', evidence: null },
+        { who: 'atrisk', line: 'With no alternative, they carry the cost: face coverings raised error rates to 5–50% in NIST tests.', evidence: 'nist8311' },
+        { who: 'npc', line: 'Its circular asks whether a purpose could be met “by any other less intrusive means”.', evidence: 'npcCctv2024' },
+      ],
       options: [
         {
           id: 'mandatory',
@@ -157,6 +179,11 @@ export const model = {
       id: 'coverage',
       label: 'Coverage',
       question: 'Where are the cameras?',
+      reaches: [
+        { who: 'students', line: 'Campus-wide cameras search them all day; facial recognition in schools “has been shown to erode student anonymity”.', evidence: 'nyIts2023' },
+        { who: 'faculty', line: 'Cameras in class reach where “academic freedom shall be enjoyed in all institutions of higher learning”.', evidence: 'constitution1987' },
+        { who: 'orgs', line: 'Cameras in shared spaces record who was where, and with whom; New York’s review found this can “impact how students behave”.', evidence: 'nyIts2023' },
+      ],
       options: [
         {
           id: 'campus',
@@ -211,6 +238,11 @@ export const model = {
       id: 'review',
       label: 'Human Review',
       question: 'Does a person check what the system decides?',
+      reaches: [
+        { who: 'students', line: 'Fully automated, a wrongly marked absence or a false flag stands, though an AI system “can never replace ultimate human responsibility and accountability”.', evidence: 'unesco2021' },
+        { who: 'guards', line: 'As reviewers, they tend to follow automated advice even when it is wrong.', evidence: 'skitka1999' },
+        { who: 'parents', line: 'In Vivares, the petitioners were the students’ parents: the remedy exists, but they lost.', evidence: 'vivares2014' },
+      ],
       options: [
         {
           id: 'manual',
@@ -265,6 +297,12 @@ export const model = {
       id: 'storage',
       label: 'Data Storage',
       question: 'Where are face templates stored and matched?',
+      reaches: [
+        { who: 'vendor', line: 'In the cloud, it holds every student’s face; the BioStar 2 leak exposed face-recognition data.', evidence: 'biostar2019' },
+        { who: 'it', line: 'In-house, the university needs staff to patch and monitor the servers; outsourced, the duty to report a breach still “remains with the personal information controller”.', evidence: 'npcBreach2016' },
+        { who: 'npc', line: 'It must be notified of a breach “within seventy-two (72) hours”, even when a vendor holds the data.', evidence: 'npcBreach2016' },
+        { who: 'dict', line: 'Its Cloud First policy covers “state universities and colleges”.', evidence: 'dictCloud2020' },
+      ],
       options: [
         {
           id: 'cloud',
@@ -304,6 +342,10 @@ export const model = {
       id: 'retention',
       label: 'Data Retention',
       question: 'How long are face data and match records kept?',
+      reaches: [
+        { who: 'students', line: 'Kept forever, where they went becomes “a devastating dossier”, in the Supreme Court’s words.', evidence: 'ople1998' },
+        { who: 'npc', line: 'Its circular says retention “shall not be determined based solely on the storage capacity”.', evidence: 'npcCctv2024' },
+      ],
       options: [
         {
           id: 'term',

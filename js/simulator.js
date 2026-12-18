@@ -4,13 +4,16 @@
 // Views: step 0–4 (one decision each), then 'results'. A decision not yet made counts for nothing, so the
 // meter starts with every indicator at the baseline and each choice visibly moves it. A shared link or a
 // preset holds all five choices, so it opens on the results.
-import { evaluate } from './engine.js';
+import { allConfigs, evaluate } from './engine.js';
 import { model } from './model.js';
 import { configToSearch, searchToConfig } from './url.js';
 import { citeLinks, h, signed, underNote } from './dom.js';
 import { icon } from './icons.js';
 
 const $ = (id) => document.getElementById(id);
+// Desktop, tablet and a half-screen window (768px and wider): the simulator is one screen (css/simulator.css, "Workspace"). The page never scrolls
+// there; the decision panel does. Phones keep the scrolling page and the dock.
+const WORKSPACE = matchMedia('(min-width: 48rem) and (min-height: 40rem) and (not ((max-width: 52.99rem) and (max-height: 47.49rem)))');
 const VARS = model.variables;
 const IND = model.indicators;
 
@@ -166,6 +169,7 @@ function choose(varId, optionId) {
   result = evaluate(model, config);
   renderMeter(null, { animate: true });
   renderEvents();
+  renderWhy();
   renderSteps();
   renderStep({ keepFocus: true });
   writeAddress();
@@ -182,6 +186,13 @@ function go(next, { focus = true } = {}) {
   if (!focus) return;
   const target = view === 'results' ? $('results-h') : $('q-h');
   target.focus({ preventScroll: true });
+  if (WORKSPACE.matches && view !== 'results') {
+    // A new decision opens at the top of its panel, and the page itself is back at the top (it may have
+    // scrolled on the results).
+    window.scrollTo(0, 0);
+    $('step').scrollTop = 0;
+    return;
+  }
   const top = $('steps').getBoundingClientRect().top;
   if (top < 0 || top > innerHeight * 0.6) $('steps').scrollIntoView({ block: 'start', behavior: reduced() ? 'auto' : 'smooth' });
 }
@@ -381,7 +392,11 @@ function renderStep({ keepFocus = false } = {}) {
     if (anchor) {
       const k = cards.indexOf(anchor);
       const moved = anchor.getBoundingClientRect().top - before[k];
-      if (Math.abs(moved) > 1) window.scrollBy({ top: moved, behavior: 'instant' });
+      if (WORKSPACE.matches) {
+        // The panel scrolls, not the page; and the chosen card is always whole, above the Back / Next bar.
+        if (Math.abs(moved) > 1) box.scrollBy({ top: moved, behavior: 'instant' });
+        anchor.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+      } else if (Math.abs(moved) > 1) window.scrollBy({ top: moved, behavior: 'instant' });
     }
     if (!reduced()) {
       [...cards, nav].forEach((el, k) => {
@@ -465,7 +480,7 @@ function forwardButton(i, chosen, next) {
   if (backToResults && isComplete(config)) {
     return h('button', { type: 'button', class: 'button sx-fwd', 'data-go': 'results' }, 'Back to results', icon('arrow-right'));
   }
-  if (next) return h('button', { type: 'button', class: 'button sx-fwd', 'data-go': i + 1 }, `Next: ${next.label}`, icon('arrow-right'));
+  if (next) return h('button', { type: 'button', class: 'button sx-fwd', 'data-go': i + 1 }, h('span', {}, 'Next', h('span', { class: 'sx-navto' }, `: ${next.label}`)), icon('arrow-right'));
   return h('button', { type: 'button', class: 'button sx-fwd', 'data-go': 'results', disabled: !isComplete(config) }, 'See your results', icon('arrow-right'));
 }
 
@@ -474,11 +489,75 @@ function forwardButton(i, chosen, next) {
  * there is nothing to go forward to, and no greyed-out button to wonder about.
  */
 function stepNav(i) {
+  // On a laptop the way forward also sits in the bar at the foot of the decision panel (faded until there is
+  // a choice), since the chosen card there holds no explanation or button. Phones hide this copy.
+  const chosen = optionOf(VARS[i]);
+  const next = VARS[i + 1];
+  const fwd = chosen
+    ? forwardButton(i, chosen, next)
+    : h('button', { type: 'button', class: 'button', disabled: true }, next ? h('span', {}, 'Next', h('span', { class: 'sx-navto' }, `: ${next.label}`)) : 'See your results', icon('arrow-right'));
+  fwd.classList.remove('sx-fwd'); // the phone dock copies the card's .sx-fwd, never this one
+  fwd.classList.add('sx-navfwd');
   return h(
     'div',
     { class: 'sx-nav' },
-    i > 0 ? h('button', { type: 'button', class: 'button button--quiet', 'data-go': i - 1 }, icon('arrow-left'), `Back: ${VARS[i - 1].label}`) : null,
+    i > 0 ? h('button', { type: 'button', class: 'button button--quiet', 'data-go': i - 1 }, icon('arrow-left'), h('span', {}, 'Back', h('span', { class: 'sx-navto' }, `: ${VARS[i - 1].label}`))) : h('span'),
+    fwd,
   );
+}
+
+/**
+ * Why the current choice scores as it does, under the scores on a laptop ("Why the scores moved", which
+ * opens over them). Phones read the same text in the chosen card instead.
+ */
+function renderWhy() {
+  if (view === 'results') return;
+  const v = VARS[view];
+  const o = optionOf(v);
+  $('ws-why').replaceChildren(
+    ...(o
+      ? [
+          h('h3', {}, h('span', { class: 'ws-why-k' }, `Your choice · ${v.label}`), h('span', { class: 'ws-why-o' }, o.label)),
+          h('p', {}, o.rationale.why),
+          h('p', { class: 'sx-optsrc' }, citeLinks(o.rationale.evidence), ' · ', h('a', { href: `./model.html#${v.id}-${o.id}` }, 'The full rule')),
+        ]
+      : [h('p', { class: 'ws-why-empty' }, 'Choose an option to see why it moves the scores, with its sources.')]),
+  );
+}
+
+/**
+ * Where the notes ("below the scale") and the warnings live. In the workspace they are in "Why the scores
+ * moved"; on the scrolling page (phones, narrow or short windows) they go back inside the scores card, as
+ * before, and the why box is not shown. Moved, not copied, so each id stays unique.
+ */
+function placeNotes() {
+  const under = $('meter-under');
+  const events = $('events');
+  if (WORKSPACE.matches) {
+    $('ws-more-body').append(under, events);
+  } else {
+    document.querySelector('#meter-wrap .sx-axis').before(under);
+    $('meter-wrap').append(events);
+  }
+}
+
+/** "Read why" opens the explanation over the scores; "Back to scores" or Escape closes it. */
+function wireWhy() {
+  placeNotes();
+  WORKSPACE.addEventListener('change', placeNotes);
+  const right = document.querySelector('.ws-right');
+  const btn = document.querySelector('.ws-more-toggle');
+  const set = (open) => {
+    right.classList.toggle('is-open', open);
+    btn.setAttribute('aria-expanded', String(open));
+  };
+  btn.addEventListener('click', () => set(!right.classList.contains('is-open')));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && right.classList.contains('is-open')) {
+      set(false);
+      btn.focus();
+    }
+  });
 }
 
 /** Page position of an element's layout box, ignoring any transform a glide is still playing. */
@@ -808,6 +887,21 @@ function summary() {
   return { line, gains, losses };
 }
 
+/* The project's point, checked rather than claimed: across every possible setup, none scores above the starting
+   point on all eight indicators, and none is the best on all eight. Worked out from the model, so the line stays
+   true if a rule changes, and is not shown if it ever stops being true. */
+const NO_WINNER = (() => {
+  const keys = model.indicators.map((i) => i.key);
+  const all = allConfigs(model).map((c) => evaluate(model, c).scores);
+  const best = Object.fromEntries(keys.map((k) => [k, Math.max(...all.map((s) => s[k]))]));
+  const allAbove = all.some((s) => keys.every((k) => s[k] > model.baseline));
+  const bestAll = all.some((s) => keys.every((k) => s[k] === best[k]));
+  const n = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][keys.length] ?? String(keys.length);
+  return allAbove || bestAll
+    ? null
+    : `None of the ${all.length} possible setups scores above ${model.baseline} on all ${n} indicators, and none is the best on all ${n}: every setup gives something up.`;
+})();
+
 function renderResults() {
   const { line, gains, losses } = summary();
   $('results-h').textContent = line;
@@ -818,6 +912,8 @@ function renderResults() {
       ? h('p', {}, h('strong', {}, `This is the “${match.label}” preset. `), `${match.inspiredBy}. ${match.note}`, match.evidence ? [' ', citeLinks(match.evidence)] : null)
       : h('p', { class: 'muted' }, 'Your own combination. Compare it with the example setups below the scores.'),
   );
+  $('no-winner').hidden = !NO_WINNER;
+  if (NO_WINNER) $('no-winner').replaceChildren(icon('scale'), h('span', { text: NO_WINNER }));
   $('undo').hidden = !undo;
   if (undo) {
     $('undo').replaceChildren(
@@ -1024,6 +1120,7 @@ function render() {
     renderStep();
     renderMeter();
     renderEvents();
+    renderWhy();
     if (changed) animateStep(typeof shown === 'number' && view < shown ? -1 : 1);
   }
   shown = view;
@@ -1032,6 +1129,7 @@ function render() {
 
 buildMeter();
 wireStep();
+wireWhy();
 wireResults();
 $('steps').addEventListener('click', (e) => {
   const b = e.target.closest('[data-step]');

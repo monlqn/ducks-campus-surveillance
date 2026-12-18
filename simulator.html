@@ -19,30 +19,11 @@
   <link rel="icon" href="./img/ducks-logo-32.png" type="image/png">
   <link rel="apple-touch-icon" href="./img/ducks-logo-180.png">
   <link rel="stylesheet" href="./css/site.css">
+  <script src="./js/shell.js"></script>
   <link rel="stylesheet" href="./css/simulator.css">
 </head>
-<body class="wide">
-  <a class="skip" href="#main">Skip to content</a>
-  <header class="site-header">
-    <div class="inner">
-      <a class="brand" href="./index.html">
-        <img class="brand-logo" src="./img/ducks-logo-180.png" alt="" width="40" height="40">
-        <span class="brand-word">DUCKS</span>
-        <span class="brand-product">Faces on Campus</span>
-      </a>
-      <nav class="site-nav" aria-label="Main">
-        <ul>
-          <li><a href="./index.html">Home</a></li>
-          <li><a href="./simulator.html" aria-current="page">Simulator</a></li>
-          <li><a href="./model.html"><span class="nav-full">How the model works</span><span class="nav-short">Model</span></a></li>
-          <li><a href="./references.html"><span class="nav-full">References, AI use &amp; contributions</span><span class="nav-short">Sources</span></a></li>
-        </ul>
-      </nav>
-    </div>
-    <div class="banner" role="note">
-      <div class="inner"><strong>All scores are hypothetical.</strong> <span class="banner-more">This simulator illustrates ethical trade-offs; it does not predict real outcomes.</span> The university presented in this scenario is fictional.</div>
-    </div>
-  </header>
+<body class="wide ws">
+  <site-header page="simulator" banner></site-header>
   <main id="main" class="sx">
     <div class="sx-intro">
       <div class="sx-intro-text">
@@ -58,6 +39,7 @@
     <div id="stage" class="sx-stage">
       <section id="step" class="sx-step" aria-labelledby="q-h"></section>
 
+      <div class="ws-right">
       <aside id="meter-wrap" class="sx-meter" aria-labelledby="meter-h">
         <div class="sx-meter-head">
           <h2 id="meter-h">Consequences so far</h2>
@@ -65,12 +47,22 @@
         </div>
         <div class="sx-meter-body">
           <p class="sx-meter-note">Scores out of <span class="num">100</span>. Each starts at the dark line, <span class="num">50</span>. <span class="sx-key up" aria-hidden="true"></span>Green is what your choices added, <span class="sx-key down" aria-hidden="true"></span>orange what they took away.</p>
-          <div id="meter-under" class="sx-under" role="note" hidden></div>
-          <div class="sx-axis" aria-hidden="true"><span><span class="num">0</span><b class="num">50 start</b><span class="num">100</span></span></div>
+          <div class="sx-axis" aria-hidden="true"><span><span class="num">0</span><b class="num">50<span class="ax-word"> start</span></b><span class="num">100</span></span></div>
           <ol id="meter" class="sx-rows"></ol>
         </div>
-        <div id="events" class="sx-events"></div>
       </aside>
+      <section class="ws-more" aria-labelledby="ws-more-h">
+        <div class="ws-more-head">
+          <h2 id="ws-more-h">Why the scores moved</h2>
+          <button type="button" class="ws-more-toggle" aria-expanded="false" aria-controls="ws-more-body"><span class="ws-open-t">Read why</span><span class="ws-close-t">Back to scores</span></button>
+        </div>
+        <div class="ws-more-body" id="ws-more-body">
+          <div id="ws-why" class="ws-why"></div>
+          <div id="meter-under" class="sx-under" role="note" hidden></div>
+          <div id="events" class="sx-events"></div>
+        </div>
+      </section>
+      </div>
     </div>
 
     <section id="results" class="sx-results" aria-labelledby="results-h" hidden>
@@ -79,6 +71,7 @@
           <p class="sx-kicker">Your setup</p>
           <h2 id="results-h" tabindex="-1"></h2>
           <div id="preset-match" class="sx-preset-match"></div>
+          <p id="no-winner" class="sx-nowin" hidden></p>
           <p id="undo" class="sx-undo" role="status" hidden></p>
         </div>
         <div class="sx-res-actions">
@@ -134,19 +127,8 @@
     <p id="live" class="visually-hidden" aria-live="polite"></p>
     <div id="dock" class="sx-dock"></div>
   </main>
-  <footer class="site-footer">
-    <div class="inner">
-      <a class="footer-brand" href="./index.html">
-        <img src="./img/ducks-logo-180.png" alt="" width="48" height="48" loading="lazy">
-        <span class="brand-word">DUCKS</span>
-        <span class="footer-product">Faces on Campus</span>
-      </a>
-      <div class="footer-text">
-      <p>DUCKS · IS 201 Computer Ethics · University of the Philippines Open University · Final project, AY 2026–2027.</p>
-      <p>This is a student project and is not affiliated with any technology vendor or officially endorsed by a university. The simulator does not collect or process real facial images, live camera feeds, or biometric information from visitors.</p>
-      </div>
-    </div>
-  </footer>
+  <site-footer></site-footer>
+  <script type="module" src="./js/nav.js"></script>
   <script type="module" src="./js/simulator.js"></script>
 </body>
 </html>
