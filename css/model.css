@@ -135,6 +135,11 @@ section.mp-sec {
   --sec-pad: 4.5rem;
   padding-top: var(--sec-pad);
   scroll-margin-top: calc(var(--chap-h) + 1.65rem - var(--sec-pad));
+  /* The page runs about fifteen screens; laying all of it out on every frame cost about 260 ms. Parts off the
+     screen are skipped until they come near (find-in-page and links still reach them); "auto" keeps each
+     part's real height once it has been drawn, so the scrollbar settles instead of jumping. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 1100px;
 }
 
 /* No dash over the headings: the simulator page drops site.css's short rule too. */
