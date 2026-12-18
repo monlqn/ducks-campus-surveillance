@@ -200,9 +200,8 @@ section.mp-sec {
   box-shadow: var(--lift);
 }
 
-/* The small raised tile a decision's or indicator's icon sits on, as on the simulator's step bar. */
-.mp-choice-icon,
-.mp-ind-icon {
+/* The small raised tile a decision's icon sits on, as on the simulator's step bar. */
+.mp-choice-icon {
   display: grid;
   place-items: center;
   width: 2rem;
@@ -748,6 +747,42 @@ section.mp-sec {
   align-items: center;
   gap: 0.6rem;
   margin-bottom: 0.7rem;
+}
+
+/* An indicator's short name as a pill drawn like the Build a score tab (not clickable), with its rules-table code. */
+.mp-ind-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex: none;
+  padding: 0.3rem 0.4rem 0.3rem 0.7rem;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: var(--ground);
+  color: var(--action);
+  font-size: 0.88rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.mp-ind-name > span {
+  color: var(--ink);
+}
+
+.mp-ind-code {
+  padding: 0.1rem 0.4rem;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink-muted);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+}
+
+.mp-ind-card .mp-ind-top {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
 }
 
 .mp-area {
