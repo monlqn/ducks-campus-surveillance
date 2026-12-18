@@ -35,7 +35,7 @@ test('the one typeface is self-hosted with its licence', () => {
 });
 
 test('Home sections come in the agreed order', () => {
-  const ids = ['home-h', 'why-h', 'scenario-h', 'setting-h', 'stakeholders-h', 'question-h', 'video-h', 'group-h', 'how-h'];
+  const ids = ['home-h', 'why-h', 'scenario-h', 'setting-h', 'stakeholders-h', 'question-h', 'video-h', 'group-h', 'close-h'];
   const at = ids.map((id) => home.indexOf(`id="${id}"`));
   ids.forEach((id, i) => assert.ok(at[i] > -1, `#${id} missing`));
   for (let i = 1; i < ids.length; i++) assert.ok(at[i] > at[i - 1], `#${ids[i]} should come after #${ids[i - 1]}`);
@@ -51,11 +51,14 @@ test('every citation Home had is still there', () => {
     'nyIts2023', 'dpa2012', 'npcCctv2024', 'ople1998', 'vivares2014']) assert.ok(refs.has(k), `citation ${k} lost`);
 });
 
-test('all ten stakeholders appear once, each as a card heading', () => {
-  const heads = [...home.matchAll(/<h4>([^<]+)<\/h4>/g)].map((m) => m[1].trim());
-  for (const name of ['Students', 'Students at greater risk of identification errors', 'Student organisations', 'Faculty', 'Security guards and administrators',
-    'IT office and Data Protection Officer', 'The vendor', 'Parents', 'National Privacy Commission', 'CHED and DICT']) {
-    assert.equal(heads.filter((h) => h === name).length, 1, `stakeholder "${name}"`);
-  }
+// The ten groups and their wants and risks moved into js/model.js (model.stakeholders) on 18 Dec 2026, so Home and the
+// Model page draw from one list; test/model.test.js checks every group is reached by a decision.
+test('the people section draws all ten stakeholders from the model', async () => {
+  const { model } = await import('../js/model.js');
+  const sec = home.slice(home.indexOf('aria-labelledby="stakeholders-h"'), home.indexOf('</section>', home.indexOf('aria-labelledby="stakeholders-h"')));
+  assert.match(sec, /data-people/, 'the picker mounts here');
+  assert.match(sec, /href="\.\/model\.html#reaches"/, 'it links to who each decision reaches');
+  assert.deepEqual(model.stakeholders.map((s) => s.name), ['Students', 'Students at greater risk of identification errors', 'Student organisations', 'Faculty',
+    'Security guards and administrators', 'IT office and Data Protection Officer', 'The vendor', 'Parents', 'National Privacy Commission', 'DICT']);
 });
 

@@ -19,28 +19,12 @@
   <link rel="icon" href="./img/ducks-logo-32.png" type="image/png">
   <link rel="apple-touch-icon" href="./img/ducks-logo-180.png">
   <link rel="stylesheet" href="./css/site.css">
+  <script src="./js/shell.js"></script>
   <link rel="stylesheet" href="./css/home.css">
   <script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
 </head>
 <body>
-  <header class="site-header site-header--film">
-    <a class="skip" href="#main">Skip to content</a>
-    <div class="inner">
-      <a class="brand" href="./index.html">
-        <img class="brand-logo" src="./img/ducks-logo-180.png" alt="" width="40" height="40">
-        <span class="brand-word">DUCKS</span>
-        <span class="brand-product">Faces on Campus</span>
-      </a>
-      <nav class="site-nav" aria-label="Main">
-        <ul>
-          <li><a href="./index.html" aria-current="page">Home</a></li>
-          <li><a href="./simulator.html">Simulator</a></li>
-          <li><a href="./model.html"><span class="nav-full">How the model works</span><span class="nav-short">Model</span></a></li>
-          <li><a href="./references.html"><span class="nav-full">References, AI use &amp; contributions</span><span class="nav-short">Sources</span></a></li>
-        </ul>
-      </nav>
-    </div>
-  </header>
+  <site-header page="home" film></site-header>
 
   <main id="main" class="hp">
     <!-- The first screens: a walk up to the campus gate. An eight-second shot (Veo 3.1, made from the gate
@@ -157,33 +141,13 @@
 
     <section class="hp-sec hp-people" aria-labelledby="stakeholders-h">
       <div class="hp-wrap">
-        <h2 id="stakeholders-h">The people affected</h2>
-        <div class="hp-groups">
-          <details class="hp-group" open>
-            <summary><h3><span class="hp-group-icon" data-icon="users"></span>On campus</h3><span class="hp-chev" data-icon="chevron-down"></span></summary>
-            <ul class="hp-stakes">
-              <li class="hp-stake"><h4>Students</h4><p class="want"><span>Wants</span>Fair attendance records, a safe campus, freedom to move and speak</p><p class="risk"><span>Risks</span>Wrong absences and false flags; a lasting record of where they were and with whom</p></li>
-              <li class="hp-stake"><h4>Students at greater risk of identification errors</h4><p class="want"><span>Wants</span>Equal treatment</p><p class="risk"><span>Risks</span>More errors: groups with higher error rates, and students whose faces are partly covered, as by a mask or a niqab</p></li>
-              <li class="hp-stake"><h4>Student organisations</h4><p class="want"><span>Wants</span>Freedom to meet and organise</p><p class="risk"><span>Risks</span>A record of who meets whom, wherever cameras cover shared spaces</p></li>
-              <li class="hp-stake"><h4>Faculty</h4><p class="want"><span>Wants</span>Less time on roll calls; academic freedom in class</p><p class="risk"><span>Risks</span>Disputes involving automatically generated attendance records; concerns about classroom surveillance</p></li>
-            </ul>
-          </details>
-          <details class="hp-group" open>
-            <summary><h3><span class="hp-group-icon" data-icon="server"></span>Running the system</h3><span class="hp-chev" data-icon="chevron-down"></span></summary>
-            <ul class="hp-stakes">
-              <li class="hp-stake"><h4>Security guards and administrators</h4><p class="want"><span>Wants</span>Faster, cheaper attendance and security</p><p class="risk"><span>Risks</span>False alarms, over-reliance on the machine, legal exposure</p></li>
-              <li class="hp-stake"><h4>IT office and Data Protection Officer</h4><p class="want"><span>Wants</span>A system they can secure and defend</p><p class="risk"><span>Risks</span>Accountability for breaches of biometric data that cannot be replaced</p></li>
-              <li class="hp-stake"><h4>The vendor</h4><p class="want"><span>Wants</span>A contract</p><p class="risk"><span>Risks</span>Reputational damage resulting from system failures or data breaches</p></li>
-            </ul>
-          </details>
-          <details class="hp-group" open>
-            <summary><h3><span class="hp-group-icon" data-icon="landmark"></span>Beyond the gate</h3><span class="hp-chev" data-icon="chevron-down"></span></summary>
-            <ul class="hp-stakes">
-              <li class="hp-stake"><h4>Parents</h4><p class="want"><span>Wants</span>Their children’s safety and data protection</p><p class="risk"><span>Risks</span>Data about their children held by a third party</p></li>
-              <li class="hp-stake"><h4>National Privacy Commission</h4><p class="want"><span>Wants</span>Compliance with the Data Privacy Act</p><p class="risk"><span>Risks</span>A weak decision here sets the bar for every other school</p></li>
-              <li class="hp-stake"><h4>CHED and DICT</h4><p class="want"><span>Wants</span>Good governance of universities; government use of cloud services</p><p class="risk"><span>Risks</span>Policies that push adoption ahead of safeguards</p></li>
-            </ul>
-          </details>
+        <div class="hp-people-head">
+          <h2 id="stakeholders-h">The people affected</h2>
+          <p>Ten groups have a stake in the system. Pick one to see what it wants, what it risks, and which of the five decisions reach it. <a href="./model.html#reaches">Who each decision reaches, with sources</a></p>
+        </div>
+        <div class="hp-person" data-people>
+          <ul class="hp-pick" aria-label="Groups"></ul>
+          <div class="hp-profile" aria-live="polite"></div>
         </div>
       </div>
     </section>
@@ -213,57 +177,36 @@
                 <p>IS 201 Computer Ethics · UP Open University</p>
               </div>
             </div>
-            <ul id="members">
-              <li>Laquian, Rheimon J.</li>
-              <li>Legaspi, Charmaine Andrea G.</li>
-              <li>Simon, Marizen G.</li>
-              <li>Urag, Joshua Alexis M.</li>
-              <li>Valencia, Blessed</li>
-            </ul>
+            <div class="hp-team-members">
+              <p class="hp-team-label">Members</p>
+              <ul id="members">
+                <li>Laquian, Rheimon J.</li>
+                <li>Legaspi, Charmaine Andrea G.</li>
+                <li>Simon, Marizen G.</li>
+                <li>Urag, Joshua Alexis M.</li>
+                <li>Valencia, Blessed</li>
+              </ul>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="hp-sec hp-band hp-how" aria-labelledby="how-h">
+    <section class="hp-sec hp-end" aria-labelledby="close-h">
       <div class="hp-wrap">
-        <div class="hp-how-grid">
-          <div>
-            <h2 id="how-h">How to use the simulator</h2>
-            <ol class="hp-steps">
-              <li><strong>Answer the five decisions one at a time.</strong> Example setups to compare with appear with your results.</li>
-              <li><strong>Change any decision.</strong> The eight indicators (0–100, higher is better; 50 is a middle-of-the-road setup, not a campus without facial recognition) update at once.</li>
-              <li><strong>Open an indicator</strong> to see exactly how its score was calculated, rule by rule.</li>
-              <li><strong>Read the warnings, who gains and who pays, and why the scores changed.</strong> Look for interactions: pairs of decisions that change each other’s effects.</li>
-              <li><strong>Try to find a setup that wins on everything.</strong> You will not: that is the point. Then copy the link to share the setup you would defend.</li>
-            </ol>
-          </div>
-          <div>
-            <div class="hp-panel hp-trace" data-rule-trace data-ui></div>
-            <p class="hp-how-note">Every rule, its evidence and its limits are on <a href="./model.html">How the model works</a>. All values are hypothetical: the simulator shows trade-offs, it does not predict outcomes.</p>
-          </div>
-        </div>
         <div class="hp-close">
-          <p>Find the setup you would defend.</p>
+          <div>
+            <h2 id="close-h">Try to find a setup that wins on everything.</h2>
+            <p>You will not: that is the point. Every rule, its evidence and its limits are on <a href="./model.html">How the model works</a>.</p>
+          </div>
           <a class="button" href="./simulator.html">Open the simulator</a>
         </div>
       </div>
     </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="inner">
-      <a class="footer-brand" href="./index.html">
-        <img src="./img/ducks-logo-180.png" alt="" width="48" height="48" loading="lazy">
-        <span class="brand-word">DUCKS</span>
-        <span class="footer-product">Faces on Campus</span>
-      </a>
-      <div class="footer-text">
-      <p>DUCKS · IS 201 Computer Ethics · University of the Philippines Open University · Final project, AY 2026–2027.</p>
-      <p>This is a student project and is not affiliated with any technology vendor or officially endorsed by a university. The simulator does not collect or process real facial images, live camera feeds, or biometric information from visitors.</p>
-      </div>
-    </div>
-  </footer>
+  <site-footer></site-footer>
+  <script type="module" src="./js/nav.js"></script>
   <script type="module" src="./js/home.js"></script>
 </body>
 </html>

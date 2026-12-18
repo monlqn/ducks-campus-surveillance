@@ -19,30 +19,11 @@
   <link rel="icon" href="./img/ducks-logo-32.png" type="image/png">
   <link rel="apple-touch-icon" href="./img/ducks-logo-180.png">
   <link rel="stylesheet" href="./css/site.css">
+  <script src="./js/shell.js"></script>
   <link rel="stylesheet" href="./css/model.css">
 </head>
 <body>
-  <a class="skip" href="#main">Skip to content</a>
-  <header class="site-header">
-    <div class="inner">
-      <a class="brand" href="./index.html">
-        <img class="brand-logo" src="./img/ducks-logo-180.png" alt="" width="40" height="40">
-        <span class="brand-word">DUCKS</span>
-        <span class="brand-product">Faces on Campus</span>
-      </a>
-      <nav class="site-nav" aria-label="Main">
-        <ul>
-          <li><a href="./index.html">Home</a></li>
-          <li><a href="./simulator.html">Simulator</a></li>
-          <li><a href="./model.html" aria-current="page"><span class="nav-full">How the model works</span><span class="nav-short">Model</span></a></li>
-          <li><a href="./references.html"><span class="nav-full">References, AI use &amp; contributions</span><span class="nav-short">Sources</span></a></li>
-        </ul>
-      </nav>
-    </div>
-    <div class="banner" role="note">
-      <div class="inner"><strong>All scores are hypothetical.</strong> <span class="banner-more">This simulator illustrates ethical trade-offs; it does not predict real outcomes.</span> The university presented in this scenario is fictional.</div>
-    </div>
-  </header>
+  <site-header page="model" banner></site-header>
   <main id="main" class="mp">
     <div class="mp-intro">
       <div class="mp-intro-text">
@@ -61,6 +42,7 @@
           <li><a href="#indicators"><span class="mp-chap-t">Indicators</span></a></li>
           <li><a href="#weights"><span class="mp-chap-t">Weights</span></a></li>
           <li><a href="#rules"><span class="mp-chap-t">Rules</span></a></li>
+          <li><a href="#reaches"><span class="mp-chap-t">People</span></a></li>
           <li><a href="#interactions"><span class="mp-chap-t">Interactions</span></a></li>
           <li><a href="#wins"><span class="mp-chap-t">No winner</span></a></li>
           <li><a href="#presets"><span class="mp-chap-t">Presets</span></a></li>
@@ -161,6 +143,14 @@
         <div class="mx" id="rules-table" role="table" aria-label="The effect of each option on the eight indicators"></div>
         <article class="mp-card mp-why" id="rules-why" aria-live="polite"></article>
       </div>
+    </section>
+
+    <section class="mp-sec" id="reaches" aria-labelledby="reaches-h">
+      <div class="mp-head">
+        <h2 id="reaches-h">Who each decision reaches</h2>
+        <p>Every decision lands on particular people. Under each, the groups its rules name, in the words of those rules, and the source the rule cites. Home lists what each group wants and risks.</p>
+      </div>
+      <ol class="mp-reach" id="reach-rows"></ol>
     </section>
 
     <section class="mp-sec" id="interactions" aria-labelledby="interactions-h">
@@ -300,19 +290,8 @@
       <a class="button" href="./simulator.html">Try a setup of your own</a>
     </div>
   </main>
-  <footer class="site-footer">
-    <div class="inner">
-      <a class="footer-brand" href="./index.html">
-        <img src="./img/ducks-logo-180.png" alt="" width="48" height="48" loading="lazy">
-        <span class="brand-word">DUCKS</span>
-        <span class="footer-product">Faces on Campus</span>
-      </a>
-      <div class="footer-text">
-      <p>DUCKS · IS 201 Computer Ethics · University of the Philippines Open University · Final project, AY 2026–2027.</p>
-      <p>This is a student project and is not affiliated with any technology vendor or officially endorsed by a university. The simulator does not collect or process real facial images, live camera feeds, or biometric information from visitors.</p>
-      </div>
-    </div>
-  </footer>
+  <site-footer></site-footer>
+  <script type="module" src="./js/nav.js"></script>
   <script type="module" src="./js/model-page.js"></script>
 </body>
 </html>

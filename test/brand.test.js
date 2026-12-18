@@ -5,7 +5,10 @@ import { existsSync, readFileSync } from 'node:fs';
 
 const PAGES = ['index.html', 'simulator.html', 'model.html', 'references.html'];
 const url = (f) => new URL(`../${f}`, import.meta.url);
-const read = (f) => readFileSync(url(f), 'utf8');
+import { render } from './shell.js';
+
+// a page as a visitor gets it, with the shared header and footer from js/shell.js
+const read = (f) => render(readFileSync(url(f), 'utf8'));
 
 test('every page uses logo G for the tab icon and the header', () => {
   for (const page of PAGES) {
@@ -14,6 +17,7 @@ test('every page uses logo G for the tab icon and the header', () => {
     assert.match(s, /rel="apple-touch-icon" href="\.\/img\/ducks-logo-180\.png"/, `${page}: apple-touch-icon`);
     assert.ok(s.includes('class="brand-logo"'), `${page}: header logo`);
     assert.ok(s.includes('class="brand-word">DUCKS<'), `${page}: DUCKS wordmark`);
+    assert.ok(s.includes('class="brand-name">Faces on Campus<'), `${page}: the project's name leads the lockup`);
   }
 });
 

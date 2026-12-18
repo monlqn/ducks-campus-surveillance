@@ -164,3 +164,27 @@ test('presets produce the expected scores (update with intent when a rule change
 test('the default configuration is the Balanced preset', () => {
   assert.deepEqual(model.presets.find((p) => p.id === 'balanced').config, model.defaults);
 });
+
+// The people affected: every person is reached by at least one decision, and each line is taken from that decision's
+// own rules. A quoted phrase must already stand in those rules or the warnings, and the source must be one they cite,
+// so a line can never put words in a source's mouth that the model does not already attribute to it.
+test('every stakeholder is reached by a decision, through lines taken from its rules', () => {
+  const ids = new Set(model.stakeholders.map((s) => s.id));
+  assert.equal(ids.size, model.stakeholders.length, 'stakeholder ids are unique');
+  for (const s of model.stakeholders) for (const f of ['name', 'want', 'risk']) assert.ok(s[f]?.trim(), `${s.id}: ${f}`);
+  const reached = new Set();
+  const flagText = model.flags.map((f) => f.body).join(' ');
+  const flagEv = model.flags.flatMap((f) => f.evidence);
+  for (const v of model.variables) {
+    assert.ok(v.reaches?.length > 0, `${v.id}: reaches`);
+    const ruleText = v.options.map((o) => [o.detail, ...Object.values(o.rationale).filter((x) => typeof x === 'string')].join(' ')).join(' ') + ' ' + flagText;
+    const ruleEv = [...v.options.flatMap((o) => o.rationale.evidence), ...flagEv];
+    for (const r of v.reaches) {
+      assert.ok(ids.has(r.who), `${v.id}: unknown stakeholder "${r.who}"`);
+      reached.add(r.who);
+      for (const [, q] of r.line.matchAll(/“([^”]+)”/g)) assert.ok(ruleText.includes(q), `${v.id}/${r.who}: “${q}” is not in the rules`);
+      if (r.evidence !== null) assert.ok(ruleEv.includes(r.evidence), `${v.id}/${r.who}: ${r.evidence} is not cited by this decision`);
+    }
+  }
+  for (const id of ids) assert.ok(reached.has(id), `${id} is reached by no decision`);
+});

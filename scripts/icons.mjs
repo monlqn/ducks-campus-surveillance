@@ -23,6 +23,8 @@ const NAMES = [
   'key-round', 'scan-face',
   // References page: the video tool
   'film',
+  // Header: the phone menu
+  'menu',
 ];
 
 const dir = process.env.LUCIDE_DIR ?? new URL('../node_modules/lucide-react/dist/esm/icons/', import.meta.url);

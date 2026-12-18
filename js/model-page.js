@@ -656,6 +656,28 @@ function renderConcepts() {
   );
 }
 
+// ---------------------------------------------------------------- Who each decision reaches
+
+function renderReaches() {
+  const who = Object.fromEntries(model.stakeholders.map((s) => [s.id, s]));
+  $('reach-rows').replaceChildren(
+    ...V.map((v) =>
+      h('li', { class: 'mp-reach-row', id: `reaches-${v.id}` },
+        h('div', { class: 'mp-reach-dec' },
+          h('span', { class: 'mp-choice-icon mp-reach-ic', 'aria-hidden': 'true' }, icon(VAR_ICON[v.id])),
+          h('h3', { text: v.label }),
+          h('p', { text: v.question })),
+        h('ul', { class: 'mp-reach-people' },
+          v.reaches.map((r) => h('li', {},
+            h('h4', { text: who[r.who].name }),
+            h('p', { text: r.line }),
+            r.evidence ? citeLinks([r.evidence]) : h('span', { class: 'cites', text: 'The option itself, as the model defines it' }),
+          ))),
+      ),
+    ),
+  );
+}
+
 // ---------------------------------------------------------------- The chapter bar, and links into the page
 
 function renderChapters() {
@@ -699,6 +721,7 @@ renderIndicators();
 renderScale();
 renderKey();
 renderRules();
+renderReaches();
 renderInteractions();
 renderParallel();
 renderPresets();

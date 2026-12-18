@@ -1,6 +1,6 @@
-// Home page: the group's members (js/team.js), the hero's counts, and three pieces read off the real model
-// (js/model.js through js/engine.js): the hero's meter at the Balanced setup, and
-// one indicator traced rule by rule. Nothing here can be changed; every piece links into the simulator.
+// Home page: the group's members (js/team.js), the hero's counts, and pieces read off the real model
+// (js/model.js through js/engine.js): the hero's meter at the Balanced setup, and the people affected
+// (model.stakeholders and each decision's reaches).
 import { group, members } from './team.js';
 import { model } from './model.js';
 import { evaluate } from './engine.js';
@@ -22,7 +22,7 @@ const counts = { variables: model.variables.length, indicators: model.indicators
 for (const el of document.querySelectorAll('[data-count]')) el.textContent = String(counts[el.dataset.count]);
 
 const balanced = model.presets.find((p) => p.id === 'balanced') ?? { label: 'Balanced', config: model.defaults };
-const { scores, fired } = evaluate(model, balanced.config);
+const { scores } = evaluate(model, balanced.config);
 const base = model.baseline;
 
 /* ---- The hero: the simulator's meter at the Balanced setup ----
@@ -64,35 +64,40 @@ if (rows) {
   if (title) title.textContent = `${balanced.label} setup`;
 }
 
-/* ---- How to use: one indicator, rule by rule, at the Balanced setup ---- */
-const trace = document.querySelector('[data-rule-trace]');
-if (trace) {
-  const ind = model.indicators[0];
-  const lines = fired.filter((r) => r.effects[ind.key]);
-  trace.replaceChildren(
-    h('p', { class: 'trace-head' }, h('span', { text: `${ind.short}, rule by rule` }), h('span', { class: 'trace-score', text: String(scores[ind.key]) })),
-    h(
-      'ol',
-      { class: 'trace-rows' },
-      h('li', { class: 'trace-start' }, h('span', { text: 'Starting point' }), h('span', { class: 'num', text: String(base) })),
-      lines.map((r) =>
-        h(
-          'li',
-          { class: r.effects[ind.key] > 0 ? 'up' : 'down' },
-          h('span', { text: r.label }),
-          h('span', { class: 'num', text: signed(r.effects[ind.key]) }),
-        ),
-      ),
-    ),
-    h('a', { class: 'trace-open', href: './simulator.html' }, 'Trace every indicator in the simulator'),
-  );
-}
-
-/* ---- Phones: the people groups fold, the first one open; without script, and on wider screens, all are open ---- */
-if (matchMedia('(max-width: 40rem)').matches) {
-  document.querySelectorAll('details.hp-group').forEach((d, i) => {
-    if (i > 0) d.open = false;
+/* ---- The people affected: ten groups, one profile at a time ----
+   What a group wants and risks is the group's own text; each decision that reaches it brings the line and the source
+   from that decision's rules (model.stakeholders and each variable's reaches, js/model.js). */
+const VAR_ICON = { consent: 'hand', coverage: 'cctv', retention: 'hourglass', review: 'scan-eye', storage: 'server' };
+const people = document.querySelector('[data-people]');
+if (people) {
+  const pick = people.querySelector('.hp-pick');
+  const profile = people.querySelector('.hp-profile');
+  const show = (id) => {
+    const s = model.stakeholders.find((x) => x.id === id);
+    for (const b of pick.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.who === id));
+    const reach = model.variables.flatMap((v) => v.reaches.filter((r) => r.who === id).map((r) => ({ v, r })));
+    profile.replaceChildren(
+      h('h3', { text: s.name }),
+      h('dl', { class: 'hp-facts' },
+        h('dt', { class: 'want', text: 'Wants' }), h('dd', { text: s.want }),
+        h('dt', { class: 'risk', text: 'Risks' }), h('dd', { text: s.risk })),
+      h('p', { class: 'hp-reach-h', text: reach.length === 1 ? 'The decision that reaches them' : 'The decisions that reach them' }),
+      h('ol', { class: 'hp-reach' }, reach.map(({ v, r }) => h('li', {},
+        h('span', { class: 'hp-reach-ic', 'aria-hidden': 'true' }, icon(VAR_ICON[v.id])),
+        h('h4', { text: v.label }),
+        h('p', { text: r.line }),
+        h('p', { class: 'cite' }, r.evidence
+          ? h('a', { href: `./references.html#ref-${r.evidence}` }, references[r.evidence].cite)
+          : h('a', { href: `./model.html#reaches-${v.id}` }, 'The option itself, in the model')),
+      ))),
+    );
+  };
+  pick.replaceChildren(...model.stakeholders.map((s) => h('li', {}, h('button', { type: 'button', 'data-who': s.id, 'aria-pressed': 'false' }, s.name))));
+  pick.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (b) show(b.dataset.who);
   });
+  show(model.stakeholders[0].id);
 }
 
 /* ---- Icons named in the markup ---- */
@@ -103,8 +108,6 @@ import('./moments/word-highlight/moment.js').then((m) => {
   for (const root of document.querySelectorAll('[data-moment="word-highlight"]')) m.default(root);
 });
 
-/* ---- Scroll and arrival in the other areas: lines that draw, groups that arrive, counts (js/home-scroll.js) ---- */
-import('./home-scroll.js').then((m) => m.default());
 
 /* ---- The opening: the walk to the gate, the first decision, and the reset that only works once (js/home-walk.js) ---- */
 import('./home-walk.js').then((m) => m.default());
