@@ -243,11 +243,6 @@ main h2::before {
   margin-bottom: 0.7rem;
 }
 
-main .h-small::before,
-.sim h2::before {
-  display: none;
-}
-
 h3 {
   font-size: 1.22rem;
   margin-top: 1.6em;
@@ -264,11 +259,6 @@ li {
   text-wrap: pretty;
 }
 
-.prose > * {
-  max-width: var(--measure);
-}
-
-.mono,
 .num {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
@@ -696,37 +686,11 @@ main {
   max-width: var(--measure);
 }
 
-.eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--roof-deep);
-  margin-bottom: 0.75rem;
-}
-
-.eyebrow::before {
-  content: '';
-  width: 1.4rem;
-  height: 2px;
-  border-radius: 1px;
-  background: var(--action);
-}
-
 .card {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   padding: 1.25rem 1.4rem;
-}
-
-.grid {
-  display: grid;
-  gap: var(--gap);
-  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
 }
 
 .callout {
@@ -805,17 +769,6 @@ a.button::after {
 
 /* ---- Tables ---- */
 
-/* position: relative makes this box the containing block for the visually hidden labels inside its
-   tables, so they scroll with the table instead of widening the page on a phone. */
-.table-wrap {
-  position: relative;
-  overflow-x: auto;
-  margin: 0 0 1.5rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--ground);
-}
-
 table {
   border-collapse: collapse;
   width: 100%;
@@ -842,18 +795,6 @@ th {
 thead th {
   background: var(--surface-2);
   border-bottom: 2px solid var(--line-strong);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .table-wrap tbody tr:hover > * {
-    background: #f7f1e7;
-  }
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .table-wrap tbody tr:hover > th {
-    background: var(--surface-2);
-  }
 }
 
 /* ---- Video ---- */
@@ -949,28 +890,6 @@ main.home > section {
     gap: 2rem;
   }
 
-  .ledger {
-    display: none;
-  }
-
-  .team-card {
-    display: grid;
-    grid-template-columns: 56px minmax(0, 1fr);
-    column-gap: 1rem;
-    padding: 1.25rem;
-  }
-
-  .team-logo {
-    width: 56px;
-    height: 56px;
-    grid-row: span 2;
-    margin: 0;
-  }
-
-  .team-note {
-    margin-bottom: 0.5rem;
-  }
-
   #members {
     grid-column: 1 / -1;
   }
@@ -982,11 +901,6 @@ main.home > section {
   .stake {
     padding: 0.6rem 0;
   }
-}
-
-main.home .wrap {
-  width: min(100% - 2 * var(--gut), var(--wrap));
-  margin: 0 auto;
 }
 
 main.home h2 {
@@ -1022,10 +936,6 @@ main.home li {
     align-items: start;
   }
 
-  main.home .split > .split-text {
-    grid-column: 1 / span 5;
-  }
-
   main.home .split > .panel {
     grid-column: 7 / span 6;
   }
@@ -1035,11 +945,6 @@ main.home li {
   main.home .split > .panel {
     margin-top: 2.5rem;
   }
-}
-
-main.home .split-text > p {
-  max-width: 62ch;
-  color: var(--ink);
 }
 
 main.home .panel {
@@ -1055,29 +960,6 @@ main.home > section.hero {
   padding: calc(var(--head) + 72px) 0 calc(var(--pad) + 8px);
 }
 
-.hero-notice {
-  font-size: 0.933rem !important;
-  line-height: 1.5 !important;
-  color: var(--ink);
-  margin: 0 0 1.4rem;
-  max-width: 60ch;
-}
-
-.hero-notice strong {
-  font-weight: 600;
-}
-
-.hero-notice strong::before {
-  content: '';
-  display: inline-block;
-  width: 0.5rem;
-  height: 0.5rem;
-  margin-right: 0.45rem;
-  border-radius: 50%;
-  background: var(--mid-fill);
-  vertical-align: 0.08em;
-}
-
 /* The title is the hero's graphic: one line across the page on a laptop. */
 .hero h1 {
   font-size: clamp(3rem, 9.2vw, 8.6rem);
@@ -1085,72 +967,6 @@ main.home > section.hero {
   letter-spacing: -0.035em;
   margin: 0 0 clamp(2rem, 4vw, 3.4rem);
   text-wrap: balance;
-}
-
-.hero-row {
-  display: grid;
-  gap: 2.5rem;
-  padding-top: clamp(1.6rem, 3vw, 2.4rem);
-  border-top: 1px solid var(--line-strong);
-}
-
-@media (min-width: 1024px) {
-  .hero-row {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    column-gap: 24px;
-    align-items: start;
-  }
-
-  .hero-pitch {
-    grid-column: 1 / span 6;
-  }
-
-  .hero-facts {
-    grid-column: 8 / span 5;
-  }
-}
-
-.hero-lead {
-  font-size: 1.4rem !important;
-  line-height: 1.5 !important;
-  color: var(--ink);
-  max-width: 40ch;
-  text-wrap: pretty;
-  margin: 0 0 2.1rem;
-}
-
-.hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
-/* The counts read off the model itself (js/home.js): large figures in the action colour, a label under. */
-.hero-facts {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px;
-}
-
-.hero-facts li {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  font-size: 0.98rem !important;
-  line-height: 1.35 !important;
-  font-weight: 600;
-  color: var(--ink-muted);
-}
-
-.hero-facts strong {
-  font-size: clamp(3rem, 5.4vw, 5rem);
-  line-height: 0.95;
-  font-weight: 500;
-  letter-spacing: -0.04em;
-  color: var(--action);
 }
 
 /* The "Hypothetical scores" pill (the simulator's meter card). */
@@ -1163,62 +979,16 @@ main.home > section.hero {
   padding: 0.2rem 0.7rem;
 }
 
-.trace-open {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px; /* a tap target on its own line, not a link inside a sentence */
-  font-weight: 600;
-  font-size: 0.933rem;
-}
-
 @media (max-width: 639px) {
   main.home > section.hero {
     padding: 24px 0 24px;
-  }
-
-  .hero-lead {
-    font-size: 1.133rem !important;
-    margin-bottom: 1.5rem;
-  }
-
-  .hero-actions .button {
-    flex: 1 1 100%;
-    justify-content: center;
   }
 
   .hero h1 {
     margin-bottom: 1.6rem;
   }
 
-  .hero-facts {
-    gap: 12px;
-  }
-
-  .hero-facts li {
-    font-size: 0.85rem !important;
-  }
 }
-
-/* The hero enters once on load. */
-@keyframes enter-up {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-}
-
-[data-enter] .hero-copy > * {
-  animation: enter-up 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-}
-
-[data-enter] .hero-copy > :nth-child(2) {
-  animation-delay: 0.06s;
-}
-
-[data-enter] .hero-copy > :nth-child(3) {
-  animation-delay: 0.12s;
-}
-
 
 /* ---- Buttons: a quiet second button, and the step and press every button makes ---- */
 
@@ -1239,20 +1009,6 @@ a.button--quiet::after {
   content: none;
 }
 
-.button--light,
-.site-footer .button--light {
-  background: var(--lake-ink);
-  color: var(--lake-deep);
-  box-shadow: none;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .button--light:hover {
-    background: #ffffff;
-    color: var(--lake-deep);
-  }
-}
-
 @media (hover: hover) and (pointer: fine) {
   .button:hover {
     transform: translateY(-1px);
@@ -1261,66 +1017,6 @@ a.button--quiet::after {
 
 .button:active {
   transform: translateY(1px);
-}
-
-/* ---- 2. Our presentation: the film on eight columns, the group on four ---- */
-
-.presentation-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 24px;
-}
-
-@media (min-width: 1024px) {
-  .presentation-grid {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    align-items: stretch;
-  }
-
-  .presentation-grid .video {
-    grid-column: 1 / span 8;
-  }
-
-  .presentation-grid .team-card {
-    grid-column: 9 / span 4;
-  }
-}
-
-.presentation-grid .video {
-  width: 100%;
-  max-width: none;
-  align-self: start;
-  border-radius: 20px;
-  box-shadow: none;
-}
-
-.team-card {
-  display: flex;
-  flex-direction: column;
-  background: var(--surface);
-  border-radius: 20px;
-  padding: 2rem;
-}
-
-.team-logo {
-  width: 72px;
-  height: 72px;
-  margin-bottom: 1.1rem;
-}
-
-main.home .team-word {
-  font-family: var(--font-sans);
-  font-weight: 600;
-  font-size: 1.333rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  margin: 0;
-}
-
-.team-note {
-  color: var(--ink-muted);
-  font-size: 0.933rem !important;
-  margin: 0.3rem 0 1.2rem;
 }
 
 #members {
@@ -1420,112 +1116,6 @@ main.home .team-word {
   font-size: inherit !important;
 }
 
-.fx-row {
-  display: grid;
-  grid-template-columns: 4.5rem minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 0.6rem;
-  background: var(--ground);
-  border-radius: 10px;
-  padding: 0.55rem 0.7rem;
-}
-
-.fx-dots {
-  font-family: var(--font-mono);
-  letter-spacing: 0.1em;
-}
-
-.fx-face {
-  width: 1.4rem;
-  height: 1.4rem;
-  border-radius: 50%;
-  border: 2px solid var(--ink-muted);
-}
-
-.fx-btn {
-  font-weight: 600;
-  font-size: 0.8rem;
-  color: var(--on-action);
-  background: var(--action);
-  border-radius: 999px;
-  padding: 0.2rem 0.6rem;
-}
-
-.fx-btn.is-off {
-  color: var(--harm);
-  background: var(--harm-soft);
-}
-
-.fx-bar {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 2.6rem;
-  align-items: center;
-  gap: 0.6rem;
-}
-
-.fx-bar span {
-  height: 12px;
-  width: var(--w);
-  border-radius: 6px;
-  background: var(--roof);
-}
-
-.fx-bar em {
-  font-style: normal;
-  font-family: var(--font-mono);
-  text-align: right;
-}
-
-.fx-note {
-  color: var(--ink-muted);
-}
-
-.fx-doc-head {
-  font-family: var(--font-mono);
-  color: var(--roof-deep);
-}
-
-.fx-doc-body {
-  font-size: 1.067rem !important;
-  line-height: 1.45;
-}
-
-.fx-list .fx-row {
-  grid-template-columns: 2.6rem minmax(0, 1fr) auto;
-}
-
-.fx-year {
-  font-family: var(--font-mono);
-  color: var(--ink-muted);
-}
-
-.fx-tag {
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--roof-deep);
-}
-
-/* ---- 4. The scenario: the seven decisions round the committee ---- */
-
-.decisions .hub {
-  display: inline-flex;
-  flex-direction: column;
-  background: var(--ink);
-  color: var(--inv-ink);
-  border-radius: 14px;
-  padding: 0.8rem 1.2rem;
-  margin: 0 0 0.4rem;
-}
-
-.decisions .hub span {
-  font-weight: 600;
-}
-
-.decisions .hub small {
-  color: var(--inv-muted);
-  font-size: 0.867rem;
-}
-
 .branches {
   list-style: none;
   margin: 0 0 0 1.5rem;
@@ -1574,121 +1164,6 @@ main.home .team-word {
   main.home .panel {
     padding: 1.5rem;
   }
-}
-
-/* ---- 5. The Philippine setting: the law that frames it, on a line of years ---- */
-
-.timeline ol {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.timeline li {
-  position: relative;
-  display: grid;
-  grid-template-columns: 4rem minmax(0, 1fr);
-  gap: 1rem;
-  padding: 0 0 2.6rem 1.6rem;
-  border-left: 2px solid var(--line-strong);
-}
-
-.timeline li:last-child {
-  padding-bottom: 0;
-  border-left-color: transparent;
-}
-
-.timeline li::before {
-  content: '';
-  position: absolute;
-  left: -7px;
-  top: 0.35rem;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: var(--action);
-  box-shadow: 0 0 0 4px var(--surface);
-}
-
-.tl-year {
-  font-family: var(--font-mono);
-  color: var(--roof-deep);
-}
-
-/* ---- 6. Who is affected: every person on the left line, what they want and risk on the split line;
-   the three groups one rhythm apart, then the live gains-and-pays ledger set further off as the summary ---- */
-
-.g-row + .g-row {
-  margin-top: 2rem;
-}
-
-.g-row > .ledger {
-  margin-top: 2.5rem;
-}
-
-.g-row {
-  display: grid;
-  align-content: start;
-  gap: 2rem;
-}
-
-main.home .g-row > h2 {
-  margin-bottom: 0.5rem;
-}
-
-.stake-group h3 {
-  font-size: 1.333rem !important;
-  margin: 0 0 0.5rem;
-}
-
-.stake-group > summary {
-  display: block;
-  list-style: none;
-  padding: 0;
-  color: var(--ink);
-  cursor: default;
-}
-
-/* Not the simulator's disclosure chevron: on wide screens the group is a plain heading. */
-.stake-group > summary::before {
-  content: none;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .stake-group > summary:hover {
-    text-decoration: none;
-  }
-}
-
-.stake-group > summary::-webkit-details-marker {
-  display: none;
-}
-
-@media (max-width: 639px) {
-  .stake-group > summary {
-    cursor: pointer;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    min-height: 44px;
-  }
-
-  .stake-group > summary::after {
-    content: '+';
-    font-family: var(--font-mono);
-    font-size: 1.4rem;
-    color: var(--action);
-  }
-
-  .stake-group[open] > summary::after {
-    content: '−';
-  }
-}
-
-.stakes {
-  list-style: none;
-  margin: 0;
-  padding: 0;
 }
 
 .stake {
@@ -1745,114 +1220,6 @@ main.home .g-row > h2 {
   color: var(--harm);
 }
 
-/* Who gains and who pays at the default setup: the simulator's own panel, live from the model. */
-.ledger {
-  display: grid;
-  gap: 24px;
-}
-
-@media (min-width: 1024px) {
-  .ledger {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-  }
-
-  .ledger-head {
-    grid-column: 1 / -1;
-  }
-
-  .ledger-col:first-of-type {
-    grid-column: 1 / span 6;
-  }
-
-  .ledger-col:last-of-type {
-    grid-column: 7 / span 6;
-  }
-}
-
-.ledger-head {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0.5rem 1.5rem;
-  margin: 0;
-  font-weight: 600;
-}
-
-.ledger-head a {
-  font-weight: 600;
-  font-size: 0.933rem;
-}
-
-.ledger-col h4 {
-  font-family: var(--font-sans);
-  font-size: 0.933rem;
-  font-weight: 600;
-  margin: 0 0 0.5rem;
-}
-
-.ledger-col.gains h4 {
-  color: var(--relief);
-}
-
-.ledger-col.pays h4 {
-  color: var(--harm);
-}
-
-.ledger-col ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.ledger-col li {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 2.2rem;
-  gap: 1rem;
-  padding: 0.55rem 0;
-  border-top: 1px solid var(--line);
-  font-size: 0.933rem !important;
-  line-height: 1.45 !important;
-}
-
-.ledger-col li .num {
-  font-family: var(--font-mono);
-  text-align: right;
-}
-
-/* ---- 7. The guiding question: the dealt moment, word by word on the deep lake ---- */
-
-main.home > section.home-question {
-  background: var(--lake-deep);
-  color: var(--lake-ink);
-  padding: var(--pad-band) 0;
-}
-
-main.home .home-question h2 {
-  color: var(--lake-muted);
-}
-
-.home-question .statement-text {
-  margin: 0;
-  max-width: 24ch;
-  font-size: clamp(2.9rem, 5vw, 4.8rem);
-  line-height: 1.08;
-  letter-spacing: var(--display-tracking);
-  color: var(--lake-ink);
-}
-
-.statement-text.is-live .w {
-  color: rgb(243 237 226 / 0.42);
-  transition: color 0.35s ease;
-}
-
-.statement-text.is-live .w.on {
-  color: var(--lake-ink);
-}
-
-.statement-text.is-live .w.strong.on {
-  color: var(--scan);
-}
-
 /* ---- 8. How to use: the steps, and one indicator traced rule by rule ---- */
 
 .steps {
@@ -1885,177 +1252,6 @@ main.home .home-question h2 {
 .steps li strong {
   color: var(--ink);
   font-weight: 600;
-}
-
-.how-note {
-  font-size: 0.933rem !important;
-}
-
-.trace-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  margin: 0 0 1rem;
-  font-weight: 600;
-}
-
-.trace-score {
-  font-family: var(--font-mono);
-  font-size: 2.533rem;
-  line-height: 1;
-}
-
-.trace-rows {
-  list-style: none;
-  margin: 0 0 1.25rem;
-  padding: 0;
-}
-
-.trace-rows li {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 1rem;
-  padding: 0.65rem 0;
-  border-top: 1px solid var(--line);
-  font-size: 0.967rem !important;
-  line-height: 1.45 !important;
-}
-
-.trace-rows .num {
-  font-family: var(--font-mono);
-}
-
-.trace-rows .up .num {
-  color: var(--relief);
-}
-
-.trace-rows .down .num {
-  color: var(--harm);
-}
-
-.trace-start {
-  color: var(--ink-muted);
-}
-
-/* ---- The close: one screen, the last word, then the footer's columns under it ---- */
-
-.site-footer--close > .wrap {
-  width: min(100% - 2 * var(--gut), var(--wrap));
-  margin: 0 auto;
-  padding: 136px 0 64px;
-  display: flex;
-  flex-direction: column;
-  gap: 6rem;
-}
-
-.site-footer--close .close {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2.5rem;
-}
-
-.close-line {
-  font-size: clamp(3rem, 7.2vw, 7.2rem);
-  line-height: 1;
-  letter-spacing: -0.03em;
-  color: var(--lake-ink);
-  max-width: 12ch;
-  margin: 0;
-}
-
-.foot-cols {
-  display: grid;
-  gap: 2rem 24px;
-  padding-top: 2rem;
-  border-top: 1px solid rgb(169 188 188 / 0.3);
-}
-
-@media (min-width: 1024px) {
-  .foot-cols {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    align-items: start;
-  }
-
-  .foot-cols .footer-brand {
-    grid-column: 1 / span 3;
-  }
-
-  .foot-links {
-    grid-column: 4 / span 3;
-  }
-
-  .foot-cols .footer-text {
-    grid-column: 7 / span 6;
-  }
-}
-
-.foot-links {
-  display: grid;
-  gap: 0.5rem;
-}
-
-.site-footer .foot-links a {
-  color: var(--lake-ink);
-  text-decoration: none;
-  width: fit-content;
-  padding: 0.35rem 0;
-}
-
-@media (max-width: 639px) {
-  .foot-links {
-    gap: 0;
-  }
-
-  .site-footer .foot-links a {
-    padding: 0.7rem 0;
-  }
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .site-footer .foot-links a:hover {
-    text-decoration: underline;
-  }
-}
-
-@media (max-width: 639px) {
-  .site-footer--close > .wrap {
-    padding: 96px 0 48px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  [data-enter] .hero-copy > * {
-    animation: none;
-  }
-
-  .statement-text.is-live .w {
-    transition: none;
-  }
-}
-
-/* Home's header is the kit's one fixed bar: it sits over the top of every screen, so each section's
-   h2 lands 48px under it. The other pages keep the header in the flow (their banner is part of it). */
-.site-header--over {
-  position: fixed;
-  inset: 0 0 auto;
-  z-index: 20;
-}
-
-/* On a phone the header wraps to two rows (115px, an eighth of the screen): it scrolls away with
-   the hero there instead of covering every section's heading. */
-@media (max-width: 639px) {
-  .site-header--over {
-    position: relative;
-  }
-}
-
-.site-footer.site-footer--close::before {
-  display: none;
-}
-
-.how-actions {
-  margin-top: 1.5rem;
 }
 
 /* Phones: one header height the hero can subtract. */
@@ -2185,16 +1381,6 @@ main.home .home-question h2 {
   font-size: 0.88rem;
 }
 
-.h-small {
-  font-family: var(--font-sans);
-  font-size: 0.8rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--ink-muted);
-  margin: 1.75rem 0 0.6rem;
-}
-
 .chips {
   display: inline-flex;
   flex-wrap: wrap;
@@ -2278,10 +1464,6 @@ details[open] > summary::before {
   }
 }
 
-.grid.two {
-  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
-}
-
 /* =====================================================================
    Simulator
    ===================================================================== */
@@ -2323,63 +1505,6 @@ body.wide .lede {
   max-width: none;
 }
 
-/* Full width, so the description takes as few lines as possible. */
-.preset-note {
-  margin-top: 0.75rem;
-  min-height: 3em;
-}
-
-.preset-note p {
-  margin: 0;
-  padding: 0.75rem 1rem;
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  border: 1px solid var(--line);
-}
-
-.sim {
-  display: grid;
-  gap: 2rem;
-  grid-template-columns: minmax(0, 1fr);
-  margin-top: 1.5rem;
-}
-
-/* Below three columns, the explanation runs full width under decisions and scores. */
-.sim .explain {
-  grid-column: 1 / -1;
-  margin-top: 1rem;
-}
-
-.sim .explain h2::before {
-  display: block;
-}
-
-@media (min-width: 60rem) {
-  .sim {
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-    align-items: start;
-  }
-
-  .sim .sticky {
-    position: sticky;
-    top: 1rem;
-    max-height: calc(100vh - 2rem);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    padding: 1.25rem 1.25rem 0.5rem;
-    box-shadow: var(--shadow);
-    scrollbar-width: thin;
-    scrollbar-color: var(--line-strong) transparent;
-  }
-
-  .mini {
-    display: none !important;
-  }
-}
-
 /* Wide screens: three columns (decisions, scores, what it means), each scrolling on its own,
    so everything is in view at once. Keep 75rem in step with WIDE in js/simulator.js. */
 @media (min-width: 75rem) {
@@ -2401,50 +1526,12 @@ body.wide .lede {
     margin-bottom: 0.5rem;
   }
 
-  body.wide .h-small {
-    margin-top: 1rem;
-  }
-
-  .sim {
-    gap: 1.25rem;
-    margin-top: 1.25rem;
-  }
-
-  .preset-note {
-    min-height: 0;
-  }
-
-  /* Tighter columns so more of each fits on one screen. */
-  .sim h2 {
-    font-size: 1.55rem;
-    margin-bottom: 0.35rem;
-  }
-
-  .sim .scale-note {
-    font-size: 0.82rem;
-    line-height: 1.45;
-    margin-bottom: 0.75rem;
-  }
-
-  .sim .sticky {
-    padding: 1rem 1rem 0.25rem;
-  }
-
   .indicators {
     gap: 0.4rem;
   }
 
   .indicator {
     padding: 0.45rem 0.75rem 0.3rem;
-  }
-
-  .ind-name {
-    font-size: 0.95rem;
-    line-height: 1.3;
-  }
-
-  .ind-score .big {
-    font-size: 1.15rem;
   }
 
   .track {
@@ -2458,43 +1545,6 @@ body.wide .lede {
 
   .decision > summary {
     padding: 0.6rem 0.85rem;
-  }
-}
-
-.sim h2 {
-  margin-top: 0.25rem;
-}
-
-/* Decisions: a numbered accordion. Each closed row shows the current choice. */
-.decisions-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 1rem;
-}
-
-.decisions-head h2 {
-  margin-bottom: 0.25rem;
-}
-
-.link-button {
-  font: inherit;
-  font-size: 0.9rem;
-  font-weight: 700;
-  color: var(--action);
-  background: none;
-  border: 0;
-  padding: 0.25rem 0.1rem;
-  cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 0.18em;
-  white-space: nowrap;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .link-button:hover {
-    color: var(--action-hover);
-    text-decoration-thickness: 2px;
   }
 }
 
@@ -2544,87 +1594,9 @@ body.wide .lede {
   color: var(--ink-muted);
 }
 
-.decision-n {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 1.85rem;
-  height: 1.85rem;
-  border-radius: 50%;
-  background: var(--roof);
-  color: var(--ink);
-  font-size: 0.85rem;
-  font-weight: 700;
-}
-
-.decision[open] .decision-n {
-  background: var(--action);
-  color: var(--on-action);
-}
-
-.decision-sum {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.decision-label {
-  display: block;
-  font-family: var(--font-serif);
-  font-weight: 700;
-  font-size: 1.1rem;
-  line-height: 1.3;
-}
-
-.decision-choice {
-  color: var(--action);
-  font-size: 0.9rem;
-  font-weight: 700;
-  line-height: 1.35;
-}
-
-.decision[open] .decision-choice {
-  color: var(--ink-muted);
-  font-weight: 500;
-}
-
-.decision-body {
-  border: 0;
-  margin: 0;
-  padding: 0.9rem 1rem 1rem;
-  min-width: 0;
-}
-
-.decision-body legend {
-  float: left; /* lets the legend sit inside the padding like a paragraph */
-  width: 100%;
-  padding: 0;
-  margin-bottom: 0.7rem;
-}
-
-.decision-body legend + * {
-  clear: both;
-}
-
-.decision-q {
-  display: block;
-  color: var(--ink);
-  font-size: 0.98rem;
-  font-weight: 600;
-}
-
 .options {
   display: grid;
   gap: 0.45rem;
-}
-
-.decision-nav {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.5rem 1rem;
-  margin-top: 0.9rem;
 }
 
 /* What your setup means: tabs */
@@ -2705,51 +1677,8 @@ body.wide .lede {
   text-align: center;
 }
 
-.tabs .has-flags .count {
-  background: var(--harm);
-  color: #fff;
-}
-
-/* With the tab bar showing, the panel's own heading repeats the tab name; keep it for screen readers only. */
-.tabs:not([hidden]) ~ .tab-panel > h3:first-child {
-  position: absolute !important;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-}
-
-.tab-panel:focus-visible {
-  outline-offset: 6px;
-}
-
-.tab-panel h4 {
-  font-size: 1.08rem;
-  margin: 1.4rem 0 0.6rem;
-}
-
 .card h4 {
   margin-top: 0;
-}
-
-/* "What your setup means" uses the same type scale as the decisions and scores beside it:
-   compact body text, headings the size of a decision's name. */
-.sim .explain {
-  font-size: 0.92rem;
-  line-height: 1.5;
-}
-
-.sim .explain h3 {
-  font-size: 1.1rem;
-}
-
-.sim .explain h4 {
-  font-size: 1rem;
-}
-
-.sim .explain .small {
-  font-size: 0.85em;
 }
 
 .option {
@@ -2794,26 +1723,6 @@ body.wide .lede {
   outline: none;
 }
 
-.option-text {
-  display: flex;
-  flex-direction: column;
-}
-
-.option-label {
-  font-weight: 700;
-}
-
-.option-detail {
-  color: var(--ink-muted);
-  font-size: 0.88rem;
-  line-height: 1.45;
-}
-
-.scale-note {
-  font-size: 0.88rem;
-  color: var(--ink-muted);
-}
-
 .indicators {
   list-style: none;
   margin: 0 0 1rem;
@@ -2840,23 +1749,6 @@ body.wide .lede {
 
 .indicator.high {
   border-left-color: var(--relief);
-}
-
-.ind-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 0.25rem 0.75rem;
-  flex-wrap: wrap;
-}
-
-.ind-name {
-  font-weight: 700;
-}
-
-.ind-score .big {
-  font-size: 1.35rem;
-  font-weight: 700;
 }
 
 .band {
@@ -2927,33 +1819,6 @@ body.wide .lede {
   padding-bottom: 0.35rem;
 }
 
-.calc-table {
-  font-size: 0.85rem;
-  margin: 0.4rem 0 0.6rem;
-}
-
-.calc-table td,
-.calc-table th {
-  padding: 0.3rem 0.5rem;
-  background: none;
-}
-
-.calc-table td.num {
-  text-align: right;
-  white-space: nowrap;
-}
-
-.calc-table .total th,
-.calc-table .total td {
-  border-top: 2px solid var(--ink);
-  font-weight: 700;
-}
-
-.sim-results .sticky > p.small {
-  border-top: 1px solid var(--line);
-  padding-top: 0.75rem;
-}
-
 .rules {
   list-style: none;
   padding: 0;
@@ -2971,14 +1836,6 @@ body.wide .lede {
 
 .rule.interaction {
   border-left: 4px solid var(--ink);
-}
-
-.rule-head {
-  display: flex;
-  justify-content: space-between;
-  gap: 0.5rem 1rem;
-  flex-wrap: wrap;
-  align-items: baseline;
 }
 
 .rule p {
@@ -3011,18 +1868,6 @@ body.wide .lede {
   margin: 0.3rem 0 0;
 }
 
-.flag-icon {
-  flex: none;
-  width: 1.6rem;
-  height: 1.6rem;
-  border-radius: 50%;
-  background: var(--harm);
-  color: #fff;
-  font-weight: 700;
-  display: grid;
-  place-items: center;
-}
-
 .card h3 {
   margin-top: 0;
 }
@@ -3044,115 +1889,11 @@ body.wide .lede {
   margin-top: 0.5rem;
 }
 
-.share {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-  align-items: center;
-}
-
-.share input {
-  flex: 1 1 22rem;
-  min-width: 0;
-  font: inherit;
-  font-family: var(--font-mono);
-  font-size: 0.85rem;
-  padding: 0.65rem 0.85rem;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  color: var(--ink);
-}
-
 button.button {
   border: 0;
   font: inherit;
   font-weight: 700;
   cursor: pointer;
-}
-
-/* Small screens: a compact strip of the seven scores stays in view. */
-.mini {
-  position: sticky;
-  bottom: 0;
-  margin: 2rem -1.25rem -4.5rem;
-  display: flex;
-  justify-content: space-between;
-  gap: 0.25rem;
-  overflow-x: auto;
-  background: var(--inv);
-  color: var(--inv-ink);
-  padding: 0.55rem 0.75rem calc(0.55rem + env(safe-area-inset-bottom, 0px));
-  font-size: 0.75rem;
-  box-shadow: 0 -4px 16px rgb(16 41 44 / 0.18);
-}
-
-.mini::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 4px;
-  background: var(--lake-deep);
-}
-
-.mini-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  flex: 1 1 0;
-  min-width: 0;
-  font-size: 0.68rem;
-  color: var(--inv-muted);
-}
-
-.mini-item abbr {
-  text-decoration: none;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-}
-
-.mini-item b {
-  font-size: 1rem;
-  color: var(--inv-ink);
-}
-
-.mini-item.low b {
-  color: var(--inv-low);
-}
-
-.mini-item.high b {
-  color: var(--inv-high);
-}
-
-/* =====================================================================
-   How the Model Works
-   ===================================================================== */
-
-.prose-w {
-  max-width: var(--measure);
-}
-
-.toc {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-left: 4px solid var(--roof);
-  border-radius: var(--radius);
-  padding: 1rem 1.25rem;
-  max-width: 34rem;
-  margin: 1.5rem 0;
-}
-
-.toc ol {
-  margin: 0;
-  padding-left: 1.3rem;
-  columns: 2 14rem;
-}
-
-.toc li::marker {
-  font-family: var(--font-mono);
-  color: var(--roof-deep);
 }
 
 .formula {
@@ -3173,44 +1914,6 @@ button.button {
   font-family: var(--font-sans);
   font-weight: 500;
   font-size: 1rem;
-}
-
-.rule-card {
-  background: var(--ground);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 1rem 1.25rem;
-  margin: 0 0 1rem;
-  max-width: 60rem;
-  scroll-margin-top: 1rem;
-}
-
-.rule-card.interaction {
-  border-left: 4px solid var(--ink);
-}
-
-.rule-card:target {
-  outline: 3px solid var(--action);
-  outline-offset: 2px;
-  background: var(--action-soft);
-}
-
-.rule-card h3 {
-  margin-top: 0;
-}
-
-.rule-if p {
-  margin: 0 0 0.35rem;
-}
-
-.kw {
-  display: inline-block;
-  min-width: 3.4em;
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  color: var(--roof-deep);
 }
 
 .rationale {
@@ -3245,14 +1948,6 @@ button.button {
   display: inline-flex;
   flex-wrap: wrap;
   gap: 0.3rem;
-}
-
-.concept {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  padding: 0.05rem 0.45rem;
-  font-size: 0.85rem;
 }
 
 table.scores td.num {
@@ -3296,36 +1991,18 @@ section[id] {
   overflow-wrap: anywhere;
 }
 
-.ref-meta {
-  text-indent: 0;
-  margin-top: 0.3rem !important;
-}
-
-.todo-inline {
-  color: var(--ink-muted);
-}
-
 /* =====================================================================
    Print: plain ink on paper, no sticky panels or score strip
    ===================================================================== */
 
 @media print {
   .skip,
-  .site-nav,
-  .mini,
-  .share,
-  .presets-wrap {
+  .site-nav {
     display: none !important;
   }
 
   body {
     background: #fff;
-  }
-
-  .sim .sticky {
-    position: static;
-    max-height: none;
-    box-shadow: none;
   }
 
   .site-footer {
@@ -3359,57 +2036,5 @@ section[id] {
   line-height: 0;
   color: var(--harm);
   white-space: nowrap;
-}
-
-.mini-item .under-note {
-  color: var(--inv-low);
-}
-
-/* Simulator layout: a frame holding two panels side by side (decisions, then the wider scores)
-   over one full-width panel (what your setup means). Below 60rem the three stack. */
-@media (min-width: 60rem) {
-  .sim {
-    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.15fr);
-    align-items: stretch;
-    padding: 1.25rem;
-    border: 1px solid var(--line-strong);
-    border-radius: calc(var(--radius) + 4px);
-    background: var(--ground);
-  }
-
-  .sim .sim-decisions,
-  .sim .sim-results,
-  .sim .explain {
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 1.5rem;
-    padding: 1.25rem 1.25rem 1rem;
-    box-shadow: var(--shadow);
-  }
-
-  .sim .sim-results {
-    border-radius: 2.25rem;
-  }
-
-  .sim .sticky {
-    background: none;
-    border: 0;
-    box-shadow: none;
-    padding: 0;
-  }
-
-  .sim .explain {
-    grid-column: 1 / -1;
-    margin-top: 0;
-  }
-
-  .sim .explain h2::before {
-    display: none;
-  }
-
-  .sim .explain .callout,
-  .sim .explain .card {
-    background: var(--ground);
-  }
 }
 

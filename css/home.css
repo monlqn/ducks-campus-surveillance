@@ -72,9 +72,6 @@
 }
 
 /* The sheet every panel and card is cut from: the simulator's meter material. */
-.hp-panel,
-.hp-meter,
-.hp-fact,
 .hp-team {
   background: var(--card);
   border: 1px solid var(--line);
@@ -87,13 +84,6 @@
   padding-block: clamp(2.5rem, 5.5vw, 4.75rem) clamp(3rem, 6vw, 5.25rem);
 }
 
-.hp-hero-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-  gap: clamp(2.5rem, 5vw, 4.5rem);
-  align-items: center;
-}
-
 .hp-hero h1 {
   margin: 0 0 1.5rem;
   font-size: clamp(2.9rem, 6.6vw, 5.6rem);
@@ -101,14 +91,6 @@
   line-height: 0.98;
   letter-spacing: -0.04em;
   max-width: 9ch;
-}
-
-.hp-lead {
-  margin: 0 0 2rem;
-  font-size: clamp(1.1rem, 1.45vw, 1.27rem);
-  line-height: 1.55;
-  color: var(--ink-muted);
-  max-width: 34rem;
 }
 
 .hp-actions {
@@ -126,111 +108,12 @@
   transform: scale(0.97);
 }
 
-/* The project's three counts, read off the model: small and quiet under the buttons, never a stats row. */
-.hp-counts {
-  list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem 1.75rem;
-  margin: 2.25rem 0 0;
-  padding: 1.5rem 0 0;
-  border-top: 1px solid var(--line);
-  color: var(--ink-muted);
-  font-size: 0.95rem;
-}
-
-.hp-counts li {
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-}
-
-.hp-counts strong {
-  color: var(--ink);
-  font-weight: 700;
-}
-
-.hp-count-icon {
-  width: 2rem;
-  height: 2rem;
-  border-radius: 10px;
-  background: var(--action-soft);
-  color: var(--action);
-  font-size: 1.05rem;
-}
-
-/* ---- The meter: the simulator's card, at the Balanced setup ---- */
-
-.hp-meter {
-  container: hpmeter / inline-size;
-  overflow: hidden;
-  box-shadow: var(--lift);
-}
-
-.hp-meter-head,
-.hp-meter-foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem 1rem;
-  padding: 1rem 1.4rem;
-  background: var(--ground);
-}
-
-.hp-meter-head {
-  border-bottom: 1px solid var(--line);
-}
-
-.hp-meter-foot {
-  border-top: 1px solid var(--line);
-  font-size: 0.9rem;
-}
-
-.hp-meter-title {
-  margin: 0;
-  font-size: 1.3rem;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-}
-
-.hp-meter-body {
-  padding: 1rem 1.4rem 1.15rem;
-}
-
 /* icon | name | bar | score | move; the axis takes the bar's column so 0, 50 and 100 sit over it. */
-.hp-row,
-.hp-axis {
+.hp-row {
   display: grid;
   grid-template-columns: 1.2rem 7.2rem minmax(0, 1fr) 2rem 2.4rem;
   align-items: center;
   gap: 0.75rem;
-}
-
-.hp-axis {
-  margin: 0 0 0.35rem;
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--ink-muted);
-}
-
-.hp-axis span:first-child {
-  grid-column: 3;
-  grid-row: 1;
-  justify-self: start;
-}
-
-.hp-axis b {
-  grid-column: 3;
-  grid-row: 1;
-  justify-self: center;
-  color: var(--ink);
-}
-
-.hp-axis span:last-child {
-  grid-column: 3;
-  grid-row: 1;
-  justify-self: end;
 }
 
 .hp-rows {
@@ -316,39 +199,6 @@
   color: var(--harm);
 }
 
-.hp-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1rem;
-  margin: 0;
-  color: var(--ink-muted);
-}
-
-.hp-key {
-  display: inline-block;
-  width: 0.9rem;
-  height: 0.6rem;
-  margin-right: 0.4rem;
-  border-radius: 2px;
-  vertical-align: 0.05em;
-}
-
-.hp-key.up {
-  background: var(--relief);
-}
-
-.hp-key.down {
-  background: var(--harm);
-}
-
-.hp-meter-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  font-weight: 700;
-  color: var(--action);
-}
-
 /* A narrow card (a phone): each indicator on two lines, its name, score and move above, the bar across the
    whole card under them, so no name is cut short. The axis goes: the 50 line on every bar says it. */
 @container hpmeter (max-width: 26rem) {
@@ -380,44 +230,6 @@
     grid-area: track;
   }
 
-  .hp-axis {
-    display: none;
-  }
-
-  .hp-meter-head,
-  .hp-meter-foot,
-  .hp-meter-body {
-    padding-inline: 1.1rem;
-  }
-}
-
-/* The hero enters once on load: the text in a short cascade, then the card; its bars grow after (home.js). */
-@keyframes hp-enter {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-}
-
-[data-enter] .hp-hero-text > *,
-[data-enter] .hp-meter {
-  animation: hp-enter 560ms var(--ease-out) both;
-}
-
-[data-enter] .hp-hero-text > :nth-child(2) {
-  animation-delay: 60ms;
-}
-
-[data-enter] .hp-hero-text > :nth-child(3) {
-  animation-delay: 110ms;
-}
-
-[data-enter] .hp-hero-text > :nth-child(4) {
-  animation-delay: 150ms;
-}
-
-[data-enter] .hp-meter {
-  animation-delay: 120ms;
 }
 
 /* ================================================================ Why it matters */
@@ -431,313 +243,7 @@
   gap: 1rem;
 }
 
-.hp-fact {
-  display: flex;
-  flex-direction: column;
-  padding: 0.75rem 0.75rem 1.4rem;
-}
-
-/* The fact's small picture sits in a ground-coloured well at the top of its card, all four the same height. */
-.hp-fact .fx {
-  min-height: 8.25rem;
-  margin-bottom: 1.25rem;
-  background: var(--ground);
-  border-radius: 14px;
-}
-
-.hp-fact .fx-row {
-  background: var(--card);
-}
-
-.hp-fact .fx-bar span {
-  background: var(--harm);
-}
-
-.hp-fact .fx-doc-head,
-.hp-fact .fx-tag {
-  color: var(--harm);
-}
-
-.hp-fact .fact-figure,
-.hp-fact h3,
-.hp-fact > p:last-child {
-  padding-inline: 0.65rem;
-}
-
-.hp-fact .fact-figure {
-  align-self: stretch;
-  margin: 0 0 0.35rem;
-  /* !important only to beat the old Home rule in site.css (.fact-figure), which carries its own !important */
-  font-size: 1.55rem !important;
-  font-weight: 700;
-  line-height: 1.1 !important;
-  letter-spacing: -0.02em;
-  color: var(--action);
-}
-
-.hp-fact h3 {
-  margin: 0 0 0.65rem;
-  font-size: 1.05rem;
-  font-weight: 700;
-  line-height: 1.3;
-}
-
-.hp-fact > p:last-child {
-  margin: 0;
-  font-size: 0.95rem;
-  line-height: 1.6;
-  color: var(--ink-muted);
-}
-
-/* ---- Live: the section holds while its four facts take their turn (js/why-chapters.js) ----
-   Only from 1024px on a screen 640px tall, without reduced motion; everywhere else the cards above stand.
-   The section is (hold + 1) screens tall; its content sticks for the hold. Left: the heading and the four
-   facts, the one in hand open, its edge filling with the scroll. Right: one frame with that fact's diagram. */
-.hp-why.is-live {
-  height: calc((var(--hold) + 1) * 100svh);
-  padding-block: 0;
-}
-
-.hp-why.is-live > .hp-wrap {
-  position: sticky;
-  top: 0;
-  height: 100svh;
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  grid-template-rows: auto auto;
-  align-content: center;
-  column-gap: clamp(2.5rem, 5vw, 5rem);
-  row-gap: 1.75rem;
-}
-
-.hp-why.is-live h2 {
-  grid-column: 1;
-  margin: 0;
-}
-
-.hp-why.is-live .hp-facts {
-  grid-column: 1;
-  grid-row: 2;
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-}
-
-.hp-why.is-live .hp-fact {
-  position: relative;
-  padding: 0.85rem 0 0.85rem 1.4rem;
-  background: none;
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-  cursor: pointer;
-}
-
-/* The fact's edge: a hairline track, and over it the teal that fills as the scroll moves through the fact. */
-.hp-why.is-live .hp-fact::before,
-.hp-why.is-live .hp-fact::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 3px;
-  border-radius: 2px;
-}
-
-.hp-why.is-live .hp-fact::before {
-  background: var(--line);
-}
-
-.hp-why.is-live .hp-fact::after {
-  background: var(--action);
-  transform: scaleY(var(--fill, 0));
-  transform-origin: top;
-}
-
-.hp-why.is-live .hp-fact .fx {
-  display: none;
-}
-
-.hp-why.is-live .hp-fact .fact-figure,
-.hp-why.is-live .hp-fact h3,
-.hp-why.is-live .hp-fact > p:last-child {
-  padding-inline: 0;
-}
-
-.hp-why.is-live .hp-fact .fact-figure {
-  margin-bottom: 0.2rem;
-  color: var(--ink-muted);
-  transition: color 240ms ease, font-size 320ms var(--ease-out);
-}
-
-.hp-why.is-live .hp-fact h3 {
-  margin: 0;
-  color: var(--ink-muted);
-  transition: color 240ms ease;
-}
-
-.hp-why.is-live .hp-fact.is-on .fact-figure {
-  color: var(--action);
-  font-size: 2rem !important;
-}
-
-.hp-why.is-live .hp-fact.is-on h3 {
-  color: var(--ink);
-}
-
-/* A closed fact's paragraph folds to nothing: its grid row goes to 0fr, the text inside keeps its own height. */
-.hp-why.is-live .hp-fact > p:last-child {
-  display: grid;
-  grid-template-rows: 0fr;
-  opacity: 0;
-  transition: grid-template-rows 420ms var(--ease-out), opacity 240ms ease, margin-top 420ms var(--ease-out);
-}
-
-.hp-why.is-live .hp-fact > p:last-child > .hp-fold {
-  min-height: 0;
-  overflow: hidden;
-}
-
-.hp-why.is-live .hp-fact.is-on > p:last-child {
-  grid-template-rows: 1fr;
-  opacity: 1;
-  margin-top: 0.6rem;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .hp-why.is-live .hp-fact:not(.is-on):hover h3,
-  .hp-why.is-live .hp-fact:not(.is-on):hover .fact-figure {
-    color: var(--ink);
-  }
-}
-
-/* The frame: one card, the diagram of the fact in hand drawn large in its middle. */
-.hp-why-frame {
-  grid-column: 2;
-  grid-row: 1 / 3;
-  align-self: center;
-  position: relative;
-  aspect-ratio: 4 / 3;
-  max-height: calc(100svh - 8rem);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  overflow: hidden;
-}
-
-.hp-why-slide {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  padding: 2rem;
-  opacity: 0;
-  transform: translateY(14px) scale(0.98);
-  transition: opacity 320ms ease, transform 520ms var(--ease-out);
-}
-
-.hp-why-slide.is-on {
-  opacity: 1;
-  transform: none;
-}
-
-/* The diagram itself has no box of its own here: its rows sit straight on the frame's sand, drawn large. */
-.hp-why-slide .fx {
-  width: 18rem;
-  padding: 0;
-  zoom: 1.65;
-  background: none;
-}
-
-@media (min-width: 80rem) {
-  .hp-why-slide .fx {
-    zoom: 2;
-  }
-}
-
-.hp-why-slide .fx-row {
-  background: var(--card);
-}
-
-.hp-why-slide .fx-doc-head,
-.hp-why-slide .fx-tag {
-  color: var(--harm);
-}
-
-/* Inside the slide in hand, the diagram's parts arrive one after another: rows and the quote rise in,
-   bars grow from the left. Each slide replays its arrival whenever its fact comes back into hand. */
-.hp-why-slide .fx > * {
-  opacity: 0;
-  transform: translateY(8px);
-  transition: opacity 260ms ease, transform 420ms var(--ease-out);
-}
-
-.hp-why-slide.is-on .fx > * {
-  opacity: 1;
-  transform: none;
-}
-
-.hp-why-slide.is-on .fx > :nth-child(2) {
-  transition-delay: 90ms;
-}
-
-.hp-why-slide.is-on .fx > :nth-child(3) {
-  transition-delay: 170ms;
-}
-
-.hp-why-slide.is-on .fx > :nth-child(4) {
-  transition-delay: 240ms;
-}
-
-.hp-why-slide .fx-bar span {
-  background: var(--harm);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 700ms var(--ease-out);
-}
-
-.hp-why-slide.is-on .fx-bar span {
-  transform: none;
-}
-
-.hp-why-slide.is-on .fx-bar:nth-child(2) span {
-  transition-delay: 120ms;
-}
-
-.hp-why-slide.is-on .fx-bar:nth-child(3) span {
-  transition-delay: 240ms;
-}
-
 /* ================================================================ The scenario and its setting */
-
-/* The establishing shot: a wide band, cropped so the camera on the right, the gate and the nearest student
-   stay in frame. Phones crop to the right-hand side, where the camera and its sign are. */
-.hp-shot {
-  margin-top: 0;
-  margin-bottom: clamp(2rem, 4vw, 3.25rem);
-}
-
-.hp-shot img {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 2.1 / 1;
-  object-fit: cover;
-  object-position: 50% 75%;
-  border-radius: var(--radius);
-  border: 1px solid var(--line);
-  box-shadow: var(--shadow);
-  background: var(--card);
-}
-
-@media (max-width: 40rem) {
-  .hp-shot img {
-    aspect-ratio: 4 / 3;
-    object-position: 78% 50%;
-  }
-}
 
 /* ---- The scenario and its Philippine setting ----
    Left, the scenario led by its first sentence; right, the three Philippine rules it sits under, each on a
@@ -855,12 +361,6 @@
     margin-top: 0;
   }
 }
-
-.hp-panel {
-  padding: 1.35rem 1.4rem;
-}
-
-/* Beside the taller decisions panel the years spread down the whole panel instead of leaving its foot empty. */
 
 /* ================================================================ The people affected
    The ten groups on the left; the chosen one's profile on the right: what it wants and risks (the group's words),
@@ -1309,48 +809,10 @@
 /* ================================================================ Hover (pointer devices only) */
 
 @media (hover: hover) and (pointer: fine) {
-  .hp-meter-link:hover {
-    color: var(--action-hover);
-  }
 
   .hp-close .button:hover {
     background: #ffffff;
     color: var(--lake-deep);
-  }
-}
-
-/* ================================================================ Scroll (pure CSS) */
-
-/* ---- The campus gate comes into focus: it starts a little close and settles as it scrolls into view.
-   Pure CSS, where the browser has scroll-driven animation; elsewhere, and under reduced motion, it stands. ---- */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    /* clip, not hidden: hidden would make the frame a scroll container, and the picture's view timeline
-       would then follow the frame instead of the page (it read as finished from the start). */
-    .hp-shot {
-      overflow: clip;
-      border-radius: var(--radius);
-      border: 1px solid var(--line);
-      box-shadow: var(--shadow);
-    }
-
-    .hp-shot img {
-      border: 0;
-      border-radius: 0;
-      box-shadow: none;
-      animation: hp-focus linear both;
-      animation-timeline: view();
-      animation-range: entry 10% cover 50%;
-    }
-  }
-}
-
-@keyframes hp-focus {
-  from {
-    transform: scale(1.14);
-  }
-  to {
-    transform: none;
   }
 }
 
@@ -1363,7 +825,6 @@
 }
 
 @media (max-width: 60rem) {
-  .hp-hero-grid,
   .hp-film-grid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1392,10 +853,6 @@
     justify-content: center;
   }
 
-  .hp-panel {
-    padding: 1.1rem;
-  }
-
   .hp-close .button {
     flex: 1 1 100%;
     justify-content: center;
@@ -1405,10 +862,6 @@
 /* ================================================================ Reduced motion */
 
 @media (prefers-reduced-motion: reduce) {
-  [data-enter] .hp-hero-text > *,
-  [data-enter] .hp-meter {
-    animation: none;
-  }
 
   .hp-level,
   .hp-gain,
@@ -1793,7 +1246,6 @@
   mask: var(--icon-arrow-right) center / contain no-repeat;
 }
 
-
 @media (hover: hover) and (pointer: fine) {
   .hp-decide-opt:hover {
     transform: translateY(-2px);
@@ -2122,11 +1574,6 @@
   40% { transform: translateX(5px); }
   60% { transform: translateX(-3px); }
   80% { transform: translateX(2px); }
-}
-
-/* ---- The evidence: the three facts left after the reset ---- */
-.hp-why > .hp-wrap > h2 {
-  margin-top: 0;
 }
 
 /* ---- Narrower screens ---- */
