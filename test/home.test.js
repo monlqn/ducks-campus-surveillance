@@ -20,9 +20,9 @@ test('Home says in its opening that the university is fictional and the scores h
   assert.match(hero, /class="hp-walk-note"[^>]*>[\s\S]*fictional[\s\S]*All scores are hypothetical/);
 });
 
-test('hero motion rests for reduced motion', () => {
+test('motion rests for reduced motion', () => {
   const blocks = [...css.matchAll(/@media \(prefers-reduced-motion: reduce\) \{([\s\S]*?)\n\}/g)].map((m) => m[1]).join('\n');
-  assert.match(blocks, /\[data-enter\][\s\S]*?animation: none/, 'the entrance rests');
+  assert.match(blocks, /\*,\s*\*::before,\s*\*::after \{[^}]*transition: none !important;[^}]*animation: none !important;/, 'every animation and transition rests');
 });
 
 test('the one typeface is self-hosted with its licence', () => {
