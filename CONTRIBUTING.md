@@ -4,21 +4,23 @@ You do not need to be a programmer to contribute. Most of the work is reading, c
 
 ## 1. Pick your part
 
-Each member owns part of the site, reviews it, rewrites it in their own words, checks its sources, and presents it in the video.
+Each member reviews part of the site, rewrites it in their own words, checks its sources, and presents it in the video.
 
-| Part | Where | Owner |
+| Part | Where | Presented by |
 |---|---|---|
-| Home: scenario, why it matters, stakeholders | `index.html` | |
-| Rules: Consent, Coverage, Purpose | `js/model.js` (those three variables) | |
-| Rules: Retention, Human Review, Storage, Governance | `js/model.js` (those four variables) | |
-| Interactions I1–I8 and the warnings | `js/model.js` (`interactions`, `flags`) | |
-| Trade-offs, limitations, references, AI use | `model.html` (sections 9–10), `references.html`, `js/references.js` | |
+| Introduction: the scenario and its context | `index.html` | Joshua Urag |
+| Stakeholders and ethical concerns | `index.html`, `model.html` (People) | Blessed Valencia |
+| The model: indicators, calculation, weights, rules, interactions | `js/model.js`, `model.html` | Rheimon Laquian |
+| The website and the simulator | `simulator.html`, `js/simulator.js` | Charmaine Legaspi |
+| Ethical insights, limitations and conclusion | `model.html`, `references.html` | Marizen Simon |
 
-## 2. Put your name in
+The five decisions are Consent, Coverage, Human Review, Data Storage and Data Retention; the interactions are I1–I5 and the warnings live in `flags`, all in `js/model.js`.
 
-1. In `js/team.js`, replace a placeholder with your **full name** and list what you did in `parts`.
-2. In `index.html`, replace the same placeholder in the `<ul id="members">` list (a test checks the two match).
-3. In `js/model.js`, set `owner` to your full name on every rule you reviewed and can defend on video. This is a record for the group; the site does not show it.
+## 2. Your name and contributions
+
+1. Your **full name** and what you did are in `js/team.js` (`parts`). Each line reads `'Label: what you did'`; the References page shows them as cards.
+2. The same names are in the `<ul id="members">` list in `index.html`. A test checks that the two match, so change both together.
+3. In `js/model.js`, `owner` on each rule can hold the full name of the member who reviewed it. This is a record for the group; the site does not show it.
 
 ## 3. Edit text on github.com
 
@@ -38,4 +40,4 @@ Never invent a citation, a page number or a URL.
 
 ## 5. Change a number
 
-Effect sizes change every score, so agree with the group first. Allowed sizes are 5, 10 and 20 (interactions may also use 15). Run `npm test` (or watch the Actions tab): the preset scores in `test/model.test.js` must be updated on purpose, and the reason written into the rule's `why` and `weight`.
+Effect sizes change every score, so agree with the group first. Allowed sizes are 5 Minor, 10 Moderate, 15 Strong and 20 Major (the `SCALE` at the top of `js/model.js`). Run `npm test` (or watch the Actions tab): the preset scores in `test/model.test.js` must be updated on purpose, and the reason written into the rule's `why` and `weight`.
