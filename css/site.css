@@ -119,6 +119,15 @@ html {
   font-size: 93.75%;
   -webkit-text-size-adjust: 100%;
   scroll-behavior: auto;
+  /* The window's scrollbar in the site's own colours, slim: a warm line on the page's ground. Over Home's dark
+     full-width parts (the camera hero, the question band, the lake; html.on-dark, set by js/home.js while one
+     spans the window's middle) its track turns their deep teal, so it reads as their edge, not a pale strip. */
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) var(--ground);
+}
+
+html.on-dark {
+  scrollbar-color: color-mix(in srgb, var(--lake-ink) 55%, var(--lake-deep)) var(--lake-deep);
 }
 
 body {
