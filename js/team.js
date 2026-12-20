@@ -51,7 +51,7 @@ export const members = [
   },
   {
     name: 'Urag, Joshua Alexis M.',
-    role: 'Project planning and scoring every decision option',
+    role: 'Project planning and the scores for every option',
     parts: [
       'Project planning: helped brainstorm the simulator’s decisions and indicators, and set up the group’s planning sheet and the first layout of the scoring matrix',
       'Scoring matrix: entered the first full set of scores and interactions for every decision option',
