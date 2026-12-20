@@ -4,7 +4,7 @@ import { model } from './model.js';
 import { references } from './references.js';
 import { group, members } from './team.js';
 import { h } from './dom.js';
-import { avatar, memberId, workIcon, workList } from './people.js';
+import { avatar, memberId, personName, workIcon, workList } from './people.js';
 import { icon } from './icons.js';
 
 const $ = (id) => document.getElementById(id);
@@ -141,7 +141,7 @@ function renderContributions() {
         h(
           'li',
           { class: 'rp-member', id: memberId(m) },
-          h('div', { class: 'rp-member-id' }, avatar(m, 'rp-avatar'), h('h3', {}, m.name), workList(m)),
+          h('div', { class: 'rp-member-id' }, avatar(m, 'rp-avatar'), personName(m.name, 'h3'), workList(m)),
           m.parts.length
             ? h(
                 'ul',

@@ -5,30 +5,23 @@ import { group, members, presentation } from './team.js';
 import { model } from './model.js';
 import { evaluate } from './engine.js';
 import { h, signed } from './dom.js';
-import { avatar, memberId, workList } from './people.js';
+import { avatar, memberId, personName, workList } from './people.js';
 import { icon } from './icons.js';
 import { references } from './references.js';
 
 const IND_ICON = { EQ: 'scale', GV: 'landmark', FO: 'wallet', CE: 'leaf', PR: 'lock', SA: 'eye-off', CS: 'shield', EF: 'target' };
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// The members, alphabetical as in js/team.js: each becomes a card (circle, full name, main work) that opens their own
+// The members, alphabetical as in js/team.js: each becomes a card (circle, name with the surname leading, main work) that opens their own
 // card of full contributions on References.
 const list = document.getElementById('members');
-// The name as the course lists it, surname first; the surname and the given names can each take a line of their own.
-function memberName(name) {
-  const cut = name.indexOf(', ');
-  if (cut < 0) return h('strong', { text: name });
-  return h('strong', {}, h('span', { text: name.slice(0, cut + 1) }), ' ', h('span', { text: name.slice(cut + 2) }));
-}
-
 function memberCard(m) {
   return h(
     'a',
     // The accessible name says where the card goes; copying the section copies only what is on screen.
     { class: 'crew-card', href: `./references.html#${memberId(m)}`, 'aria-label': `${m.name}: ${m.work.map((w) => w.text).join(', ')}. Full contributions on References` },
     avatar(m),
-    h('div', { class: 'crew-card-text' }, memberName(m.name), workList(m)),
+    h('div', { class: 'crew-card-text' }, personName(m.name), workList(m)),
     h('span', { class: 'crew-card-go' }, icon('arrow-right')),
   );
 }
@@ -114,7 +107,7 @@ function presentationPlayer(video, list) {
       h('span', { class: 'hp-part-face', 'aria-hidden': 'true' }, member ? avatar(member) : null),
       h('span', { class: 'hp-part-at', 'aria-hidden': 'true', text: clock(part.at) }),
       h('span', { class: 'hp-part-title', 'aria-hidden': 'true', text: part.title }),
-      h('span', { class: 'hp-part-by', 'aria-hidden': 'true', text: part.by }),
+      personName(part.by, 'span', 'hp-part-by'),
       h('span', { class: 'hp-part-track', 'aria-hidden': 'true' }, line));
     button.addEventListener('click', () => start(part.at));
     return button;

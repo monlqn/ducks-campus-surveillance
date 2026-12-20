@@ -54,6 +54,24 @@ export function avatar(member, cls = '') {
   return el;
 }
 
+/** A member's name with the surname leading: "Laquian, Rheimon J." → the surname on its own line, the given names
+ *  under it (css/site.css `.person-name`). The comma stays in the text for screen readers and copying, hidden on
+ *  screen where the two lines already part the names. */
+export function personName(name, tag = 'strong', cls = '') {
+  const cut = name.indexOf(', ');
+  const el = h(tag, { class: `person-name${cls ? ` ${cls}` : ''}` });
+  if (cut < 0) {
+    el.append(h('span', { class: 'name-last', text: name }));
+    return el;
+  }
+  el.append(
+    h('span', { class: 'name-last', text: name.slice(0, cut) }),
+    h('span', { class: 'visually-hidden', text: ', ' }),
+    h('span', { class: 'name-given', text: name.slice(cut + 2) }),
+  );
+  return el;
+}
+
 /** "Laquian, Rheimon J." → "member-laquian": the id of the member's card on References, linked from Home. */
 export function memberId(member) {
   return `member-${member.name.split(',')[0].toLowerCase().replace(/[^a-z]+/g, '-')}`;

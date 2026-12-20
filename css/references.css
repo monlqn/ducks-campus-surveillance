@@ -744,9 +744,14 @@ section.rp-sec {
 
 .rp-member h3 {
   margin: 1rem 0 0.35rem;
-  font-size: 1.2rem;
-  font-weight: 700;
-  line-height: 1.3;
+}
+
+.rp-member h3 .name-last {
+  font-size: 1.35rem;
+}
+
+.rp-member h3 .name-given {
+  font-size: 1rem;
 }
 
 .rp-member-id .work {

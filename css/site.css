@@ -375,6 +375,27 @@ li {
   transition: transform 300ms var(--ease-out);
 }
 
+/* A member's name, surname leading (js/people.js personName): the surname bold on its own line, the given names
+   lighter under it. Each page sets the sizes; the colours follow the text around it. */
+.person-name {
+  display: block;
+}
+
+.person-name .name-last {
+  display: block;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+}
+
+.person-name .name-given {
+  display: block;
+  margin-top: 0.15rem;
+  font-weight: 500;
+  line-height: 1.35;
+  opacity: 0.78;
+}
+
 /* A member's main work (js/people.js workList): each item led by its Lucide icon in a soft green disc. */
 .work {
   display: flex;
