@@ -1066,9 +1066,9 @@
   color: color-mix(in srgb, var(--lake-ink) 80%, transparent);
 }
 
-/* a part asked for (hovered or focused) opens its card; otherwise the part playing keeps its own open */
-.hp-part:focus-visible .hp-part-body,
-.hp-parts:not(:hover):not(:has(.hp-part:focus-visible)) .hp-part[aria-current="true"] .hp-part-body {
+/* a part's card opens only when asked for: hovered or focused. While the video plays none stands open; the part
+   playing is marked by its ringed face (the owner's call, 20 Dec 2026) */
+.hp-part:focus-visible .hp-part-body {
   opacity: 1;
   transform: none;
 }
@@ -1129,8 +1129,10 @@
     max-width: none;
   }
 
-  /* before anything plays, the first part's card stands open so the line reads as the running order */
-  .hp-parts:not(:has([aria-current])) li:first-child .hp-part-body {
+  /* a phone has no hover: while the video is stopped, the card of the part it stopped in (before it plays, the
+     first part's) stands open under the line; while it plays, none */
+  .hp-parts:not(.is-playing):not(:has([aria-current])) li:first-child .hp-part-body,
+  .hp-parts:not(.is-playing) .hp-part[aria-current="true"] .hp-part-body {
     opacity: 1;
     transform: none;
   }

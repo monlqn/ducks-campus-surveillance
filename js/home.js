@@ -132,6 +132,9 @@ function presentationPlayer(video, list) {
   };
   video.addEventListener('timeupdate', show);
   video.addEventListener('seeked', show);
+  // while the video plays no card stands open (the video names its own part); the ringed face says whose part it is
+  const playing = () => list.classList.toggle('is-playing', !video.paused && !video.ended);
+  ['play', 'pause', 'ended'].forEach((e) => video.addEventListener(e, playing));
 }
 presentationPlayer(document.querySelector('.hp-player-video'), document.getElementById('video-parts'));
 
