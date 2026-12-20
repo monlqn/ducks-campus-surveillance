@@ -142,9 +142,10 @@ function presentationPlayer(video, list) {
   };
   cover.addEventListener('click', () => start()); // the cover hides itself, so its focus goes with it
 
-  // Space plays and pauses the presentation while it holds the screen, as a video site's does, instead of scrolling
-  // the page away from it. Not when a control has the key (a button, a link, a field: Space is theirs) and not when
-  // the video itself has focus (the browser's own controls answer it there).
+  // Space plays and pauses the presentation while it holds the screen, as a video site's does. Anywhere else on Home
+  // it does nothing: its page-long jump threw the reader through the scroll scenes (the owner's call, 20 Dec 2026);
+  // the arrow keys, Page Up and Page Down still scroll. Not when a control has the key (a button, a link, a field:
+  // Space is theirs) and not when the video itself has focus (the browser's own controls answer it there).
   const holdsScreen = () => {
     const step = video.closest('.hp-cwalk-step');
     if (step && getComputedStyle(step).visibility === 'hidden') return false;
@@ -152,10 +153,10 @@ function presentationPlayer(video, list) {
     return r.height > 0 && r.top < innerHeight / 2 && r.bottom > innerHeight / 2;
   };
   addEventListener('keydown', (e) => {
-    if (e.key !== ' ' || e.repeat || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (e.key !== ' ' || e.altKey || e.ctrlKey || e.metaKey) return;
     if (e.target === video || e.target.closest?.('a, button, input, textarea, select, summary, [contenteditable], [role="button"]')) return;
-    if (!holdsScreen()) return;
     e.preventDefault();
+    if (e.repeat || e.shiftKey || !holdsScreen()) return;
     if (!video.paused) video.pause();
     else if (!cover.hidden) start();
     else video.play();
