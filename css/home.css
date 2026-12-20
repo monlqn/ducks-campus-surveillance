@@ -1737,16 +1737,16 @@
 
 /* ================================================================ The page's menu, floating
 
-   The way into the simulator grown into the page's menu: one pill at the window's foot in the header's dark glass
-   (.site-header--film), the page's parts in it as the header's links are (the part on screen a filled cream pill,
-   as the header marks the current page) and, last, the simulator in the logo's cyan, still the strongest call on
-   the page. It rises once the first screen is scrolled past and sinks away over the presentation, the member
-   cards and the footer (js/home.js sets data-off). Below 64rem the parts fold behind a Sections button; they open
-   upward as a panel of the same glass. */
+   The way into the simulator grown into the page's menu, kept compact in the window's bottom-right corner (where
+   the simulator button stood, clear of the scan rail): a small pill in the header's dark glass (.site-header--film)
+   holding a Sections button and the simulator in the logo's cyan, still the strongest call on the page. Sections
+   opens the page's parts upward as a panel of the same glass, the part on screen a filled cream pill as the header
+   marks the current page. It rises once the first screen is scrolled past and sinks away over the presentation,
+   the member cards and the footer (js/home.js sets data-off). */
 .hp-dock {
   --glass: rgb(16 41 44 / 0.72);
   position: fixed;
-  left: 50%;
+  right: calc(14px + 1.25rem); /* clear of the scan rail */
   bottom: max(1.25rem, env(safe-area-inset-bottom));
   z-index: 30;
   display: flex;
@@ -1759,13 +1759,12 @@
   backdrop-filter: blur(16px) saturate(1.15);
   -webkit-backdrop-filter: blur(16px) saturate(1.15);
   color: var(--lake-ink);
-  transform: translateX(-50%);
   transition: opacity 220ms ease, transform 260ms var(--ease-out), visibility 0s linear 0s;
 }
 
 .hp-dock[data-off] {
   opacity: 0;
-  transform: translate(-50%, 1rem);
+  transform: translateY(1rem);
   visibility: hidden; /* out of the tab order while away */
   transition: opacity 180ms ease, transform 200ms ease, visibility 0s linear 200ms;
 }
@@ -1778,9 +1777,6 @@
 .hp-dock-parts {
   list-style: none;
   margin: 0;
-  padding: 0;
-  display: flex;
-  gap: 0.15rem;
 }
 
 .hp-dock-parts a {
@@ -1841,10 +1837,6 @@
   transform: scale(0.97);
 }
 
-.hp-dock-toggle {
-  display: none;
-}
-
 @media (hover: hover) and (pointer: fine) {
   .hp-dock-parts a:hover {
     background: rgb(243 237 226 / 0.12);
@@ -1866,74 +1858,79 @@
   }
 }
 
-/* narrower: the parts fold behind a Sections button and open upward */
-@media (max-width: 63.99rem) {
-  .hp-dock-toggle {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    min-height: 2.75rem;
-    padding: 0 1rem 0 1.1rem;
-    border: 0;
-    border-radius: 999px;
-    background: transparent;
-    color: var(--lake-ink);
-    font: inherit;
-    font-size: 0.97rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition: background-color 160ms ease, transform 160ms var(--ease-out);
-  }
+/* the parts fold behind the Sections button and open upward from the corner */
+.hp-dock-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 1rem 0 1.1rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--lake-ink);
+  font: inherit;
+  font-size: 0.97rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 160ms ease, transform 160ms var(--ease-out);
+}
 
-  .hp-dock-toggle svg {
-    transform: rotate(180deg);
-    transition: transform 200ms var(--ease-out);
-  }
+.hp-dock-toggle svg {
+  transform: rotate(180deg);
+  transition: transform 200ms var(--ease-out);
+}
 
-  .hp-dock-toggle[aria-expanded='true'] {
-    background: rgb(243 237 226 / 0.12);
-  }
+.hp-dock-toggle[aria-expanded='true'] {
+  background: rgb(243 237 226 / 0.12);
+}
 
-  .hp-dock-toggle[aria-expanded='true'] svg {
-    transform: none;
-  }
+.hp-dock-toggle[aria-expanded='true'] svg {
+  transform: none;
+}
 
-  .hp-dock-parts {
-    position: absolute;
-    left: 0;
-    bottom: calc(100% + 0.5rem);
-    min-width: 13rem;
-    flex-direction: column;
-    gap: 0.1rem;
-    padding: 0.4rem;
-    border-radius: 22px;
-    background: rgb(16 41 44 / 0.96);
-    box-shadow: inset 0 0 0 1px rgb(243 237 226 / 0.14), 0 22px 44px -18px rgb(0 0 0 / 0.6);
-    backdrop-filter: blur(16px) saturate(1.15);
-    -webkit-backdrop-filter: blur(16px) saturate(1.15);
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(0.5rem) scale(0.97);
-    transform-origin: bottom left;
-    transition: opacity 160ms ease, transform 200ms var(--ease-out), visibility 0s linear 200ms;
-  }
+.hp-dock-parts {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 0.5rem);
+  min-width: 13rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: 0.4rem;
+  border-radius: 22px;
+  background: rgb(16 41 44 / 0.96);
+  box-shadow: inset 0 0 0 1px rgb(243 237 226 / 0.14), 0 22px 44px -18px rgb(0 0 0 / 0.6);
+  backdrop-filter: blur(16px) saturate(1.15);
+  -webkit-backdrop-filter: blur(16px) saturate(1.15);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(0.5rem) scale(0.97);
+  transform-origin: bottom right;
+  transition: opacity 160ms ease, transform 200ms var(--ease-out), visibility 0s linear 200ms;
+}
 
-  .hp-dock.is-open .hp-dock-parts {
-    opacity: 1;
-    visibility: visible;
-    transform: none;
-    transition: opacity 160ms ease, transform 200ms var(--ease-out), visibility 0s;
-  }
+.hp-dock.is-open .hp-dock-parts {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 160ms ease, transform 200ms var(--ease-out), visibility 0s;
+}
 
-  .hp-dock-parts a {
-    padding: 0.85rem 1rem;
-    border-radius: 14px;
-    font-size: 1rem;
-  }
+.hp-dock-parts a {
+  padding: 0.85rem 1rem;
+  border-radius: 14px;
+  font-size: 1rem;
+}
 
-  .hp-dock-go {
-    margin-left: 0;
-    padding-left: 1.1rem;
+.hp-dock-go {
+  margin-left: 0;
+  padding-left: 1.1rem;
+}
+
+@media (max-width: 40rem) {
+  .hp-dock {
+    right: 1rem;
   }
 }
 
@@ -1950,7 +1947,7 @@
 @media (prefers-reduced-motion: reduce) {
   .hp-dock,
   .hp-dock[data-off] {
-    transform: translateX(-50%);
+    transform: none;
   }
 
   .hp-dock-parts,
