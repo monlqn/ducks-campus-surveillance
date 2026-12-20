@@ -867,6 +867,67 @@
 
 /* the captions (video/ducks-presentation.en.vtt, on by default, the CC button in the controls turns them off): the
    site's face, cream on a dark band */
+/* the site's captions (js/home.js): one rounded box, centred over the picture's foot, sized to the picture */
+.hp-player {
+  container-type: inline-size;
+}
+
+.hp-captions {
+  position: absolute;
+  inset-inline: 0; /* centred by its margins, so it may grow to its full max-width (a left of 50% would halve it) */
+  bottom: 6%;
+  z-index: 2;
+  width: fit-content;
+  max-width: min(62%, 44rem);
+  margin: 0 auto;
+  padding: 0.3em 0.85em 0.38em;
+  border-radius: 0.55em;
+  background: rgb(16 41 44 / 0.9);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.28);
+  color: var(--lake-ink);
+  font-size: clamp(0.85rem, 1.65cqi, 1.45rem);
+  font-weight: 600;
+  line-height: 1.38;
+  text-align: center;
+  text-wrap: balance;
+  white-space: pre-line;
+  pointer-events: none;
+  transition: bottom 220ms var(--ease-out);
+}
+
+.hp-captions[hidden] {
+  display: none;
+}
+
+/* a small picture (a phone): the box runs wider, so a cue keeps to two lines */
+@container (max-width: 36rem) {
+  .hp-captions {
+    bottom: 5%;
+    max-width: 90%;
+    padding: 0.22em 0.65em 0.28em;
+    line-height: 1.3;
+  }
+}
+
+/* clear of the browser's controls while they show */
+.hp-player.is-paused .hp-captions,
+.hp-player:hover .hp-captions {
+  bottom: max(6%, 4.75rem);
+}
+
+/* above the video's own name card (bottom left, up to 21% of the picture's height from its foot) */
+.hp-captions.is-over-card,
+.hp-player:hover .hp-captions.is-over-card {
+  bottom: max(23.5%, 4.75rem);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hp-captions {
+    transition: none;
+  }
+}
+
+/* the browser's own captions: only in the video's own fullscreen */
 .hp-player-video::cue {
   font-family: var(--font-sans);
   font-weight: 600;

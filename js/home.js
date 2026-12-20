@@ -77,6 +77,46 @@ function presentationPlayer(video, list) {
       h('span', { class: 'hp-player-label', 'aria-hidden': 'true', text: 'Play the presentation' })));
   video.controls = false;
   video.after(cover);
+
+  // The captions, drawn by the site: one rounded box in the site's face over the picture's foot, rising clear of the
+  // browser's controls when they show (paused, or the pointer on the picture) and above the video's own name card
+  // while it shows. The track stays the source (video/ducks-presentation.en.vtt); the browser's captions menu still
+  // turns them on and off. In the video's own fullscreen the browser draws the track itself (css ::cue).
+  const track = video.textTracks[0];
+  const box = h('p', { class: 'hp-captions', 'aria-hidden': 'true', hidden: true });
+  cover.after(box);
+  let wanted = true; // captions on: the track is marked default
+  let fixing = false;
+  const fullscreenHere = () => (document.fullscreenElement || document.webkitFullscreenElement) === video;
+  const setMode = () => {
+    if (!track) return;
+    fixing = true;
+    track.mode = !wanted ? 'disabled' : fullscreenHere() ? 'showing' : 'hidden';
+    fixing = false;
+    draw();
+  };
+  const draw = () => {
+    const cues = wanted && track && !fullscreenHere() ? [...(track.activeCues || [])] : [];
+    const text = cues.map((c) => c.text).join('\n');
+    box.textContent = text;
+    box.hidden = !text;
+    const t = video.currentTime;
+    box.classList.toggle('is-over-card', parts.some((p) => p.card && t >= p.card[0] && t < p.card[1]));
+  };
+  if (track) {
+    // the browser's captions menu sets the mode: 'showing' means on, 'disabled' off; 'hidden' is the site's own
+    video.textTracks.addEventListener('change', () => {
+      if (fixing || track.mode === 'hidden') return;
+      wanted = track.mode === 'showing';
+      setMode();
+    });
+    track.addEventListener('cuechange', draw);
+    setMode();
+  }
+  video.addEventListener('timeupdate', () => box.classList.toggle('is-over-card', parts.some((p) => p.card && video.currentTime >= p.card[0] && video.currentTime < p.card[1])));
+  const paused = () => video.parentElement.classList.toggle('is-paused', video.paused);
+  ['play', 'pause', 'ended'].forEach((e) => video.addEventListener(e, paused));
+  ['fullscreenchange', 'webkitfullscreenchange'].forEach((e) => document.addEventListener(e, setMode));
   const start = (at) => {
     // The file loads nothing until played (preload="none"), and a jump asked for before the video knows its own
     // length is dropped, so the jump waits for that.
