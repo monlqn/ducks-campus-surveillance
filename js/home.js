@@ -22,7 +22,6 @@ function memberCard(m) {
     { class: 'crew-card', href: `./references.html#${memberId(m)}`, 'aria-label': `${m.name}: ${m.work.map((w) => w.text).join(', ')}. Full contributions on References` },
     avatar(m),
     h('div', { class: 'crew-card-text' }, personName(m.name), workList(m)),
-    h('span', { class: 'crew-card-go' }, icon('arrow-right')),
   );
 }
 if (list) list.replaceChildren(...members.map((m) => h('li', {}, memberCard(m))));
