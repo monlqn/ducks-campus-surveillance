@@ -140,7 +140,26 @@ function presentationPlayer(video, list) {
     video.controls = true;
     video.play();
   };
-  cover.addEventListener('click', () => start());
+  cover.addEventListener('click', () => start()); // the cover hides itself, so its focus goes with it
+
+  // Space plays and pauses the presentation while it holds the screen, as a video site's does, instead of scrolling
+  // the page away from it. Not when a control has the key (a button, a link, a field: Space is theirs) and not when
+  // the video itself has focus (the browser's own controls answer it there).
+  const holdsScreen = () => {
+    const step = video.closest('.hp-cwalk-step');
+    if (step && getComputedStyle(step).visibility === 'hidden') return false;
+    const r = video.getBoundingClientRect();
+    return r.height > 0 && r.top < innerHeight / 2 && r.bottom > innerHeight / 2;
+  };
+  addEventListener('keydown', (e) => {
+    if (e.key !== ' ' || e.repeat || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (e.target === video || e.target.closest?.('a, button, input, textarea, select, summary, [contenteditable], [role="button"]')) return;
+    if (!holdsScreen()) return;
+    e.preventDefault();
+    if (!video.paused) video.pause();
+    else if (!cover.hidden) start();
+    else video.play();
+  });
   video.addEventListener('play', () => {
     cover.hidden = true;
     video.controls = true;
@@ -162,7 +181,10 @@ function presentationPlayer(video, list) {
         h('span', { class: 'hp-part-at', text: clock(part.at) }),
         h('span', { class: 'hp-part-title', text: part.title }),
         personName(part.by, 'span', 'hp-part-by')));
-    button.addEventListener('click', () => start(part.at));
+    button.addEventListener('click', (e) => {
+      start(part.at);
+      if (e.detail) button.blur(); // a pointer's click lets Space go to the video; a key's keeps its place
+    });
     button.addEventListener('pointerenter', () => place(button));
     button.addEventListener('focus', () => place(button));
     return button;
