@@ -5,7 +5,7 @@ import { group, members } from './team.js';
 import { model } from './model.js';
 import { evaluate } from './engine.js';
 import { h, signed } from './dom.js';
-import { avatar } from './people.js';
+import { avatar, workList } from './people.js';
 import { icon } from './icons.js';
 import { references } from './references.js';
 
@@ -14,7 +14,7 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // The members, alphabetical as in js/team.js: each name gains its circle (photo or initials) and main work.
 const list = document.getElementById('members');
-if (list) list.replaceChildren(...members.map((m) => h('li', {}, avatar(m), h('div', {}, h('strong', { text: m.name }), m.role ? h('span', { text: m.role }) : null))));
+if (list) list.replaceChildren(...members.map((m) => h('li', {}, avatar(m), h('div', {}, h('strong', { text: m.name }), workList(m)))));
 
 const groupName = document.getElementById('group-name');
 if (groupName) groupName.textContent = group.name;

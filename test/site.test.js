@@ -5,6 +5,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { model } from '../js/model.js';
 import { references } from '../js/references.js';
 import { members } from '../js/team.js';
+import { WORK_ICONS } from '../js/people.js';
+import { ICON_NAMES } from '../js/icons.js';
 
 const PAGES = ['index.html', 'simulator.html', 'model.html', 'references.html'];
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
@@ -89,9 +91,26 @@ test('Home lists the same members as js/team.js (so names show even without Java
   assert.deepEqual(names, members.map((m) => m.name));
 });
 
-test('every member has a main-work line, and every photo exists and carries no student number in its name', () => {
+test('every member has two main-work items, each a summary of one of their own contributions', () => {
   for (const m of members) {
-    assert.ok(m.role && m.role.length <= 80, `${m.name}: role missing or longer than one line on Home`);
+    const labels = m.parts.map((p) => p.split(': ')[0]);
+    assert.equal(m.work?.length, 2, `${m.name}: main work should name two contributions`);
+    for (const w of m.work) {
+      assert.ok(labels.includes(w.part), `${m.name}: "${w.part}" is not one of their contributions`);
+      assert.ok(w.text && w.text.length <= 30, `${m.name}: "${w.text}" missing or too long`);
+    }
+  }
+});
+
+test('every kind of work has a Lucide icon that js/icons.js carries', () => {
+  for (const label of new Set(members.flatMap((m) => m.parts.map((p) => p.split(': ')[0])))) {
+    assert.ok(WORK_ICONS[label], `no icon for "${label}"`);
+  }
+  for (const name of Object.values(WORK_ICONS)) assert.ok(ICON_NAMES.includes(name), `${name} missing from js/icons.js`);
+});
+
+test('every photo exists and carries no student number in its name', () => {
+  for (const m of members) {
     if (!m.photo) continue;
     assert.match(m.photo, /^\.\/img\/team\/[a-z-]+\.webp$/, `${m.name}: photo path`);
     assert.ok(existsSync(new URL(`../${m.photo.slice(2)}`, import.meta.url)), `${m.name}: ${m.photo} missing`);

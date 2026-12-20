@@ -724,7 +724,7 @@
   counter-reset: none;
 }
 
-.hp-crew #members li {
+.hp-crew #members > li {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   gap: 1.5rem;
@@ -735,12 +735,12 @@
   font-weight: 700;
 }
 
-.hp-crew #members li:first-child {
+.hp-crew #members > li:first-child {
   border-top: 0;
   padding-top: 0.4rem;
 }
 
-.hp-crew #members li::before {
+.hp-crew #members > li::before {
   content: none;
 }
 
@@ -756,12 +756,16 @@
   line-height: 1.25;
 }
 
-.hp-crew #members span:not(.avatar) {
-  display: block;
-  margin-top: 0.2rem;
-  font-size: 0.98rem;
-  font-weight: 500;
-  color: var(--ink-muted);
+.hp-crew #members .work {
+  margin-top: 0.55rem;
+}
+
+/* On a phone the two items always stack, so no row looks different because its words happen to be short. */
+@media (max-width: 40rem) {
+  .hp-crew #members .work {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 }
 
 .hp-crew-note {
@@ -855,7 +859,7 @@
     height: 8.5rem;
   }
 
-  .hp-crew #members li {
+  .hp-crew #members > li {
     gap: 1rem;
   }
 

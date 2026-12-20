@@ -18,6 +18,10 @@ Mockups A–F were built from the real pages (`spike/`, not committed); the owne
 - **Photos:** 400 px crops, no metadata, files named by surname (the originals carried student numbers).
   `noimageindex` on the pages that show them, and the photos are drawn as CSS backgrounds so the browser offers no
   "Save image" on right-click (a deterrent only, not protection). No note about the photos on the page (owner: unnecessary); consent is recorded in PRODUCT.md.
+- **Main work: two items per member**, each naming one of their own contribution labels, so it carries that label's
+  icon. **Lucide icons on both pages** (owner): one icon per kind of work (`js/people.js` WORK_ICONS), copied from the
+  lucide-react package by `scripts/icons.mjs` into `js/icons.js`, not loaded from a CDN: the site promises no
+  dependencies or third-party requests, and `test/site.test.js` refuses external scripts.
 - **Not pushed** until the owner approves the final design.
 
 ## Approaches considered

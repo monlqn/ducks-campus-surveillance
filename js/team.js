@@ -1,6 +1,6 @@
 // The group. One place for names: the Home page and the contributions table read this file.
-// The brief requires full names on Home. `role` is the member's main work in a few words, drawn only from their own
-// `parts`; it shows under the name on Home and References. `photo` is a 400 px square crop the member sent for the
+// The brief requires full names on Home. `work` is the member's two biggest contributions, each naming the `parts`
+// label it summarises (so it carries that label's icon); it shows under the name on Home and References. `photo` is a 400 px square crop the member sent for the
 // site (img/team/, no metadata, named by surname); without one, the page shows the member's initials.
 
 export const group = {
@@ -14,7 +14,7 @@ export const group = {
 export const members = [
   {
     name: 'Laquian, Rheimon J.',
-    role: 'Project setup and the website design',
+    work: [{ part: 'Project setup', text: 'Project setup' }, { part: 'Website redesign', text: 'Website design' }],
     photo: './img/team/laquian.webp',
     parts: [
       'Project setup: set up the GitHub repository, GitHub Pages hosting and automated checks, checked the build against the course brief, and kept the README up to date',
@@ -26,7 +26,7 @@ export const members = [
   },
   {
     name: 'Legaspi, Charmaine Andrea G.',
-    role: 'Website build and the eight-indicator matrix',
+    work: [{ part: 'Website development', text: 'Website build' }, { part: 'Scoring matrix', text: 'Eight-indicator matrix' }],
     parts: [
       'Scoring matrix: helped brainstorm the simulator’s decisions and indicators, rebuilt the scoring matrix into its final eight-indicator version, and wrote the interaction legend',
       'Website development: built the first version of the four-page website, the simulator and the scoring engine, with its automated tests',
@@ -39,7 +39,7 @@ export const members = [
   },
   {
     name: 'Simon, Marizen G.',
-    role: 'Video production and ethical analysis',
+    work: [{ part: 'Video production', text: 'Video production' }, { part: 'Ethical analysis', text: 'Ethical analysis' }],
     photo: './img/team/simon.webp',
     parts: [
       'Video production: coordinated the group video (each part’s timing, collecting the recordings, keeping to deadlines) and edited all five members’ recordings into one final video, embedded on the Home page',
@@ -51,7 +51,7 @@ export const members = [
   },
   {
     name: 'Urag, Joshua Alexis M.',
-    role: 'Project planning and scoring',
+    work: [{ part: 'Project planning', text: 'Project planning' }, { part: 'Scoring matrix', text: 'Scoring' }],
     parts: [
       'Project planning: helped brainstorm the simulator’s decisions and indicators, and set up the group’s planning sheet and the first layout of the scoring matrix',
       'Scoring matrix: entered the first full set of scores and interactions for every decision option',
@@ -62,7 +62,7 @@ export const members = [
   },
   {
     name: 'Valencia, Blessed',
-    role: 'The model’s rules and proofreading',
+    work: [{ part: 'Model content', text: 'The model’s rules' }, { part: 'Proofreading', text: 'Proofreading' }],
     photo: './img/team/valencia.webp',
     parts: [
       'Model content: made the rules on opt-out, data retention, human review and storage more precise, and clarified that neither cloud nor on-premises storage is automatically more sustainable',

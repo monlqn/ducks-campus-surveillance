@@ -744,11 +744,10 @@ section.rp-sec {
   line-height: 1.3;
 }
 
-.rp-member-id p {
-  margin: 0;
-  color: var(--ink-muted);
-  font-size: 0.95rem;
-  line-height: 1.5;
+.rp-member-id .work {
+  flex-direction: column;
+  align-items: flex-start;
+  margin-top: 0.6rem;
 }
 
 .rp-parts {
@@ -769,8 +768,14 @@ section.rp-sec {
 }
 
 .rp-parts strong {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
   font-size: 0.95rem;
+}
+
+.rp-parts strong .icon {
+  color: var(--action);
 }
 
 .rp-parts span {

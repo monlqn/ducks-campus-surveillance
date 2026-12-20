@@ -4,7 +4,7 @@ import { model } from './model.js';
 import { references } from './references.js';
 import { group, members } from './team.js';
 import { h } from './dom.js';
-import { avatar } from './people.js';
+import { avatar, workIcon, workList } from './people.js';
 import { icon } from './icons.js';
 
 const $ = (id) => document.getElementById(id);
@@ -141,14 +141,14 @@ function renderContributions() {
         h(
           'li',
           { class: 'rp-member' },
-          h('div', { class: 'rp-member-id' }, avatar(m, 'rp-avatar'), h('h3', {}, m.name), m.role ? h('p', {}, m.role) : null),
+          h('div', { class: 'rp-member-id' }, avatar(m, 'rp-avatar'), h('h3', {}, m.name), workList(m)),
           m.parts.length
             ? h(
                 'ul',
                 { class: 'rp-parts' },
                 m.parts.map((p) => {
                   const at = p.indexOf(': ');
-                  return at > 0 ? h('li', {}, h('strong', {}, p.slice(0, at)), h('span', {}, capital(p.slice(at + 2)))) : h('li', {}, h('span', {}, p));
+                  return at > 0 ? h('li', {}, h('strong', {}, workIcon(p.slice(0, at)), p.slice(0, at)), h('span', {}, capital(p.slice(at + 2)))) : h('li', {}, h('span', {}, p));
                 }),
               )
             : h('p', { class: 'rp-pending' }, icon('pencil'), 'To be filled in by the member.'),
