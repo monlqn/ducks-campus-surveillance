@@ -1195,8 +1195,10 @@
   transform: none;
 }
 
+/* the part playing: its face ringed as the line is drawn, 5px of cyan with the line's own glow, so the line runs
+   into the ring (the owner's call, 20 Dec 2026) */
 .hp-part[aria-current="true"] .avatar {
-  box-shadow: 0 0 0 3px var(--lake-deep), 0 0 0 5px var(--scan), 0 0 18px rgb(54 193 196 / 0.6);
+  box-shadow: 0 0 0 5px var(--scan), 0 0 10px 5px rgb(54 193 196 / 0.7);
 }
 
 .hp-part:focus-visible {
