@@ -26,7 +26,7 @@ export const members = [
   },
   {
     name: 'Legaspi, Charmaine Andrea G.',
-    role: 'Scoring matrix, first website and its checks',
+    role: 'Website build, scoring matrix and site checks',
     parts: [
       'Scoring matrix: helped brainstorm the simulator’s decisions and indicators, rebuilt the scoring matrix into its final eight-indicator version, and wrote the interaction legend',
       'Website development: built the first version of the four-page website, the simulator and the scoring engine, with its automated tests',
@@ -51,7 +51,7 @@ export const members = [
   },
   {
     name: 'Urag, Joshua Alexis M.',
-    role: 'Project planning and the first scoring matrix',
+    role: 'Project planning, and the matrix’s scores and interactions',
     parts: [
       'Project planning: helped brainstorm the simulator’s decisions and indicators, and set up the group’s planning sheet and the first layout of the scoring matrix',
       'Scoring matrix: entered the first full set of scores and interactions for every decision option',
