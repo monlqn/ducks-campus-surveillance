@@ -39,7 +39,7 @@ export const members = [
   },
   {
     name: 'Simon, Marizen G.',
-    role: 'Video production and ethical analysis',
+    role: 'Video coordination, the final edit and ethical analysis',
     photo: './img/team/simon.webp',
     parts: [
       'Video production: coordinated the group video (each part’s timing, collecting the recordings, keeping to deadlines) and edited all five members’ recordings into one final video, embedded on the Home page',
@@ -51,7 +51,7 @@ export const members = [
   },
   {
     name: 'Urag, Joshua Alexis M.',
-    role: 'Project planning and the scores for every option',
+    role: 'Project planning, the scores for every option and background research',
     parts: [
       'Project planning: helped brainstorm the simulator’s decisions and indicators, and set up the group’s planning sheet and the first layout of the scoring matrix',
       'Scoring matrix: entered the first full set of scores and interactions for every decision option',
