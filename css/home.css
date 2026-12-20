@@ -628,43 +628,326 @@
   outline-color: var(--scan);
 }
 
-/* ================================================================ Our presentation */
+/* ================================================================ Our presentation
 
-.hp-video {
+   A screening in the deep teal of the hero and the question band, run edge to edge so the page's last part reads
+   as one evening: the presentation, then the group at the lake. The video is framed like a camera's viewfinder,
+   the site's subject: cyan corner marks just outside the picture, and along the top a scan line (the logo's) that
+   fills as the video plays. Under it the five parts, each with its presenter's photo; the part playing is lit and
+   its own line fills. */
+
+.hp-film {
+  padding-top: 0;
+}
+
+.hp-screen {
+  padding-block: clamp(3.5rem, 6.5vw, 6rem) clamp(3.25rem, 6vw, 5.5rem);
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 42%, rgb(54 193 196 / 0.12), transparent 70%),
+    var(--lake-deep);
+  color: var(--lake-ink);
+}
+
+.hp-screen-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  margin-bottom: clamp(1.75rem, 3vw, 2.5rem);
+}
+
+.hp-screen h2 {
+  margin: 0;
+  color: var(--lake-ink);
+}
+
+.hp-screen-meta {
+  margin: 0;
+  color: var(--lake-muted);
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+/* ---- The player: the picture, its viewfinder marks, its scan line ---- */
+.hp-player {
+  --mark: clamp(1.25rem, 2.4vw, 2rem); /* corner mark length */
+  --gap: clamp(0.6rem, 1vw, 0.9rem); /* marks sit this far outside the picture */
   position: relative;
+  margin: var(--gap);
+}
+
+.hp-player-video {
+  display: block;
   width: 100%;
+  height: auto;
   aspect-ratio: 16 / 9;
-  background: var(--lake-deep);
-  border-radius: 20px;
-  overflow: hidden;
+  border-radius: 6px;
+  background: #000;
+  box-shadow: 0 0 0 1px rgb(54 193 196 / 0.22), 0 28px 70px rgb(0 0 0 / 0.45);
 }
 
-.hp-video iframe {
+.hp-player-frame {
+  position: absolute;
+  inset: calc(-1 * var(--gap));
+  pointer-events: none;
+  --c: linear-gradient(var(--scan), var(--scan));
+  background:
+    var(--c) top left / var(--mark) 2px no-repeat,
+    var(--c) top left / 2px var(--mark) no-repeat,
+    var(--c) top right / var(--mark) 2px no-repeat,
+    var(--c) top right / 2px var(--mark) no-repeat,
+    var(--c) bottom left / var(--mark) 2px no-repeat,
+    var(--c) bottom left / 2px var(--mark) no-repeat,
+    var(--c) bottom right / var(--mark) 2px no-repeat,
+    var(--c) bottom right / 2px var(--mark) no-repeat;
+  filter: drop-shadow(0 0 6px rgb(54 193 196 / 0.6));
+}
+
+/* the scan line runs along the top marks' line, from the left mark to the right one, as the video plays */
+.hp-player-scan {
+  position: absolute;
+  top: calc(-1 * var(--gap));
+  left: calc(-1 * var(--gap));
+  right: calc(-1 * var(--gap));
+  height: 2px;
+  background: var(--scan);
+  box-shadow: 0 0 8px rgb(54 193 196 / 0.8);
+  transform-origin: left;
+  transform: scaleX(0);
+  pointer-events: none;
+}
+
+/* the cover's play button (js/home.js), gone once the video starts. The whole cover presses; the button itself
+   sits in the title card's empty corner under the names, on the card's own left line (8.9% in), so it covers no
+   word of the card */
+.hp-player-play {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  padding: 0 0 5.5% 8.9%;
   border: 0;
+  border-radius: 6px;
+  background: radial-gradient(ellipse 45% 40% at 18% 92%, rgb(16 41 44 / 0.55), transparent 100%);
+  color: var(--lake-ink);
+  font: inherit;
+  cursor: pointer;
 }
 
-.hp-placeholder {
-  position: absolute;
-  inset: 0;
+.hp-player-play[hidden] {
+  display: none;
+}
+
+.hp-player-ring {
   display: grid;
   place-items: center;
-  padding: 1.5rem;
-  text-align: center;
+  width: clamp(3.25rem, 5.5vw, 4.75rem);
+  height: clamp(3.25rem, 5.5vw, 4.75rem);
+  border-radius: 50%;
+  background: rgb(16 41 44 / 0.55);
+  box-shadow: 0 0 0 2px var(--scan), 0 0 26px rgb(54 193 196 / 0.55);
+  color: var(--scan);
+  font-size: clamp(1.25rem, 2.1vw, 1.75rem);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  transition: transform 200ms var(--ease-out), background-color 200ms ease, color 200ms ease;
+}
+
+.hp-player-ring .icon {
+  margin-left: 0.12em; /* the triangle's weight sits left of its box */
+}
+
+.hp-player-cta {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.hp-player-label {
+  font-size: clamp(0.95rem, 1.4vw, 1.15rem);
+  font-weight: 600;
+  text-shadow: 0 1px 2px rgb(16 41 44 / 0.6);
+}
+
+.hp-player-play:focus-visible {
+  outline: 2px solid var(--scan);
+  outline-offset: 4px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hp-player-play:hover .hp-player-ring {
+    transform: scale(1.06);
+    background: var(--scan);
+    color: var(--lake-deep);
+  }
+}
+
+.hp-player-play:active .hp-player-ring {
+  transform: scale(0.97);
+}
+
+/* on a phone the cover is small and its names fill the left, so the button alone takes the open corner at the
+   foot of the path, bottom right; its label stays as the button's name */
+@media (max-width: 40rem) {
+  .hp-player-play {
+    justify-content: flex-end;
+    padding: 0 5% 5% 0;
+  }
+
+  .hp-player-ring {
+    width: 3rem;
+    height: 3rem;
+    font-size: 1.15rem;
+  }
+
+  .hp-player-label {
+    display: none;
+  }
+}
+
+/* ---- The five parts ---- */
+.hp-parts {
+  display: grid;
+  gap: 0.6rem;
+  margin: clamp(2rem, 3.5vw, 2.75rem) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hp-parts:empty {
+  display: none;
+}
+
+.hp-part {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.25rem 0.9rem;
+  width: 100%;
+  padding: 0.8rem 1rem;
+  border: 1px solid rgb(243 237 226 / 0.14);
+  border-radius: 14px;
+  background: rgb(243 237 226 / 0.04);
   color: var(--lake-ink);
-  background: radial-gradient(circle at 50% 42%, rgb(54 193 196 / 0.18), transparent 58%), var(--lake-deep);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 200ms var(--ease-out), border-color 200ms ease, background-color 200ms ease;
 }
 
-.hp-placeholder strong {
-  font-size: 1.3rem;
+.hp-part .avatar {
+  grid-row: span 2;
+  width: 2.75rem;
+  height: 2.75rem;
+  font-size: 0.85rem;
+  box-shadow: 0 0 0 2px rgb(243 237 226 / 0.7);
 }
 
-.hp-placeholder p {
-  margin: 0.4rem 0 0;
+.hp-part-title {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.hp-part-by {
+  grid-column: 2;
   color: var(--lake-muted);
+  font-size: 0.875rem;
+}
+
+.hp-part-at {
+  grid-row: 1 / span 2;
+  grid-column: 3;
+  color: var(--scan);
+  font-size: 0.9rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* the part's own scan line, along its foot, filling while it plays */
+.hp-part-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--scan);
+  box-shadow: 0 0 6px rgb(54 193 196 / 0.8);
+  transform-origin: left;
+  transform: scaleX(0);
+}
+
+.hp-part[aria-current="true"] {
+  border-color: rgb(54 193 196 / 0.7);
+  background: rgb(54 193 196 / 0.1);
+}
+
+.hp-part:focus-visible {
+  outline: 2px solid var(--scan);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hp-part:hover {
+    transform: translateY(-2px);
+    border-color: rgb(243 237 226 / 0.4);
+    background: rgb(243 237 226 / 0.08);
+  }
+
+  .hp-part[aria-current="true"]:hover {
+    border-color: var(--scan);
+  }
+}
+
+.hp-part:active {
+  transform: scale(0.98);
+}
+
+/* wide: the five parts in one row under the picture, each a small card: photo and time, then the part, then its
+   presenter */
+@media (min-width: 64rem) {
+  .hp-parts {
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0.75rem;
+  }
+
+  .hp-part {
+    grid-template-columns: auto 1fr;
+    grid-template-rows: auto 1fr auto;
+    align-items: start;
+    gap: 0.7rem 0.75rem;
+    height: 100%;
+    padding: 1rem 1rem 1.1rem;
+  }
+
+  .hp-part .avatar {
+    grid-row: 1;
+  }
+
+  .hp-part-at {
+    grid-row: 1;
+    grid-column: 2;
+    align-self: center;
+    justify-self: end;
+  }
+
+  .hp-part-title {
+    grid-column: 1 / -1;
+  }
+
+  .hp-part-by {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hp-part,
+  .hp-player-ring {
+    transition: none;
+  }
 }
 
 /* ================================================================ The group
@@ -687,7 +970,6 @@
 .hp-crew {
   --bleed: calc(50vw - 50cqw);
   container-type: inline-size;
-  margin-top: 2.5rem;
 }
 
 .hp-crew-scene {
@@ -973,10 +1255,6 @@
   /* the scene ends the page's last section, so it meets the footer with no strip of ground under it */
   .hp-film {
     padding-bottom: 0;
-  }
-
-  .hp-crew {
-    margin-top: 3.5rem;
   }
 
   /* the scene runs edge to edge, the film's own 16:9 tall (the screen's height at most); everything in it stays on

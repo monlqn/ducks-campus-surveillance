@@ -1,7 +1,7 @@
 // Home page: the group's members (js/team.js), the hero's counts, and pieces read off the real model
 // (js/model.js through js/engine.js): the hero's meter at the Balanced setup, and the people affected
 // (model.stakeholders and each decision's reaches).
-import { group, members } from './team.js';
+import { group, members, presentation } from './team.js';
 import { model } from './model.js';
 import { evaluate } from './engine.js';
 import { h, signed } from './dom.js';
@@ -65,6 +65,79 @@ function lakeFilm(scene) {
   }, { rootMargin: '200px 0px' }).observe(scene);
 }
 lakeFilm(document.querySelector('.hp-crew-scene'));
+
+/* ---- The presentation (css/home.css, "Our presentation"): a play button over the cover, and the five parts under
+   the picture from js/team.js. A part opens the video there and plays it. As the video plays, the scan line along
+   the viewfinder's top fills with the whole video, the part playing is marked current, and its own line fills
+   with that part. Nothing plays by itself. ---- */
+function presentationPlayer(video, list) {
+  if (!video || !list) return;
+  const { parts, length } = presentation;
+  const scan = video.parentElement.querySelector('.hp-player-scan');
+  const clock = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+  const byName = new Map(members.map((m) => [m.name, m]));
+
+  // The cover: the browser's controls come in once the video starts, so the first look is the frame itself.
+  const cover = h('button', { type: 'button', class: 'hp-player-play', 'aria-label': `Play the presentation, ${clock(length)}` },
+    h('span', { class: 'hp-player-cta' },
+      h('span', { class: 'hp-player-ring' }, icon('play')),
+      h('span', { class: 'hp-player-label', 'aria-hidden': 'true', text: `Play the presentation · ${clock(length)}` })));
+  video.controls = false;
+  video.after(cover);
+  const start = (at) => {
+    // The file loads nothing until played (preload="none"), and a jump asked for before the video knows its own
+    // length is dropped, so the jump waits for that.
+    if (at !== undefined) {
+      if (video.readyState >= 1) video.currentTime = at;
+      else video.addEventListener('loadedmetadata', () => { video.currentTime = at; }, { once: true });
+    }
+    cover.hidden = true;
+    video.controls = true;
+    video.play();
+  };
+  cover.addEventListener('click', () => start());
+  video.addEventListener('play', () => {
+    cover.hidden = true;
+    video.controls = true;
+  });
+
+  const lines = [];
+  const buttons = parts.map((part, i) => {
+    const end = parts[i + 1]?.at ?? length;
+    const member = byName.get(part.by);
+    const line = h('span', { class: 'hp-part-line', 'aria-hidden': 'true' });
+    lines.push({ line, from: part.at, to: end });
+    const button = h('button', { type: 'button', class: 'hp-part', 'aria-label': `${part.title}, presented by ${part.by}. Play from ${clock(part.at)}` },
+      member ? avatar(member) : null,
+      h('span', { class: 'hp-part-at', 'aria-hidden': 'true', text: clock(part.at) }),
+      h('span', { class: 'hp-part-title', 'aria-hidden': 'true', text: part.title }),
+      h('span', { class: 'hp-part-by', 'aria-hidden': 'true', text: part.by }),
+      line);
+    button.addEventListener('click', () => start(part.at));
+    return button;
+  });
+  list.replaceChildren(...buttons.map((b) => h('li', {}, b)));
+
+  let current = -1;
+  const show = () => {
+    const t = video.currentTime;
+    const total = Number.isFinite(video.duration) ? video.duration : length;
+    scan.style.transform = `scaleX(${Math.min(1, t / total)})`;
+    let now = 0;
+    lines.forEach(({ line, from, to }, i) => {
+      if (t >= from) now = i;
+      line.style.transform = `scaleX(${Math.max(0, Math.min(1, (t - from) / (to - from)))})`;
+    });
+    if (now !== current && (t > 0 || !video.paused)) {
+      buttons[current]?.removeAttribute('aria-current');
+      buttons[now].setAttribute('aria-current', 'true');
+      current = now;
+    }
+  };
+  video.addEventListener('timeupdate', show);
+  video.addEventListener('seeked', show);
+}
+presentationPlayer(document.querySelector('.hp-player-video'), document.getElementById('video-parts'));
 
 const groupName = document.getElementById('group-name');
 if (groupName) groupName.textContent = group.name;

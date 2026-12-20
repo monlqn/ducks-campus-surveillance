@@ -75,3 +75,19 @@ export const members = [
     ],
   },
 ];
+
+// The group's recorded presentation, played on Home. Its five parts and their presenters are read off the video's
+// own captions; `at` is where each part begins, in seconds. `by` is a member's name exactly as in `members`, so the
+// part carries that member's photo. The file is a re-encode of the group's edited video (1080p, sound untouched)
+// sized under GitHub's 100 MB limit for one file.
+export const presentation = {
+  src: './video/ducks-presentation.mp4',
+  length: 715,
+  parts: [
+    { at: 0, title: 'Introduction', by: 'Urag, Joshua Alexis M.' },
+    { at: 113, title: 'Key stakeholders and ethical concerns', by: 'Valencia, Blessed' },
+    { at: 225, title: 'Model walkthrough', by: 'Laquian, Rheimon J.' },
+    { at: 385, title: 'Website and simulator demonstration', by: 'Legaspi, Charmaine Andrea G.' },
+    { at: 556, title: 'Ethical insights, limitations and conclusion', by: 'Simon, Marizen G.' },
+  ],
+};

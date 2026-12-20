@@ -173,15 +173,27 @@
     </section>
 
     <section class="hp-sec hp-film" aria-labelledby="video-h">
-      <div class="hp-wrap">
-        <h2 id="video-h">Our presentation (10–12 minutes)</h2>
-        <div class="hp-video">
-          <!-- When the video is uploaded, replace the .hp-placeholder div with:
-          <iframe src="https://www.youtube-nocookie.com/embed/VIDEO_ID" title="Faces on Campus: group DUCKS presentation and demo" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>
-          -->
-          <div class="hp-placeholder"><div><strong>Video coming soon</strong><p>The recorded presentation and demo will be embedded here.</p></div></div>
+      <!-- The group's presentation, screened in the deep teal of the hero and the question band: the video framed like
+           a camera's viewfinder (cyan corner marks, a scan line along the top that fills as it plays), its cover the
+           video's own opening title card. js/home.js lays a play button over the cover and lists the five parts under it from
+           js/team.js `presentation`: each opens that part and shows its presenter, and fills as the part plays.
+           Without script the video still plays with the browser's own controls. -->
+      <div class="hp-screen">
+        <div class="hp-wrap">
+          <div class="hp-screen-head">
+            <h2 id="video-h">Our presentation</h2>
+            <p class="hp-screen-meta">Five parts, one by each member <span aria-hidden="true">·</span> 11 min 55 s</p>
+          </div>
+          <div class="hp-player">
+            <video class="hp-player-video" src="./video/ducks-presentation.mp4" poster="./img/presentation-cover-1920.webp" controls preload="none" playsinline width="1920" height="1080" aria-label="Faces on Campus: group DUCKS presentation and simulator demonstration"></video>
+            <span class="hp-player-frame" aria-hidden="true"></span>
+            <span class="hp-player-scan" aria-hidden="true"></span>
+          </div>
+          <ol class="hp-parts" id="video-parts" aria-label="Parts of the presentation"></ol>
         </div>
+      </div>
 
+      <div class="hp-wrap">
         <!-- The group, closing the page the way the gate opens it: the same campus at its lake, evening to the hero's
              morning, five Philippine ducks resting on the water by the reeds, one for each member. The name sits on the
              painting's left; the members' cards lie over the water along its foot, see-through so the scene shows
