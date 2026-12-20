@@ -26,8 +26,6 @@ function memberCard(m) {
 }
 if (list) list.replaceChildren(...members.map((m) => h('li', {}, memberCard(m))));
 
-document.querySelector('.hp-crew-more a')?.append(icon('arrow-right'));
-
 const groupName = document.getElementById('group-name');
 if (groupName) groupName.textContent = group.name;
 

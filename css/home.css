@@ -672,7 +672,7 @@
    Under the film, two columns that start and end on the same lines. Left, the identity: the logo at the top, level
    with the first member, and the course with the name's meaning anchored to the bottom, level with the last, set large in ink with its capitals in the action green so
    DUCKS reads down the left edge. Right, the people: a list only as wide as a member's row needs, its five rows
-   sharing the column's height evenly, closed by the way to every member's full contributions. */
+   sharing the column's height evenly. */
 
 .hp-crew {
   display: grid;
@@ -840,36 +840,6 @@
     transform: translateY(0) scale(0.99);
     transition-duration: 120ms;
   }
-}
-
-/* The list's last row, at its bottom-right corner where reading the list ends: the way to every member's full
-   contributions on References. */
-.hp-crew-more {
-  margin: 1.1rem 0 0;
-  text-align: right;
-}
-
-.hp-crew-more a {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-weight: 700;
-  color: var(--action);
-  text-decoration: none;
-}
-
-.hp-crew-more a:hover {
-  color: var(--action-hover);
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
-
-.hp-crew-more .icon {
-  transition: transform 200ms var(--ease-out);
-}
-
-.hp-crew-more a:hover .icon {
-  transform: translateX(3px);
 }
 
 /* Medium screens: the left column would be too narrow for the name, so the identity becomes a band above the list,
