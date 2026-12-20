@@ -61,7 +61,8 @@ Mockups A–F were built from the real pages (`spike/`, not committed); the owne
   quality; ChatGPT attempts were rejected by the owner. The backdrop is now Kling 4.0 Standard, 15 s, 1080p, the
   edited still as first and last frame, ducks on the water only (300 Weave credits). Measured before use: five
   ducks in every frame, tree and clouds moving, loop join smaller than one frame step. Kling adds sound with no
-  option to turn it off; the web encodes drop the audio track. img/lake-ducks-*.webp are now the edited still.
+  option to turn it off; the web encodes drop the audio track. New names (img/lake-water-*.webp, video/lake-water-*.mp4)
+  so no browser keeps the old clip from its cache.
 - **Later:** the work-table graphic (owner, 2026-12-20).
 - **All five photos in** (2026-12-20): Charm's and Joshua's arrived; Joshua's cropped to the others' framing; all
   400 px squares, no metadata, named by surname. The initials fallback stays in the code for any future member.

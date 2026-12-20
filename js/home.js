@@ -50,7 +50,7 @@ function lakeFilm(scene) {
   new IntersectionObserver(([e]) => {
     seen = e.isIntersecting;
     if (seen && !video.src) {
-      video.src = phone ? './video/lake-ducks-960.mp4' : './video/lake-ducks-1600.mp4';
+      video.src = phone ? './video/lake-water-960.mp4' : './video/lake-water-1600.mp4';
       scene.querySelector('.hp-crew-scene-media').after(video);
       scene.append(button);
     }
