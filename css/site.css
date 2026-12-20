@@ -867,14 +867,6 @@ blockquote.callout {
   line-height: 1.45;
 }
 
-.todo {
-  border: 2px dashed var(--line-strong);
-  border-radius: var(--radius);
-  padding: 1rem 1.25rem;
-  color: var(--ink-muted);
-  max-width: var(--measure);
-}
-
 /* Lucide's arrow-right and check (the paths in js/icons.js), as a mask so CSS can draw it after any link label in the
    text's own colour, without a script. Used by every button link and Home's "Choose this". */
 :root {
@@ -953,49 +945,6 @@ th {
 thead th {
   background: var(--surface-2);
   border-bottom: 2px solid var(--line-strong);
-}
-
-/* ---- Video ---- */
-
-.video {
-  position: relative;
-  aspect-ratio: 16 / 9;
-  max-width: 52rem;
-  background: var(--inv);
-  border-radius: var(--radius);
-  overflow: hidden;
-  box-shadow: var(--shadow);
-}
-
-.video iframe {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  border: 0;
-}
-
-.video .placeholder {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  text-align: center;
-  padding: 1.5rem;
-  color: var(--inv-ink);
-  background:
-    radial-gradient(circle at 50% 42%, rgb(54 193 196 / 0.18), transparent 55%),
-    var(--inv);
-}
-
-.video .placeholder strong {
-  font-family: var(--font-serif);
-  font-size: 1.3rem;
-}
-
-.video .placeholder p {
-  color: var(--inv-muted);
-  margin: 0.4rem 0 0;
 }
 
 /* ---- Home: sections on the shared edge, each as tall as what it holds ----

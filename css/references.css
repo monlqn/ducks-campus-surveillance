@@ -636,25 +636,6 @@ section.rp-sec {
   color: var(--action);
 }
 
-/* A line the group still has to write: an open slot, not a finished claim. */
-.rp-card .rp-todo {
-  list-style: none;
-  margin-left: -1.15rem;
-  padding: 0.7rem 0.9rem;
-  border: 1.5px dashed var(--mid-line);
-  border-radius: 12px;
-  background: var(--mid-soft);
-}
-
-.rp-todo em {
-  display: block;
-  margin-top: 0.25rem;
-  color: var(--mid);
-  font-style: normal;
-  font-weight: 700;
-  font-size: 0.88rem;
-}
-
 /* The checks: the one dark panel on the page. */
 .rp-verify {
   margin-top: 1rem;

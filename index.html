@@ -156,7 +156,7 @@
     <!-- The close, mirroring the opening walk: one backdrop, the lake at evening (its loop playing), pinned on the
          screen from the guiding question to the end of the page. While the walk runs, the scroll moves through two
          steps over it, as the hero does over the gate: the guiding question (its words lighting as you go), then, on
-         the dimmed lake, our presentation in its viewfinder with the five parts beside it. Then the group scrolls up
+         the dimmed lake, our presentation, centred, with its five parts as a timeline under it. Then the group scrolls up
          over the same water: DUCKS and the five members' cards, which end the page. A thin line along the top fills
          with the walk. js/home-walk.js drives it; without the walk (no script, reduced motion, a small screen) the
          backdrop still stays pinned and the parts scroll over it one after the other. -->
@@ -175,10 +175,11 @@
           </div>
         </div>
 
-        <!-- The group's presentation, framed like a camera's viewfinder (cyan corner marks, a scan line along the top
-             that fills as it plays), its cover the video's own opening title card. js/home.js lays a play button
-             over the cover and lists the five parts under it from js/team.js `presentation`: each opens that part
-             and shows its presenter, and fills as the part plays. It pauses if the walk moves on. -->
+        <!-- The group's presentation, its cover the video's own opening title card. js/home.js lays a play button
+             over the cover, draws the captions (video/ducks-presentation.en.vtt) in its own box, and builds the
+             timeline under it from js/team.js `presentation`: a segment per part, each presenter's face on the line,
+             a card above the face on hover or focus. Playing dims the lake into theatre mode (js/home-walk.js); the
+             video pauses if the walk moves on. -->
         <div class="hp-cwalk-step hp-cwalk-show" id="presentation" data-at="1">
           <div class="hp-wrap">
             <!-- named for screen readers and the page's menu only: the picture and its chapters say what this is -->
