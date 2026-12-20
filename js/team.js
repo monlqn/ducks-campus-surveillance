@@ -39,7 +39,7 @@ export const members = [
   },
   {
     name: 'Simon, Marizen G.',
-    role: 'Video production, ethical analysis and source research',
+    role: 'Video production, ethical analysis and the simulator’s limitations',
     photo: './img/team/simon.webp',
     parts: [
       'Video production: coordinated the group video (each part’s timing, collecting the recordings, keeping to deadlines) and edited all five members’ recordings into one final video, embedded on the Home page',
