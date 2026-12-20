@@ -1714,15 +1714,32 @@
 }
 
 .site-footer--note .foot-course {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
   font-size: 0.84rem;
   font-weight: 600;
   letter-spacing: 0.01em;
   color: color-mix(in srgb, var(--lake-ink) 78%, transparent);
 }
 
+.foot-seal {
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  filter: drop-shadow(0 1px 3px rgb(16 41 44 / 0.6));
+}
+
 @media (max-width: 40rem) {
   .site-footer--note .foot-note {
     font-size: 0.9rem;
+  }
+
+  /* on a phone the seal stands centred over the course line, which wraps centred under the disclaimer */
+  .site-footer--note .foot-course {
+    flex-direction: column;
+    gap: 0.45rem;
   }
 }
 

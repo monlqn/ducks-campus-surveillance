@@ -59,7 +59,10 @@
       '<p class="foot-note">This is a student project and is not affiliated with any technology vendor or officially ' +
       'endorsed by a university. The simulator does not collect or process real facial images, live camera feeds, ' +
       'or biometric information from visitors.</p>' +
-      '<p class="foot-course">IS 201 Computer Ethics · University of the Philippines Open University · Final project, AY 2026–2027</p>' +
+      // On Home's note the course line carries the UP Open University seal (Wikimedia Commons, CC BY 4.0; credited
+      // on References), small, beside the words; the owner's call, 20 Dec 2026.
+      `<p class="foot-course">${note ? '<img class="foot-seal" src="./img/upou-seal-64.webp" srcset="./img/upou-seal-64.webp 1x, ./img/upou-seal-128.webp 2x" alt="" width="32" height="32" loading="lazy">' : ''}` +
+      '<span>IS 201 Computer Ethics · University of the Philippines Open University · Final project, AY 2026–2027</span></p>' +
       '</div></footer>'
     );
   }
