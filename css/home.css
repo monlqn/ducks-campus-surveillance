@@ -1276,13 +1276,14 @@
    half the wrap wherever it is read); the section clips sideways, so the window's scrollbar adds no sideways
    scroll. Written narrow first; the overlay is the wide-screen layer at the end. */
 
-/* the group lies on the close's backdrop (the pinned lake): no ground of its own. Its last screen holds the name,
-   the cards and, at the foot, Home's note (.site-footer--note), so the lake stays pinned to the very end. */
+/* the group lies on the close's backdrop (the pinned lake): no ground of its own. Two screens: DUCKS and its meaning
+   alone, centred, as a moment of their own; then the members' cards with Home's note (.site-footer--note) at the
+   foot, so the lake stays pinned to the very end (the owner's call, 20 Dec 2026). */
 .hp-film {
   position: relative;
   display: flex;
   flex-direction: column;
-  min-height: 100svh;
+  min-height: 200svh;
   padding-block: 0;
   color: var(--lake-ink);
 }
@@ -1295,7 +1296,18 @@
 }
 
 .hp-film .hp-crew-scene {
+  display: flex;
+  flex-direction: column;
   flex: 1 0 auto;
+}
+
+/* the members' screen: the cards in its middle, the note under it at the foot */
+.hp-film .hp-crew-people {
+  display: grid;
+  align-content: center;
+  flex: 1 0 auto;
+  min-height: calc(100svh - 7.5rem);
+  padding-block: 3rem;
 }
 
 .hp-film :focus-visible {
@@ -1311,11 +1323,15 @@
   position: relative;
 }
 
-/* The name: the course line, DUCKS with the logo locked up as its seal, and what the letters stand for, their
-   capitals in the action green so DUCKS reads down the line. */
+/* The name's own screen: DUCKS with the logo locked up as its seal, and what the letters stand for under it, their
+   capitals in the lake's cyan so DUCKS reads along the line; all centred in the screen. */
 .hp-crew-name {
-  max-width: 52rem; /* room for the meaning on one line beside the cards' width */
-  margin: 1.75rem 0 2rem;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  min-height: 100svh;
+  margin: 0;
+  text-align: center;
 }
 
 .hp-crew h2 {
@@ -1327,8 +1343,9 @@
 .hp-crew-word {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 0.14em;
-  font-size: clamp(4.5rem, 10vw, 8.5rem);
+  font-size: clamp(4.5rem, 14vw, 12rem);
   font-weight: 700;
   line-height: 0.86;
   letter-spacing: -0.035em;
@@ -1346,7 +1363,7 @@
   display: block;
   margin-top: 1rem;
   /* DUCKS' subtitle, not a caption: about 30px and semibold at 1440 (the owner's call, 20 Dec 2026) */
-  font-size: clamp(1.3rem, 2.1vw, 2rem);
+  font-size: clamp(1.3rem, 2.4vw, 2.25rem);
   font-weight: 600;
   line-height: 1.3;
   letter-spacing: -0.005em;
@@ -1483,20 +1500,9 @@
   }
 }
 
-/* ---- Phone and tablet: the group over the dimmed lake ----
-   Below the wide layout the five cards cannot lie over the water without covering the ducks, so the backdrop dims
-   DUCKS comes up over the sky with the cards under it as clear glass on the undimmed lake. */
+/* ---- Phone and tablet: the group over the lake ----
+   Below the wide layout the cards stack, as clear glass on the undimmed lake. */
 @media (max-width: 89.9375rem) {
-  .hp-crew-scene {
-    display: grid;
-    align-content: start;
-    gap: 2.25rem;
-    padding: clamp(5rem, 14vh, 8rem) 0 2rem;
-  }
-
-  .hp-crew-name {
-    margin: 0;
-  }
 
   .hp-crew-meaning b {
     color: var(--scan);
@@ -1549,23 +1555,11 @@
 }
 
 /* ---- Wide: the members over the water ----
-   The group's last screen over the pinned lake: the name and the row of five cards centred in it, the note at its
-   foot; the photos grow with the screen (--photo). Narrower, the layout above (the name, then the cards) stands. */
+   The row of five cards centred in the members' screen over the pinned lake, the note at its foot; the photos grow
+   with the screen (--photo). Narrower, the cards stack. */
 @media (min-width: 90rem) {
   /* the scene runs edge to edge, the film's own 16:9 tall (the screen's height at most); everything in it stays on
      the wrap's lines */
-  .hp-crew-scene {
-    display: grid;
-    align-content: center;
-    gap: 2.5rem;
-    /* the group's last screen is a full screen of its own: the name and the cards in its middle, the note at its foot
-       (the owner's call, 20 Dec 2026) */
-    padding: 3rem 0;
-  }
-
-  .hp-crew-name {
-    margin: 0;
-  }
 
   .hp-crew h2 {
     color: var(--lake-ink);
@@ -1595,8 +1589,8 @@
      photograph leads, large and centred, a third above the card's top edge like a portrait set on it; under it the
      name (the surname large and bold, the given names under it, so all five cards set alike) and the work, centred;
      the way in at the top-right corner. */
-  .hp-crew-people {
-    padding-top: 1.5rem;
+  .hp-film .hp-crew-people {
+    padding-top: 4.5rem; /* the photos stand a third above the cards */
   }
 
   .crew-card {
