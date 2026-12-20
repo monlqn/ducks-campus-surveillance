@@ -1385,6 +1385,136 @@
   }
 }
 
+/* ---- Phone and tablet: the lake as the stage ----
+   Below the wide layout the five cards cannot lie over the water without covering the ducks, so the film tops a
+   deep-teal stage instead: DUCKS stands over the sky (with a soft shade from the top), the ducks swim in the middle,
+   and the film fades at its foot into the lake's teal, where the cards follow as the same clear glass as on a wide
+   screen. On a phone the film is cropped taller (4:5) on the ducks, so the lake fills the screen. */
+@media (max-width: 89.9375rem) {
+  .hp-film {
+    padding-bottom: 0;
+  }
+
+  .hp-crew-scene {
+    display: grid;
+    margin-inline: calc(-1 * var(--bleed));
+    padding: 0 var(--bleed) clamp(2.5rem, 6vw, 3.5rem);
+    background: var(--lake-deep);
+    isolation: isolate;
+    overflow: hidden;
+  }
+
+  .hp-crew-scene-media {
+    grid-area: 1 / 1;
+    position: relative;
+    z-index: -2;
+    width: 100vw;
+    margin-inline: calc(-1 * var(--bleed));
+    -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent 100%);
+    mask-image: linear-gradient(180deg, #000 72%, transparent 100%);
+  }
+
+  .hp-crew-film {
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+
+  .hp-crew-pause {
+    top: 1rem;
+    right: var(--bleed);
+  }
+
+  .hp-crew-name {
+    grid-area: 1 / 1;
+    align-self: start;
+    position: relative;
+    margin: 0;
+    padding-top: clamp(1.75rem, 5vw, 3rem);
+  }
+
+  .hp-crew-name::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto -3rem calc(-1 * var(--bleed));
+    width: 100vw; /* the film's whole width, not only the name's */
+    z-index: -1;
+    background: linear-gradient(180deg, rgb(16 41 44 / 0.55) 0%, rgb(16 41 44 / 0.3) 55%, rgb(16 41 44 / 0) 100%);
+  }
+
+  .hp-crew-course,
+  .hp-crew-meaning b {
+    color: var(--scan);
+  }
+
+  .hp-crew h3 {
+    color: var(--lake-ink);
+    text-shadow: 0 2px 24px rgb(16 41 44 / 0.55);
+  }
+
+  .hp-crew-meaning {
+    color: color-mix(in srgb, var(--lake-ink) 92%, transparent);
+  }
+
+  .hp-crew-logo {
+    box-shadow: 0 0.06em 0.2em rgb(0 0 0 / 0.35), 0 0 0 0.035em var(--lake-ink);
+  }
+
+  .hp-crew-people {
+    grid-area: 2 / 1;
+    margin-top: -1.5rem;
+  }
+
+  /* the cards: clear glass on the lake's teal, as on a wide screen */
+  .crew-card {
+    border-color: rgb(243 237 226 / 0.18);
+    background: rgb(243 237 226 / 0.06);
+    color: var(--lake-ink);
+  }
+
+  .crew-card .avatar {
+    box-shadow: 0 0 0 3px rgb(243 237 226 / 0.85);
+  }
+
+  .crew-card .work li {
+    color: color-mix(in srgb, var(--lake-ink) 88%, transparent);
+  }
+
+  .crew-card .work-icon,
+  .crew-card-go {
+    background: rgb(243 237 226 / 0.1);
+    color: var(--lake-ink);
+  }
+
+  .crew-card:focus-visible {
+    outline-color: var(--scan);
+  }
+
+  .crew-card:hover,
+  .crew-card:focus-visible {
+    border-color: rgb(243 237 226 / 0.42);
+    background: rgb(243 237 226 / 0.1);
+    color: var(--lake-ink);
+  }
+
+  .crew-card:hover .crew-card-go,
+  .crew-card:focus-visible .crew-card-go {
+    background: var(--card);
+    color: var(--action);
+  }
+}
+
+@media (max-width: 40rem) {
+  .hp-crew-course {
+    padding-right: 3.5rem; /* clear of the pause button */
+  }
+
+  .hp-crew-scene-media {
+    aspect-ratio: 4 / 5;
+    object-position: 72% 50%;
+  }
+}
+
 /* ---- Wide: the members over the water ----
    The ducks, their wakes and reflections reach 71% of the way down the film at their lowest (measured across the
    whole loop), so the scene always keeps the film's whole 16:9 (never cropped, so the ducks never move) and the
