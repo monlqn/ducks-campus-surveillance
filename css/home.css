@@ -878,14 +878,14 @@
   bottom: 6%;
   z-index: 2;
   width: fit-content;
-  max-width: min(62%, 44rem);
+  max-width: min(70%, 54rem);
   margin: 0 auto;
   padding: 0.3em 0.85em 0.38em;
   border-radius: 0.55em;
   background: rgb(16 41 44 / 0.9);
   box-shadow: 0 6px 18px rgb(0 0 0 / 0.28);
   color: var(--lake-ink);
-  font-size: clamp(0.85rem, 1.65cqi, 1.45rem);
+  font-size: clamp(0.9rem, 2.1cqi, 1.75rem);
   font-weight: 600;
   line-height: 1.38;
   text-align: center;
@@ -939,14 +939,14 @@
 }
 
 .hp-player-video::-webkit-media-text-track-container {
-  font-size: clamp(16px, 1.65vw, 32px) !important;
+  font-size: clamp(18px, 2.1vw, 40px) !important;
 }
 
 .hp-player-video::-webkit-media-text-track-display {
   left: 0 !important;
   right: 0 !important;
   width: fit-content !important;
-  max-width: min(62%, 44rem);
+  max-width: min(70%, 60rem);
   margin-inline: auto;
   padding: 0.3em 0.85em 0.38em;
   border-radius: 0.55em;
