@@ -302,7 +302,6 @@ function renderSteps() {
   const items = VARS.map((v, i) => {
     const o = optionOf(v);
     const current = view === i;
-    // 'later', not 'todo': site.css styles .todo as a placeholder box for unfinished content.
     const state = current ? 'current' : o ? 'done' : 'later';
     return h(
       'li',

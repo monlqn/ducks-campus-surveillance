@@ -1051,9 +1051,9 @@
 /* ---- The timeline ----
    One line under the picture, five segments as long as the parts, joined by a hair's gap, each presenter's photo
    sitting on the line where their part starts; nothing else at rest. The details come only when asked: hovering or
-   focusing a part opens a small glass card under its photo (the time, the part, who presents it), and while the
-   video plays the part playing keeps its card open, its photo ringed cyan (the owner's call, 20 Dec 2026). The line
-   fills cyan as the video plays (js/home.js sets each segment's --p). */
+   focusing a part opens a cream tooltip above its photo (the time, the part, who presents it), centred on the face
+   by js/home.js; none opens by itself while the video plays, and the part playing has its photo ringed cyan (the
+   owner's calls, 20 Dec 2026). The line fills cyan as the video plays (js/home.js sets each segment's --p). */
 .hp-parts {
   position: relative;
   display: grid;

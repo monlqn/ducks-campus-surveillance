@@ -19,9 +19,9 @@ Plain HTML, CSS and JavaScript (ES modules). No framework, no build step, no dep
 | The calculation (baseline 50 + effects, clamped 0–100) | `js/engine.js` |
 | Page scripts | `js/home.js`, `js/simulator.js`, `js/model-page.js`, `js/references-page.js` |
 | Shared header, footer and phone menu | `js/shell.js`, `js/nav.js` |
-| Home's gate film and highlighted words | `js/home-walk.js`, `js/moments/word-highlight/` |
+| Home's scroll walks (the gate film, the closing lake, theatre mode) and highlighted words | `js/home-walk.js`, `js/moments/word-highlight/` |
 | Shared helpers | `js/dom.js`, `js/url.js` (setup in the address), `js/icons.js` (Lucide icons) |
-| Images and the gate film | `img/`, `video/` |
+| Images, the gate film, the presentation and its captions | `img/`, `video/` |
 | Styles | `css/site.css` (shared), plus one file per page: `css/home.css`, `css/simulator.css`, `css/model.css`, `css/references.css` |
 | Tests | `test/*.test.js` |
 | Evidence log, course concepts, requirements | `knowledge-base/` |
