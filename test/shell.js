@@ -16,5 +16,5 @@ export function render(html) {
         film: /\sfilm\b/.test(attrs),
       }),
     )
-    .replace('<site-footer></site-footer>', shell.footer());
+    .replace(/<site-footer( note)?><\/site-footer>/, (_, note) => shell.footer({ note: !!note }));
 }

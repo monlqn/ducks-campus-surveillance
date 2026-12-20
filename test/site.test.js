@@ -129,7 +129,7 @@ test('the header and the footer are written once, in js/shell.js, and every page
     assert.match(raw[page], /<script src="\.\/js\/shell\.js"><\/script>/, `${page}: loads the shell`);
     assert.ok(raw[page].indexOf('shell.js') < raw[page].indexOf('<body'), `${page}: the shell loads in <head>, before the body is read`);
     assert.match(raw[page], new RegExp(`<site-header page="${pageOf[page]}"`), `${page}: names itself to the shell`);
-    assert.match(raw[page], /<site-footer><\/site-footer>/, `${page}: footer from the shell`);
+    assert.match(raw[page], /<site-footer( note)?><\/site-footer>/, `${page}: footer from the shell`);
     assert.ok(!/<header|<footer|class="site-nav"/.test(raw[page]), `${page}: no header, footer or nav of its own`);
     assert.equal((html[page].match(/aria-current="page"/g) ?? []).length, 1, `${page}: exactly one current page`);
   }

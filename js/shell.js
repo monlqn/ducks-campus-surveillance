@@ -44,14 +44,18 @@
     );
   }
 
-  function footer() {
+  // `note`: only the disclaimer and the course line (Home, where they close the members' section: the header and the
+  // page's own menu already carry the brand and the links; the owner's call, 20 Dec 2026)
+  function footer({ note = false } = {}) {
     const links = PAGES.map((p) => `<li><a href="${p.href}">${p.label}</a></li>`).join('');
     return (
-      '<footer class="site-footer"><div class="inner">' +
-      '<div class="foot-top">' +
-      brand('footer-brand', 'footer-logo', 48, ' loading="lazy"') +
-      `<nav class="foot-nav" aria-label="Footer"><ul>${links}</ul></nav>` +
-      '</div>' +
+      `<footer class="site-footer${note ? ' site-footer--note' : ''}"><div class="inner">` +
+      (note
+        ? ''
+        : '<div class="foot-top">' +
+          brand('footer-brand', 'footer-logo', 48, ' loading="lazy"') +
+          `<nav class="foot-nav" aria-label="Footer"><ul>${links}</ul></nav>` +
+          '</div>') +
       '<p class="foot-note">This is a student project and is not affiliated with any technology vendor or officially ' +
       'endorsed by a university. The simulator does not collect or process real facial images, live camera feeds, ' +
       'or biometric information from visitors.</p>' +
@@ -139,7 +143,7 @@
     'site-footer',
     class extends HTMLElement {
       connectedCallback() {
-        if (!this.firstElementChild) this.innerHTML = footer();
+        if (!this.firstElementChild) this.innerHTML = footer({ note: this.hasAttribute('note') });
       }
     },
   );
