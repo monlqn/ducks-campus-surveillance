@@ -69,7 +69,8 @@ Mockups A–F were built from the real pages (`spike/`, not committed); the owne
   section clips sideways so the scrollbar adds no sideways scroll. On a phone the painting runs edge to edge too.
 - **The members over the water** (owner, 2026-12-20: "the cards can go over the video and make them transparent"):
   on wide screens (over 75rem) the cards sit inside the scene in one row along its foot, see-through dark glass
-  (lake teal at 34%, backdrop blur 10px, a light hairline), photo with the way in across from it, the name set
+  (clear glass after the owner found the tinted, blurred glass dimmed the video: lake teal at 14%, no blur, a light
+  hairline, the text carrying its own soft shadow), photo with the way in across from it, the name set
   surname then given names on two lines so all five cards match, then the work. The heavy left shade is gone; a
   soft one rises from the foot. Narrower, the scene comes first and the name and solid cards follow on the page.
   Sharpness: the video is now the full 1920 px Kling output (CRF 19, 8.7 MB; phones 1280 px, 3.4 MB) and the still

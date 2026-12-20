@@ -1007,8 +1007,8 @@
     inset: 0;
     z-index: -1;
     background:
-      linear-gradient(0deg, rgb(16 41 44 / 0.72) 0%, rgb(16 41 44 / 0.38) 20%, rgb(16 41 44 / 0) 44%),
-      linear-gradient(90deg, rgb(16 41 44 / 0.5) 0%, rgb(16 41 44 / 0) 40%);
+      linear-gradient(0deg, rgb(16 41 44 / 0.4) 0%, rgb(16 41 44 / 0) 26%),
+      linear-gradient(90deg, rgb(16 41 44 / 0.4) 0%, rgb(16 41 44 / 0) 36%);
   }
 
   .hp-crew-name {
@@ -1041,7 +1041,8 @@
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 
-  /* A card in glass: the lake's deep teal a third of the way in, the scene softened behind it, a light hairline;
+  /* A card in clear glass: the scene shows through sharp (no blur), only a faint tint of the lake's teal and a
+     light hairline; the text carries its own soft shadow so it reads on the bright water without dimming it;
      the circle with the way in across from it, then the name (surname, then given names, each on its own line,
      so all five cards set alike), then the work. */
   .crew-card {
@@ -1054,10 +1055,9 @@
     padding: 1rem 1rem 1.1rem;
     border-color: rgb(243 237 226 / 0.22);
     border-radius: 18px;
-    background: rgb(16 41 44 / 0.34);
-    -webkit-backdrop-filter: blur(10px) saturate(1.25);
-    backdrop-filter: blur(10px) saturate(1.25);
+    background: rgb(16 41 44 / 0.14);
     color: var(--lake-ink);
+    text-shadow: 0 1px 2px rgb(16 41 44 / 0.75), 0 0 14px rgb(16 41 44 / 0.55);
   }
 
   .crew-card-text {
@@ -1098,7 +1098,7 @@
   .crew-card .work-icon {
     width: 1.65rem;
     height: 1.65rem;
-    background: rgb(243 237 226 / 0.14);
+    background: rgb(16 41 44 / 0.45);
     color: var(--lake-ink);
     font-size: 0.85rem;
   }
@@ -1109,7 +1109,7 @@
     align-self: start;
     width: 1.9rem;
     height: 1.9rem;
-    background: rgb(243 237 226 / 0.16);
+    background: rgb(16 41 44 / 0.45);
     color: var(--lake-ink);
     font-size: 0.85rem;
   }
@@ -1120,8 +1120,8 @@
 
   .crew-card:hover,
   .crew-card:focus-visible {
-    border-color: rgb(243 237 226 / 0.45);
-    background: rgb(16 41 44 / 0.5);
+    border-color: rgb(243 237 226 / 0.5);
+    background: rgb(16 41 44 / 0.28);
   }
 
   .crew-card:hover .crew-card-go,
