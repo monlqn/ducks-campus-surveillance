@@ -669,14 +669,15 @@
 
 /* ================================================================ The group
 
-   Under the film, two columns that start and end on the same lines. Left, the identity: the logo and the course at
-   the top, and the name's meaning anchored to the bottom, set large in ink with its capitals in the action green so
+   Under the film, two columns that start and end on the same lines. Left, the identity: the logo at the top, level
+   with the first member, and the course with the name's meaning anchored to the bottom, level with the last, set large in ink with its capitals in the action green so
    DUCKS reads down the left edge. Right, the people: a list only as wide as a member's row needs, its five rows
    sharing the column's height evenly, closed by the way to every member's full contributions. */
 
 .hp-crew {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 36rem);
+  grid-template-columns: minmax(0, 26rem) minmax(0, 36rem);
+  justify-content: space-between;
   gap: clamp(2.5rem, 5vw, 5rem);
   align-items: stretch;
   margin-top: 3.5rem;
@@ -699,7 +700,7 @@
 }
 
 .hp-crew-course {
-  margin: 0 0 2.5rem;
+  margin: auto 0 1rem;
   font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0.14em;
@@ -708,9 +709,9 @@
 }
 
 .hp-crew h3 {
-  margin: auto 0 0;
+  margin: 0;
   /* Sized to its own column (cqi), so its longest line, "Concerned with", spans the column at any width. */
-  font-size: clamp(2.2rem, 13.5cqi, 6rem);
+  font-size: clamp(2.2rem, 13.5cqi, 3.6rem);
   font-weight: 500;
   line-height: 1.02;
   letter-spacing: var(--display-tracking);
