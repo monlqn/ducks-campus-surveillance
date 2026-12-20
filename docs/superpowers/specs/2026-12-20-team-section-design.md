@@ -51,6 +51,8 @@ Mockups A–F were built from the real pages (`spike/`, not committed); the owne
   References. A looping Veo film from this still (first and last frame the same) was approved at 90 Weave credits
   but refused for low credits; the markup notes how the still becomes a looping video with a pause button.
 - **Later:** the work-table graphic (owner, 2026-12-20).
+- **All five photos in** (2026-12-20): Charm's and Joshua's arrived; Joshua's cropped to the others' framing; all
+  400 px squares, no metadata, named by surname. The initials fallback stays in the code for any future member.
 - **Not pushed** until the owner approves the final design.
 
 ## Approaches considered

@@ -27,6 +27,7 @@ export const members = [
   {
     name: 'Legaspi, Charmaine Andrea G.',
     work: [{ part: 'Website development', text: 'Website build' }, { part: 'Scoring matrix', text: 'Eight-indicator matrix' }],
+    photo: './img/team/legaspi.webp',
     parts: [
       'Scoring matrix: helped brainstorm the simulator’s decisions and indicators, rebuilt the scoring matrix into its final eight-indicator version, and wrote the interaction legend',
       'Website development: built the first version of the four-page website, the simulator and the scoring engine, with its automated tests',
@@ -52,6 +53,7 @@ export const members = [
   {
     name: 'Urag, Joshua Alexis M.',
     work: [{ part: 'Project planning', text: 'Project planning' }, { part: 'Scoring matrix', text: 'Scoring' }],
+    photo: './img/team/urag.webp',
     parts: [
       'Project planning: helped brainstorm the simulator’s decisions and indicators, and set up the group’s planning sheet and the first layout of the scoring matrix',
       'Scoring matrix: entered the first full set of scores and interactions for every decision option',
