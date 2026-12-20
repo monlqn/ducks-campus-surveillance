@@ -964,8 +964,12 @@
   }
 }
 
-/* ---- Wide: the members over the water ---- */
-@media (min-width: 75.0625rem) {
+/* ---- Wide: the members over the water ----
+   The ducks, their wakes and reflections reach 71% of the way down the film at their lowest (measured across the
+   whole loop), so the scene always keeps the film's whole 16:9 (never cropped, so the ducks never move) and the
+   row of cards, photos included, stays inside its bottom 28%: 228px, which 28% of the scene covers from 1440px
+   wide. Narrower, the layout above (scene first, then the name and the cards) stands. */
+@media (min-width: 90rem) {
   .hp-crew {
     margin-top: 3.5rem;
   }
@@ -976,9 +980,9 @@
     display: grid;
     align-content: end;
     gap: 2.5rem;
-    min-height: clamp(36rem, 56.25vw, 100svh);
+    min-height: 56.25vw;
     margin-inline: calc(-1 * var(--bleed));
-    padding: 3rem var(--bleed) 2.25rem;
+    padding: 3rem var(--bleed) 1.25rem;
     overflow: hidden;
     background: var(--lake-deep);
     isolation: isolate;
@@ -992,7 +996,7 @@
     height: 100%;
     margin: 0;
     aspect-ratio: auto;
-    object-position: 50% 45%;
+    object-position: 50% 50%;
   }
 
   .hp-crew-pause {
@@ -1044,11 +1048,11 @@
 
   /* A card in clear glass: the scene shows through sharp (no blur), only a faint tint of the lake's teal and a
      light hairline; the text carries its own soft shadow so it reads on the bright water without dimming it. The
-     photograph leads, large and centred, half above the card's top edge like a portrait set on it; under it the
+     photograph leads, large and centred, a third above the card's top edge like a portrait set on it; under it the
      name (surname, then given names, each on its own line, so all five cards set alike) and the work, centred;
      the way in at the top-right corner. */
   .hp-crew-people {
-    padding-top: 2.5rem;
+    padding-top: 1.5rem;
   }
 
   .crew-card {
@@ -1056,7 +1060,7 @@
     flex-direction: column;
     align-items: center;
     gap: 0;
-    padding: 3.1rem 1rem 1.15rem;
+    padding: 3.625rem 1rem 1rem;
     border-color: rgb(243 237 226 / 0.22);
     border-radius: 18px;
     background: rgb(16 41 44 / 0.14);
@@ -1071,12 +1075,12 @@
 
   .crew-card .avatar {
     position: absolute;
-    top: -2.5rem;
+    top: -1.5rem;
     left: 50%;
-    width: 5rem;
-    height: 5rem;
-    margin-left: -2.5rem;
-    font-size: 1.5rem;
+    width: 4.5rem;
+    height: 4.5rem;
+    margin-left: -2.25rem;
+    font-size: 1.35rem;
     box-shadow: 0 0 0 3px rgb(243 237 226 / 0.85), 0 6px 18px rgb(16 41 44 / 0.45);
   }
 
@@ -1092,8 +1096,8 @@
   .crew-card .work {
     flex-direction: column;
     align-items: center;
-    gap: 0.45rem;
-    margin-top: 0.8rem;
+    gap: 0.4rem;
+    margin-top: 0.7rem;
   }
 
   .crew-card .work li {
@@ -1102,8 +1106,8 @@
   }
 
   .crew-card .work-icon {
-    width: 1.65rem;
-    height: 1.65rem;
+    width: 1.5rem;
+    height: 1.5rem;
     background: rgb(16 41 44 / 0.45);
     color: var(--lake-ink);
     font-size: 0.85rem;
