@@ -27,14 +27,16 @@ function memberCard(m) {
 }
 if (list) list.replaceChildren(...members.map((m) => h('li', {}, memberCard(m))));
 
-/* ---- The lake film: the painting at the end of the page, moving (fifteen seconds, its first and last frame the
-   painting, so it loops without a seam; the ducks stay on the water, the tree, reeds and lake move in a breeze). The painting itself stays in the page underneath: it is what shows
-   without script and under reduced motion. The film loads as the scene nears the screen, plays only while it is
-   on screen, and carries a pause button that stays paused until pressed again. ---- */
-function lakeFilm(scene) {
-  if (!scene || matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+/* ---- The lake film: the lake painting, moving (fifteen seconds, its first and last frame the painting, so it
+   loops without a seam; the ducks stay on the water, the tree, reeds and lake move in a breeze). It plays in two
+   places: behind the closing walk (the guiding question and the presentation) and in the group's scene. The
+   painting itself stays in the page underneath: it is what shows without script and under reduced motion. Each
+   film loads as its place nears the screen and plays only while it is on screen. The group's scene carries a pause
+   button (`pausable`); behind the walk the film is a backdrop and loops on (the owner's call, 20 Dec 2026). ---- */
+function lakeFilm(scene, still, pausable) {
+  if (!scene || !still || reduced || !('IntersectionObserver' in window)) return;
   const phone = matchMedia('(max-width: 900px)').matches;
-  const video = h('video', { class: 'hp-crew-scene-media hp-crew-film', muted: true, loop: true, playsinline: true, preload: 'none', 'aria-hidden': 'true' });
+  const video = h('video', { class: `${still.className} lake-film`, muted: true, loop: true, playsinline: true, preload: 'none', 'aria-hidden': 'true' });
   video.muted = true; // the attribute alone does not satisfy every browser's autoplay rule
   const button = h('button', { class: 'hp-crew-pause', type: 'button', 'aria-label': 'Pause the lake film' }, icon('pause'));
   let held = false; // the visitor paused it
@@ -51,13 +53,16 @@ function lakeFilm(scene) {
     seen = e.isIntersecting;
     if (seen && !video.src) {
       video.src = phone ? './video/lake-water-1280.mp4' : './video/lake-water-1920.mp4';
-      scene.querySelector('.hp-crew-scene-media').after(video);
-      scene.append(button);
+      still.after(video);
+      if (pausable) scene.append(button);
     }
     if (seen) play(); else video.pause();
   }, { rootMargin: '200px 0px' }).observe(scene);
 }
-lakeFilm(document.querySelector('.hp-crew-scene'));
+const crewScene = document.querySelector('.hp-crew-scene');
+lakeFilm(crewScene, crewScene?.querySelector('.hp-crew-scene-media'), true);
+const walkStage = document.querySelector('.hp-cwalk-stage');
+lakeFilm(walkStage, walkStage?.querySelector('.hp-cwalk-media'));
 
 /* ---- The presentation (css/home.css, "Our presentation"): a play button over the cover, and the five parts under
    the picture from js/team.js. A part opens the video there and plays it. As the video plays, the scan line along
@@ -136,28 +141,85 @@ function presentationPlayer(video, list) {
 }
 presentationPlayer(document.querySelector('.hp-player-video'), document.getElementById('video-parts'));
 
-/* ---- The way in, floating (css/home.css): out once the first screen (the hero, with its own button) is scrolled past,
-   away again while something it would cover is on screen: the video's frame (its corner mark, and its controls
-   once it plays), the member cards and the footer. ---- */
-function floatingWayIn(link) {
-  if (!link || !('IntersectionObserver' in window)) return;
-  link.append(h('span', { class: 'hp-float-go', 'aria-hidden': 'true' }, icon('arrow-right')));
-  const covers = new Set(); // what it would cover is on screen
-  const update = () => link.toggleAttribute('data-off', window.scrollY < window.innerHeight * 0.6 || covers.size > 0);
-  const io = new IntersectionObserver((entries) => {
+/* ---- The page's menu, floating (css/home.css "The page's menu") ----
+   It rises once the first screen is scrolled past, marks the part on screen, and steps aside over the presentation,
+   the member cards and the footer. A part inside the closing walk (js/home-walk.js) has no place of its own on the
+   page while the walk is live: its link lands at the walk's top plus the step's data-start of the walk's length. */
+function pageMenu(nav) {
+  if (!nav) return;
+  const toggle = nav.querySelector('.hp-dock-toggle');
+  const go = nav.querySelector('.hp-dock-go');
+  const links = [...nav.querySelectorAll('.hp-dock-parts a')];
+  const targets = links.map((a) => document.getElementById(a.hash.slice(1)));
+  go.append(h('span', { class: 'hp-float-go', 'aria-hidden': 'true' }, icon('arrow-right')));
+  toggle.append(icon('chevron-down'));
+
+  const walkOf = (el) => el.closest('[data-cwalk].is-live');
+  const placeOf = (el) => {
+    const walk = walkOf(el);
+    if (!walk) return el.getBoundingClientRect().top + scrollY;
+    const top = walk.getBoundingClientRect().top + scrollY;
+    return top + Number(el.dataset.start || 0) * (walk.offsetHeight - innerHeight);
+  };
+
+  const close = () => {
+    nav.classList.remove('is-open');
+    toggle.setAttribute('aria-expanded', 'false');
+  };
+  toggle.addEventListener('click', () => {
+    const open = !nav.classList.contains('is-open');
+    nav.classList.toggle('is-open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+  });
+  document.addEventListener('click', (e) => { if (!nav.contains(e.target)) close(); });
+  nav.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && nav.classList.contains('is-open')) { close(); toggle.focus(); }
+  });
+  links.forEach((a, i) => a.addEventListener('click', (e) => {
+    const el = targets[i];
+    if (!el) return;
+    e.preventDefault();
+    close();
+    const gap = walkOf(el) ? 0 : 16; // a section lands a little under the window's top; a walk step at the top
+    scrollTo({ top: Math.max(0, placeOf(el) - gap), behavior: reduced ? 'auto' : 'smooth' });
+    history.replaceState(null, '', a.hash);
+    const heading = el.querySelector('h2');
+    if (heading) { heading.tabIndex = -1; heading.focus({ preventScroll: true }); }
+  }));
+
+  const covers = new Set(); // what it would lie on is on screen
+  const io = 'IntersectionObserver' in window && new IntersectionObserver((entries) => {
     for (const e of entries) {
       if (e.isIntersecting) covers.add(e.target);
       else covers.delete(e.target);
     }
-    update();
-  }, { rootMargin: '0px 0px -64px 0px' }); // a little before the button's own corner reaches them
-  [document.querySelector('.hp-player'), document.getElementById('members'), document.querySelector('site-footer')]
-    .filter(Boolean)
-    .forEach((el) => io.observe(el));
-  window.addEventListener('scroll', update, { passive: true });
-  update();
+    request();
+  }, { rootMargin: '0px 0px -72px 0px' });
+  const player = document.querySelector('.hp-player');
+  [player, document.getElementById('members'), document.querySelector('site-footer')].filter(Boolean).forEach((el) => io?.observe(el));
+
+  let raf = 0;
+  const frame = () => {
+    raf = 0;
+    // inside the live walk the player is always in the window's box; there the walk says when it shows
+    const lying = [...covers].some((el) => !(el === player && walkOf(el)));
+    // the presentation's part of the live walk, read from where the walk is (not from the walk's own last frame)
+    const walk = document.querySelector('[data-cwalk].is-live');
+    const wr = walk?.getBoundingClientRect();
+    const showing = walk && -wr.top / Math.max(1, wr.height - innerHeight) >= Number(walk.dataset.split) && wr.bottom > innerHeight * 0.3;
+    nav.toggleAttribute('data-off', scrollY < innerHeight * 0.6 || lying || !!showing);
+    if (nav.hasAttribute('data-off')) close();
+    const line = scrollY + innerHeight * 0.45;
+    let on = -1;
+    targets.forEach((el, i) => { if (el && placeOf(el) <= line) on = i; });
+    links.forEach((a, i) => (i === on ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+  };
+  const request = () => { if (!raf) raf = requestAnimationFrame(frame); };
+  addEventListener('scroll', request, { passive: true });
+  addEventListener('resize', request);
+  frame();
 }
-floatingWayIn(document.querySelector('.hp-float'));
+pageMenu(document.getElementById('dock'));
 
 const groupName = document.getElementById('group-name');
 if (groupName) groupName.textContent = group.name;

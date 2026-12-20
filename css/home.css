@@ -585,48 +585,221 @@
   }
 }
 
-/* ================================================================ The evening
+/* ================================================================ The close: a second walk
 
-   The page turns from the case (the cream sections above) to the question, our answer and us, in the lake's deep
-   teal: one container, three acts on the cream sections' own rhythm. Each act has the sections' padding (--sec) and
-   a full heading (.hp h2, in the lake's ink); a hairline at the wrap's width parts one act from the next. The last
-   act, the group, ends on the lake scene, which meets the footer. */
-.hp-evening {
+   The page's end mirrors its opening (the walk to the gate, further down): the lake at evening stands on the
+   screen while the scroll moves through two steps, as the hero does with the gate. js/home-walk.js sets --walk (the
+   walk's progress, 0 to 1), --dim and the step that is on (.is-on); the picture eases in a little as it goes.
+     step 0  the guiding question, bottom left where the hero's lines sit, its words lighting with the scroll
+     step 1  the lake dims and our presentation stands on it: the viewfinder and the five parts under it
+   A thin line along the top fills with the walk, as in the opening. Without the walk (no script, reduced motion,
+   or a screen too small to hold the presentation) the two steps stand one after the other: the question over the
+   lake, one screen tall, then the presentation on the lake's teal. */
+.hp-cwalk {
+  position: relative;
   background: var(--lake-deep);
   color: var(--lake-ink);
-  overflow-x: clip; /* the lake scene runs edge to edge */
 }
 
-.hp-act {
-  padding-block: var(--sec);
+.hp-cwalk h2 {
+  margin: 0 0 1.1rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--scan);
 }
 
-.hp-act + .hp-act {
-  padding-top: 0;
-}
-
-.hp-act + .hp-act > .hp-wrap {
-  padding-top: var(--sec);
-  border-top: 1px solid rgb(243 237 226 / 0.14);
-}
-
-.hp-evening h2 {
-  color: var(--lake-ink);
-}
-
-.hp-evening :focus-visible {
+.hp-cwalk :focus-visible {
   outline-color: var(--scan);
+}
+
+.hp-cwalk-stage {
+  position: relative;
+  overflow: clip;
+}
+
+.hp-cwalk-media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 62% 45%;
+  transform: scale(calc(1.1 - var(--walk, 0) * 0.1));
+  transform-origin: 62% 60%;
+}
+
+.hp-cwalk-shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgb(16 41 44 / 0.8) 0%, rgb(16 41 44 / 0.45) 40%, rgb(16 41 44 / 0) 70%),
+    linear-gradient(0deg, rgb(16 41 44 / 0.75) 0%, rgb(16 41 44 / 0) 45%),
+    rgb(16 41 44 / var(--dim, 0));
+  pointer-events: none;
+}
+
+.hp-cwalk-progress {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  height: 3px;
+  background: var(--scan);
+  transform-origin: left;
+  transform: scaleX(var(--walk, 0));
+}
+
+.hp-cwalk-step {
+  position: relative;
+}
+
+/* the lake's loop over the painting, fading in once it plays (js/home.js lakeFilm); a backdrop, it loops on */
+.hp-cwalk-stage .lake-film {
+  opacity: 0;
+  transition: opacity 400ms ease;
+}
+
+.hp-cwalk-stage.is-playing .lake-film {
+  opacity: 1;
+}
+
+/* ---- live: one pinned screen, the steps laid over each other ---- */
+.hp-cwalk.is-live {
+  height: 330svh;
+}
+
+.hp-cwalk.is-live .hp-cwalk-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+}
+
+.hp-cwalk.is-live .hp-cwalk-step {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(1.25rem);
+  transition: opacity 420ms var(--ease-out), transform 620ms var(--ease-out), visibility 0s linear 420ms;
+}
+
+.hp-cwalk.is-live .hp-cwalk-step.is-on {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 420ms var(--ease-out), transform 620ms var(--ease-out), visibility 0s;
+}
+
+/* the question sits where the hero's lines sit: bottom left */
+.hp-cwalk.is-live .hp-cwalk-q {
+  justify-content: flex-end;
+  padding-bottom: clamp(6.5rem, 15vh, 9rem); /* clear of the page's menu at the window's foot */
+}
+
+/* the presentation stands in the middle of the dimmed lake; the picture is as wide as the screen's height lets it
+   be with the parts under it */
+.hp-cwalk.is-live .hp-cwalk-show {
+  justify-content: center;
+  padding-block: clamp(1.5rem, 4vh, 3rem);
+}
+
+.hp-cwalk.is-live .hp-cwalk-show .hp-wrap {
+  /* a screening with its running order beside it: the picture on the left, the five parts down the right */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(17rem, 24vw, 22rem);
+  grid-template-rows: auto auto;
+  column-gap: clamp(1.75rem, 3vw, 3rem);
+  align-items: center;
+}
+
+.hp-cwalk.is-live .hp-cwalk-show h2 {
+  grid-column: 1 / -1;
+  margin-bottom: 0.4rem;
+}
+
+/* the picture never taller than the screen leaves it */
+.hp-cwalk.is-live .hp-player {
+  width: min(100% - 2 * var(--gap), calc((100svh - 9rem) * 16 / 9));
+}
+
+.hp-cwalk.is-live .hp-parts {
+  margin: 0;
+  gap: 0.15rem;
+}
+
+.hp-cwalk.is-live .hp-part {
+  gap: 0.15rem 0.85rem;
+  padding: 0.55rem 0.5rem 0.55rem 1.25rem;
+}
+
+.hp-cwalk.is-live .hp-part .avatar {
+  width: 2.75rem;
+  height: 2.75rem;
+  font-size: 0.85rem;
+}
+
+.hp-cwalk.is-live .hp-part-face {
+  padding: 6px;
+}
+
+.hp-cwalk.is-live .hp-part-face::before {
+  --m: 0.8rem;
+}
+
+.hp-cwalk.is-live .hp-part-title {
+  font-size: 0.97rem;
+  line-height: 1.25;
+}
+
+.hp-cwalk.is-live .hp-part-by {
+  margin-top: 0.1rem;
+}
+
+.hp-cwalk.is-live .hp-part-by .name-last {
+  font-size: 0.92rem;
+}
+
+.hp-cwalk.is-live .hp-part-by .name-given {
+  font-size: 0.85rem;
+}
+
+/* ---- not live: the two steps one after the other ---- */
+.hp-cwalk:not(.is-live) .hp-cwalk-media,
+.hp-cwalk:not(.is-live) .hp-cwalk-shade {
+  bottom: auto;
+  height: clamp(30rem, 86svh, 52rem);
+  transform: none;
+}
+
+.hp-cwalk:not(.is-live) .hp-cwalk-progress {
+  display: none;
+}
+
+.hp-cwalk:not(.is-live) .hp-cwalk-q {
+  display: flex;
+  align-items: flex-end;
+  min-height: clamp(30rem, 86svh, 52rem);
+  padding-bottom: clamp(6.5rem, 15vh, 9rem); /* clear of the page's menu at the window's foot */
+}
+
+.hp-cwalk:not(.is-live) .hp-cwalk-show {
+  padding-block: var(--sec);
+  background: radial-gradient(ellipse 70% 50% at 50% 45%, rgb(54 193 196 / 0.1), transparent 70%);
 }
 
 /* ---- The guiding question: the question itself set large, its words lighting as it scrolls into view ---- */
 .hp-q-text {
   margin: 0;
-  max-width: 24ch;
-  font-size: clamp(2rem, 4.6vw, 3.9rem);
-  font-weight: 500;
-  line-height: 1.12;
+  max-width: 22ch;
+  font-size: clamp(2rem, 4.2vw, 3.7rem);
+  font-weight: 600;
+  line-height: 1.08;
   letter-spacing: -0.03em;
   text-wrap: balance;
+  text-shadow: 0 2px 24px rgb(16 41 44 / 0.45); /* the hero's lines' shade: the words sit on the painting */
 }
 
 .hp-q-text.is-live .w {
@@ -646,10 +819,6 @@
    just outside the picture, and along the top a scan line (the logo's) that fills as the video plays. Under it the
    five parts, each with its presenter's photo; the part playing is lit and its own line fills. A faint cyan glow
    behind the screen. ---- */
-.hp-screen {
-  background: radial-gradient(ellipse 70% 50% at 50% 45%, rgb(54 193 196 / 0.1), transparent 70%);
-}
-
 /* ---- The player: the picture, its viewfinder marks, its scan line ---- */
 .hp-player {
   --mark: clamp(1.25rem, 2.4vw, 2rem); /* corner mark length */
@@ -982,56 +1151,57 @@
   transform: scale(0.97);
 }
 
-/* wide: the parts side by side, each as wide as it is long, the face over its title and the tracks joined along the
-   foot into the film's one timeline */
+/* wide, outside the live walk: the parts side by side, each as wide as it is long, the face over its title and the
+   tracks joined along the foot into the film's one timeline. Inside the live walk they run down the picture's right
+   side instead ("The close"), so the whole screening fits one screen. */
 @media (min-width: 64rem) {
-  .hp-parts {
+  .hp-cwalk:not(.is-live) .hp-parts {
     grid-template-columns: var(--cols, repeat(5, 1fr));
     gap: 0 6px;
   }
 
-  .hp-part {
+  .hp-cwalk:not(.is-live) .hp-part {
     grid-template-columns: auto 1fr;
     grid-template-rows: auto auto auto 1fr;
     gap: 0 0.85rem;
     padding: 0.75rem 0.75rem 1.6rem;
   }
 
-  .hp-part-face {
+  .hp-cwalk:not(.is-live) .hp-part-face {
     grid-row: 1;
     margin-bottom: 0.85rem;
   }
 
-  .hp-part .avatar {
+  .hp-cwalk:not(.is-live) .hp-part .avatar {
     width: 4.75rem;
     height: 4.75rem;
     font-size: 1.3rem;
   }
 
-  .hp-part-face::before {
+  .hp-cwalk:not(.is-live) .hp-part-face::before {
     --m: 1.2rem;
   }
 
-  .hp-part-at {
+  .hp-cwalk:not(.is-live) .hp-part-at {
     grid-column: 2;
     grid-row: 1;
     align-self: center;
     font-size: 1rem;
   }
 
-  .hp-part-title {
+  .hp-cwalk:not(.is-live) .hp-part-title {
     grid-column: 1 / -1;
     grid-row: 2;
     padding-right: 0.5rem;
   }
 
-  .hp-part-by {
+  .hp-cwalk:not(.is-live) .hp-part-by {
     grid-column: 1 / -1;
     grid-row: 3;
     margin-top: 0.45rem;
   }
 
-  .hp-part-track {
+  .hp-cwalk:not(.is-live) .hp-part-track {
     top: auto;
     left: 0;
     right: 0;
@@ -1040,7 +1210,7 @@
     height: 3px;
   }
 
-  .hp-part-line {
+  .hp-cwalk:not(.is-live) .hp-part-line {
     transform-origin: left;
     transform: scaleX(var(--p, 0));
   }
@@ -1072,9 +1242,16 @@
    half the wrap wherever it is read); the section clips sideways, so the window's scrollbar adds no sideways
    scroll. Written narrow first; the overlay is the wide-screen layer at the end. */
 
-/* the group's act ends on the scene itself, which meets the footer */
+/* the walk lets go and the same lake comes up, undimmed, as the page's last frame; it meets the footer */
 .hp-film {
-  padding-bottom: 0;
+  padding-block: 0;
+  background: var(--lake-deep);
+  color: var(--lake-ink);
+  overflow-x: clip;
+}
+
+.hp-film :focus-visible {
+  outline-color: var(--scan);
 }
 
 .hp-crew {
@@ -1099,7 +1276,7 @@
 
 /* The film lies exactly over the painting (it shares the painting's class, so the same pull to the window's edge
    places it) and fades in once it plays, so the swap never flashes. */
-.hp-crew-film {
+.hp-crew-scene .lake-film {
   position: absolute;
   top: 0;
   left: 0;
@@ -1107,7 +1284,7 @@
   transition: opacity 400ms ease;
 }
 
-.hp-crew-scene.is-playing .hp-crew-film {
+.hp-crew-scene.is-playing .lake-film {
   opacity: 1;
 }
 
@@ -1161,7 +1338,7 @@
   color: var(--action);
 }
 
-.hp-crew h3 {
+.hp-crew h2 {
   margin: 0;
   font-weight: 500;
   color: var(--ink);
@@ -1386,7 +1563,7 @@
     mask-image: linear-gradient(180deg, #000 72%, transparent 100%);
   }
 
-  .hp-crew-film {
+  .hp-crew-scene .lake-film {
     position: absolute;
     top: 0;
     left: 0;
@@ -1419,7 +1596,7 @@
     color: var(--scan);
   }
 
-  .hp-crew h3 {
+  .hp-crew h2 {
     color: var(--lake-ink);
     text-shadow: 0 2px 24px rgb(16 41 44 / 0.55);
   }
@@ -1547,7 +1724,7 @@
     color: var(--scan);
   }
 
-  .hp-crew h3 {
+  .hp-crew h2 {
     color: var(--lake-ink);
     text-shadow: 0 2px 30px rgb(16 41 44 / 0.5);
   }
@@ -1679,84 +1856,231 @@
   }
 }
 
-/* ================================================================ The way in, floating
+/* a heading the page's menu lands on takes the focus (so the keyboard goes on from there) without a ring */
+.hp h2[tabindex='-1']:focus {
+  outline: none;
+}
 
-   One button into the simulator at the window's foot, on the right clear of the scan rail, in the logo's cyan (the
-   strongest call on the page). It rises in once the first screen (the hero, with its own button) is scrolled past
-   and sinks away over the video's frame, the member cards and the footer (js/home.js sets data-off), so it never
-   covers the viewfinder, the video's controls, a card or a link. On a phone the same pill, centred. */
-.hp-float {
+/* ================================================================ The page's menu, floating
+
+   The way into the simulator grown into the page's menu: one pill at the window's foot in the header's dark glass
+   (.site-header--film), the page's parts in it as the header's links are (the part on screen a filled cream pill,
+   as the header marks the current page) and, last, the simulator in the logo's cyan, still the strongest call on
+   the page. It rises once the first screen is scrolled past and sinks away over the presentation, the member
+   cards and the footer (js/home.js sets data-off). Below 64rem the parts fold behind a Sections button; they open
+   upward as a panel of the same glass. */
+.hp-dock {
+  --glass: rgb(16 41 44 / 0.72);
   position: fixed;
-  right: calc(14px + 1.25rem);
+  left: 50%;
   bottom: max(1.25rem, env(safe-area-inset-bottom));
   z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 6px;
+  border-radius: 999px;
+  background: var(--glass);
+  box-shadow: inset 0 0 0 1px rgb(243 237 226 / 0.14), 0 14px 36px -14px rgb(0 0 0 / 0.55);
+  backdrop-filter: blur(16px) saturate(1.15);
+  -webkit-backdrop-filter: blur(16px) saturate(1.15);
+  color: var(--lake-ink);
+  transform: translateX(-50%);
+  transition: opacity 220ms ease, transform 260ms var(--ease-out), visibility 0s linear 0s;
+}
+
+.hp-dock[data-off] {
+  opacity: 0;
+  transform: translate(-50%, 1rem);
+  visibility: hidden; /* out of the tab order while away */
+  transition: opacity 180ms ease, transform 200ms ease, visibility 0s linear 200ms;
+}
+
+.hp-dock :focus-visible {
+  outline: 2px solid var(--scan);
+  outline-offset: 2px;
+}
+
+.hp-dock-parts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 0.15rem;
+}
+
+.hp-dock-parts a {
+  display: block;
+  padding: 0.7rem 0.95rem;
+  border-radius: 999px;
+  color: var(--lake-ink);
+  font-size: 0.93rem;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.hp-dock-parts a[aria-current] {
+  background: var(--lake-ink);
+  color: var(--lake-deep);
+}
+
+/* the way into the simulator: the old floating button, cyan, its arrow in a dark circle */
+.hp-dock-go {
   display: inline-flex;
   align-items: center;
-  gap: 1rem; /* text to circle, a step less than the space before the text (1.5rem): the circle has its own inset */
-  padding: 6px 6px 6px 1.5rem; /* the circle sits 6px in from the top, the right and the bottom alike */
+  gap: 0.85rem;
+  margin-left: 0.35rem;
+  padding: 4px 4px 4px 1.15rem;
   border-radius: 999px;
   background: var(--scan);
   color: var(--lake-deep);
-  font-size: 1.05rem;
+  font-size: 0.97rem;
   font-weight: 700;
   line-height: 1;
   text-decoration: none;
-  box-shadow: 0 8px 24px rgb(16 41 44 / 0.22), 0 0 22px rgb(54 193 196 / 0.4);
-  transition: opacity 220ms ease, transform 260ms var(--ease-out), visibility 0s linear 0s,
-    background-color 200ms ease;
+  white-space: nowrap;
+  box-shadow: 0 0 22px rgb(54 193 196 / 0.35);
+  transition: background-color 200ms ease, transform 160ms var(--ease-out);
+}
+
+.hp-dock-go-short {
+  display: none;
 }
 
 .hp-float-go {
   display: grid;
   place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
+  width: 2.25rem;
+  height: 2.25rem;
   border-radius: 50%;
   background: var(--lake-deep);
   color: var(--scan);
-  font-size: 1rem;
+  font-size: 0.95rem;
   transition: transform 200ms var(--ease-out);
 }
 
-.hp-float[data-off] {
-  opacity: 0;
-  transform: translateY(1rem);
-  visibility: hidden; /* out of the tab order while away */
-  transition: opacity 180ms ease, transform 200ms ease, visibility 0s linear 200ms;
-}
-
-.hp-float:focus-visible {
-  outline: 3px solid var(--lake-deep);
-  outline-offset: 3px;
-}
-
-.hp-float:active {
+.hp-dock-go:active,
+.hp-dock-toggle:active {
   transform: scale(0.97);
 }
 
+.hp-dock-toggle {
+  display: none;
+}
+
 @media (hover: hover) and (pointer: fine) {
-  .hp-float:hover {
+  .hp-dock-parts a:hover {
+    background: rgb(243 237 226 / 0.12);
+    color: var(--lake-ink);
+  }
+
+  .hp-dock-parts a[aria-current]:hover {
+    background: #ffffff;
+    color: var(--lake-deep);
+  }
+
+  .hp-dock-go:hover {
     background: var(--lake-ink);
     color: var(--lake-deep);
   }
 
-  .hp-float:hover .hp-float-go {
+  .hp-dock-go:hover .hp-float-go {
     transform: translateX(2px);
   }
 }
 
-@media (max-width: 40rem) {
-  .hp-float {
+/* narrower: the parts fold behind a Sections button and open upward */
+@media (max-width: 63.99rem) {
+  .hp-dock-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0 1rem 0 1.1rem;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--lake-ink);
+    font: inherit;
+    font-size: 0.97rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 160ms ease, transform 160ms var(--ease-out);
+  }
+
+  .hp-dock-toggle svg {
+    transform: rotate(180deg);
+    transition: transform 200ms var(--ease-out);
+  }
+
+  .hp-dock-toggle[aria-expanded='true'] {
+    background: rgb(243 237 226 / 0.12);
+  }
+
+  .hp-dock-toggle[aria-expanded='true'] svg {
+    transform: none;
+  }
+
+  .hp-dock-parts {
+    position: absolute;
     left: 0;
-    right: 0;
-    width: max-content;
-    margin-inline: auto;
+    bottom: calc(100% + 0.5rem);
+    min-width: 13rem;
+    flex-direction: column;
+    gap: 0.1rem;
+    padding: 0.4rem;
+    border-radius: 22px;
+    background: rgb(16 41 44 / 0.96);
+    box-shadow: inset 0 0 0 1px rgb(243 237 226 / 0.14), 0 22px 44px -18px rgb(0 0 0 / 0.6);
+    backdrop-filter: blur(16px) saturate(1.15);
+    -webkit-backdrop-filter: blur(16px) saturate(1.15);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(0.5rem) scale(0.97);
+    transform-origin: bottom left;
+    transition: opacity 160ms ease, transform 200ms var(--ease-out), visibility 0s linear 200ms;
+  }
+
+  .hp-dock.is-open .hp-dock-parts {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: opacity 160ms ease, transform 200ms var(--ease-out), visibility 0s;
+  }
+
+  .hp-dock-parts a {
+    padding: 0.85rem 1rem;
+    border-radius: 14px;
+    font-size: 1rem;
+  }
+
+  .hp-dock-go {
+    margin-left: 0;
+    padding-left: 1.1rem;
+  }
+}
+
+@media (max-width: 22.5rem) {
+  .hp-dock-go-full {
+    display: none;
+  }
+
+  .hp-dock-go-short {
+    display: inline;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hp-float,
-  .hp-float[data-off] {
+  .hp-dock,
+  .hp-dock[data-off] {
+    transform: translateX(-50%);
+  }
+
+  .hp-dock-parts,
+  .hp-dock.is-open .hp-dock-parts {
     transform: none;
   }
 }

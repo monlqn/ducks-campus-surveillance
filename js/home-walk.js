@@ -61,6 +61,48 @@ function walk(root) {
   frame();
 }
 
+/* ---- The close: the second walk ----
+   Mirrors the opening at the page's end (css/home.css "The close"): the lake stands on the screen while the scroll
+   moves from the guiding question (its words lighting as you go) to our presentation on the dimmed lake. Live only
+   with motion allowed and a screen big enough to hold the presentation; otherwise the steps stand one after the
+   other and the word moment lights the question by itself. Each step's data-start is where it begins in the
+   walk (0 to 1), so the page's menu can land on it. */
+const SPLIT = 0.42; // the question has the walk's first part; the presentation the rest
+function closingWalk(root) {
+  const steps = [...root.querySelectorAll('.hp-cwalk-step')];
+  const video = root.querySelector('video');
+  if (reduce || !matchMedia('(min-width: 64rem) and (min-height: 40rem)').matches) return;
+  root.classList.add('is-live');
+  root.dataset.split = String(SPLIT);
+  steps.forEach((s) => { s.dataset.start = s.dataset.at === '1' ? String(SPLIT + 0.08) : '0'; });
+
+  let raf = 0;
+  const frame = () => {
+    raf = 0;
+    const r = root.getBoundingClientRect();
+    const range = Math.max(1, r.height - innerHeight);
+    const p = Math.min(1, Math.max(0, -r.top / range));
+    root.style.setProperty('--walk', p.toFixed(4)); // not --p: the parts' and the player's lines use that name
+    root.style.setProperty('--dim', (Math.min(1, Math.max(0, (p - SPLIT + 0.06) / 0.12)) * 0.8).toFixed(3));
+    const at = p < SPLIT ? 0 : 1;
+    steps.forEach((s) => s.classList.toggle('is-on', Number(s.dataset.at) === at));
+    root.toggleAttribute('data-showing', at === 1 && r.bottom > innerHeight * 0.3);
+    // the question's words light from when it rises into view until just before the walk turns
+    const words = root.querySelectorAll('.hp-q-text .w');
+    const lit = Math.min(1, Math.max(0, (innerHeight * 0.5 - r.top) / (innerHeight * 0.5 + range * SPLIT * 0.8)));
+    words.forEach((w, i) => w.classList.toggle('on', i < Math.round(lit * words.length)));
+    // the video never plays on where it cannot be seen
+    if (video && !video.paused && (at !== 1 || r.bottom < innerHeight * 0.3)) video.pause();
+  };
+  const request = () => {
+    if (!raf) raf = requestAnimationFrame(frame);
+  };
+  addEventListener('scroll', request, { passive: true });
+  addEventListener('resize', request);
+  root.addEventListener('words-ready', request);
+  frame();
+}
+
 /* ---- The first decision ---- */
 const INDICATOR = Object.fromEntries(model.indicators.map((i) => [i.key, i.short]));
 const firstSentence = (t) => t.split(/(?<=[.!?])\s/)[0];
@@ -144,6 +186,8 @@ function tryReset(root) {
 export default function mount() {
   const w = document.querySelector('[data-walk]');
   if (w) walk(w);
+  const c = document.querySelector('[data-cwalk]');
+  if (c) closingWalk(c);
   const d = document.querySelector('.hp-decide');
   if (d) decide(d);
   const t = document.querySelector('[data-try]');

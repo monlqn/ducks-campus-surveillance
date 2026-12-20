@@ -21,11 +21,13 @@ export default function mount(root) {
     }),
   );
   text.classList.add('is-live');
+  root.dispatchEvent(new Event('words-ready', { bubbles: true })); // a walk that drives the words can light them now
 
   const spans = [...text.querySelectorAll('.w')];
   let queued = false;
   const update = () => {
     queued = false;
+    if (root.closest('[data-cwalk].is-live')) return; // the closing walk lights the words itself (js/home-walk.js)
     const line = innerHeight * 0.62;
     const atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
     for (const s of spans) s.classList.toggle('on', atEnd || s.getBoundingClientRect().top < line);
