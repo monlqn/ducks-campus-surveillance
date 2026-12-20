@@ -1251,8 +1251,8 @@
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 1.25rem;
-  padding: 1.25rem 1.5rem 1.25rem 1.25rem;
+  gap: 1.5rem;
+  padding: 1rem 1.5rem 1rem 1rem;
   border: 1px solid var(--line);
   border-radius: 20px;
   background: var(--card);
@@ -1263,9 +1263,9 @@
 }
 
 .crew-card .avatar {
-  width: 5rem;
-  height: 5rem;
-  font-size: 1.5rem;
+  width: 7rem;
+  height: 7rem;
+  font-size: 2rem;
   box-shadow: none;
 }
 
@@ -1353,14 +1353,15 @@
 
   .crew-card {
     gap: 1rem;
-    padding: 1.25rem 1.25rem 1.25rem 1rem;
+    padding: 1rem 1rem 1rem 0.875rem;
     border-radius: 18px;
   }
 
+  /* as large as the text beside it leaves room for: 4.75rem from about 400px wide, smaller on a narrower phone */
   .crew-card .avatar {
-    width: 3.5rem;
-    height: 3.5rem;
-    font-size: 1.05rem;
+    width: clamp(3.5rem, 19vw, 4.75rem);
+    height: clamp(3.5rem, 19vw, 4.75rem);
+    font-size: 1.35rem;
   }
 
   .crew-card .name-last {
@@ -1387,8 +1388,8 @@
 /* ---- Wide: the members over the water ----
    The ducks, their wakes and reflections reach 71% of the way down the film at their lowest (measured across the
    whole loop), so the scene always keeps the film's whole 16:9 (never cropped, so the ducks never move) and the
-   row of cards, photos included, stays inside its bottom 28%: 228px, which 28% of the scene covers from 1440px
-   wide. Narrower, the layout above (scene first, then the name and the cards) stands. */
+   row of cards, photos included, stays inside its bottom 28% (227px at 1440px wide); the photos grow with the
+   screen (--photo). Narrower, the layout above (scene first, then the name and the cards) stands. */
 @media (min-width: 90rem) {
   /* the scene ends the page's last section, so it meets the footer with no strip of ground under it */
   .hp-film {
@@ -1403,7 +1404,7 @@
     gap: 2.5rem;
     min-height: 56.25vw;
     margin-inline: calc(-1 * var(--bleed));
-    padding: 3rem var(--bleed) 1.25rem;
+    padding: 3rem var(--bleed) 0.75rem;
     overflow: hidden;
     background: var(--lake-deep);
     isolation: isolate;
@@ -1477,11 +1478,12 @@
   }
 
   .crew-card {
+    --photo: 6rem;
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 0;
-    padding: 3.625rem 1rem 1rem;
+    padding: calc(var(--photo) * 0.62 + 0.6rem) 1rem 0.8rem;
     border-color: rgb(243 237 226 / 0.22);
     border-radius: 18px;
     background: rgb(16 41 44 / 0.14);
@@ -1496,12 +1498,12 @@
 
   .crew-card .avatar {
     position: absolute;
-    top: -1.5rem;
+    top: calc(var(--photo) * -0.38);
     left: 50%;
-    width: 4.5rem;
-    height: 4.5rem;
-    margin-left: -2.25rem;
-    font-size: 1.35rem;
+    width: var(--photo);
+    height: var(--photo);
+    margin-left: calc(var(--photo) / -2);
+    font-size: calc(var(--photo) * 0.3);
     box-shadow: 0 0 0 3px rgb(243 237 226 / 0.85), 0 6px 18px rgb(16 41 44 / 0.45);
   }
 
@@ -1517,8 +1519,8 @@
   .crew-card .work {
     flex-direction: column;
     align-items: center;
-    gap: 0.4rem;
-    margin-top: 0.7rem;
+    gap: 0.3rem;
+    margin-top: 0.55rem;
   }
 
   .crew-card .work li {
@@ -1560,6 +1562,19 @@
   .crew-card:focus-visible .crew-card-go {
     background: var(--card);
     color: var(--action);
+  }
+}
+
+/* the room under the ducks grows with the scene (its bottom 28%, the scene 56.25vw tall), so the photos grow too */
+@media (min-width: 100rem) {
+  .crew-card {
+    --photo: 7.25rem;
+  }
+}
+
+@media (min-width: 115rem) {
+  .crew-card {
+    --photo: 8.5rem;
   }
 }
 
