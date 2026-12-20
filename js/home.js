@@ -101,21 +101,25 @@ function presentationPlayer(video, list) {
     video.controls = true;
   });
 
+  // The five parts as the video's own timeline: each part's column is as wide as the part is long, so the tracks
+  // under them join into one line across the film. Each presenter's face sits in a detection box that locks on (cyan)
+  // while their part plays.
   const lines = [];
   const buttons = parts.map((part, i) => {
     const end = parts[i + 1]?.at ?? length;
     const member = byName.get(part.by);
-    const line = h('span', { class: 'hp-part-line', 'aria-hidden': 'true' });
+    const line = h('span', { class: 'hp-part-line' });
     lines.push({ line, from: part.at, to: end });
     const button = h('button', { type: 'button', class: 'hp-part', 'aria-label': `${part.title}, presented by ${part.by}. Play from ${clock(part.at)}` },
-      member ? avatar(member) : null,
+      h('span', { class: 'hp-part-face', 'aria-hidden': 'true' }, member ? avatar(member) : null),
       h('span', { class: 'hp-part-at', 'aria-hidden': 'true', text: clock(part.at) }),
       h('span', { class: 'hp-part-title', 'aria-hidden': 'true', text: part.title }),
       h('span', { class: 'hp-part-by', 'aria-hidden': 'true', text: part.by }),
-      line);
+      h('span', { class: 'hp-part-track', 'aria-hidden': 'true' }, line));
     button.addEventListener('click', () => start(part.at));
     return button;
   });
+  list.style.setProperty('--cols', parts.map((part, i) => `${(parts[i + 1]?.at ?? length) - part.at}fr`).join(' '));
   list.replaceChildren(...buttons.map((b) => h('li', {}, b)));
 
   let current = -1;
@@ -126,7 +130,7 @@ function presentationPlayer(video, list) {
     let now = 0;
     lines.forEach(({ line, from, to }, i) => {
       if (t >= from) now = i;
-      line.style.transform = `scaleX(${Math.max(0, Math.min(1, (t - from) / (to - from)))})`;
+      line.style.setProperty('--p', Math.max(0, Math.min(1, (t - from) / (to - from))));
     });
     if (now !== current && (t > 0 || !video.paused)) {
       buttons[current]?.removeAttribute('aria-current');
