@@ -50,6 +50,11 @@ Mockups A–F were built from the real pages (`spike/`, not committed); the owne
   scenes). On a phone the whole painting shows, then the name in ink, then the cards. Declared under Figma AI on
   References. A looping Veo film from this still (first and last frame the same) was approved at 90 Weave credits
   but refused for low credits; the markup notes how the still becomes a looping video with a pause button.
+- **The lake film made** (owner subscribed to Weave): Veo 3.1 Fast, 8 s, 1080p, no audio, painting B as first and
+  last frame, 90 Weave credits. Encoded to video/lake-ducks-1600.mp4 and -960.mp4 (H.264, no audio, faststart).
+  js/home.js lays it over the painting when motion is allowed, loads it as the scene nears the screen, plays it only
+  on screen, and adds a pause button (Lucide pause/play) in the scene's top-right corner; a visitor's pause holds.
+  Without script or under reduced motion the painting stands still. Declared under Veo on References.
 - **Later:** the work-table graphic (owner, 2026-12-20).
 - **All five photos in** (2026-12-20): Charm's and Joshua's arrived; Joshua's cropped to the others' framing; all
   400 px squares, no metadata, named by surname. The initials fallback stays in the code for any future member.

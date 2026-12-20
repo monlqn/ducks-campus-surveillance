@@ -27,6 +27,38 @@ function memberCard(m) {
 }
 if (list) list.replaceChildren(...members.map((m) => h('li', {}, memberCard(m))));
 
+/* ---- The lake film: the painting at the end of the page, moving (eight seconds, its first and last frame the
+   painting, so it loops without a seam). The painting itself stays in the page underneath: it is what shows
+   without script and under reduced motion. The film loads as the scene nears the screen, plays only while it is
+   on screen, and carries a pause button that stays paused until pressed again. ---- */
+function lakeFilm(scene) {
+  if (!scene || matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+  const phone = matchMedia('(max-width: 900px)').matches;
+  const video = h('video', { class: 'hp-crew-scene-media hp-crew-film', muted: true, loop: true, playsinline: true, preload: 'none', 'aria-hidden': 'true' });
+  video.muted = true; // the attribute alone does not satisfy every browser's autoplay rule
+  const button = h('button', { class: 'hp-crew-pause', type: 'button', 'aria-label': 'Pause the lake film' }, icon('pause'));
+  let held = false; // the visitor paused it
+  let seen = false;
+  const play = () => { if (!held && seen) video.play().catch(() => {}); };
+  button.addEventListener('click', () => {
+    held = !held;
+    if (held) video.pause(); else play();
+    button.setAttribute('aria-label', held ? 'Play the lake film' : 'Pause the lake film');
+    button.replaceChildren(icon(held ? 'play' : 'pause'));
+  });
+  video.addEventListener('playing', () => scene.classList.add('is-playing'), { once: true });
+  new IntersectionObserver(([e]) => {
+    seen = e.isIntersecting;
+    if (seen && !video.src) {
+      video.src = phone ? './video/lake-ducks-960.mp4' : './video/lake-ducks-1600.mp4';
+      scene.querySelector('.hp-crew-scene-media').after(video);
+      scene.append(button);
+    }
+    if (seen) play(); else video.pause();
+  }, { rootMargin: '200px 0px' }).observe(scene);
+}
+lakeFilm(document.querySelector('.hp-crew-scene'));
+
 const groupName = document.getElementById('group-name');
 if (groupName) groupName.textContent = group.name;
 

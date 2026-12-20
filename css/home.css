@@ -707,6 +707,50 @@
   object-position: 70% 40%;
 }
 
+/* The film over the painting fades in once it plays, so the swap never flashes. */
+.hp-crew-film {
+  opacity: 0;
+  transition: opacity 400ms ease;
+}
+
+.hp-crew-scene.is-playing .hp-crew-film {
+  opacity: 1;
+}
+
+/* Its pause button: a solid disc in the page's colours in the scene's top-right corner, clear of the cards. */
+.hp-crew-pause {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--action);
+  font-size: 1rem;
+  box-shadow: 0 4px 14px rgb(16 41 44 / 0.25);
+  cursor: pointer;
+  transition: transform 160ms var(--ease-out), background-color 200ms ease;
+}
+
+.hp-crew-pause:hover {
+  background: var(--action-soft);
+}
+
+.hp-crew-pause:active {
+  transform: scale(0.95);
+}
+
+.hp-crew-pause:focus-visible {
+  outline: 3px solid var(--scan);
+  outline-offset: 3px;
+}
+
 /* The shade: deep lake teal from the left and from the bottom, so the name and the cards read; the ducks and the
    sun on the right stay clear. */
 .hp-crew-scene::before {
@@ -970,6 +1014,17 @@
     aspect-ratio: 4 / 3;
     border-radius: 18px;
     object-position: 78% 30%;
+  }
+
+  /* the film lies exactly over the painting */
+  .hp-crew-scene {
+    position: relative;
+  }
+
+  .hp-crew-film {
+    position: absolute;
+    top: 0;
+    left: 0;
   }
 
   .hp-crew-name {
