@@ -678,20 +678,28 @@
   margin-top: 3.5rem;
 }
 
-/* The scene: the campus lake at evening, the page's closing picture (the gate opens it at morning). A panel on the
-   wrap's lines with the film card's radius; the name sits on its shaded lower left in the lake's light ink, the
-   logo locked up with the word; the member cards overlap its lower edge (--crew-overlap). */
+/* The scene: the campus lake at evening, the page's closing picture (the gate opens it at morning). It runs edge to
+   edge across the window (--bleed is the distance from the wrap's line to the window's edge) and close to the
+   film's own 16:9, so the whole lake shows; the name sits on the wrap's left line on its shaded lower left in the
+   lake's light ink, the logo locked up with the word; the member cards overlap its lower edge (--crew-overlap).
+   The section clips the bleed sideways, so the window's scrollbar never adds a sideways scroll. */
+.hp-film {
+  overflow-x: clip;
+}
+
 .hp-crew {
   --crew-overlap: 7.5rem;
+  --bleed: calc(50vw - 50cqw);
+  container-type: inline-size;
 }
 
 .hp-crew-scene {
   position: relative;
   display: grid;
   align-content: end;
-  min-height: clamp(34rem, 50vw, 44rem);
-  padding: 3rem 3rem calc(var(--crew-overlap) + 2.5rem);
-  border-radius: 20px;
+  min-height: clamp(36rem, 56.25vw, 100svh);
+  margin-inline: calc(-1 * var(--bleed));
+  padding: 3rem var(--bleed) calc(var(--crew-overlap) + 3rem);
   overflow: hidden;
   background: var(--lake-deep);
   isolation: isolate;
@@ -720,8 +728,8 @@
 /* Its pause button: a solid disc in the page's colours in the scene's top-right corner, clear of the cards. */
 .hp-crew-pause {
   position: absolute;
-  top: 1rem;
-  right: 1rem;
+  top: 1.5rem;
+  right: var(--bleed);
   z-index: 1;
   display: grid;
   place-items: center;
@@ -998,6 +1006,7 @@
   .hp-crew-scene {
     display: block;
     min-height: 0;
+    margin-inline: 0;
     padding: 0;
     overflow: visible;
     background: none;
@@ -1007,12 +1016,15 @@
     content: none;
   }
 
+  /* the painting runs edge to edge on a phone too */
   .hp-crew-scene-media {
     position: static;
     display: block;
+    width: 100vw;
+    max-width: none;
     height: auto;
+    margin-inline: calc(-1 * var(--bleed));
     aspect-ratio: 4 / 3;
-    border-radius: 18px;
     object-position: 78% 30%;
   }
 
@@ -1021,10 +1033,16 @@
     position: relative;
   }
 
+  /* (it shares the painting's class, so the same pull to the window's edge places it) */
   .hp-crew-film {
     position: absolute;
     top: 0;
     left: 0;
+  }
+
+  .hp-crew-pause {
+    top: 1rem;
+    right: calc(1rem - var(--bleed));
   }
 
   .hp-crew-name {

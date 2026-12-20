@@ -63,6 +63,10 @@ Mockups A–F were built from the real pages (`spike/`, not committed); the owne
   ducks in every frame, tree and clouds moving, loop join smaller than one frame step. Kling adds sound with no
   option to turn it off; the web encodes drop the audio track. New names (img/lake-water-*.webp, video/lake-water-*.mp4)
   so no browser keeps the old clip from its cache.
+- **The lake runs edge to edge** (owner: "bigger on screen", 2026-12-20): the scene leaves the wrap and spans the
+  window, close to the film's 16:9 (min(56.25vw, the screen's height), at least 36rem), so the whole lake shows; the
+  name, pause button and cards stay on the wrap's lines (.hp-crew is a size container, --bleed = 50vw - 50cqw); the
+  section clips sideways so the scrollbar adds no sideways scroll. On a phone the painting runs edge to edge too.
 - **Later:** the work-table graphic (owner, 2026-12-20).
 - **All five photos in** (2026-12-20): Charm's and Joshua's arrived; Joshua's cropped to the others' framing; all
   400 px squares, no metadata, named by surname. The initials fallback stays in the code for any future member.
