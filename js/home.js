@@ -18,9 +18,10 @@ const list = document.getElementById('members');
 function memberCard(m) {
   return h(
     'a',
-    { class: 'crew-card', href: `./references.html#${memberId(m)}` },
+    // The accessible name says where the card goes; copying the section copies only what is on screen.
+    { class: 'crew-card', href: `./references.html#${memberId(m)}`, 'aria-label': `${m.name}: ${m.work.map((w) => w.text).join(', ')}. Full contributions on References` },
     avatar(m),
-    h('div', { class: 'crew-card-text' }, h('strong', { text: m.name }), workList(m), h('span', { class: 'visually-hidden', text: ': full contributions' })),
+    h('div', { class: 'crew-card-text' }, h('strong', { text: m.name }), workList(m)),
     h('span', { class: 'crew-card-go' }, icon('arrow-right')),
   );
 }

@@ -31,6 +31,12 @@ Mockups A–F were built from the real pages (`spike/`, not committed); the owne
   card opens that member's own card on References (`#member-<surname>`, js/people.js memberId). On a real pointer
   the card lifts 2px, the photo zooms 1.03 inside its circle and the arrow nudges; a press settles it; under reduced
   motion only the colours change.
+- **Restructured to the founders row** (owner: still raw; the cards were then rebuilt to the taste skill's
+  references/cards.md, read in full this time): the identity as a left-aligned band (logo beside the course and the
+  name), then all five members as one full row of cards, photograph leading, name held at two lines so the row lines
+  up, work items 16px in the ink, a hairline and no shadow at rest. Below 75rem each card becomes a full-width row
+  (a 3 + 2 row would leave a hole); on a phone the band stacks. The link's accessible name replaces hidden text, so
+  copying the section copies only what is on screen.
 - **Not pushed** until the owner approves the final design.
 
 ## Approaches considered

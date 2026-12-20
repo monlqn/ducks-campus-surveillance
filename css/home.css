@@ -669,38 +669,46 @@
 
 /* ================================================================ The group
 
-   Under the film, two columns that start and end on the same lines. Left, the identity: the logo at the top, level
-   with the first member, and the course with the name's meaning anchored to the bottom, level with the last, set large in ink with its capitals in the action green so
-   DUCKS reads down the left edge. Right, the people: a list only as wide as a member's row needs, its five rows
-   sharing the column's height evenly. */
+   Under the film. First the identity as a band, left-aligned: the logo beside the course and the name's meaning, its
+   capitals in the action green so DUCKS reads down the left edge. Then the people, the section's subject: all five
+   in one full row of cards (taste skill, references/cards.md: rows on the grid, every row full, the card barely
+   there, the photograph leading). Each card opens that member's full contributions on References. */
 
 .hp-crew {
   display: grid;
-  grid-template-columns: minmax(0, 26rem) minmax(0, 36rem);
-  justify-content: space-between;
-  gap: clamp(2.5rem, 5vw, 5rem);
-  align-items: stretch;
+  gap: 2.75rem;
   margin-top: 3.5rem;
 }
 
 .hp-crew-name {
-  container-type: inline-size;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  column-gap: 2.75rem;
+  align-content: center;
+}
+
+.hp-crew-name > * {
+  grid-column: 2;
+}
+
+.hp-crew-name > .hp-crew-logo {
+  grid-column: 1;
+  grid-row: 1 / 3;
+  align-self: center;
 }
 
 .hp-crew-logo {
   display: block;
-  width: 12.5rem;
-  height: 12.5rem;
-  margin-bottom: 1.5rem;
+  width: 10rem;
+  height: 10rem;
   border-radius: 50%;
   box-shadow: 0 18px 40px rgb(16 41 44 / 0.22), 0 0 0 6px var(--card);
 }
 
 .hp-crew-course {
-  margin: auto 0 1rem;
+  align-self: end;
+  margin: 0 0 0.9rem;
   font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0.14em;
@@ -709,11 +717,11 @@
 }
 
 .hp-crew h3 {
+  align-self: start;
   margin: 0;
-  /* Sized to its own column (cqi), so its longest line, "Concerned with", spans the column at any width. */
-  font-size: clamp(2.2rem, 13.5cqi, 3.6rem);
+  font-size: clamp(2.2rem, 3.4vw, 3rem);
   font-weight: 500;
-  line-height: 1.02;
+  line-height: 1.04;
   letter-spacing: var(--display-tracking);
   color: var(--ink);
 }
@@ -727,16 +735,10 @@
   color: var(--action);
 }
 
-.hp-crew-people {
-  display: flex;
-  flex-direction: column;
-}
-
 .hp-crew #members {
-  flex: 1;
   display: grid;
-  grid-auto-rows: 1fr;
-  gap: 0.75rem;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -754,41 +756,58 @@
   content: none;
 }
 
-/* A member: one card, the site's card surface, that opens their full contributions on References. */
+/* A member's card: barely there at rest (the card fill one step off the page, a hairline, no shadow until hover),
+   the photograph leading, the name at 20px weight 500 held at two lines so the row's names and work items line up,
+   and the card's text 16px in the ink, never small grey text. */
 .crew-card {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: 1.25rem;
-  align-items: center;
-  padding: 0.9rem 1.25rem 0.9rem 0.9rem;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 1.5rem 1.25rem 1.5rem 1.5rem;
   border: 1px solid var(--line);
   border-radius: 20px;
   background: var(--card);
-  box-shadow: var(--shadow);
   color: var(--ink);
   text-decoration: none;
   transition: transform 200ms var(--ease-out), box-shadow 200ms ease, border-color 200ms ease;
 }
 
 .crew-card .avatar {
-  width: 4.75rem;
-  height: 4.75rem;
-  font-size: 1.4rem;
+  width: 6.5rem;
+  height: 6.5rem;
+  margin-bottom: 1.25rem;
+  font-size: 1.9rem;
   box-shadow: none;
 }
 
 .crew-card strong {
   display: block;
-  font-size: 1.15rem;
-  font-weight: 700;
-  line-height: 1.25;
+  min-height: 2.6em;
+  font-size: 1.2rem;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.005em;
 }
 
 .crew-card .work {
-  margin-top: 0.5rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.55rem;
+  margin-top: 0.9rem;
 }
 
+.crew-card .work li {
+  font-size: 1rem;
+  font-weight: 500;
+  color: color-mix(in srgb, var(--ink) 84%, transparent);
+}
+
+/* The way in: a small disc in the card's top-right corner. */
 .crew-card-go {
+  position: absolute;
+  top: 1.25rem;
+  right: 1.25rem;
   display: grid;
   place-items: center;
   width: 2.5rem;
@@ -796,7 +815,7 @@
   border-radius: 50%;
   background: var(--action-soft);
   color: var(--action);
-  font-size: 1.05rem;
+  font-size: 1rem;
   transition: background-color 200ms ease, color 200ms ease;
 }
 
@@ -820,8 +839,8 @@
   color: var(--on-action);
 }
 
-/* Movement only for a real pointer, and never under reduced motion: the card lifts 2px, the photo zooms inside its
-   circle, the arrow nudges toward where the card goes; a press settles it back. */
+/* Movement only for a real pointer, and never under reduced motion (emil-design-eng): the card lifts 2px and gains
+   its soft shadow, the photo zooms inside its circle, the arrow nudges toward where the card goes; a press settles. */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .crew-card:hover {
     transform: translateY(-2px);
@@ -842,49 +861,76 @@
   }
 }
 
-/* Medium screens: the left column would be too narrow for the name, so the identity becomes a band above the list,
-   the logo beside the course and the name. */
-@media (max-width: 75rem) and (min-width: 40.01rem) {
-  .hp-crew {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 2.5rem;
-  }
-
-  .hp-crew-name {
-    container-type: normal;
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    grid-template-rows: auto 1fr;
-    column-gap: 2.5rem;
-    align-items: end;
-  }
-
-  .hp-crew-logo {
-    grid-row: 1 / 3;
-    align-self: center;
-    margin-bottom: 0;
-  }
-
-  .hp-crew-course {
-    margin-bottom: 1rem;
-  }
-
-  .hp-crew h3 {
-    align-self: start;
-    margin-top: 0;
-    font-size: clamp(2.4rem, 5.5vw, 3.6rem);
-  }
-
+/* Narrower: five cards no longer fit one row, and a 3 + 2 row leaves a hole, so each member becomes a full-width
+   row card: the circle, the name and the work items side by side, the arrow at the right. */
+@media (max-width: 75rem) {
   .hp-crew #members {
-    grid-auto-rows: auto;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+
+  .crew-card {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1.25rem;
+    padding: 1.25rem 1.5rem 1.25rem 1.25rem;
+  }
+
+  .crew-card .avatar {
+    width: 5rem;
+    height: 5rem;
+    margin-bottom: 0;
+    font-size: 1.5rem;
+  }
+
+  .crew-card strong {
+    min-height: 0;
+  }
+
+  .crew-card .work {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    margin-top: 0.6rem;
+  }
+
+  .crew-card-go {
+    position: static;
   }
 }
 
-/* On a phone the two items always stack, so no row looks different because its words happen to be short. */
+/* A phone: the band stacks, and each card tightens; its two work items stack. */
 @media (max-width: 40rem) {
+  .hp-crew {
+    gap: 2rem;
+    margin-top: 2.5rem;
+  }
+
+  .hp-crew-name {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+  }
+
+  .hp-crew-name > *,
+  .hp-crew-name > .hp-crew-logo {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .hp-crew-logo {
+    margin-bottom: 1.5rem;
+  }
+
+  .hp-crew-logo {
+    width: 7.5rem;
+    height: 7.5rem;
+  }
+
   .crew-card {
-    gap: 0.85rem;
-    padding: 0.85rem 0.85rem 0.85rem 0.75rem;
+    gap: 1rem;
+    padding: 1.25rem 1.25rem 1.25rem 1rem;
+    border-radius: 18px;
   }
 
   .crew-card .avatar {
@@ -897,15 +943,16 @@
     font-size: 1.05rem;
   }
 
+  .crew-card .work {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.4rem;
+  }
+
   .crew-card-go {
     width: 2rem;
     height: 2rem;
     font-size: 0.95rem;
-  }
-
-  .crew-card .work {
-    flex-direction: column;
-    align-items: flex-start;
   }
 }
 
@@ -982,38 +1029,6 @@
     max-width: none;
   }
 
-  .hp-crew {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 2.25rem;
-    margin-top: 2.5rem;
-  }
-
-  .hp-crew-course {
-    margin-bottom: 1.25rem;
-  }
-
-  .hp-crew h3 {
-    margin-top: 0;
-  }
-
-  .hp-crew #members {
-    grid-auto-rows: auto;
-  }
-
-  .hp-crew-logo {
-    width: 8.5rem;
-    height: 8.5rem;
-  }
-
-  .crew-card {
-    gap: 1rem;
-  }
-
-  .crew-card .avatar {
-    width: 4rem;
-    height: 4rem;
-    font-size: 1.2rem;
-  }
 }
 
 @media (max-width: 40rem) {
