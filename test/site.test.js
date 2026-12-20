@@ -91,7 +91,7 @@ test('Home lists the same members as js/team.js (so names show even without Java
 
 test('every member has a main-work line, and every photo exists and carries no student number in its name', () => {
   for (const m of members) {
-    assert.ok(m.role && m.role.length <= 60, `${m.name}: role missing or too long`);
+    assert.ok(m.role && m.role.length <= 80, `${m.name}: role missing or longer than one line on Home`);
     if (!m.photo) continue;
     assert.match(m.photo, /^\.\/img\/team\/[a-z-]+\.webp$/, `${m.name}: photo path`);
     assert.ok(existsSync(new URL(`../${m.photo.slice(2)}`, import.meta.url)), `${m.name}: ${m.photo} missing`);

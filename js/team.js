@@ -14,7 +14,7 @@ export const group = {
 export const members = [
   {
     name: 'Laquian, Rheimon J.',
-    role: 'Project setup, research and the site redesign',
+    role: 'Project setup, research, the site redesign and visuals',
     photo: './img/team/laquian.webp',
     parts: [
       'Project setup: set up the GitHub repository, GitHub Pages hosting and automated checks, checked the build against the course brief, and kept the README up to date',
@@ -26,7 +26,7 @@ export const members = [
   },
   {
     name: 'Legaspi, Charmaine Andrea G.',
-    role: 'Website build, the eight-indicator matrix and site checks',
+    role: 'Website build, the eight-indicator matrix, source checks and proofreading',
     parts: [
       'Scoring matrix: helped brainstorm the simulator’s decisions and indicators, rebuilt the scoring matrix into its final eight-indicator version, and wrote the interaction legend',
       'Website development: built the first version of the four-page website, the simulator and the scoring engine, with its automated tests',
@@ -51,7 +51,7 @@ export const members = [
   },
   {
     name: 'Urag, Joshua Alexis M.',
-    role: 'Project planning and the scores for every option',
+    role: 'Project planning, the scores for every option and scenario research',
     parts: [
       'Project planning: helped brainstorm the simulator’s decisions and indicators, and set up the group’s planning sheet and the first layout of the scoring matrix',
       'Scoring matrix: entered the first full set of scores and interactions for every decision option',
