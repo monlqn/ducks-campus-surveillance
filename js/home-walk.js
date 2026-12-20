@@ -61,38 +61,58 @@ function walk(root) {
   frame();
 }
 
-/* ---- The close: the second walk ----
-   Mirrors the opening at the page's end (css/home.css "The close"): the lake stands on the screen while the scroll
-   moves from the guiding question (its words lighting as you go) to our presentation on the dimmed lake. Live only
-   with motion allowed and a screen big enough to hold the presentation; otherwise the steps stand one after the
-   other and the word moment lights the question by itself. Each step's data-start is where it begins in the
-   walk (0 to 1), so the page's menu can land on it. */
+/* ---- The close: one backdrop, a second walk (css/home.css "The close") ----
+   Live (motion allowed, a screen big enough to hold the presentation): the steps lie over each other on the pinned
+   lake and the scroll along .hp-cwalk-run moves from the guiding question (its words lighting as you go) to our
+   presentation on the dimmed lake; then the group scrolls up over the same water and the lake brightens again.
+   Not live: the parts scroll over the pinned lake one after the other, the lake dimming under the presentation,
+   and the word moment lights the question by itself. data-split and data-range (the walk's length in pixels) let
+   the page's menu find the steps. */
 const SPLIT = 0.42; // the question has the walk's first part; the presentation the rest
 function closingWalk(root) {
   const steps = [...root.querySelectorAll('.hp-cwalk-step')];
-  const video = root.querySelector('video');
-  if (reduce || !matchMedia('(min-width: 64rem) and (min-height: 40rem)').matches) return;
-  root.classList.add('is-live');
-  root.dataset.split = String(SPLIT);
-  steps.forEach((s) => { s.dataset.start = s.dataset.at === '1' ? String(SPLIT + 0.08) : '0'; });
+  const run = root.querySelector('.hp-cwalk-run');
+  const show = root.querySelector('.hp-cwalk-show');
+  const group = root.querySelector('.hp-film');
+  const video = root.querySelector('.hp-player-video');
+  const live = !reduce && matchMedia('(min-width: 64rem) and (min-height: 40rem)').matches;
+  const wide = matchMedia('(min-width: 90rem)');
+  if (live) {
+    root.classList.add('is-live');
+    root.dataset.split = String(SPLIT);
+    steps.forEach((s) => { s.dataset.start = s.dataset.at === '1' ? String(SPLIT + 0.08) : '0'; });
+  }
+  const groupDim = () => (wide.matches ? 0 : 0.5); // narrower, the glass cards lie over the ducks: a little dimmer
 
   let raf = 0;
   const frame = () => {
     raf = 0;
     const r = root.getBoundingClientRect();
-    const range = Math.max(1, r.height - innerHeight);
+    if (!live) {
+      // the lake dims while the presentation fills the screen's middle, and a little for the group
+      const sr = show.getBoundingClientRect();
+      const gr = group.getBoundingClientRect();
+      const mid = innerHeight / 2;
+      const dim = sr.top < mid && sr.bottom > mid ? 0.8 : gr.top < mid ? groupDim() : 0;
+      root.style.setProperty('--dim', String(dim));
+      return;
+    }
+    const range = Math.max(1, run.offsetHeight);
+    root.dataset.range = String(range);
     const p = Math.min(1, Math.max(0, -r.top / range));
+    // how far the group has come up over the lake, 0 to 1
+    const g = Math.min(1, Math.max(0, (-r.top - range) / innerHeight));
     root.style.setProperty('--walk', p.toFixed(4)); // not --p: the parts' and the player's lines use that name
-    root.style.setProperty('--dim', (Math.min(1, Math.max(0, (p - SPLIT + 0.06) / 0.12)) * 0.8).toFixed(3));
-    const at = p < SPLIT ? 0 : 1;
+    const presDim = Math.min(1, Math.max(0, (p - SPLIT + 0.06) / 0.12)) * 0.8;
+    root.style.setProperty('--dim', (presDim + (groupDim() - presDim) * g).toFixed(3));
+    const at = p < SPLIT ? 0 : -r.top < range + innerHeight * 0.25 ? 1 : 2;
     steps.forEach((s) => s.classList.toggle('is-on', Number(s.dataset.at) === at));
-    root.toggleAttribute('data-showing', at === 1 && r.bottom > innerHeight * 0.3);
     // the question's words light from when it rises into view until just before the walk turns
     const words = root.querySelectorAll('.hp-q-text .w');
     const lit = Math.min(1, Math.max(0, (innerHeight * 0.5 - r.top) / (innerHeight * 0.5 + range * SPLIT * 0.8)));
     words.forEach((w, i) => w.classList.toggle('on', i < Math.round(lit * words.length)));
-    // the video never plays on where it cannot be seen
-    if (video && !video.paused && (at !== 1 || r.bottom < innerHeight * 0.3)) video.pause();
+    // the presentation never plays on where it cannot be seen
+    if (video && !video.paused && at !== 1) video.pause();
   };
   const request = () => {
     if (!raf) raf = requestAnimationFrame(frame);

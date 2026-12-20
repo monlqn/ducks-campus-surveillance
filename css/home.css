@@ -585,23 +585,27 @@
   }
 }
 
-/* ================================================================ The close: a second walk
+/* ================================================================ The close: one backdrop, a second walk
 
-   The page's end mirrors its opening (the walk to the gate, further down): the lake at evening stands on the
-   screen while the scroll moves through two steps, as the hero does with the gate. js/home-walk.js sets --walk (the
-   walk's progress, 0 to 1), --dim and the step that is on (.is-on); the picture eases in a little as it goes.
-     step 0  the guiding question, bottom left where the hero's lines sit, its words lighting with the scroll
-     step 1  the lake dims and our presentation stands on it: the viewfinder and the five parts under it
-   A thin line along the top fills with the walk, as in the opening. Without the walk (no script, reduced motion,
-   or a screen too small to hold the presentation) the two steps stand one after the other: the question over the
-   lake, one screen tall, then the presentation on the lake's teal. */
+   The page's end mirrors its opening: one backdrop, the lake at evening with its loop playing, stays pinned on the
+   screen from the guiding question to the page's last card (.hp-cwalk-stage is sticky through the whole section).
+   Over it:
+     the walk    two steps laid over each other on one pinned screen, the scroll moving from one to the next, as the
+                 hero does over the gate (js/home-walk.js sets --walk, 0 to 1, and the step that is on):
+                   step 0  the guiding question, bottom left where the hero's lines sit, its words lighting
+                   step 1  the lake dims and our presentation stands on it, its five parts beside it
+                 .hp-cwalk-run is the walk's length of scroll; a thin line along the top fills with it.
+     the group   DUCKS and the five cards scroll up over the same water when the walk is done, and end the page.
+   --dim darkens the lake: none under the question, deep under the presentation, lifting again for the group.
+   Without the walk (no script, reduced motion, or a screen too small to hold the presentation) the backdrop still
+   stays pinned and the question, the presentation and the group scroll over it one after the other. */
 .hp-cwalk {
   position: relative;
   background: var(--lake-deep);
   color: var(--lake-ink);
 }
 
-.hp-cwalk h2 {
+.hp-cwalk-step h2 {
   margin: 0 0 1.1rem;
   font-size: 0.82rem;
   font-weight: 700;
@@ -615,8 +619,16 @@
 }
 
 .hp-cwalk-stage {
-  position: relative;
+  position: sticky;
+  top: 0;
+  height: 100svh;
   overflow: clip;
+}
+
+/* everything over the backdrop starts at its top */
+.hp-cwalk-steps {
+  position: relative;
+  margin-top: -100svh;
 }
 
 .hp-cwalk-media {
@@ -635,9 +647,21 @@
   inset: 0;
   background:
     linear-gradient(90deg, rgb(16 41 44 / 0.8) 0%, rgb(16 41 44 / 0.45) 40%, rgb(16 41 44 / 0) 70%),
-    linear-gradient(0deg, rgb(16 41 44 / 0.75) 0%, rgb(16 41 44 / 0) 45%),
-    rgb(16 41 44 / var(--dim, 0));
+    linear-gradient(0deg, rgb(16 41 44 / 0.75) 0%, rgb(16 41 44 / 0) 45%);
   pointer-events: none;
+}
+
+/* the dimming: a layer of the lake's teal whose opacity is --dim; without the walk it eases between parts */
+.hp-cwalk-shade::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--lake-deep);
+  opacity: var(--dim, 0);
+}
+
+.hp-cwalk:not(.is-live) .hp-cwalk-shade::after {
+  transition: opacity 500ms ease;
 }
 
 .hp-cwalk-progress {
@@ -654,6 +678,10 @@
   position: relative;
 }
 
+.hp-cwalk-run {
+  height: 0;
+}
+
 /* the lake's loop over the painting, fading in once it plays (js/home.js lakeFilm); a backdrop, it loops on */
 .hp-cwalk-stage .lake-film {
   opacity: 0;
@@ -665,14 +693,15 @@
 }
 
 /* ---- live: one pinned screen, the steps laid over each other ---- */
-.hp-cwalk.is-live {
-  height: 330svh;
-}
-
-.hp-cwalk.is-live .hp-cwalk-stage {
+.hp-cwalk.is-live .hp-cwalk-steps {
   position: sticky;
   top: 0;
   height: 100svh;
+  pointer-events: none; /* the steps that are on take the pointer back */
+}
+
+.hp-cwalk.is-live .hp-cwalk-run {
+  height: 230svh;
 }
 
 .hp-cwalk.is-live .hp-cwalk-step {
@@ -689,6 +718,7 @@
 .hp-cwalk.is-live .hp-cwalk-step.is-on {
   opacity: 1;
   visibility: visible;
+  pointer-events: auto;
   transform: none;
   transition: opacity 420ms var(--ease-out), transform 620ms var(--ease-out), visibility 0s;
 }
@@ -766,28 +796,31 @@
   font-size: 0.85rem;
 }
 
-/* ---- not live: the two steps one after the other ---- */
-.hp-cwalk:not(.is-live) .hp-cwalk-media,
-.hp-cwalk:not(.is-live) .hp-cwalk-shade {
-  bottom: auto;
-  height: clamp(30rem, 86svh, 52rem);
-  transform: none;
-}
-
+/* ---- not live: the parts one after the other over the pinned backdrop ---- */
 .hp-cwalk:not(.is-live) .hp-cwalk-progress {
   display: none;
+}
+
+.hp-cwalk:not(.is-live) .hp-cwalk-media {
+  transform: none;
 }
 
 .hp-cwalk:not(.is-live) .hp-cwalk-q {
   display: flex;
   align-items: flex-end;
-  min-height: clamp(30rem, 86svh, 52rem);
+  min-height: 100svh;
   padding-bottom: clamp(6.5rem, 15vh, 9rem); /* clear of the page's menu at the window's foot */
 }
 
 .hp-cwalk:not(.is-live) .hp-cwalk-show {
   padding-block: var(--sec);
-  background: radial-gradient(ellipse 70% 50% at 50% 45%, rgb(54 193 196 / 0.1), transparent 70%);
+}
+
+/* a phone's tall screen crops the painting in on the ducks */
+@media (max-width: 40rem) {
+  .hp-cwalk-media {
+    object-position: 72% 50%;
+  }
 }
 
 /* ---- The guiding question: the question itself set large, its words lighting as it scrolls into view ---- */
@@ -1242,12 +1275,11 @@
    half the wrap wherever it is read); the section clips sideways, so the window's scrollbar adds no sideways
    scroll. Written narrow first; the overlay is the wide-screen layer at the end. */
 
-/* the walk lets go and the same lake comes up, undimmed, as the page's last frame; it meets the footer */
+/* the group lies on the close's backdrop (the pinned lake): no ground of its own */
 .hp-film {
+  position: relative;
   padding-block: 0;
-  background: var(--lake-deep);
   color: var(--lake-ink);
-  overflow-x: clip;
 }
 
 .hp-film :focus-visible {
@@ -1261,65 +1293,6 @@
 
 .hp-crew-scene {
   position: relative;
-}
-
-.hp-crew-scene-media {
-  display: block;
-  width: 100vw;
-  max-width: none;
-  height: auto;
-  margin-inline: calc(-1 * var(--bleed));
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
-  object-position: 70% 45%;
-}
-
-/* The film lies exactly over the painting (it shares the painting's class, so the same pull to the window's edge
-   places it) and fades in once it plays, so the swap never flashes. */
-.hp-crew-scene .lake-film {
-  position: absolute;
-  top: 0;
-  left: 0;
-  opacity: 0;
-  transition: opacity 400ms ease;
-}
-
-.hp-crew-scene.is-playing .lake-film {
-  opacity: 1;
-}
-
-/* Its pause button: a solid disc in the page's colours in the scene's top-right corner. */
-.hp-crew-pause {
-  position: absolute;
-  top: 1rem;
-  right: calc(1rem - var(--bleed));
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: var(--card);
-  color: var(--action);
-  font-size: 1rem;
-  box-shadow: 0 4px 14px rgb(16 41 44 / 0.25);
-  cursor: pointer;
-  transition: transform 160ms var(--ease-out), background-color 200ms ease;
-}
-
-.hp-crew-pause:hover {
-  background: var(--action-soft);
-}
-
-.hp-crew-pause:active {
-  transform: scale(0.95);
-}
-
-.hp-crew-pause:focus-visible {
-  outline: 3px solid var(--scan);
-  outline-offset: 3px;
 }
 
 /* The name: the course line, DUCKS with the logo locked up as its seal, and what the letters stand for, their
@@ -1499,11 +1472,6 @@
 
 /* A phone: the painting crops in on the ducks over the water; each card tightens and its two work items stack. */
 @media (max-width: 40rem) {
-  .hp-crew-scene-media {
-    aspect-ratio: 4 / 3;
-    object-position: 78% 30%;
-  }
-
   .crew-card {
     gap: 1rem;
     padding: 1rem 1rem 1rem 0.875rem;
@@ -1538,57 +1506,20 @@
   }
 }
 
-/* ---- Phone and tablet: the lake as the stage ----
-   Below the wide layout the five cards cannot lie over the water without covering the ducks, so the film tops a
-   deep-teal stage instead: DUCKS stands over the sky (with a soft shade from the top), the ducks swim in the middle,
-   and the film fades at its foot into the lake's teal, where the cards follow as the same clear glass as on a wide
-   screen. On a phone the film is cropped taller (4:5) on the ducks, so the lake fills the screen. */
+/* ---- Phone and tablet: the group over the dimmed lake ----
+   Below the wide layout the five cards cannot lie over the water without covering the ducks, so the backdrop dims
+   a little for the group (js/home-walk.js) and DUCKS comes up over the sky with the cards under it as clear glass. */
 @media (max-width: 89.9375rem) {
   .hp-crew-scene {
     display: grid;
-    margin-inline: calc(-1 * var(--bleed));
-    padding: 0 var(--bleed) clamp(2.5rem, 6vw, 3.5rem);
-    background: var(--lake-deep);
-    isolation: isolate;
-    overflow: hidden;
-  }
-
-  .hp-crew-scene-media {
-    grid-area: 1 / 1;
-    position: relative;
-    z-index: -2;
-    width: 100vw;
-    margin-inline: calc(-1 * var(--bleed));
-    -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent 100%);
-    mask-image: linear-gradient(180deg, #000 72%, transparent 100%);
-  }
-
-  .hp-crew-scene .lake-film {
-    position: absolute;
-    top: 0;
-    left: 0;
-  }
-
-  .hp-crew-pause {
-    top: 1rem;
-    right: var(--bleed);
+    align-content: start;
+    gap: 2.25rem;
+    min-height: 100svh;
+    padding: clamp(5rem, 14vh, 8rem) 0 clamp(2.5rem, 6vw, 3.5rem);
   }
 
   .hp-crew-name {
-    grid-area: 1 / 1;
-    align-self: start;
-    position: relative;
     margin: 0;
-    padding-top: clamp(1.75rem, 5vw, 3rem);
-  }
-
-  .hp-crew-name::before {
-    content: '';
-    position: absolute;
-    inset: 0 auto -3rem calc(-1 * var(--bleed));
-    width: 100vw; /* the film's whole width, not only the name's */
-    z-index: -1;
-    background: linear-gradient(180deg, rgb(16 41 44 / 0.55) 0%, rgb(16 41 44 / 0.3) 55%, rgb(16 41 44 / 0) 100%);
   }
 
   .hp-crew-course,
@@ -1609,15 +1540,10 @@
     box-shadow: 0 0.06em 0.2em rgb(0 0 0 / 0.35), 0 0 0 0.035em var(--lake-ink);
   }
 
-  .hp-crew-people {
-    grid-area: 2 / 1;
-    margin-top: -1.5rem;
-  }
-
-  /* the cards: clear glass on the lake's teal, as on a wide screen */
+  /* the cards: clear glass on the dimmed lake, as on a wide screen */
   .crew-card {
-    border-color: rgb(243 237 226 / 0.18);
-    background: rgb(243 237 226 / 0.06);
+    border-color: rgb(243 237 226 / 0.2);
+    background: rgb(16 41 44 / 0.35);
     color: var(--lake-ink);
   }
 
@@ -1642,7 +1568,7 @@
   .crew-card:hover,
   .crew-card:focus-visible {
     border-color: rgb(243 237 226 / 0.42);
-    background: rgb(243 237 226 / 0.1);
+    background: rgb(16 41 44 / 0.5);
     color: var(--lake-ink);
   }
 
@@ -1650,17 +1576,6 @@
   .crew-card:focus-visible .crew-card-go {
     background: var(--card);
     color: var(--action);
-  }
-}
-
-@media (max-width: 40rem) {
-  .hp-crew-course {
-    padding-right: 3.5rem; /* clear of the pause button */
-  }
-
-  .hp-crew-scene-media {
-    aspect-ratio: 4 / 5;
-    object-position: 72% 50%;
   }
 }
 
@@ -1676,44 +1591,9 @@
     display: grid;
     align-content: end;
     gap: 2.5rem;
-    /* the film's own 16:9 and, under it, a strip of the lake's teal the film fades into, so the cards keep their
-       place over the water (under the ducks) and still have room before the footer */
-    min-height: calc(56.25vw + 2.25rem);
-    margin-inline: calc(-1 * var(--bleed));
-    padding: 3rem var(--bleed) 3rem;
-    overflow: hidden;
-    background: var(--lake-deep);
-    isolation: isolate;
-  }
-
-  .hp-crew-scene-media {
-    position: absolute;
-    inset: 0 0 auto;
-    z-index: -2;
-    width: 100%;
-    height: 56.25vw;
-    margin: 0;
-    -webkit-mask-image: linear-gradient(180deg, #000 92%, transparent 100%);
-    mask-image: linear-gradient(180deg, #000 92%, transparent 100%);
-    aspect-ratio: auto;
-    object-position: 50% 50%;
-  }
-
-  .hp-crew-pause {
-    top: 1.5rem;
-    right: var(--bleed);
-  }
-
-  /* The shade: only a soft one, rising from the foot under the cards and a little from the left under the name;
-     the ducks, the sun and the sky stay clear. */
-  .hp-crew-scene::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background:
-      linear-gradient(0deg, rgb(16 41 44 / 0.4) 0%, rgb(16 41 44 / 0) 26%),
-      linear-gradient(90deg, rgb(16 41 44 / 0.4) 0%, rgb(16 41 44 / 0) 36%);
+    /* the group's last screen: the cards along its foot, over the water under the ducks */
+    min-height: 100svh;
+    padding: 3rem 0;
   }
 
   .hp-crew-name {

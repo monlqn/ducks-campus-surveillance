@@ -29,10 +29,10 @@ if (list) list.replaceChildren(...members.map((m) => h('li', {}, memberCard(m)))
 
 /* ---- The lake film: the lake painting, moving (fifteen seconds, its first and last frame the painting, so it
    loops without a seam; the ducks stay on the water, the tree, reeds and lake move in a breeze). It plays in two
-   places: behind the closing walk (the guiding question and the presentation) and in the group's scene. The
-   painting itself stays in the page underneath: it is what shows without script and under reduced motion. Each
-   film loads as its place nears the screen and plays only while it is on screen. The group's scene carries a pause
-   button (`pausable`); behind the walk the film is a backdrop and loops on (the owner's call, 20 Dec 2026). ---- */
+   place: the close's backdrop, pinned behind the guiding question, the presentation and the group. The
+   painting itself stays in the page underneath: it is what shows without script and under reduced motion. The film
+   loads as its place nears the screen and plays only while it is on screen. A backdrop, it loops on with no pause
+   button (the owner's call, 20 Dec 2026); `pausable` gives it one where a film is the subject. ---- */
 function lakeFilm(scene, still, pausable) {
   if (!scene || !still || reduced || !('IntersectionObserver' in window)) return;
   const phone = matchMedia('(max-width: 900px)').matches;
@@ -59,8 +59,6 @@ function lakeFilm(scene, still, pausable) {
     if (seen) play(); else video.pause();
   }, { rootMargin: '200px 0px' }).observe(scene);
 }
-const crewScene = document.querySelector('.hp-crew-scene');
-lakeFilm(crewScene, crewScene?.querySelector('.hp-crew-scene-media'), true);
 const walkStage = document.querySelector('.hp-cwalk-stage');
 lakeFilm(walkStage, walkStage?.querySelector('.hp-cwalk-media'));
 
@@ -154,12 +152,13 @@ function pageMenu(nav) {
   go.append(h('span', { class: 'hp-float-go', 'aria-hidden': 'true' }, icon('arrow-right')));
   toggle.append(icon('chevron-down'));
 
-  const walkOf = (el) => el.closest('[data-cwalk].is-live');
+  // a step of the live walk (not the group, which follows the walk in the page)
+  const walkOf = (el) => el.closest('.hp-cwalk-step') && el.closest('[data-cwalk].is-live');
   const placeOf = (el) => {
     const walk = walkOf(el);
     if (!walk) return el.getBoundingClientRect().top + scrollY;
     const top = walk.getBoundingClientRect().top + scrollY;
-    return top + Number(el.dataset.start || 0) * (walk.offsetHeight - innerHeight);
+    return top + Number(el.dataset.start || 0) * Number(walk.dataset.range || 0);
   };
 
   const close = () => {
@@ -206,7 +205,8 @@ function pageMenu(nav) {
     // the presentation's part of the live walk, read from where the walk is (not from the walk's own last frame)
     const walk = document.querySelector('[data-cwalk].is-live');
     const wr = walk?.getBoundingClientRect();
-    const showing = walk && -wr.top / Math.max(1, wr.height - innerHeight) >= Number(walk.dataset.split) && wr.bottom > innerHeight * 0.3;
+    const wp = walk ? -wr.top / Math.max(1, Number(walk.dataset.range)) : 0;
+    const showing = walk && wp >= Number(walk.dataset.split) && wp < 1.2;
     nav.toggleAttribute('data-off', scrollY < innerHeight * 0.6 || lying || !!showing);
     if (nav.hasAttribute('data-off')) close();
     const line = scrollY + innerHeight * 0.45;
