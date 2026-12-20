@@ -596,7 +596,8 @@
                    step 1  the lake dims and our presentation stands on it, its five parts beside it
                  .hp-cwalk-run is the walk's length of scroll; a thin line along the top fills with it.
      the group   DUCKS and the five cards scroll up over the same water when the walk is done, and end the page.
-   --dim darkens the lake: none under the question, deep under the presentation, lifting again for the group.
+   --dim darkens the lake under the presentation; --shade (the question's soft gradients) and --dim are both gone
+   by the time the group is up, so the members lie on the lake at its full colour (the owner's call, 20 Dec 2026).
    Without the walk (no script, reduced motion, or a screen too small to hold the presentation) the backdrop still
    stays pinned and the question, the presentation and the group scroll over it one after the other. */
 .hp-cwalk {
@@ -647,7 +648,12 @@
     linear-gradient(90deg, rgb(16 41 44 / 0.8) 0%, rgb(16 41 44 / 0.45) 40%, rgb(16 41 44 / 0) 70%),
     linear-gradient(0deg, var(--lake-deep) 0%, rgb(16 41 44 / 0) 5%),
     linear-gradient(0deg, rgb(16 41 44 / 0.75) 0%, rgb(16 41 44 / 0) 45%);
+  opacity: var(--shade, 1); /* lifts for the group: the members lie on the lake at its full colour */
   pointer-events: none;
+}
+
+.hp-cwalk:not(.is-live) .hp-cwalk-shade {
+  transition: opacity 500ms ease;
 }
 
 /* the dimming: a layer of the lake's teal whose opacity is --dim; without the walk it eases between parts */
@@ -1509,7 +1515,7 @@
 
 /* ---- Phone and tablet: the group over the dimmed lake ----
    Below the wide layout the five cards cannot lie over the water without covering the ducks, so the backdrop dims
-   a little for the group (js/home-walk.js) and DUCKS comes up over the sky with the cards under it as clear glass. */
+   DUCKS comes up over the sky with the cards under it as clear glass on the undimmed lake. */
 @media (max-width: 89.9375rem) {
   .hp-crew-scene {
     display: grid;
@@ -1751,7 +1757,13 @@
 }
 
 .site-footer--note .foot-note {
-  color: color-mix(in srgb, var(--lake-ink) 88%, transparent);
+  color: var(--lake-ink);
+}
+
+/* on the clear lake the two lines carry their own soft shadow, as the cards' text does */
+.site-footer--note {
+  color: color-mix(in srgb, var(--lake-ink) 85%, transparent);
+  text-shadow: 0 1px 2px rgb(16 41 44 / 0.8), 0 0 14px rgb(16 41 44 / 0.6);
 }
 
 /* ================================================================ The page's menu, floating

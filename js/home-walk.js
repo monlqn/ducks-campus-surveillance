@@ -64,7 +64,7 @@ function walk(root) {
 /* ---- The close: one backdrop, a second walk (css/home.css "The close") ----
    Live (motion allowed, a screen big enough to hold the presentation): the steps lie over each other on the pinned
    lake and the scroll along .hp-cwalk-run moves from the guiding question (its words lighting as you go) to our
-   presentation on the dimmed lake; then the group scrolls up over the same water and the lake brightens again.
+   presentation on the dimmed lake; then the group scrolls up over the same water and every shade lifts from it.
    Not live: the parts scroll over the pinned lake one after the other, the lake dimming under the presentation,
    and the word moment lights the question by itself. data-split and data-range (the walk's length in pixels) let
    the page's menu find the steps. */
@@ -76,13 +76,11 @@ function closingWalk(root) {
   const group = root.querySelector('.hp-film');
   const video = root.querySelector('.hp-player-video');
   const live = !reduce && matchMedia('(min-width: 64rem) and (min-height: 40rem)').matches;
-  const wide = matchMedia('(min-width: 90rem)');
   if (live) {
     root.classList.add('is-live');
     root.dataset.split = String(SPLIT);
     steps.forEach((s) => { s.dataset.start = s.dataset.at === '1' ? String(SPLIT + 0.08) : '0'; });
   }
-  const groupDim = () => (wide.matches ? 0 : 0.5); // narrower, the glass cards lie over the ducks: a little dimmer
 
   let raf = 0;
   const frame = () => {
@@ -93,8 +91,9 @@ function closingWalk(root) {
       const sr = show.getBoundingClientRect();
       const gr = group.getBoundingClientRect();
       const mid = innerHeight / 2;
-      const dim = sr.top < mid && sr.bottom > mid ? 0.8 : gr.top < mid ? groupDim() : 0;
+      const dim = sr.top < mid && sr.bottom > mid ? 0.8 : 0;
       root.style.setProperty('--dim', String(dim));
+      root.style.setProperty('--shade', gr.top < mid ? '0' : '1'); // the group lies on the clear lake
       return;
     }
     const range = Math.max(1, run.offsetHeight);
@@ -104,7 +103,9 @@ function closingWalk(root) {
     const g = Math.min(1, Math.max(0, (-r.top - range) / innerHeight));
     root.style.setProperty('--walk', p.toFixed(4)); // not --p: the parts' and the player's lines use that name
     const presDim = Math.min(1, Math.max(0, (p - SPLIT + 0.06) / 0.12)) * 0.8;
-    root.style.setProperty('--dim', (presDim + (groupDim() - presDim) * g).toFixed(3));
+    // the group lies on the clear lake: the dim and the question's shade both lift as it comes up
+    root.style.setProperty('--dim', (presDim * (1 - g)).toFixed(3));
+    root.style.setProperty('--shade', (1 - g).toFixed(3));
     const at = p < SPLIT ? 0 : -r.top < range + innerHeight * 0.25 ? 1 : 2;
     steps.forEach((s) => s.classList.toggle('is-on', Number(s.dataset.at) === at));
     // the question's words light from when it rises into view until just before the walk turns
