@@ -277,6 +277,26 @@ li {
   white-space: nowrap;
 }
 
+/* A member's circle (js/people.js), on Home and References: their photo as a background (so right-click offers no
+   "Save image"), or their initials on the duck's orange, which sits with the orange ID-photo backgrounds as one set. */
+.avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  background: var(--roof-deep) center / cover no-repeat;
+  color: var(--on-action);
+  font-weight: 700;
+  font-size: 0.9rem;
+  letter-spacing: 0.03em;
+  box-shadow: 0 0 0 4px var(--card), var(--shadow);
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
 /* ---- Skip link, header, nav ---- */
 
 .skip {

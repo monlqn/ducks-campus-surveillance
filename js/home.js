@@ -5,14 +5,18 @@ import { group, members } from './team.js';
 import { model } from './model.js';
 import { evaluate } from './engine.js';
 import { h, signed } from './dom.js';
+import { avatar } from './people.js';
 import { icon } from './icons.js';
 import { references } from './references.js';
 
 const IND_ICON = { EQ: 'scale', GV: 'landmark', FO: 'wallet', CE: 'leaf', PR: 'lock', SA: 'eye-off', CS: 'shield', EF: 'target' };
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+// The members, alphabetical as in js/team.js: each name gains its circle (photo or initials) and main work.
 const list = document.getElementById('members');
-if (list) list.replaceChildren(...members.map((m) => h('li', { text: m.name })));
+const note = document.querySelector('.hp-crew-note');
+if (note && members.some((m) => m.photo)) note.prepend('Photos were shared by each member for this site. ');
+if (list) list.replaceChildren(...members.map((m) => h('li', {}, avatar(m), h('div', {}, h('strong', { text: m.name }), m.role ? h('span', { text: m.role }) : null))));
 
 const groupName = document.getElementById('group-name');
 if (groupName) groupName.textContent = group.name;

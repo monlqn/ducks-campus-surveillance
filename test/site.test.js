@@ -89,6 +89,19 @@ test('Home lists the same members as js/team.js (so names show even without Java
   assert.deepEqual(names, members.map((m) => m.name));
 });
 
+test('every member has a main-work line, and every photo exists and carries no student number in its name', () => {
+  for (const m of members) {
+    assert.ok(m.role && m.role.length <= 60, `${m.name}: role missing or too long`);
+    if (!m.photo) continue;
+    assert.match(m.photo, /^\.\/img\/team\/[a-z-]+\.webp$/, `${m.name}: photo path`);
+    assert.ok(existsSync(new URL(`../${m.photo.slice(2)}`, import.meta.url)), `${m.name}: ${m.photo} missing`);
+  }
+});
+
+test('pages that show member photos ask search engines not to index images', () => {
+  for (const f of ['index.html', 'references.html']) assert.match(html[f], /<meta name="robots" content="noimageindex">/, f);
+});
+
 // Plain HTML has no includes, so the header and footer are copied into each page. They must stay identical:
 // only the current page's aria-current and the film variant on Home may differ.
 test('the header and the footer are written once, in js/shell.js, and every page uses them', () => {

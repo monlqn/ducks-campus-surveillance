@@ -71,13 +71,6 @@
   border-block: 1px solid var(--line);
 }
 
-/* The sheet every panel and card is cut from: the simulator's meter material. */
-.hp-team {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 20px;
-}
-
 /* ================================================================ Hero */
 
 .hp-hero {
@@ -637,18 +630,8 @@
 
 /* ================================================================ Our presentation */
 
-.hp-film-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-  gap: 1.25rem;
-  align-items: stretch;
-}
-
 .hp-video {
   position: relative;
-  /* 16:9 from the column's width, never from the row's height: a taller members card beside it (a tablet)
-     would otherwise stretch the film wider than its column, over the card. */
-  align-self: start;
   width: 100%;
   aspect-ratio: 16 / 9;
   background: var(--lake-deep);
@@ -684,77 +667,109 @@
   color: var(--lake-muted);
 }
 
-.hp-team {
-  display: flex;
-  flex-direction: column;
-  padding: 1.5rem;
+/* ================================================================ The group
+
+   Under the film, two columns. Left: the logo large, the course, and the name's meaning set as the heading, its
+   capitals in the action green so DUCKS reads down the left edge. Right: the members, alphabetical, each a circle
+   (their photo or their initials), their full name and their main work, ruled like an editorial list. */
+
+.hp-crew {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 4rem;
+  align-items: start;
+  margin-top: 3.5rem;
 }
 
-/* The group's name is the card's headline: the logo, then DUCKS set large and spaced like the wordmark in the
-   header, then the course; the members gather at the foot of the card. */
-.hp-team-head {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 1rem;
-  margin-bottom: 1.5rem;
-}
-
-.hp-team-head img {
-  width: 3.75rem;
-  height: 3.75rem;
+.hp-crew-logo {
+  display: block;
+  width: 12.5rem;
+  height: 12.5rem;
+  margin-bottom: 1.75rem;
   border-radius: 50%;
+  box-shadow: 0 18px 40px rgb(16 41 44 / 0.22), 0 0 0 6px var(--card);
 }
 
-.hp-team h3 {
-  margin: 0 0 0.35rem;
-  font-size: clamp(2rem, 3.2vw, 2.6rem);
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: 0.14em;
-}
-
-.hp-team-head p {
+.hp-crew-course {
   margin: 0;
-  font-size: 0.92rem;
-  color: var(--ink-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--action);
 }
 
-.hp-team ul {
-  list-style: none;
+.hp-crew h3 {
+  margin: 1.1rem 0 0;
+  font-size: clamp(2.2rem, 4vw, 3.4rem);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  color: var(--line-strong);
+}
+
+.hp-crew h3 > span:not(.visually-hidden) {
+  display: block;
+}
+
+.hp-crew h3 b {
+  font-weight: 700;
+  color: var(--action);
+}
+
+.hp-crew #members {
   margin: 0;
   padding: 0;
+  list-style: none;
+  counter-reset: none;
+}
+
+.hp-crew #members li {
   display: grid;
-  gap: 0.15rem;
-}
-
-/* The group at the top of the card, its members together at the foot, level with the bottom of the video;
-   a hairline and a label anchor them, so the space above reads as the card's layout, not a gap. */
-.hp-team-members {
-  margin-top: auto;
-  padding-top: 1rem;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: center;
+  padding: 1.15rem 0;
   border-top: 1px solid var(--line);
+  font-size: 1.2rem;
+  font-weight: 700;
 }
 
-.hp-team-label {
-  margin: 0 0 0.4rem;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+.hp-crew #members li:first-child {
+  border-top: 0;
+  padding-top: 0.4rem;
+}
+
+.hp-crew #members li::before {
+  content: none;
+}
+
+.hp-crew #members .avatar {
+  width: 5.5rem;
+  height: 5.5rem;
+  font-size: 1.6rem;
+}
+
+.hp-crew #members strong {
+  display: block;
+  font-size: 1.2rem;
+  line-height: 1.25;
+}
+
+.hp-crew #members span:not(.avatar) {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.98rem;
+  font-weight: 500;
   color: var(--ink-muted);
 }
 
-/* The names as a plain list: no dividers, no numbers (#members in site.css draws both, hence the id here). */
-.hp-team #members li {
-  padding: 0.3rem 0;
-  font-size: 1.08rem;
-  font-weight: 600;
-  border-top: 0;
-}
-
-.hp-team #members li::before {
-  content: none;
+.hp-crew-note {
+  margin: 1.25rem 0 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.92rem;
+  color: var(--ink-muted);
 }
 
 /* ================================================================ The close */
@@ -825,21 +840,29 @@
 }
 
 @media (max-width: 60rem) {
-  .hp-film-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
   .hp-hero h1 {
     max-width: none;
   }
 
-  .hp-team ul {
-    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
-    column-gap: 1.5rem;
+  .hp-crew {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.25rem;
+    margin-top: 2.5rem;
   }
 
-  .hp-team ul {
-    align-content: start;
+  .hp-crew-logo {
+    width: 8.5rem;
+    height: 8.5rem;
+  }
+
+  .hp-crew #members li {
+    gap: 1rem;
+  }
+
+  .hp-crew #members .avatar {
+    width: 4rem;
+    height: 4rem;
+    font-size: 1.2rem;
   }
 }
 

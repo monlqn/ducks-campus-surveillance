@@ -16,6 +16,7 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Illustration of a fictional state-university gate with a security camera watching students walk in.">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="robots" content="noimageindex">
   <link rel="icon" href="./img/ducks-logo-32.png" type="image/png">
   <link rel="apple-touch-icon" href="./img/ducks-logo-180.png">
   <link rel="stylesheet" href="./css/site.css">
@@ -162,31 +163,30 @@
     <section class="hp-sec hp-film" aria-labelledby="video-h">
       <div class="hp-wrap">
         <h2 id="video-h">Our presentation (10–12 minutes)</h2>
-        <div class="hp-film-grid">
-          <div class="hp-video">
-            <!-- When the video is uploaded, replace the .hp-placeholder div with:
-            <iframe src="https://www.youtube-nocookie.com/embed/VIDEO_ID" title="Faces on Campus: group DUCKS presentation and demo" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>
-            -->
-            <div class="hp-placeholder"><div><strong>Video coming soon</strong><p>The recorded presentation and demo will be embedded here.</p></div></div>
+        <div class="hp-video">
+          <!-- When the video is uploaded, replace the .hp-placeholder div with:
+          <iframe src="https://www.youtube-nocookie.com/embed/VIDEO_ID" title="Faces on Campus: group DUCKS presentation and demo" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>
+          -->
+          <div class="hp-placeholder"><div><strong>Video coming soon</strong><p>The recorded presentation and demo will be embedded here.</p></div></div>
+        </div>
+
+        <!-- The group: the name and what it stands for on the left, the members on the right. The names are plain
+             text here (they show without JavaScript); js/home.js adds each member's photo or initials and main work. -->
+        <div class="hp-crew">
+          <div class="hp-crew-name">
+            <img class="hp-crew-logo" src="./img/ducks-logo-512.png" alt="" width="512" height="512" loading="lazy">
+            <p class="hp-crew-course">IS 201 Computer Ethics · UP Open University</p>
+            <h3 id="group-h"><span class="visually-hidden"><span id="group-name">DUCKS</span>: </span><span><b>D</b>igital</span> <span><b>U</b>sers</span> <span><b>C</b>oncerned with</span> <span><b>K</b>eeping</span> <span><b>S</b>tandards</span></h3>
           </div>
-          <div class="hp-team">
-            <div class="hp-team-head">
-              <img src="./img/ducks-logo-180.png" alt="" width="56" height="56" loading="lazy">
-              <div>
-                <h3 id="group-h"><span id="group-name">DUCKS</span></h3>
-                <p>IS 201 Computer Ethics · UP Open University</p>
-              </div>
-            </div>
-            <div class="hp-team-members">
-              <p class="hp-team-label">Members</p>
-              <ul id="members">
-                <li>Laquian, Rheimon J.</li>
-                <li>Legaspi, Charmaine Andrea G.</li>
-                <li>Simon, Marizen G.</li>
-                <li>Urag, Joshua Alexis M.</li>
-                <li>Valencia, Blessed</li>
-              </ul>
-            </div>
+          <div class="hp-crew-people">
+            <ul id="members">
+              <li>Laquian, Rheimon J.</li>
+              <li>Legaspi, Charmaine Andrea G.</li>
+              <li>Simon, Marizen G.</li>
+              <li>Urag, Joshua Alexis M.</li>
+              <li>Valencia, Blessed</li>
+            </ul>
+            <p class="hp-crew-note">Every member’s full contributions are on <a href="./references.html#contributions-sec">References</a>.</p>
           </div>
         </div>
       </div>

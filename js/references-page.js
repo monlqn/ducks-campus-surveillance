@@ -4,6 +4,7 @@ import { model } from './model.js';
 import { references } from './references.js';
 import { group, members } from './team.js';
 import { h } from './dom.js';
+import { avatar } from './people.js';
 import { icon } from './icons.js';
 
 const $ = (id) => document.getElementById(id);
@@ -130,29 +131,18 @@ function showAll(focus) {
 /** The detail sits on its own line under its heading, so it starts with a capital; js/team.js keeps the member's own text. */
 const capital = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
-/** "Laquian, Rheimon J." → "RL" */
-function initials(name) {
-  const [surname, given = ''] = name.split(',').map((s) => s.trim());
-  return `${given[0] ?? ''}${surname[0] ?? ''}`.toUpperCase();
-}
-
+/** One wide card per member: their circle, name and main work on the left, every contribution line on the right. */
 function renderContributions() {
   $('contributions').replaceChildren(
     h(
       'ul',
       { class: 'rp-members', 'aria-label': `Contributions of each member of group ${group.name}` },
-      members.map((m) => {
-        const filled = m.parts.length > 0;
-        return h(
+      members.map((m) =>
+        h(
           'li',
-          { class: `rp-member${filled ? ' is-filled' : ''}` },
-          h(
-            'div',
-            { class: 'rp-member-head' },
-            h('span', { class: 'rp-avatar', 'aria-hidden': 'true' }, initials(m.name)),
-            h('h3', {}, m.name),
-          ),
-          filled
+          { class: 'rp-member' },
+          h('div', { class: 'rp-member-id' }, avatar(m, 'rp-avatar'), h('h3', {}, m.name), m.role ? h('p', {}, m.role) : null),
+          m.parts.length
             ? h(
                 'ul',
                 { class: 'rp-parts' },
@@ -162,9 +152,10 @@ function renderContributions() {
                 }),
               )
             : h('p', { class: 'rp-pending' }, icon('pencil'), 'To be filled in by the member.'),
-        );
-      }),
+        ),
+      ),
     ),
+    members.some((m) => m.photo) ? h('p', { class: 'rp-photo-note' }, 'Photos were shared by each member for this site.') : null,
   );
 }
 

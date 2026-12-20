@@ -709,70 +709,56 @@ section.rp-sec {
 
 /* ---------------------------------------------------------------- Who did what */
 
+/* One wide card per member, alphabetical as in js/team.js: their circle, name and main work on the left, every
+   contribution line on the right. */
 .rp-members {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  /* A filled card takes a 2 by 2 block; the empty ones stack beside it, so no slot is stretched or left blank. */
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-auto-flow: dense;
   gap: 1rem;
 }
 
 .rp-member {
+  display: grid;
+  grid-template-columns: 17rem minmax(0, 1fr);
+  gap: 2rem;
   margin: 0;
-  padding: 1.25rem 1.4rem 1.4rem;
-  border: 1.5px dashed var(--line-strong);
-  border-radius: 20px;
-}
-
-.rp-member.is-filled {
-  grid-column: span 2;
-  grid-row: span 2;
-  border: 1px solid var(--line);
+  padding: 1.75rem 2rem;
   background: var(--card);
-  box-shadow: var(--lift);
-}
-
-.rp-member-head {
-  display: flex;
-  align-items: center;
-  gap: 0.8rem;
-}
-
-.rp-member h3 {
-  margin: 0;
-  font-size: 1.05rem;
-  line-height: 1.3;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: var(--shadow);
 }
 
 .rp-avatar {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 2.6rem;
-  height: 2.6rem;
-  border-radius: 50%;
-  background: var(--surface-2);
-  color: var(--ink-muted);
+  width: 5.5rem;
+  height: 5.5rem;
+  font-size: 1.7rem;
+}
+
+.rp-member h3 {
+  margin: 1rem 0 0.35rem;
+  font-size: 1.2rem;
   font-weight: 700;
-  font-size: 0.9rem;
+  line-height: 1.3;
 }
 
-.is-filled .rp-avatar {
-  background: var(--action);
-  color: var(--on-action);
+.rp-member-id p {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 0.95rem;
+  line-height: 1.5;
 }
-
 
 .rp-parts {
   list-style: none;
-  margin: 1.1rem 0 0;
+  margin: 0;
   padding: 0;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.9rem 1.5rem;
+  align-content: start;
 }
 
 .rp-parts li {
@@ -796,9 +782,15 @@ section.rp-sec {
   display: flex;
   align-items: center;
   gap: 0.45rem;
-  margin: 1rem 0 0;
+  margin: 0;
   color: var(--ink-muted);
   font-size: 0.92rem;
+}
+
+.rp-photo-note {
+  margin: 1rem 0 0;
+  font-size: 0.9rem;
+  color: var(--ink-muted);
 }
 
 /* ---------------------------------------------------------------- Narrower screens */
@@ -809,13 +801,6 @@ section.rp-sec {
     gap: 1.5rem;
   }
 
-  .rp-members {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .rp-member.is-filled {
-    grid-row: auto;
-  }
 }
 
 @media (max-width: 60rem) {
@@ -845,8 +830,13 @@ section.rp-sec {
   }
 
   .rp-split,
-  .rp-verify ol {
+  .rp-verify ol,
+  .rp-member {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rp-member {
+    gap: 1.25rem;
   }
 
   .rp-verify ol {
@@ -868,13 +858,12 @@ section.rp-sec {
   }
 
   .rp-tools-grid,
-  .rp-members,
   .rp-parts {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .rp-member.is-filled {
-    grid-column: auto;
+  .rp-member {
+    padding: 1.4rem;
   }
 
   .rp-ref {

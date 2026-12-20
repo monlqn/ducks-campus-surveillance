@@ -1,0 +1,35 @@
+# The team on Home and References (20 December 2026)
+
+## Why
+
+Visitors should come away knowing two things: five real people built this, and who to credit for which part.
+Mockups A–F were built from the real pages (`spike/`, not committed); the owner chose E for Home and D's cards for References.
+
+## Decided by the owner
+
+- **Home: direction E.** Under the video, a two-column section. Left: the DUCKS logo large, the course line, and the
+  name's meaning set big as the heading (**D**igital / **U**sers / **C**oncerned with / **K**eeping / **S**tandards).
+  Right: the five members as an editorial list, each row a circle, the full name and their main work.
+- **No centred layout, no slogan** ("Five members, one video…" was dropped), and no "Group" before DUCKS.
+- **Order: alphabetical by surname**, not the video order; no "Part 1–5" labels.
+- **The line under each name is their main work**, drawn only from their lines in `js/team.js`.
+- **Circles**, founders-page style. Photos where a member sent one; initials otherwise.
+- **References: D's cards.** One wide card per member: circle, name, main work, then every contribution line.
+- **Photos:** 400 px crops, no metadata, files named by surname (the originals carried student numbers).
+  `noimageindex` on the pages that show them, and the photos are drawn as CSS backgrounds so the browser offers no
+  "Save image" on right-click (a deterrent only, not protection). One line says the photos were shared by each member.
+- **Not pushed** until the owner approves the final design.
+
+## Approaches considered
+
+A roster beside the video; B a who-did-what grid (needs all five to agree on every dot); C credits in a dark panel;
+D centred founders row; E the name, then the people; F one letter per person (pairs people with words by accident).
+E won: it credits each person, shows the name's meaning, and is not centred by default.
+
+## Builder's calls
+
+- Members without a photo get initials on one shared colour (the duck's orange family, `--roof-deep`), so the five
+  read as one set next to the orange ID backgrounds.
+- `js/team.js` gains `role` (the main-work line) and `photo` (a path, or none). Home's `<ul id="members">` keeps the
+  plain names in the HTML (the existing test, and names without JavaScript); `js/home.js` upgrades each row.
+- `PRODUCT.md`'s "no real faces anywhere" becomes "no real faces in the simulator; members' own photos, with consent".
