@@ -1724,8 +1724,8 @@
 
 .foot-seal {
   flex: none;
-  width: 3rem;
-  height: 3rem;
+  width: 5rem;
+  height: 5rem;
   filter: drop-shadow(0 1px 3px rgb(16 41 44 / 0.6));
 }
 

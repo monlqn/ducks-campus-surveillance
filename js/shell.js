@@ -58,8 +58,8 @@
       '<p class="foot-course foot-course--lockup"><span class="foot-course-text">' +
       '<strong>Final project, AY 2026–2027</strong> <span>IS 201 Computer Ethics</span> ' +
       '<span>University of the Philippines Open University</span></span>' +
-      '<img class="foot-seal" src="./img/upou-seal-64.webp" srcset="./img/upou-seal-64.webp 1x, ./img/upou-seal-128.webp 2x" ' +
-      'alt="" width="48" height="48" loading="lazy"></p>';
+      '<img class="foot-seal" src="./img/upou-seal-96.webp" srcset="./img/upou-seal-96.webp 1x, ./img/upou-seal-192.webp 2x" ' +
+      'alt="" width="80" height="80" loading="lazy"></p>';
     return (
       `<footer class="site-footer${note ? ' site-footer--note' : ''}"><div class="inner">` +
       (note
