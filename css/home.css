@@ -1722,7 +1722,7 @@
    One button into the simulator at the window's foot, on the right clear of the scan rail, in the logo's cyan (the
    strongest call on the page). It rises in once the first screen (the hero, with its own button) is scrolled past
    and sinks away over the member cards and the footer, and while the presentation plays (js/home.js sets
-   data-off), so it never covers the video's controls, a card or a link. On a phone it runs nearly the screen's width, centred. */
+   data-off), so it never covers the video's controls, a card or a link. On a phone the same pill, centred. */
 .hp-float {
   position: fixed;
   right: calc(14px + 1.25rem);
@@ -1730,15 +1730,16 @@
   z-index: 30;
   display: inline-flex;
   align-items: center;
-  gap: 0.7rem;
-  padding: 0.55rem 0.6rem 0.55rem 1.35rem;
+  gap: 1rem; /* text to circle, a step less than the space before the text (1.5rem): the circle has its own inset */
+  padding: 6px 6px 6px 1.5rem; /* the circle sits 6px in from the top, the right and the bottom alike */
   border-radius: 999px;
   background: var(--scan);
   color: var(--lake-deep);
   font-size: 1.05rem;
   font-weight: 700;
+  line-height: 1;
   text-decoration: none;
-  box-shadow: 0 0 0 1px rgb(16 41 44 / 0.35), 0 10px 30px rgb(16 41 44 / 0.35), 0 0 26px rgb(54 193 196 / 0.45);
+  box-shadow: 0 8px 24px rgb(16 41 44 / 0.22), 0 0 22px rgb(54 193 196 / 0.4);
   transition: opacity 220ms ease, transform 260ms var(--ease-out), visibility 0s linear 0s,
     background-color 200ms ease;
 }
@@ -1746,8 +1747,8 @@
 .hp-float-go {
   display: grid;
   place-items: center;
-  width: 2.25rem;
-  height: 2.25rem;
+  width: 2.5rem;
+  height: 2.5rem;
   border-radius: 50%;
   background: var(--lake-deep);
   color: var(--scan);
@@ -1784,9 +1785,10 @@
 
 @media (max-width: 40rem) {
   .hp-float {
-    left: 1rem;
-    right: 1rem;
-    justify-content: space-between;
+    left: 0;
+    right: 0;
+    width: max-content;
+    margin-inline: auto;
   }
 }
 
