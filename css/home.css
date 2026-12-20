@@ -897,6 +897,7 @@
 .crew-card:hover,
 .crew-card:focus-visible {
   border-color: var(--line-strong);
+  color: var(--ink); /* the site's link hover would turn the whole card green */
 }
 
 .crew-card:hover .crew-card-go,
@@ -1122,6 +1123,7 @@
   .crew-card:focus-visible {
     border-color: rgb(243 237 226 / 0.5);
     background: rgb(16 41 44 / 0.28);
+    color: var(--lake-ink);
   }
 
   .crew-card:hover .crew-card-go,
