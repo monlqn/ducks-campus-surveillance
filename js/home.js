@@ -27,8 +27,8 @@ function memberCard(m) {
 }
 if (list) list.replaceChildren(...members.map((m) => h('li', {}, memberCard(m))));
 
-/* ---- The lake film: the painting at the end of the page, moving (eight seconds, its first and last frame the
-   painting, so it loops without a seam). The painting itself stays in the page underneath: it is what shows
+/* ---- The lake film: the painting at the end of the page, moving (fifteen seconds, its first and last frame the
+   painting, so it loops without a seam; the ducks stay on the water, the tree, reeds and lake move in a breeze). The painting itself stays in the page underneath: it is what shows
    without script and under reduced motion. The film loads as the scene nears the screen, plays only while it is
    on screen, and carries a pause button that stays paused until pressed again. ---- */
 function lakeFilm(scene) {
