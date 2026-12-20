@@ -66,21 +66,6 @@ function lakeFilm(scene) {
 }
 lakeFilm(document.querySelector('.hp-crew-scene'));
 
-/* ---- The scrollbar beside the dark parts: while the camera hero, the question band or the lake's picture spans the
-   window's middle line, the window's scrollbar takes their deep teal (html.on-dark in css/site.css), so no pale
-   strip runs down their right edge. The lake is watched by its picture: under 1440px the cards follow it on the
-   page's ground. ---- */
-function darkScrollbar(parts) {
-  if (!parts.length || !('IntersectionObserver' in window)) return;
-  const over = new Set();
-  const watch = new IntersectionObserver((entries) => {
-    for (const e of entries) e.isIntersecting ? over.add(e.target) : over.delete(e.target);
-    document.documentElement.classList.toggle('on-dark', over.size > 0);
-  }, { rootMargin: '-50% 0px -50% 0px' });
-  for (const part of parts) watch.observe(part);
-}
-darkScrollbar([...document.querySelectorAll('.hp-hero, .hp-question, img.hp-crew-scene-media')]);
-
 const groupName = document.getElementById('group-name');
 if (groupName) groupName.textContent = group.name;
 

@@ -119,15 +119,70 @@ html {
   font-size: 93.75%;
   -webkit-text-size-adjust: 100%;
   scroll-behavior: auto;
-  /* The window's scrollbar in the site's own colours, slim: a warm line on the page's ground. Over Home's dark
-     full-width parts (the camera hero, the question band, the lake; html.on-dark, set by js/home.js while one
-     spans the window's middle) its track turns their deep teal, so it reads as their edge, not a pale strip. */
-  scrollbar-width: thin;
-  scrollbar-color: var(--line-strong) var(--ground);
+  /* The window's own scrollbar gives way to the scan rail (below) once js/shell.js has drawn it. */
 }
 
-html.on-dark {
-  scrollbar-color: color-mix(in srgb, var(--lake-ink) 55%, var(--lake-deep)) var(--lake-deep);
+html.has-rail {
+  scrollbar-width: none;
+}
+
+html.has-rail::-webkit-scrollbar {
+  display: none;
+}
+
+/* ---- The scan rail: the site's scrollbar. A faint teal line down the window's right edge, drawn over the page so
+   every full-width picture reaches the edge, and on it a short glowing segment, the logo's scan line, that slides
+   down as you read. It works as a scrollbar: drag the segment, or press the rail to jump there; the wheel, keys
+   and touch scroll the page as ever. The segment widens under the pointer so it is easy to grab. ---- */
+.scan-rail {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  width: 14px;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.scan-rail[hidden] {
+  display: none;
+}
+
+.scan-rail::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 5px;
+  width: 2px;
+  background: rgb(54 193 196 / 0.2);
+}
+
+.scan-rail-thumb {
+  position: absolute;
+  top: 0;
+  right: 4px;
+  width: 4px;
+  border-radius: 4px;
+  background: var(--scan);
+  box-shadow: 0 0 0 1px rgb(16 41 44 / 0.2), 0 0 12px rgb(54 193 196 / 0.75);
+  transition: width 160ms var(--ease-out), right 160ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .scan-rail:hover .scan-rail-thumb,
+  .scan-rail.is-dragging .scan-rail-thumb {
+    right: 3px;
+    width: 8px;
+  }
+}
+
+/* on a touch screen the rail only shows where you are; the finger scrolls the page, and the edge stays free */
+@media (pointer: coarse) {
+  .scan-rail {
+    pointer-events: none;
+  }
 }
 
 body {

@@ -64,6 +64,67 @@
 
   if (typeof customElements === 'undefined') return; // read by the tests in Node
 
+  /* ---- The scan rail (css/site.css): the site's scrollbar. The window's own is hidden from the first paint, so
+     nothing shifts; the rail is drawn once the page is read, measured whenever the page or the window changes
+     size, and hidden when the page fits the window. ---- */
+  document.documentElement.classList.add('has-rail');
+
+  function scanRail() {
+    const root = document.documentElement;
+    const rail = document.createElement('div');
+    rail.className = 'scan-rail';
+    rail.setAttribute('aria-hidden', 'true'); // the keyboard and screen readers scroll the page itself
+    const thumb = document.createElement('span');
+    thumb.className = 'scan-rail-thumb';
+    rail.append(thumb);
+    document.body.append(rail);
+
+    let size = 0;
+    let travel = 0;
+    let max = 0;
+    const place = () => {
+      thumb.style.transform = `translateY(${max > 0 ? (scrollY / max) * travel : 0}px)`;
+    };
+    const measure = () => {
+      const view = innerHeight;
+      const total = root.scrollHeight;
+      max = total - view;
+      rail.hidden = max < 1;
+      size = Math.max(40, (view * view) / total);
+      travel = view - size;
+      thumb.style.height = `${size}px`;
+      place();
+    };
+    addEventListener('scroll', place, { passive: true });
+    addEventListener('resize', measure);
+    if ('ResizeObserver' in window) new ResizeObserver(measure).observe(document.body);
+    measure();
+
+    // Dragging: the segment follows the pointer from where it was grabbed; pressing the rail elsewhere centres it there.
+    let grab = null;
+    const go = (y) => scrollTo({ top: (travel > 0 ? (y - grab) / travel : 0) * max, behavior: 'instant' });
+    rail.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      grab = e.target === thumb ? e.clientY - thumb.getBoundingClientRect().top : size / 2;
+      rail.setPointerCapture(e.pointerId);
+      rail.classList.add('is-dragging');
+      if (e.target !== thumb) go(e.clientY);
+    });
+    rail.addEventListener('pointermove', (e) => {
+      if (grab !== null) go(e.clientY);
+    });
+    const drop = () => {
+      grab = null;
+      rail.classList.remove('is-dragging');
+    };
+    rail.addEventListener('pointerup', drop);
+    rail.addEventListener('pointercancel', drop);
+  }
+
+  if (document.body) scanRail();
+  else document.addEventListener('DOMContentLoaded', scanRail, { once: true });
+
   customElements.define(
     'site-header',
     class extends HTMLElement {
