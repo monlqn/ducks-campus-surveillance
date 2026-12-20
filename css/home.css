@@ -1170,7 +1170,7 @@
     content: '';
     position: absolute;
     top: 100%;
-    left: calc(1.45rem - 8px); /* over the face's middle */
+    left: calc(var(--tip, 1.45rem) - 8px); /* over the face's middle (js/home.js places the card) */
     border: 8px solid transparent;
     border-top-color: var(--card);
     border-bottom: 0;
@@ -1193,15 +1193,8 @@
     color: var(--ink);
   }
 
-  /* the last part's card ends at its face's right edge, so it never runs past the picture */
   .hp-parts li:last-child .hp-part-body {
-    left: auto;
-    right: calc(100% - 4px - 2.9rem);
-  }
-
-  .hp-parts li:last-child .hp-part-body::after {
-    left: auto;
-    right: calc(1.45rem - 8px);
+    right: auto;
   }
 }
 

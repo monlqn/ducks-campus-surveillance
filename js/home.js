@@ -111,8 +111,29 @@ function presentationPlayer(video, list) {
         h('span', { class: 'hp-part-title', text: part.title }),
         personName(part.by, 'span', 'hp-part-by')));
     button.addEventListener('click', () => start(part.at));
+    button.addEventListener('pointerenter', () => place(button));
+    button.addEventListener('focus', () => place(button));
     return button;
   });
+  // a part's card stands centred over its face, moved only as far as keeps it inside the line's width; its point
+  // stays on the face (on a phone the card spans the line instead, css/home.css)
+  const wide = matchMedia('(min-width: 40.0625rem)');
+  function place(button) {
+    const card = button.querySelector('.hp-part-body');
+    const face = button.querySelector('.hp-part-node');
+    if (!wide.matches || !card || !face) {
+      card?.style.removeProperty('left');
+      return;
+    }
+    const box = list.getBoundingClientRect();
+    const li = button.parentElement.getBoundingClientRect();
+    const f = face.getBoundingClientRect();
+    const middle = f.left + f.width / 2;
+    const w = card.offsetWidth;
+    const left = Math.min(Math.max(middle - w / 2, box.left), box.right - w);
+    card.style.left = `${left - li.left}px`;
+    card.style.setProperty('--tip', `${middle - left}px`);
+  }
   list.style.setProperty('--cols', parts.map((part, i) => `${(parts[i + 1]?.at ?? length) - part.at}fr`).join(' '));
   list.replaceChildren(...buttons.map((b) => h('li', {}, b)));
 
