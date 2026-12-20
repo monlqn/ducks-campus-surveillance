@@ -1706,7 +1706,7 @@
 
 .site-footer--note .foot-note {
   max-width: 46rem;
-  font-size: 0.95rem;
+  font-size: 0.88rem;
   font-weight: 500;
   line-height: 1.6;
   color: var(--lake-ink);
@@ -1718,7 +1718,7 @@
   flex-direction: column;
   align-items: center;
   gap: 0.7rem;
-  margin-top: 0.6rem;
+  margin-bottom: 0.9rem; /* the disclaimer follows at the very foot */
   text-align: center;
 }
 

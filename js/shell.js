@@ -48,6 +48,18 @@
   // page's own menu already carry the brand and the links; the owner's call, 20 Dec 2026)
   function footer({ note = false } = {}) {
     const links = PAGES.map((p) => `<li><a href="${p.href}">${p.label}</a></li>`).join('');
+    const disclaimer =
+      '<p class="foot-note">This is a student project and is not affiliated with any technology vendor or officially ' +
+      'endorsed by a university. The simulator does not collect or process real facial images, live camera feeds, ' +
+      'or biometric information from visitors.</p>';
+    const course =
+      '<p class="foot-course"><span>IS 201 Computer Ethics · University of the Philippines Open University · Final project, AY 2026–2027</span></p>';
+    const lockup =
+      '<p class="foot-course foot-course--lockup"><span class="foot-course-text">' +
+      '<strong>Final project, AY 2026–2027</strong> <span>IS 201 Computer Ethics</span> ' +
+      '<span>University of the Philippines Open University</span></span>' +
+      '<img class="foot-seal" src="./img/upou-seal-64.webp" srcset="./img/upou-seal-64.webp 1x, ./img/upou-seal-128.webp 2x" ' +
+      'alt="" width="48" height="48" loading="lazy"></p>';
     return (
       `<footer class="site-footer${note ? ' site-footer--note' : ''}"><div class="inner">` +
       (note
@@ -56,19 +68,11 @@
           brand('footer-brand', 'footer-logo', 48, ' loading="lazy"') +
           `<nav class="foot-nav" aria-label="Footer"><ul>${links}</ul></nav>` +
           '</div>') +
-      '<p class="foot-note">This is a student project and is not affiliated with any technology vendor or officially ' +
-      'endorsed by a university. The simulator does not collect or process real facial images, live camera feeds, ' +
-      'or biometric information from visitors.</p>' +
-      // On Home's note the course is a lockup, not a line: the UP Open University seal (Wikimedia Commons, CC BY 4.0;
-      // credited on References) under three lines: the project and year first, then the course, then the university
-      // (the owner's call, 20 Dec 2026). Elsewhere it stays the one quiet line under the disclaimer.
-      (note
-        ? '<p class="foot-course foot-course--lockup"><span class="foot-course-text">' +
-          '<strong>Final project, AY 2026–2027</strong> <span>IS 201 Computer Ethics</span> ' +
-          '<span>University of the Philippines Open University</span></span>' +
-          '<img class="foot-seal" src="./img/upou-seal-64.webp" srcset="./img/upou-seal-64.webp 1x, ./img/upou-seal-128.webp 2x" ' +
-          'alt="" width="48" height="48" loading="lazy"></p>'
-        : '<p class="foot-course"><span>IS 201 Computer Ethics · University of the Philippines Open University · Final project, AY 2026–2027</span></p>') +
+      // On Home's note the course is a lockup, not a line: the project and year first, then the course, then the
+      // university, the UP Open University seal (Wikimedia Commons, CC BY 4.0; credited on References) under them,
+      // and the disclaimer last, at the very foot (the owner's calls, 20 Dec 2026). Elsewhere the disclaimer comes
+      // first and the course is one quiet line under it.
+      (note ? lockup + disclaimer : disclaimer + course) +
       '</div></footer>'
     );
   }
