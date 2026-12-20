@@ -1154,6 +1154,55 @@
   .hp-parts li + li .hp-part-body {
     left: 4px; /* the card's edge on the face's edge, past the hair's gap */
   }
+
+  /* it reads as the face's tooltip, not part of the picture it lies on: a light sheet with dark words and a point
+     down to its face (the owner's call, 20 Dec 2026) */
+  .hp-part-body {
+    border: 0;
+    background: var(--card);
+    color: var(--ink);
+    box-shadow: 0 14px 34px rgb(0 0 0 / 0.42), 0 2px 6px rgb(0 0 0 / 0.18);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .hp-part-body::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: calc(1.45rem - 8px); /* over the face's middle */
+    border: 8px solid transparent;
+    border-top-color: var(--card);
+    border-bottom: 0;
+  }
+
+  .hp-part-at {
+    color: var(--action);
+  }
+
+  .hp-part-title {
+    color: var(--ink);
+  }
+
+  .hp-part-by,
+  .hp-part-by .name-last::after {
+    color: var(--ink-muted);
+  }
+
+  .hp-part-by .name-last {
+    color: var(--ink);
+  }
+
+  /* the last part's card ends at its face's right edge, so it never runs past the picture */
+  .hp-parts li:last-child .hp-part-body {
+    left: auto;
+    right: calc(100% - 4px - 2.9rem);
+  }
+
+  .hp-parts li:last-child .hp-part-body::after {
+    left: auto;
+    right: calc(1.45rem - 8px);
+  }
 }
 
 /* a phone: the photos smaller on the line; the card opens across the line's full width under it */
