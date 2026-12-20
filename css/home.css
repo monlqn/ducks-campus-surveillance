@@ -1147,7 +1147,7 @@
 @media (min-width: 40.0625rem) {
   .hp-part-body {
     top: auto;
-    bottom: calc(100% + 1.9rem); /* the face rises 1.45rem above the line; the card stands clear of it */
+    bottom: calc(100% + 2.6rem); /* the face rises 1.45rem above the line (more as it lifts on hover); the card stands well clear */
     transform: translateY(4px);
   }
 
