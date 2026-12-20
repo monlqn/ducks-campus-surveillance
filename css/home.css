@@ -970,6 +970,11 @@
    row of cards, photos included, stays inside its bottom 28%: 228px, which 28% of the scene covers from 1440px
    wide. Narrower, the layout above (scene first, then the name and the cards) stands. */
 @media (min-width: 90rem) {
+  /* the scene ends the page's last section, so it meets the footer with no strip of ground under it */
+  .hp-film {
+    padding-bottom: 0;
+  }
+
   .hp-crew {
     margin-top: 3.5rem;
   }
