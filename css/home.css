@@ -826,6 +826,16 @@
   box-shadow: 0 0 0 1px rgb(243 237 226 / 0.16), 0 30px 80px rgb(0 0 0 / 0.5);
 }
 
+/* the captions (video/ducks-presentation.en.vtt, on by default, the CC button in the controls turns them off): the
+   site's face, cream on a dark band */
+.hp-player-video::cue {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  line-height: 1.35;
+  color: #f3ede2;
+  background: rgb(16 41 44 / 0.82);
+}
+
 /* the cover's play button (js/home.js), gone once the video starts. The whole cover presses; the button sits in
    the cover's open bottom-right corner, on the path's grass and away from the title card's names */
 .hp-player-play {
