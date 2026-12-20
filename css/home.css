@@ -669,54 +669,48 @@
 
 /* ================================================================ The group
 
-   Under the film. First the identity as a band, left-aligned: the logo beside the course and the name's meaning, its
-   capitals in the action green so DUCKS reads down the left edge. Then the people, the section's subject: all five
-   in one full row of cards (taste skill, references/cards.md: rows on the grid, every row full, the card barely
-   there, the photograph leading). Each card opens that member's full contributions on References. */
+   The page closes on the campus lake at evening (the gate opens it at morning): the five ducks resting on the
+   water, one for each member, and the members themselves. On a wide screen the scene runs edge to edge as tall as
+   the film's own 16:9, so the whole lake shows; DUCKS stands on its left and the five member cards lie over the
+   water along its foot in one row, see-through dark glass so the scene keeps showing through them. Narrower, five
+   cards no longer fit one row without covering the ducks, so the scene comes first, still edge to edge, and the
+   name and the cards follow it on the page. Each card opens that member's full contributions on References.
 
-.hp-crew {
-  margin-top: 3.5rem;
-}
+   --bleed is the distance from the wrap's line to the window's edge (.hp-crew is a size container, so 50cqw is
+   half the wrap wherever it is read); the section clips sideways, so the window's scrollbar adds no sideways
+   scroll. Written narrow first; the overlay is the wide-screen layer at the end. */
 
-/* The scene: the campus lake at evening, the page's closing picture (the gate opens it at morning). It runs edge to
-   edge across the window (--bleed is the distance from the wrap's line to the window's edge) and close to the
-   film's own 16:9, so the whole lake shows; the name sits on the wrap's left line on its shaded lower left in the
-   lake's light ink, the logo locked up with the word; the member cards overlap its lower edge (--crew-overlap).
-   The section clips the bleed sideways, so the window's scrollbar never adds a sideways scroll. */
 .hp-film {
   overflow-x: clip;
 }
 
 .hp-crew {
-  --crew-overlap: 7.5rem;
   --bleed: calc(50vw - 50cqw);
   container-type: inline-size;
+  margin-top: 2.5rem;
 }
 
 .hp-crew-scene {
   position: relative;
-  display: grid;
-  align-content: end;
-  min-height: clamp(36rem, 56.25vw, 100svh);
-  margin-inline: calc(-1 * var(--bleed));
-  padding: 3rem var(--bleed) calc(var(--crew-overlap) + 3rem);
-  overflow: hidden;
-  background: var(--lake-deep);
-  isolation: isolate;
 }
 
 .hp-crew-scene-media {
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  width: 100%;
-  height: 100%;
+  display: block;
+  width: 100vw;
+  max-width: none;
+  height: auto;
+  margin-inline: calc(-1 * var(--bleed));
+  aspect-ratio: 16 / 9;
   object-fit: cover;
-  object-position: 70% 40%;
+  object-position: 70% 45%;
 }
 
-/* The film over the painting fades in once it plays, so the swap never flashes. */
+/* The film lies exactly over the painting (it shares the painting's class, so the same pull to the window's edge
+   places it) and fades in once it plays, so the swap never flashes. */
 .hp-crew-film {
+  position: absolute;
+  top: 0;
+  left: 0;
   opacity: 0;
   transition: opacity 400ms ease;
 }
@@ -725,11 +719,11 @@
   opacity: 1;
 }
 
-/* Its pause button: a solid disc in the page's colours in the scene's top-right corner, clear of the cards. */
+/* Its pause button: a solid disc in the page's colours in the scene's top-right corner. */
 .hp-crew-pause {
   position: absolute;
-  top: 1.5rem;
-  right: var(--bleed);
+  top: 1rem;
+  right: calc(1rem - var(--bleed));
   z-index: 1;
   display: grid;
   place-items: center;
@@ -759,20 +753,11 @@
   outline-offset: 3px;
 }
 
-/* The shade: deep lake teal from the left and from the bottom, so the name and the cards read; the ducks and the
-   sun on the right stay clear. */
-.hp-crew-scene::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background:
-    linear-gradient(90deg, rgb(16 41 44 / 0.8) 0%, rgb(16 41 44 / 0.45) 36%, rgb(16 41 44 / 0) 62%),
-    linear-gradient(0deg, rgb(16 41 44 / 0.75) 0%, rgb(16 41 44 / 0) 45%);
-}
-
+/* The name: the course line, DUCKS with the logo locked up as its seal, and what the letters stand for, their
+   capitals in the action green so DUCKS reads down the line. */
 .hp-crew-name {
   max-width: 40rem;
+  margin: 1.75rem 0 2rem;
 }
 
 .hp-crew-course {
@@ -781,14 +766,13 @@
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--scan);
+  color: var(--action);
 }
 
 .hp-crew h3 {
   margin: 0;
   font-weight: 500;
-  color: var(--lake-ink);
-  text-shadow: 0 2px 30px rgb(16 41 44 / 0.5);
+  color: var(--ink);
 }
 
 .hp-crew-word {
@@ -801,13 +785,12 @@
   letter-spacing: -0.035em;
 }
 
-/* The logo as the wordmark's seal: the letters' height, its ring in the lake's light ink. */
 .hp-crew-logo {
   flex: none;
   width: 0.74em;
   height: 0.74em;
   border-radius: 50%;
-  box-shadow: 0 0.06em 0.2em rgb(0 0 0 / 0.35), 0 0 0 0.035em var(--lake-ink);
+  box-shadow: 0 0.06em 0.16em rgb(16 41 44 / 0.22), 0 0 0 0.035em var(--card);
 }
 
 .hp-crew-meaning {
@@ -815,25 +798,19 @@
   margin-top: 1.1rem;
   font-size: clamp(1.15rem, 1.7vw, 1.5rem);
   line-height: 1.35;
-  color: color-mix(in srgb, var(--lake-ink) 88%, transparent);
+  color: color-mix(in srgb, var(--ink) 84%, transparent);
 }
 
 .hp-crew-meaning b {
   font-weight: 700;
-  color: var(--scan);
+  color: var(--action);
 }
 
-/* The cards rise over the painting's lower edge, inset from its sides. */
-.hp-crew-people {
-  position: relative;
-  margin-top: calc(-1 * var(--crew-overlap));
-  padding-inline: 1.5rem;
-}
-
+/* The people: one member to a row, the circle, the name and the work items side by side, the arrow at the right. */
 .hp-crew #members {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 1rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -852,33 +829,32 @@
 }
 
 /* A member's card: barely there at rest (the card fill one step off the page, a hairline, no shadow until hover),
-   the photograph leading, the name at 20px weight 500 held at two lines so the row's names and work items line up,
-   and the card's text 16px in the ink, never small grey text. */
+   the photograph leading, the card's text 16px in the ink, never small grey text. */
 .crew-card {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  padding: 1.5rem 1.25rem 1.5rem 1.5rem;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 1.25rem 1.5rem 1.25rem 1.25rem;
   border: 1px solid var(--line);
   border-radius: 20px;
   background: var(--card);
   color: var(--ink);
   text-decoration: none;
-  transition: transform 200ms var(--ease-out), box-shadow 200ms ease, border-color 200ms ease;
+  transition: transform 200ms var(--ease-out), box-shadow 200ms ease, border-color 200ms ease,
+    background-color 200ms ease;
 }
 
 .crew-card .avatar {
-  width: 6.5rem;
-  height: 6.5rem;
-  margin-bottom: 1.25rem;
-  font-size: 1.9rem;
+  width: 5rem;
+  height: 5rem;
+  font-size: 1.5rem;
   box-shadow: none;
 }
 
 .crew-card strong {
   display: block;
-  min-height: 2.6em;
   font-size: 1.2rem;
   font-weight: 500;
   line-height: 1.3;
@@ -886,10 +862,8 @@
 }
 
 .crew-card .work {
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.55rem;
-  margin-top: 0.9rem;
+  gap: 0.5rem 1.25rem;
+  margin-top: 0.6rem;
 }
 
 .crew-card .work li {
@@ -898,11 +872,8 @@
   color: color-mix(in srgb, var(--ink) 84%, transparent);
 }
 
-/* The way in: a small disc in the card's top-right corner. */
+/* The way in: a small disc at the card's end. */
 .crew-card-go {
-  position: absolute;
-  top: 1.25rem;
-  right: 1.25rem;
   display: grid;
   place-items: center;
   width: 2.5rem;
@@ -956,122 +927,11 @@
   }
 }
 
-/* Narrower: five cards no longer fit one row, and a 3 + 2 row leaves a hole, so each member becomes a full-width
-   row card: the circle, the name and the work items side by side, the arrow at the right. */
-@media (max-width: 75rem) {
-  .hp-crew #members {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0.75rem;
-  }
-
-  .crew-card {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 1.25rem;
-    padding: 1.25rem 1.5rem 1.25rem 1.25rem;
-  }
-
-  .crew-card .avatar {
-    width: 5rem;
-    height: 5rem;
-    margin-bottom: 0;
-    font-size: 1.5rem;
-  }
-
-  .crew-card strong {
-    min-height: 0;
-  }
-
-  .crew-card .work {
-    flex-direction: row;
-    flex-wrap: wrap;
-    gap: 0.5rem 1.25rem;
-    margin-top: 0.6rem;
-  }
-
-  .crew-card-go {
-    position: static;
-  }
-}
-
-/* A phone: the band stacks, and each card tightens; its two work items stack. */
+/* A phone: the painting crops in on the ducks over the water; each card tightens and its two work items stack. */
 @media (max-width: 40rem) {
-  /* A phone: the painting crops to the ducks over the water and the name follows it in ink, then the cards. */
-  .hp-crew {
-    --crew-overlap: 0rem;
-    margin-top: 2.5rem;
-  }
-
-  .hp-crew-scene {
-    display: block;
-    min-height: 0;
-    margin-inline: 0;
-    padding: 0;
-    overflow: visible;
-    background: none;
-  }
-
-  .hp-crew-scene::before {
-    content: none;
-  }
-
-  /* the painting runs edge to edge on a phone too */
   .hp-crew-scene-media {
-    position: static;
-    display: block;
-    width: 100vw;
-    max-width: none;
-    height: auto;
-    margin-inline: calc(-1 * var(--bleed));
     aspect-ratio: 4 / 3;
     object-position: 78% 30%;
-  }
-
-  /* the film lies exactly over the painting */
-  .hp-crew-scene {
-    position: relative;
-  }
-
-  /* (it shares the painting's class, so the same pull to the window's edge places it) */
-  .hp-crew-film {
-    position: absolute;
-    top: 0;
-    left: 0;
-  }
-
-  .hp-crew-pause {
-    top: 1rem;
-    right: calc(1rem - var(--bleed));
-  }
-
-  .hp-crew-name {
-    margin: 1.75rem 0 2rem;
-  }
-
-  .hp-crew-course {
-    color: var(--action);
-  }
-
-  .hp-crew h3 {
-    color: var(--ink);
-    text-shadow: none;
-  }
-
-  .hp-crew-meaning {
-    color: color-mix(in srgb, var(--ink) 84%, transparent);
-  }
-
-  .hp-crew-meaning b {
-    color: var(--action);
-  }
-
-  .hp-crew-logo {
-    box-shadow: 0 0.06em 0.16em rgb(16 41 44 / 0.22), 0 0 0 0.035em var(--card);
-  }
-
-  .hp-crew-people {
-    padding-inline: 0;
   }
 
   .crew-card {
@@ -1100,6 +960,174 @@
     width: 2rem;
     height: 2rem;
     font-size: 0.95rem;
+  }
+}
+
+/* ---- Wide: the members over the water ---- */
+@media (min-width: 75.0625rem) {
+  .hp-crew {
+    margin-top: 3.5rem;
+  }
+
+  /* the scene runs edge to edge, the film's own 16:9 tall (the screen's height at most); everything in it stays on
+     the wrap's lines */
+  .hp-crew-scene {
+    display: grid;
+    align-content: end;
+    gap: 2.5rem;
+    min-height: clamp(36rem, 56.25vw, 100svh);
+    margin-inline: calc(-1 * var(--bleed));
+    padding: 3rem var(--bleed) 2.25rem;
+    overflow: hidden;
+    background: var(--lake-deep);
+    isolation: isolate;
+  }
+
+  .hp-crew-scene-media {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    aspect-ratio: auto;
+    object-position: 50% 45%;
+  }
+
+  .hp-crew-pause {
+    top: 1.5rem;
+    right: var(--bleed);
+  }
+
+  /* The shade: only a soft one, rising from the foot under the cards and a little from the left under the name;
+     the ducks, the sun and the sky stay clear. */
+  .hp-crew-scene::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(0deg, rgb(16 41 44 / 0.72) 0%, rgb(16 41 44 / 0.38) 20%, rgb(16 41 44 / 0) 44%),
+      linear-gradient(90deg, rgb(16 41 44 / 0.5) 0%, rgb(16 41 44 / 0) 40%);
+  }
+
+  .hp-crew-name {
+    margin: 0;
+  }
+
+  .hp-crew-course {
+    color: var(--scan);
+  }
+
+  .hp-crew h3 {
+    color: var(--lake-ink);
+    text-shadow: 0 2px 30px rgb(16 41 44 / 0.5);
+  }
+
+  .hp-crew-meaning {
+    color: color-mix(in srgb, var(--lake-ink) 90%, transparent);
+  }
+
+  .hp-crew-meaning b {
+    color: var(--scan);
+  }
+
+  .hp-crew-logo {
+    box-shadow: 0 0.06em 0.2em rgb(0 0 0 / 0.35), 0 0 0 0.035em var(--lake-ink);
+  }
+
+  /* the five in one row along the water */
+  .hp-crew #members {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  /* A card in glass: the lake's deep teal a third of the way in, the scene softened behind it, a light hairline;
+     the circle with the way in across from it, then the name (surname, then given names, each on its own line,
+     so all five cards set alike), then the work. */
+  .crew-card {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      'face go'
+      'name name'
+      'work work';
+    gap: 0.7rem 0.85rem;
+    padding: 1rem 1rem 1.1rem;
+    border-color: rgb(243 237 226 / 0.22);
+    border-radius: 18px;
+    background: rgb(16 41 44 / 0.34);
+    -webkit-backdrop-filter: blur(10px) saturate(1.25);
+    backdrop-filter: blur(10px) saturate(1.25);
+    color: var(--lake-ink);
+  }
+
+  .crew-card-text {
+    display: contents;
+  }
+
+  .crew-card .avatar {
+    grid-area: face;
+    width: 3rem;
+    height: 3rem;
+    font-size: 1.05rem;
+    box-shadow: 0 0 0 2px rgb(243 237 226 / 0.35);
+  }
+
+  .crew-card strong {
+    grid-area: name;
+    font-size: 1.05rem;
+    line-height: 1.3;
+  }
+
+  .crew-card strong span {
+    display: block;
+  }
+
+  .crew-card .work {
+    grid-area: work;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.45rem;
+    margin-top: 0.15rem;
+  }
+
+  .crew-card .work li {
+    font-size: 0.95rem;
+    color: color-mix(in srgb, var(--lake-ink) 90%, transparent);
+  }
+
+  .crew-card .work-icon {
+    width: 1.65rem;
+    height: 1.65rem;
+    background: rgb(243 237 226 / 0.14);
+    color: var(--lake-ink);
+    font-size: 0.85rem;
+  }
+
+  .crew-card-go {
+    grid-area: go;
+    justify-self: end;
+    align-self: start;
+    width: 1.9rem;
+    height: 1.9rem;
+    background: rgb(243 237 226 / 0.16);
+    color: var(--lake-ink);
+    font-size: 0.85rem;
+  }
+
+  .crew-card:focus-visible {
+    outline-color: var(--scan);
+  }
+
+  .crew-card:hover,
+  .crew-card:focus-visible {
+    border-color: rgb(243 237 226 / 0.45);
+    background: rgb(16 41 44 / 0.5);
+  }
+
+  .crew-card:hover .crew-card-go,
+  .crew-card:focus-visible .crew-card-go {
+    background: var(--card);
+    color: var(--action);
   }
 }
 

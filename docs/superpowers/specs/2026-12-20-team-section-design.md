@@ -67,6 +67,13 @@ Mockups A–F were built from the real pages (`spike/`, not committed); the owne
   window, close to the film's 16:9 (min(56.25vw, the screen's height), at least 36rem), so the whole lake shows; the
   name, pause button and cards stay on the wrap's lines (.hp-crew is a size container, --bleed = 50vw - 50cqw); the
   section clips sideways so the scrollbar adds no sideways scroll. On a phone the painting runs edge to edge too.
+- **The members over the water** (owner, 2026-12-20: "the cards can go over the video and make them transparent"):
+  on wide screens (over 75rem) the cards sit inside the scene in one row along its foot, see-through dark glass
+  (lake teal at 34%, backdrop blur 10px, a light hairline), photo with the way in across from it, the name set
+  surname then given names on two lines so all five cards match, then the work. The heavy left shade is gone; a
+  soft one rises from the foot. Narrower, the scene comes first and the name and solid cards follow on the page.
+  Sharpness: the video is now the full 1920 px Kling output (CRF 19, 8.7 MB; phones 1280 px, 3.4 MB) and the still
+  1920/1280 webp, instead of 1600/960, which a 2x screen had to stretch.
 - **Later:** the work-table graphic (owner, 2026-12-20).
 - **All five photos in** (2026-12-20): Charm's and Joshua's arrived; Joshua's cropped to the others' framing; all
   400 px squares, no metadata, named by surname. The initials fallback stays in the code for any future member.

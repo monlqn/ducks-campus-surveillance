@@ -15,13 +15,20 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // The members, alphabetical as in js/team.js: each becomes a card (circle, full name, main work) that opens their own
 // card of full contributions on References.
 const list = document.getElementById('members');
+// The name as the course lists it, surname first; the surname and the given names can each take a line of their own.
+function memberName(name) {
+  const cut = name.indexOf(', ');
+  if (cut < 0) return h('strong', { text: name });
+  return h('strong', {}, h('span', { text: name.slice(0, cut + 1) }), ' ', h('span', { text: name.slice(cut + 2) }));
+}
+
 function memberCard(m) {
   return h(
     'a',
     // The accessible name says where the card goes; copying the section copies only what is on screen.
     { class: 'crew-card', href: `./references.html#${memberId(m)}`, 'aria-label': `${m.name}: ${m.work.map((w) => w.text).join(', ')}. Full contributions on References` },
     avatar(m),
-    h('div', { class: 'crew-card-text' }, h('strong', { text: m.name }), workList(m)),
+    h('div', { class: 'crew-card-text' }, memberName(m.name), workList(m)),
     h('span', { class: 'crew-card-go' }, icon('arrow-right')),
   );
 }
@@ -50,7 +57,7 @@ function lakeFilm(scene) {
   new IntersectionObserver(([e]) => {
     seen = e.isIntersecting;
     if (seen && !video.src) {
-      video.src = phone ? './video/lake-water-960.mp4' : './video/lake-water-1600.mp4';
+      video.src = phone ? './video/lake-water-1280.mp4' : './video/lake-water-1920.mp4';
       scene.querySelector('.hp-crew-scene-media').after(video);
       scene.append(button);
     }
