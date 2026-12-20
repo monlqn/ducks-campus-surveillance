@@ -922,13 +922,17 @@
 }
 
 /* ---- The timeline ----
-   Wide: one line under the picture, five segments as long as the parts, joined by a hair's gap; each presenter's
-   photo sits on the line at their part's start, the time, the part and the name under it. The line fills cyan as
-   the video plays (js/home.js sets each segment's --p); the part playing lifts to full ink, its photo ringed cyan.
-   Narrow: the same timeline runs down the left, the photos on a vertical line, the words beside them. */
+   One line under the picture, five segments as long as the parts, joined by a hair's gap, each presenter's photo
+   sitting on the line where their part starts; nothing else at rest. The details come only when asked: hovering or
+   focusing a part opens a small glass card under its photo (the time, the part, who presents it), and while the
+   video plays the part playing keeps its card open, its photo ringed cyan (the owner's call, 20 Dec 2026). The line
+   fills cyan as the video plays (js/home.js sets each segment's --p). */
 .hp-parts {
-  margin: 0;
-  padding: 0;
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--cols, repeat(5, 1fr));
+  margin: clamp(1.1rem, 2.4vh, 1.75rem) 0 0;
+  padding: 0 0 6.25rem; /* room for a part's card under the line */
   list-style: none;
 }
 
@@ -936,11 +940,21 @@
   display: none;
 }
 
-.hp-part {
+.hp-parts li {
   position: relative;
+}
+
+.hp-parts li + li {
+  padding-left: 4px; /* the hair's gap between segments */
+}
+
+.hp-part {
   display: grid;
+  grid-template-rows: 5px auto;
+  justify-items: start;
   width: 100%;
-  padding: 0;
+  padding: 0.6rem 0 0.4rem; /* a taller target than the line itself */
+  margin-top: -0.6rem;
   border: 0;
   background: none;
   color: var(--lake-ink);
@@ -949,24 +963,68 @@
   cursor: pointer;
 }
 
+.hp-part-track {
+  justify-self: stretch;
+  display: block;
+  overflow: hidden;
+  border-radius: 3px;
+  background: rgb(243 237 226 / 0.24);
+  transition: background-color 200ms ease;
+}
+
+.hp-part-line {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--scan);
+  box-shadow: 0 0 10px rgb(54 193 196 / 0.7);
+  transform-origin: left;
+  transform: scaleX(var(--p, 0));
+}
+
+.hp-part-node {
+  margin-top: -1.6rem; /* the photo sits on the line */
+}
+
 .hp-part .avatar {
-  width: 2.75rem;
-  height: 2.75rem;
+  width: 2.9rem;
+  height: 2.9rem;
   font-size: 0.8rem;
   box-shadow: 0 0 0 3px var(--lake-deep), 0 0 0 4.5px rgb(243 237 226 / 0.5);
   transition: box-shadow 200ms ease, transform 200ms var(--ease-out);
 }
 
+/* the card: hidden until asked for */
 .hp-part-body {
+  position: absolute;
+  top: calc(100% + 0.35rem);
+  left: 0;
+  z-index: 2;
   display: grid;
-  gap: 0.2rem;
-  min-width: 0;
-  opacity: 0.72;
-  transition: opacity 200ms ease;
+  gap: 0.15rem;
+  width: max-content;
+  max-width: 17rem;
+  padding: 0.65rem 0.9rem 0.7rem;
+  border: 1px solid rgb(243 237 226 / 0.16);
+  border-radius: 12px;
+  background: rgb(16 41 44 / 0.86);
+  box-shadow: 0 12px 30px rgb(0 0 0 / 0.35);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity 160ms ease, transform 200ms var(--ease-out);
+}
+
+/* the last part's card opens leftward, so it never runs past the picture's edge */
+.hp-parts li:last-child .hp-part-body {
+  left: auto;
+  right: 0;
 }
 
 .hp-part-at {
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: var(--scan);
@@ -980,9 +1038,10 @@
 }
 
 .hp-part-by {
+  margin-top: 0.1rem;
   font-size: 0.86rem;
   line-height: 1.3;
-  color: color-mix(in srgb, var(--lake-ink) 82%, transparent);
+  color: color-mix(in srgb, var(--lake-ink) 80%, transparent);
 }
 
 .hp-part-by .name-last,
@@ -999,28 +1058,14 @@
 .hp-part-by .name-last::after {
   content: ", ";
   font-weight: 500;
-  color: color-mix(in srgb, var(--lake-ink) 82%, transparent);
+  color: color-mix(in srgb, var(--lake-ink) 80%, transparent);
 }
 
-.hp-part-track {
-  display: block;
-  overflow: hidden;
-  border-radius: 3px;
-  background: rgb(243 237 226 / 0.22);
-}
-
-.hp-part-line {
-  display: block;
-  width: 100%;
-  height: 100%;
-  background: var(--scan);
-  box-shadow: 0 0 10px rgb(54 193 196 / 0.7);
-  transform-origin: left;
-  transform: scaleX(var(--p, 0));
-}
-
-.hp-part[aria-current="true"] .hp-part-body {
+/* a part asked for (hovered or focused) opens its card; otherwise the part playing keeps its own open */
+.hp-part:focus-visible .hp-part-body,
+.hp-parts:not(:hover):not(:has(.hp-part:focus-visible)) .hp-part[aria-current="true"] .hp-part-body {
   opacity: 1;
+  transform: none;
 }
 
 .hp-part[aria-current="true"] .avatar {
@@ -1028,99 +1073,61 @@
 }
 
 .hp-part:focus-visible {
-  outline: 2px solid var(--scan);
-  outline-offset: 4px;
-  border-radius: 6px;
+  outline: none;
+}
+
+.hp-part:focus-visible .avatar {
+  box-shadow: 0 0 0 3px var(--lake-deep), 0 0 0 5px var(--scan);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .hp-part:hover .hp-part-body {
     opacity: 1;
+    transform: none;
   }
 
   .hp-part:hover .avatar {
-    transform: scale(1.06);
+    transform: translateY(-2px) scale(1.06);
   }
 
   .hp-part:hover .hp-part-track {
-    background: rgb(243 237 226 / 0.36);
+    background: rgb(243 237 226 / 0.4);
   }
 }
 
-/* wide: across, under the picture */
-@media (min-width: 64rem) {
+/* a phone: the photos smaller on the line; the card opens across the line's full width under it */
+@media (max-width: 40rem) {
   .hp-parts {
-    display: grid;
-    grid-template-columns: var(--cols, repeat(5, 1fr));
-    margin-top: clamp(1.1rem, 2.4vh, 1.75rem);
-  }
-
-  .hp-parts li + li {
-    padding-left: 4px; /* the hair's gap between segments */
-  }
-
-  .hp-part {
-    grid-template-rows: 5px auto auto;
-    justify-items: start;
-    padding-bottom: 0.25rem;
-  }
-
-  .hp-part-track {
-    justify-self: stretch;
-  }
-
-  .hp-part-node {
-    margin-top: -1.55rem; /* the photo sits on the line */
-  }
-
-  .hp-part-body {
-    padding: 0.45rem 0.9rem 0 0;
-  }
-}
-
-/* narrow: down the left, the photos on a vertical line */
-@media (max-width: 63.9375rem) {
-  .hp-parts {
-    display: grid;
-    margin-top: 1.75rem;
+    margin-top: 1.6rem;
+    padding-bottom: 6.75rem;
   }
 
   .hp-parts li {
-    position: relative;
+    position: static;
   }
 
-  .hp-part {
-    grid-template-columns: 2.75rem minmax(0, 1fr);
-    column-gap: 1rem;
-    padding-bottom: 1.6rem;
-  }
-
-  /* the vertical line through the photos; each part's own stretch fills as it plays */
-  .hp-part-track {
-    position: absolute;
-    left: calc(1.375rem - 2px);
-    top: 0;
-    bottom: 0;
-    width: 4px;
-  }
-
-  .hp-parts li:last-child .hp-part-track {
-    bottom: 1.6rem;
-  }
-
-  .hp-part-line {
-    transform-origin: top;
-    transform: scaleY(var(--p, 0));
+  .hp-part .avatar {
+    width: 2.35rem;
+    height: 2.35rem;
   }
 
   .hp-part-node {
-    position: relative;
-    grid-row: 1;
+    margin-top: -1.35rem;
   }
 
-  .hp-part-body {
-    padding-top: 0.15rem;
+  .hp-part-body,
+  .hp-parts li:last-child .hp-part-body {
+    top: 2.6rem; /* just under the line, across its full width */
+    left: 0;
+    right: 0;
+    width: auto;
+    max-width: none;
+  }
+
+  /* before anything plays, the first part's card stands open so the line reads as the running order */
+  .hp-parts:not(:has([aria-current])) li:first-child .hp-part-body {
     opacity: 1;
+    transform: none;
   }
 }
 
