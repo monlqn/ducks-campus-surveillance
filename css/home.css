@@ -927,13 +927,32 @@
   }
 }
 
-/* the browser's own captions: only in the video's own fullscreen */
+/* the browser's own captions: only in the video's own fullscreen, where the site's box cannot be drawn. Chrome lets
+   a page style the box it draws (its -webkit- parts), so there they take the site box's look: one rounded solid box,
+   centred, in Quicksand, sized to the screen as the site's box is to the picture */
 .hp-player-video::cue {
+  background: transparent;
+  color: var(--lake-ink);
   font-family: var(--font-sans);
   font-weight: 600;
-  line-height: 1.35;
-  color: #f3ede2;
-  background: rgb(16 41 44 / 0.82);
+  line-height: 1.38;
+}
+
+.hp-player-video::-webkit-media-text-track-container {
+  font-size: clamp(16px, 1.65vw, 32px) !important;
+}
+
+.hp-player-video::-webkit-media-text-track-display {
+  left: 0 !important;
+  right: 0 !important;
+  width: fit-content !important;
+  max-width: min(62%, 44rem);
+  margin-inline: auto;
+  padding: 0.3em 0.85em 0.38em;
+  border-radius: 0.55em;
+  background: rgb(16 41 44 / 0.9);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.28);
+  text-wrap: balance;
 }
 
 /* the cover's play button (js/home.js), gone once the video starts. The whole cover presses; the button sits in

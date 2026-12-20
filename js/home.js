@@ -111,6 +111,18 @@ function presentationPlayer(video, list) {
       setMode();
     });
     track.addEventListener('cuechange', draw);
+    // where the browser draws them (fullscreen), a cue spoken over a name card stands above the card too
+    const lift = () => {
+      [...(track.cues || [])].forEach((c) => {
+        if (parts.some((p) => p.card && c.startTime < p.card[1] && c.endTime > p.card[0])) {
+          c.snapToLines = false;
+          c.line = 76;
+        }
+      });
+    };
+    const el = video.querySelector('track');
+    if (track.cues?.length) lift();
+    else el?.addEventListener('load', lift, { once: true });
     setMode();
   }
   video.addEventListener('timeupdate', () => box.classList.toggle('is-over-card', parts.some((p) => p.card && video.currentTime >= p.card[0] && video.currentTime < p.card[1])));
