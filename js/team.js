@@ -14,7 +14,7 @@ export const group = {
 export const members = [
   {
     name: 'Laquian, Rheimon J.',
-    role: 'Project setup, research, the site redesign and visuals',
+    role: 'Project setup, research, the website design and visuals',
     photo: './img/team/laquian.webp',
     parts: [
       'Project setup: set up the GitHub repository, GitHub Pages hosting and automated checks, checked the build against the course brief, and kept the README up to date',
