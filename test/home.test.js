@@ -34,6 +34,15 @@ test('the one typeface is self-hosted with its licence', () => {
   assert.equal((css.match(/@font-face/g) || []).length, 1, 'one family only');
 });
 
+test('every chapter link on Home leads to a part of the page, in page order', () => {
+  const nav = home.slice(home.indexOf('id="chapters"'), home.indexOf('</nav>', home.indexOf('id="chapters"')));
+  const targets = [...nav.matchAll(/href="#([^"]+)"/g)].map((m) => m[1]);
+  assert.ok(targets.length >= 5, 'the bar lists the parts');
+  const at = targets.map((id) => home.indexOf(`id="${id}"`, home.indexOf('</nav>')));
+  targets.forEach((id, i) => assert.ok(at[i] > -1, `#${id} missing`));
+  for (let i = 1; i < at.length; i++) assert.ok(at[i] > at[i - 1], `#${targets[i]} should come after #${targets[i - 1]}`);
+});
+
 test('Home sections come in the agreed order', () => {
   const ids = ['home-h', 'why-h', 'scenario-h', 'setting-h', 'stakeholders-h', 'question-h', 'video-h', 'group-h'];
   const at = ids.map((id) => home.indexOf(`id="${id}"`));

@@ -65,6 +65,20 @@
     <!-- The first decision, on Home: the visitor answers it here. The question, the two options and what the
          chosen one does are read off js/model.js (this choice's own effects only, no totals), and the way on
          carries the answer into the simulator at decision 2 (simulator.html?consent=…&step=2). -->
+    <!-- The page's parts, plain names (no numbers): sticks to the top once the hero is past; the part you are in is
+         lifted onto the card colour (js/home.js). The same look as the Model and References pages' bars (site.css). -->
+    <nav class="chapters" id="chapters" aria-label="On this page">
+      <ol>
+        <li><a href="#decide">First decision</a></li>
+        <li><a href="#why">Why it matters</a></li>
+        <li><a href="#scenario">Scenario</a></li>
+        <li><a href="#people">People affected</a></li>
+        <li><a href="#question">Guiding question</a></li>
+        <li><a href="#presentation">Presentation</a></li>
+        <li><a href="#group">The group</a></li>
+      </ol>
+    </nav>
+
     <section class="hp-sec hp-decide" id="decide" aria-labelledby="decide-h">
       <div class="hp-wrap">
         <p class="hp-decide-kicker"><span>Decision 1 of 5</span>You are on the committee.</p>
@@ -76,7 +90,7 @@
 
     <!-- Why it matters: the strongest fact as something to try (the password resets, the face does not), then the
          other three facts as a row of evidence cards. -->
-    <section class="hp-sec hp-reset" aria-labelledby="why-h">
+    <section class="hp-sec hp-reset" id="why" aria-labelledby="why-h">
       <div class="hp-wrap hp-reset-grid">
         <div class="hp-reset-text">
           <h2 id="why-h">Why face data on campus matters</h2>
@@ -109,7 +123,7 @@
 
     <!-- The scenario, led by its first sentence, beside the three Philippine rules it sits under:
          the law, the regulator and the courts. The words are the group's; only their setting changed. -->
-    <section class="hp-sec hp-band hp-scene" aria-labelledby="scenario-h">
+    <section class="hp-sec hp-band hp-scene" id="scenario" aria-labelledby="scenario-h">
       <div class="hp-wrap hp-scene-grid">
         <article class="hp-scene-col">
           <h2 id="scenario-h">The scenario: one state university</h2>
@@ -140,7 +154,7 @@
       </div>
     </section>
 
-    <section class="hp-sec hp-people" aria-labelledby="stakeholders-h">
+    <section class="hp-sec hp-people" id="people" aria-labelledby="stakeholders-h">
       <div class="hp-wrap">
         <div class="hp-people-head">
           <h2 id="stakeholders-h">The people affected</h2>
@@ -153,22 +167,23 @@
       </div>
     </section>
 
-    <section class="hp-question" aria-labelledby="question-h" data-moment="word-highlight">
-      <div class="hp-wrap">
-        <h2 id="question-h">Guiding question</h2>
-        <blockquote class="hp-q-text" data-words>How can technological decisions be modeled to demonstrate their consequences for equity, governance, and sustainability?</blockquote>
-      </div>
-    </section>
-
-    <section class="hp-sec hp-film" aria-labelledby="video-h">
-      <!-- The group's presentation, screened in the deep teal of the hero and the question band: the video framed like
-           a camera's viewfinder (cyan corner marks, a scan line along the top that fills as it plays), its cover the
-           video's own opening title card. js/home.js lays a play button over the cover and lists the five parts under it from
-           js/team.js `presentation`: each opens that part and shows its presenter, and fills as the part plays.
-           Without script the video still plays with the browser's own controls. -->
-      <div class="hp-screen">
+    <!-- The evening: the page turns from the case (cream) to the question, our answer and us (the lake's deep teal), in
+         three acts on one rhythm: the same padding as the sections above, a full heading each, a hairline between. -->
+    <div class="hp-evening">
+      <section class="hp-act hp-question" id="question" aria-labelledby="question-h" data-moment="word-highlight">
         <div class="hp-wrap">
-          <h2 class="visually-hidden" id="video-h">Our presentation</h2>
+          <h2 id="question-h">Guiding question</h2>
+          <blockquote class="hp-q-text" data-words>How can technological decisions be modeled to demonstrate their consequences for equity, governance, and sustainability?</blockquote>
+        </div>
+      </section>
+
+      <!-- The group's presentation, framed like a camera's viewfinder (cyan corner marks, a scan line along the top that
+           fills as it plays), its cover the video's own opening title card. js/home.js lays a play button over the
+           cover and lists the five parts under it from js/team.js `presentation`: each opens that part and shows its
+           presenter, and fills as the part plays. Without script the video still plays with the browser's controls. -->
+      <section class="hp-act hp-screen" id="presentation" aria-labelledby="video-h">
+        <div class="hp-wrap">
+          <h2 id="video-h">Our presentation</h2>
           <div class="hp-player">
             <video class="hp-player-video" src="./video/ducks-presentation.mp4" poster="./img/presentation-cover-1920.webp" controls preload="none" playsinline width="1920" height="1080" aria-label="Faces on Campus: group DUCKS presentation and simulator demonstration"></video>
             <span class="hp-player-frame" aria-hidden="true"></span>
@@ -176,38 +191,42 @@
           </div>
           <ol class="hp-parts" id="video-parts" aria-label="Parts of the presentation"></ol>
         </div>
-      </div>
+      </section>
 
-      <div class="hp-wrap">
-        <!-- The group, closing the page the way the gate opens it: the same campus at its lake, evening to the hero's
-             morning, five Philippine ducks resting on the water by the reeds, one for each member. The name sits on the
-             painting's left; the members' cards lie over the water along its foot, see-through so the scene shows
-             (on narrower screens the scene comes first and the name and cards follow it). The names are plain text
-             here (they show without JavaScript); js/home.js adds each member's photo or initials and main work.
-             js/home.js lays the fifteen-second loop made from the painting over it (with a pause button) when motion
-             is allowed; without script or under reduced motion the painting stands still. -->
-        <div class="hp-crew">
-          <div class="hp-crew-scene">
-            <img class="hp-crew-scene-media" src="./img/lake-water-1920.webp" srcset="./img/lake-water-1280.webp 1280w, ./img/lake-water-1920.webp 1920w" sizes="100vw" alt="" width="1920" height="1080" loading="lazy">
-            <div class="hp-crew-name">
-              <p class="hp-crew-course">IS 201 Computer Ethics · UP Open University</p>
-              <h3 id="group-h"><span class="hp-crew-word"><span id="group-name">DUCKS</span><img class="hp-crew-logo" src="./img/ducks-logo-512.png" alt="" width="512" height="512" loading="lazy"></span><span class="visually-hidden">: </span> <span class="hp-crew-meaning"><b>D</b>igital <b>U</b>sers <b>C</b>oncerned with <b>K</b>eeping <b>S</b>tandards</span></h3>
-            </div>
-            <div class="hp-crew-people">
-              <ul id="members">
-                <li>Laquian, Rheimon J.</li>
-                <li>Legaspi, Charmaine Andrea G.</li>
-                <li>Simon, Marizen G.</li>
-                <li>Urag, Joshua Alexis M.</li>
-                <li>Valencia, Blessed</li>
-              </ul>
+      <section class="hp-act hp-film" id="group" aria-labelledby="crew-h">
+        <div class="hp-wrap">
+          <h2 id="crew-h">The group</h2>
+          <!-- The group, closing the page the way the gate opens it: the same campus at its lake, evening to the hero's
+               morning, five Philippine ducks resting on the water by the reeds, one for each member. The name sits on the
+               painting's left; the members' cards lie over the water along its foot, see-through so the scene shows
+               (on narrower screens the scene comes first and the name and cards follow it). The names are plain text
+               here (they show without JavaScript); js/home.js adds each member's photo or initials and main work.
+               js/home.js lays the fifteen-second loop made from the painting over it (with a pause button) when motion
+               is allowed; without script or under reduced motion the painting stands still. -->
+          <div class="hp-crew">
+            <div class="hp-crew-scene">
+              <img class="hp-crew-scene-media" src="./img/lake-water-1920.webp" srcset="./img/lake-water-1280.webp 1280w, ./img/lake-water-1920.webp 1920w" sizes="100vw" alt="" width="1920" height="1080" loading="lazy">
+              <div class="hp-crew-name">
+                <p class="hp-crew-course">IS 201 Computer Ethics · UP Open University</p>
+                <h3 id="group-h"><span class="hp-crew-word"><span id="group-name">DUCKS</span><img class="hp-crew-logo" src="./img/ducks-logo-512.png" alt="" width="512" height="512" loading="lazy"></span><span class="visually-hidden">: </span> <span class="hp-crew-meaning"><b>D</b>igital <b>U</b>sers <b>C</b>oncerned with <b>K</b>eeping <b>S</b>tandards</span></h3>
+              </div>
+              <div class="hp-crew-people">
+                <ul id="members">
+                  <li>Laquian, Rheimon J.</li>
+                  <li>Legaspi, Charmaine Andrea G.</li>
+                  <li>Simon, Marizen G.</li>
+                  <li>Urag, Joshua Alexis M.</li>
+                  <li>Valencia, Blessed</li>
+                </ul>
+              </div>
             </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </div>
+
     <!-- The way into the simulator, floating at the window's foot once the first screen is scrolled past; it steps
-         aside over the member cards and the footer, and while the presentation plays (js/home.js). -->
+         aside over the video's frame, the member cards and the footer (js/home.js). -->
     <a class="hp-float" href="./simulator.html" data-off>Open the simulator</a>
   </main>
 

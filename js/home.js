@@ -137,34 +137,50 @@ function presentationPlayer(video, list) {
 presentationPlayer(document.querySelector('.hp-player-video'), document.getElementById('video-parts'));
 
 /* ---- The way in, floating (css/home.css): out once the first screen (the hero, with its own button) is scrolled past,
-   away again while it would cover something: the member cards and the footer whenever they are on screen, and the
-   presentation while it plays (its controls then sit in that corner). ---- */
+   away again while something it would cover is on screen: the video's frame (its corner mark, and its controls
+   once it plays), the member cards and the footer. ---- */
 function floatingWayIn(link) {
   if (!link || !('IntersectionObserver' in window)) return;
   link.append(h('span', { class: 'hp-float-go', 'aria-hidden': 'true' }, icon('arrow-right')));
-  const video = document.querySelector('.hp-player-video');
   const covers = new Set(); // what it would cover is on screen
-  let playerSeen = false;
-  const update = () => {
-    const pastHero = window.scrollY > window.innerHeight * 0.6;
-    const playing = playerSeen && video && !video.paused;
-    link.toggleAttribute('data-off', !pastHero || covers.size > 0 || playing);
-  };
+  const update = () => link.toggleAttribute('data-off', window.scrollY < window.innerHeight * 0.6 || covers.size > 0);
   const io = new IntersectionObserver((entries) => {
     for (const e of entries) {
-      if (e.target === video) playerSeen = e.isIntersecting;
-      else if (e.isIntersecting) covers.add(e.target);
+      if (e.isIntersecting) covers.add(e.target);
       else covers.delete(e.target);
     }
     update();
   }, { rootMargin: '0px 0px -64px 0px' }); // a little before the button's own corner reaches them
-  [document.getElementById('members'), document.querySelector('site-footer'), video].filter(Boolean).forEach((el) => io.observe(el));
-  video?.addEventListener('play', update);
-  video?.addEventListener('pause', update);
+  [document.querySelector('.hp-player'), document.getElementById('members'), document.querySelector('site-footer')]
+    .filter(Boolean)
+    .forEach((el) => io.observe(el));
   window.addEventListener('scroll', update, { passive: true });
   update();
 }
 floatingWayIn(document.querySelector('.hp-float'));
+
+/* ---- The chapter bar (site.css .chapters): the part in the middle band of the screen is marked current, and on a
+   narrow screen the bar scrolls sideways to keep it in view. ---- */
+function chapterBar(nav) {
+  if (!nav || !('IntersectionObserver' in window)) return;
+  const links = [...nav.querySelectorAll('a')];
+  const parts = links.map((a) => document.getElementById(a.hash.slice(1)));
+  const bar = nav.querySelector('ol');
+  const mark = (n) => {
+    links.forEach((a, k) => (k === n ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+    if (n < 0 || bar.scrollWidth <= bar.clientWidth) return;
+    // moved at once: a smooth scroll here would cancel the page's own smooth jump to a part in Chrome
+    bar.scrollLeft = links[n].parentElement.offsetLeft - 16;
+  };
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) if (e.isIntersecting) mark(parts.indexOf(e.target));
+  }, { rootMargin: '-40% 0px -55% 0px' });
+  parts.forEach((p) => p && io.observe(p));
+  // above the first part (the hero), nothing is current
+  new IntersectionObserver(([e]) => { if (e.isIntersecting) mark(-1); }, { rootMargin: '-40% 0px -55% 0px' })
+    .observe(document.querySelector('.hp-hero'));
+}
+chapterBar(document.getElementById('chapters'));
 
 const groupName = document.getElementById('group-name');
 if (groupName) groupName.textContent = group.name;
