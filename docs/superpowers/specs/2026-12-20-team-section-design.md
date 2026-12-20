@@ -43,6 +43,14 @@ Mockups A–F were built from the real pages (`spike/`, not committed); the owne
 - **The logo locked up with the word** (owner: a big logo parked on the right was settling): the logo now sits right
   after DUCKS at the letters' height, and its own scan line (--scan, the cyan line through the duck's eye) runs on
   out of the eye to the band's right edge, fading as it goes: the camera's line across the page.
+- **The lake scene** (owner: a graphic, closing the page the way the gate opens it): Figma AI (gpt-image-2.5-flare,
+  DUCKS brand file node 16:3, version B of two) painted the campus lake at evening with five Philippine ducks, one
+  per member. It is a panel on the wrap's lines; the name sits on its shaded left in light ink with the logo locked
+  up; the cards overlap its lower edge by 7.5rem. The scan line is gone (no visible scanning light in painted
+  scenes). On a phone the whole painting shows, then the name in ink, then the cards. Declared under Figma AI on
+  References. A looping Veo film from this still (first and last frame the same) was approved at 90 Weave credits
+  but refused for low credits; the markup notes how the still becomes a looping video with a pause button.
+- **Later:** the work-table graphic (owner, 2026-12-20).
 - **Not pushed** until the owner approves the final design.
 
 ## Approaches considered

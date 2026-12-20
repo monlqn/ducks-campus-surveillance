@@ -675,18 +675,52 @@
    there, the photograph leading). Each card opens that member's full contributions on References. */
 
 .hp-crew {
-  display: grid;
-  gap: 2.75rem;
   margin-top: 3.5rem;
 }
 
-/* The band: the group's name as the page's type moment (taste skill: the name set large). The course labels it,
-   DUCKS is set large in ink with the logo locked up after it at the letters' height, and the logo's own scan line
-   (--scan, the cyan line through the duck's eye) runs on out of the eye to the band's right edge: the camera's
-   line across the page, the project's subject in one stroke. The meaning runs under it, its green capitals
-   spelling the word again. */
-.hp-crew-name {
+/* The scene: the campus lake at evening, the page's closing picture (the gate opens it at morning). A panel on the
+   wrap's lines with the film card's radius; the name sits on its shaded lower left in the lake's light ink, the
+   logo locked up with the word; the member cards overlap its lower edge (--crew-overlap). */
+.hp-crew {
+  --crew-overlap: 7.5rem;
+}
+
+.hp-crew-scene {
+  position: relative;
   display: grid;
+  align-content: end;
+  min-height: clamp(34rem, 50vw, 44rem);
+  padding: 3rem 3rem calc(var(--crew-overlap) + 2.5rem);
+  border-radius: 20px;
+  overflow: hidden;
+  background: var(--lake-deep);
+  isolation: isolate;
+}
+
+.hp-crew-scene-media {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 70% 40%;
+}
+
+/* The shade: deep lake teal from the left and from the bottom, so the name and the cards read; the ducks and the
+   sun on the right stay clear. */
+.hp-crew-scene::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, rgb(16 41 44 / 0.8) 0%, rgb(16 41 44 / 0.45) 36%, rgb(16 41 44 / 0) 62%),
+    linear-gradient(0deg, rgb(16 41 44 / 0.75) 0%, rgb(16 41 44 / 0) 45%);
+}
+
+.hp-crew-name {
+  max-width: 40rem;
 }
 
 .hp-crew-course {
@@ -695,44 +729,33 @@
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--action);
+  color: var(--scan);
 }
 
 .hp-crew h3 {
   margin: 0;
   font-weight: 500;
-  color: var(--ink);
+  color: var(--lake-ink);
+  text-shadow: 0 2px 30px rgb(16 41 44 / 0.5);
 }
 
 .hp-crew-word {
   display: flex;
   align-items: center;
-  font-size: clamp(4.5rem, 11vw, 9.5rem);
+  gap: 0.14em;
+  font-size: clamp(4.5rem, 10vw, 8.5rem);
   font-weight: 700;
   line-height: 0.86;
   letter-spacing: -0.035em;
 }
 
-/* The logo as the wordmark's seal: the letters' height, its ring in the card colour. */
+/* The logo as the wordmark's seal: the letters' height, its ring in the lake's light ink. */
 .hp-crew-logo {
   flex: none;
   width: 0.74em;
   height: 0.74em;
-  margin-left: 0.14em;
   border-radius: 50%;
-  box-shadow: 0 0.06em 0.16em rgb(16 41 44 / 0.22), 0 0 0 0.035em var(--card);
-}
-
-/* The scan line leaves the duck's eye (a quarter of the way down the logo) and runs to the band's edge, fading out
-   as it goes, with the logo's own soft glow. */
-.hp-crew-scan {
-  flex: 1;
-  height: 2px;
-  min-width: 2rem;
-  transform: translateY(-0.185em);
-  border-radius: 2px;
-  background: linear-gradient(90deg, var(--scan), color-mix(in srgb, var(--scan) 55%, transparent) 70%, transparent);
-  box-shadow: 0 0 10px color-mix(in srgb, var(--scan) 60%, transparent);
+  box-shadow: 0 0.06em 0.2em rgb(0 0 0 / 0.35), 0 0 0 0.035em var(--lake-ink);
 }
 
 .hp-crew-meaning {
@@ -740,12 +763,19 @@
   margin-top: 1.1rem;
   font-size: clamp(1.15rem, 1.7vw, 1.5rem);
   line-height: 1.35;
-  color: color-mix(in srgb, var(--ink) 84%, transparent);
+  color: color-mix(in srgb, var(--lake-ink) 88%, transparent);
 }
 
 .hp-crew-meaning b {
   font-weight: 700;
-  color: var(--action);
+  color: var(--scan);
+}
+
+/* The cards rise over the painting's lower edge, inset from its sides. */
+.hp-crew-people {
+  position: relative;
+  margin-top: calc(-1 * var(--crew-overlap));
+  padding-inline: 1.5rem;
 }
 
 .hp-crew #members {
@@ -915,9 +945,60 @@
 
 /* A phone: the band stacks, and each card tightens; its two work items stack. */
 @media (max-width: 40rem) {
+  /* A phone: the painting crops to the ducks over the water and the name follows it in ink, then the cards. */
   .hp-crew {
-    gap: 2rem;
+    --crew-overlap: 0rem;
     margin-top: 2.5rem;
+  }
+
+  .hp-crew-scene {
+    display: block;
+    min-height: 0;
+    padding: 0;
+    overflow: visible;
+    background: none;
+  }
+
+  .hp-crew-scene::before {
+    content: none;
+  }
+
+  .hp-crew-scene-media {
+    position: static;
+    display: block;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    border-radius: 18px;
+    object-position: 78% 30%;
+  }
+
+  .hp-crew-name {
+    margin: 1.75rem 0 2rem;
+  }
+
+  .hp-crew-course {
+    color: var(--action);
+  }
+
+  .hp-crew h3 {
+    color: var(--ink);
+    text-shadow: none;
+  }
+
+  .hp-crew-meaning {
+    color: color-mix(in srgb, var(--ink) 84%, transparent);
+  }
+
+  .hp-crew-meaning b {
+    color: var(--action);
+  }
+
+  .hp-crew-logo {
+    box-shadow: 0 0.06em 0.16em rgb(16 41 44 / 0.22), 0 0 0 0.035em var(--card);
+  }
+
+  .hp-crew-people {
+    padding-inline: 0;
   }
 
   .crew-card {
