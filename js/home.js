@@ -96,9 +96,6 @@ function presentationPlayer(video, list) {
     video.controls = true;
   });
 
-  const sub = document.querySelector('[data-show-sub]');
-  if (sub) sub.textContent = `${clock(length)} · Five parts, one by each member.`;
-
   // The five parts as chapters: the time, the part, and who presents it (their photo and name on one line). The part
   // playing is marked current, and the thin line under it fills with that part.
   const lines = [];

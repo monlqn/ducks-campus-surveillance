@@ -788,62 +788,33 @@
   color: var(--scan);
 }
 
-/* ---- Our presentation: a screening. A real heading and one line (its length, five parts); the player framed once
-   like a camera's viewfinder (cyan corner marks just outside the picture, a scan line along the top that fills as
-   the video plays); its chapters beside it on a wide screen, under it on a narrow one: the time, the part, and who
-   presents it on one line. The part playing is lit and its own thin line fills (the owner's call, 20 Dec 2026). ---- */
-.hp-cwalk .hp-show-head h2 {
-  margin: 0;
-  font-size: clamp(2rem, 3.4vw, 3rem);
-  font-weight: 700;
-  line-height: 1.05;
-  letter-spacing: -0.025em;
-  text-transform: none;
-  color: var(--lake-ink);
-  text-shadow: 0 2px 24px rgb(16 41 44 / 0.5);
-}
-
-.hp-show-sub {
-  margin: 0.5rem 0 0;
-  font-size: clamp(1rem, 1.3vw, 1.15rem);
-  font-weight: 500;
-  color: color-mix(in srgb, var(--lake-ink) 82%, transparent);
-  font-variant-numeric: tabular-nums;
-}
-
+/* ---- Our presentation: a screening, with no heading on screen. The picture large, its progress a bar along its
+   foot; its chapters beside it on a wide screen, under it on a narrow one: the time, the part, and who presents it
+   on one line. The part playing is lit and its own thin line fills (the owner's call, 20 Dec 2026). ---- */
 .hp-cwalk-show .hp-wrap {
   display: grid;
   gap: clamp(1.5rem, 3vh, 2.25rem);
 }
 
-/* wide: the player on the left as large as the screen allows, the chapters down the right from its top */
+/* wide: a cinema. The picture takes the screen's width from the left gutter, as tall as the screen allows; the
+   chapters stand in one column down its right. No heading on screen (the owner's call, 20 Dec 2026). */
 @media (min-width: 64rem) {
   .hp-cwalk-show .hp-wrap {
-    grid-template-columns: minmax(0, 1fr) clamp(17rem, 24vw, 22rem);
-    column-gap: clamp(2rem, 3.5vw, 3.5rem);
-    align-items: start;
-  }
-
-  .hp-show-head {
-    grid-column: 1 / -1;
-  }
-
-  .hp-cwalk-show .hp-parts {
-    align-self: center;
+    width: min(100% - 2 * var(--gut), 100rem);
+    grid-template-columns: minmax(0, 1fr) clamp(16rem, 21vw, 19.5rem);
+    column-gap: clamp(1.75rem, 3vw, 3rem);
+    align-items: center;
   }
 }
 
 /* ---- The player ---- */
 .hp-player {
-  --mark: clamp(1.25rem, 2.4vw, 2rem); /* corner mark length */
-  --gap: clamp(0.6rem, 1vw, 0.9rem); /* marks sit this far outside the picture */
   position: relative;
-  margin: var(--gap);
 }
 
-/* the picture never taller than the screen leaves it under the heading */
+/* the picture never taller than the screen */
 .hp-cwalk.is-live .hp-player {
-  width: min(100% - 2 * var(--gap), calc((100svh - 14rem) * 16 / 9));
+  width: min(100%, calc((100svh - 6rem) * 16 / 9));
 }
 
 .hp-player-video {
@@ -851,48 +822,31 @@
   width: 100%;
   height: auto;
   aspect-ratio: 16 / 9;
-  border-radius: 6px;
+  border-radius: 14px;
   background: #000;
-  box-shadow: 0 0 0 1px rgb(54 193 196 / 0.22), 0 28px 70px rgb(0 0 0 / 0.45);
+  box-shadow: 0 0 0 1px rgb(243 237 226 / 0.16), 0 30px 80px rgb(0 0 0 / 0.5);
 }
 
-.hp-player-frame {
-  position: absolute;
-  inset: calc(-1 * var(--gap));
-  pointer-events: none;
-  --c: linear-gradient(var(--scan), var(--scan));
-  background:
-    var(--c) top left / var(--mark) 2px no-repeat,
-    var(--c) top left / 2px var(--mark) no-repeat,
-    var(--c) top right / var(--mark) 2px no-repeat,
-    var(--c) top right / 2px var(--mark) no-repeat,
-    var(--c) bottom left / var(--mark) 2px no-repeat,
-    var(--c) bottom left / 2px var(--mark) no-repeat,
-    var(--c) bottom right / var(--mark) 2px no-repeat,
-    var(--c) bottom right / 2px var(--mark) no-repeat;
-  filter: drop-shadow(0 0 6px rgb(54 193 196 / 0.6));
-}
-
-/* the scan line runs along the top marks' line between the two top marks, over a faint track, filling as the
-   video plays */
+/* the whole video's progress: a bar along the picture's foot, filling as it plays */
 .hp-player::before,
 .hp-player-scan {
   position: absolute;
-  top: calc(-1 * var(--gap));
-  left: calc(var(--mark) - var(--gap) + 0.75rem);
-  right: calc(var(--mark) - var(--gap) + 0.75rem);
-  height: 2px;
+  left: 0;
+  right: 0;
+  bottom: -10px;
+  height: 3px;
+  border-radius: 2px;
 }
 
 .hp-player::before {
   content: "";
-  background: rgb(243 237 226 / 0.1);
+  background: rgb(243 237 226 / 0.14);
   pointer-events: none;
 }
 
 .hp-player-scan {
   background: var(--scan);
-  box-shadow: 0 0 8px rgb(54 193 196 / 0.8);
+  box-shadow: 0 0 8px rgb(54 193 196 / 0.7);
   transform-origin: left;
   transform: scaleX(0);
   pointer-events: none;
@@ -908,7 +862,7 @@
   justify-content: flex-end;
   padding: 0 4.5% 5% 0;
   border: 0;
-  border-radius: 6px;
+  border-radius: 14px;
   background: radial-gradient(ellipse 40% 38% at 86% 90%, rgb(16 41 44 / 0.6), transparent 100%);
   color: var(--lake-ink);
   font: inherit;
@@ -969,7 +923,6 @@
    outside the picture) and the scan line runs along its top; the button alone, its label its name */
 @media (max-width: 40rem) {
   .hp-player {
-    --gap: 0px;
     margin: 0 calc(-1 * var(--gut));
   }
 
@@ -977,15 +930,10 @@
     border-radius: 0;
   }
 
-  .hp-player-frame,
-  .hp-player::before {
-    display: none;
-  }
-
+  .hp-player::before,
   .hp-player-scan {
-    top: 0;
-    left: 0;
-    right: 0;
+    bottom: 0;
+    border-radius: 0;
     z-index: 1;
   }
 
