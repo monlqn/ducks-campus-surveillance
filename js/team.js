@@ -62,7 +62,7 @@ export const members = [
   },
   {
     name: 'Valencia, Blessed',
-    role: 'Model content and proofreading',
+    role: 'Model content, proofreading and stakeholder research',
     photo: './img/team/valencia.webp',
     parts: [
       'Model content: made the rules on opt-out, data retention, human review and storage more precise, and clarified that neither cloud nor on-premises storage is automatically more sustainable',
