@@ -85,6 +85,10 @@ function closingWalk(root) {
   let raf = 0;
   const frame = () => {
     raf = 0;
+    // while the video is fullscreen the walk holds still: the window's new height changes every svh length above
+    // it, and reading the scroll then would turn the walk away from the presentation and pause it (and Chrome
+    // leaves fullscreen when its element is hidden)
+    if (held) return;
     const r = root.getBoundingClientRect();
     if (!live) {
       // the lake dims while the presentation fills the screen's middle, and a little for the group
@@ -99,6 +103,7 @@ function closingWalk(root) {
     const range = Math.max(1, run.offsetHeight);
     root.dataset.range = String(range);
     const p = Math.min(1, Math.max(0, -r.top / range));
+    lastP = p;
     // how far the group has come up over the lake, 0 to 1
     const g = Math.min(1, Math.max(0, (-r.top - range) / innerHeight));
     root.style.setProperty('--walk', p.toFixed(4)); // not --p: the parts' and the player's lines use that name
@@ -120,6 +125,36 @@ function closingWalk(root) {
   };
   addEventListener('scroll', request, { passive: true });
   addEventListener('resize', request);
+  // into fullscreen: hold where the walk is. Out of it: once the window has its old size back, return the scroll to
+  // the same point of the walk (every svh length above it changed meanwhile), then read it again
+  let lastP = 0;
+  let held = false;
+  let heldAt = 0;
+  const fullscreen = () => document.fullscreenElement || document.webkitFullscreenElement;
+  const onFullscreen = () => {
+    if (fullscreen()) {
+      if (!held) heldAt = lastP;
+      held = true;
+      return;
+    }
+    let done = false;
+    const release = () => {
+      if (done || fullscreen()) return;
+      done = true;
+      removeEventListener('resize', settle);
+      if (live) {
+        const top = root.getBoundingClientRect().top + scrollY;
+        scrollTo({ top: top + heldAt * Math.max(1, run.offsetHeight), behavior: 'instant' });
+      }
+      held = false;
+      request();
+    };
+    let t = setTimeout(release, 600);
+    const settle = () => { clearTimeout(t); t = setTimeout(release, 120); };
+    addEventListener('resize', settle);
+  };
+  addEventListener('fullscreenchange', onFullscreen);
+  addEventListener('webkitfullscreenchange', onFullscreen);
   root.addEventListener('words-ready', request);
   frame();
 }
