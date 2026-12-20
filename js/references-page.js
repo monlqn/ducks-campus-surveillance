@@ -155,7 +155,6 @@ function renderContributions() {
         ),
       ),
     ),
-    members.some((m) => m.photo) ? h('p', { class: 'rp-photo-note' }, 'Photos were shared by each member for this site.') : null,
   );
 }
 

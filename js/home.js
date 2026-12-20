@@ -14,8 +14,6 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // The members, alphabetical as in js/team.js: each name gains its circle (photo or initials) and main work.
 const list = document.getElementById('members');
-const note = document.querySelector('.hp-crew-note');
-if (note && members.some((m) => m.photo)) note.prepend('Photos were shared by each member for this site. ');
 if (list) list.replaceChildren(...members.map((m) => h('li', {}, avatar(m), h('div', {}, h('strong', { text: m.name }), m.role ? h('span', { text: m.role }) : null))));
 
 const groupName = document.getElementById('group-name');

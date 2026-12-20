@@ -787,12 +787,6 @@ section.rp-sec {
   font-size: 0.92rem;
 }
 
-.rp-photo-note {
-  margin: 1rem 0 0;
-  font-size: 0.9rem;
-  color: var(--ink-muted);
-}
-
 /* ---------------------------------------------------------------- Narrower screens */
 
 @media (max-width: 75rem) {

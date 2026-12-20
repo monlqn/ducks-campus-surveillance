@@ -17,7 +17,7 @@ Mockups A–F were built from the real pages (`spike/`, not committed); the owne
 - **References: D's cards.** One wide card per member: circle, name, main work, then every contribution line.
 - **Photos:** 400 px crops, no metadata, files named by surname (the originals carried student numbers).
   `noimageindex` on the pages that show them, and the photos are drawn as CSS backgrounds so the browser offers no
-  "Save image" on right-click (a deterrent only, not protection). One line says the photos were shared by each member.
+  "Save image" on right-click (a deterrent only, not protection). No note about the photos on the page (owner: unnecessary); consent is recorded in PRODUCT.md.
 - **Not pushed** until the owner approves the final design.
 
 ## Approaches considered
