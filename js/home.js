@@ -61,14 +61,12 @@ function lakeFilm(scene, still, pausable) {
 const walkStage = document.querySelector('.hp-cwalk-stage');
 lakeFilm(walkStage, walkStage?.querySelector('.hp-cwalk-media'));
 
-/* ---- The presentation (css/home.css, "Our presentation"): a play button over the cover, and the five parts under
-   the picture from js/team.js. A part opens the video there and plays it. As the video plays, the scan line along
-   the viewfinder's top fills with the whole video, the part playing is marked current, and its own line fills
-   with that part. Nothing plays by itself. ---- */
+/* ---- The presentation (css/home.css, "Our presentation"): a play button over the cover, and the five parts beside
+   the picture from js/team.js. A part opens the video there and plays it. As the video plays, the part playing is
+   marked current and its own line fills with that part. Nothing plays by itself. ---- */
 function presentationPlayer(video, list) {
   if (!video || !list) return;
   const { parts, length } = presentation;
-  const scan = video.parentElement.querySelector('.hp-player-scan');
   const clock = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
   const byName = new Map(members.map((m) => [m.name, m]));
 
@@ -118,8 +116,6 @@ function presentationPlayer(video, list) {
   let current = -1;
   const show = () => {
     const t = video.currentTime;
-    const total = Number.isFinite(video.duration) ? video.duration : length;
-    scan.style.transform = `scaleX(${Math.min(1, t / total)})`;
     let now = 0;
     lines.forEach(({ line, from, to }, i) => {
       if (t >= from) now = i;

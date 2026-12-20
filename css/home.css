@@ -788,8 +788,7 @@
   color: var(--scan);
 }
 
-/* ---- Our presentation: a screening, with no heading on screen. The picture large, its progress a bar along its
-   foot; its chapters beside it on a wide screen, under it on a narrow one: the time, the part, and who presents it
+/* ---- Our presentation: a screening, with no heading on screen. The picture large; its chapters beside it on a wide screen, under it on a narrow one: the time, the part, and who presents it
    on one line. The part playing is lit and its own thin line fills (the owner's call, 20 Dec 2026). ---- */
 .hp-cwalk-show .hp-wrap {
   display: grid;
@@ -825,31 +824,6 @@
   border-radius: 14px;
   background: #000;
   box-shadow: 0 0 0 1px rgb(243 237 226 / 0.16), 0 30px 80px rgb(0 0 0 / 0.5);
-}
-
-/* the whole video's progress: a bar along the picture's foot, filling as it plays */
-.hp-player::before,
-.hp-player-scan {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -10px;
-  height: 3px;
-  border-radius: 2px;
-}
-
-.hp-player::before {
-  content: "";
-  background: rgb(243 237 226 / 0.14);
-  pointer-events: none;
-}
-
-.hp-player-scan {
-  background: var(--scan);
-  box-shadow: 0 0 8px rgb(54 193 196 / 0.7);
-  transform-origin: left;
-  transform: scaleX(0);
-  pointer-events: none;
 }
 
 /* the cover's play button (js/home.js), gone once the video starts. The whole cover presses; the button sits in
@@ -928,13 +902,6 @@
 
   .hp-player-video {
     border-radius: 0;
-  }
-
-  .hp-player::before,
-  .hp-player-scan {
-    bottom: 0;
-    border-radius: 0;
-    z-index: 1;
   }
 
   .hp-player-play {
