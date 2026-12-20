@@ -588,7 +588,7 @@
 /* ================================================================ The close: one backdrop, a second walk
 
    The page's end mirrors its opening: one backdrop, the lake at evening with its loop playing, stays pinned on the
-   screen from the guiding question to the page's last card (.hp-cwalk-stage is sticky through the whole section).
+   screen from the guiding question to the page's last card (.hp-cwalk-stage is sticky through the whole section). It stands still: no zoom or pan.
    Over it:
      the walk    two steps laid over each other on one pinned screen, the scroll moving from one to the next, as the
                  hero does over the gate (js/home-walk.js sets --walk, 0 to 1, and the step that is on):
@@ -638,8 +638,6 @@
   height: 100%;
   object-fit: cover;
   object-position: 62% 45%;
-  transform: scale(calc(1.1 - var(--walk, 0) * 0.1));
-  transform-origin: 62% 60%;
 }
 
 .hp-cwalk-shade {
@@ -799,10 +797,6 @@
 /* ---- not live: the parts one after the other over the pinned backdrop ---- */
 .hp-cwalk:not(.is-live) .hp-cwalk-progress {
   display: none;
-}
-
-.hp-cwalk:not(.is-live) .hp-cwalk-media {
-  transform: none;
 }
 
 .hp-cwalk:not(.is-live) .hp-cwalk-q {
