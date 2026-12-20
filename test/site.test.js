@@ -5,6 +5,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { model } from '../js/model.js';
 import { references } from '../js/references.js';
 import { members } from '../js/team.js';
+import { WORK_ICONS } from '../js/people.js';
+import { ICON_NAMES } from '../js/icons.js';
 
 const PAGES = ['index.html', 'simulator.html', 'model.html', 'references.html'];
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
@@ -89,6 +91,36 @@ test('Home lists the same members as js/team.js (so names show even without Java
   assert.deepEqual(names, members.map((m) => m.name));
 });
 
+test('every member has two main-work items, each a summary of one of their own contributions', () => {
+  for (const m of members) {
+    const labels = m.parts.map((p) => p.split(': ')[0]);
+    assert.equal(m.work?.length, 2, `${m.name}: main work should name two contributions`);
+    for (const w of m.work) {
+      assert.ok(labels.includes(w.part), `${m.name}: "${w.part}" is not one of their contributions`);
+      assert.ok(w.text && w.text.length <= 30, `${m.name}: "${w.text}" missing or too long`);
+    }
+  }
+});
+
+test('every kind of work has a Lucide icon that js/icons.js carries', () => {
+  for (const label of new Set(members.flatMap((m) => m.parts.map((p) => p.split(': ')[0])))) {
+    assert.ok(WORK_ICONS[label], `no icon for "${label}"`);
+  }
+  for (const name of Object.values(WORK_ICONS)) assert.ok(ICON_NAMES.includes(name), `${name} missing from js/icons.js`);
+});
+
+test('every photo exists and carries no student number in its name', () => {
+  for (const m of members) {
+    if (!m.photo) continue;
+    assert.match(m.photo, /^\.\/img\/team\/[a-z-]+\.webp$/, `${m.name}: photo path`);
+    assert.ok(existsSync(new URL(`../${m.photo.slice(2)}`, import.meta.url)), `${m.name}: ${m.photo} missing`);
+  }
+});
+
+test('pages that show member photos ask search engines not to index images', () => {
+  for (const f of ['index.html', 'references.html']) assert.match(html[f], /<meta name="robots" content="noimageindex">/, f);
+});
+
 // Plain HTML has no includes, so the header and footer are copied into each page. They must stay identical:
 // only the current page's aria-current and the film variant on Home may differ.
 test('the header and the footer are written once, in js/shell.js, and every page uses them', () => {
@@ -97,7 +129,7 @@ test('the header and the footer are written once, in js/shell.js, and every page
     assert.match(raw[page], /<script src="\.\/js\/shell\.js"><\/script>/, `${page}: loads the shell`);
     assert.ok(raw[page].indexOf('shell.js') < raw[page].indexOf('<body'), `${page}: the shell loads in <head>, before the body is read`);
     assert.match(raw[page], new RegExp(`<site-header page="${pageOf[page]}"`), `${page}: names itself to the shell`);
-    assert.match(raw[page], /<site-footer><\/site-footer>/, `${page}: footer from the shell`);
+    assert.match(raw[page], /<site-footer( note)?><\/site-footer>/, `${page}: footer from the shell`);
     assert.ok(!/<header|<footer|class="site-nav"/.test(raw[page]), `${page}: no header, footer or nav of its own`);
     assert.equal((html[page].match(/aria-current="page"/g) ?? []).length, 1, `${page}: exactly one current page`);
   }

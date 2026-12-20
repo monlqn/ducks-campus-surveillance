@@ -2291,7 +2291,7 @@ body.ws:not(:has(#results:not([hidden]))) .sx-steps { margin-top: 0; }
 body.ws:not(:has(#results:not([hidden]))) .sx-stage { padding-bottom: 1.5rem; }
 
 @media (min-width: 48rem) and (min-height: 40rem) and (not ((max-width: 52.99rem) and (max-height: 47.49rem))) {
-  html:has(body.ws):not(:has(#results:not([hidden]))) { overflow-x: hidden; overflow-y: scroll; } /* the workspace fits the window and never scrolls; its (empty) scrollbar track stays, as on every other page, so the header sits in the same place on all four */
+  html:has(body.ws):not(:has(#results:not([hidden]))) { overflow-x: hidden; overflow-y: scroll; } /* the workspace fits the window and never scrolls; no window scrollbar shows on any page (the scan rail, css/site.css, takes its place), so the header sits in the same place on all four */
 
   body.ws:not(:has(#results:not([hidden]))) {
     height: 100dvh;

@@ -119,6 +119,74 @@ html {
   font-size: 93.75%;
   -webkit-text-size-adjust: 100%;
   scroll-behavior: auto;
+  /* The window's own scrollbar gives way to the scan rail (below) once js/shell.js has drawn it. */
+}
+
+html.has-rail {
+  scrollbar-width: none;
+}
+
+html.has-rail::-webkit-scrollbar {
+  display: none;
+}
+
+/* ---- The scan rail: the site's scrollbar. A faint teal line down the window's right edge, drawn over the page so
+   every full-width picture reaches the edge, and on it a short glowing segment, the logo's scan line, that slides
+   down as you read. It works as a scrollbar: drag the segment, or press the rail to jump there; the wheel, keys
+   and touch scroll the page as ever. The segment widens under the pointer so it is easy to grab. ---- */
+.scan-rail {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  width: 14px;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.scan-rail[hidden] {
+  display: none;
+}
+
+.scan-rail::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 5px;
+  width: 2px;
+  background: rgb(54 193 196 / 0.38);
+}
+
+.scan-rail-thumb {
+  position: absolute;
+  top: 0;
+  right: 3.5px;
+  width: 5px;
+  border-radius: 5px;
+  background: var(--scan);
+  /* a thin dark edge holds the cyan on the cream ground; a two-step glow, tight then wide, makes it a lit line */
+  box-shadow:
+    0 0 0 1px rgb(16 41 44 / 0.45),
+    0 0 6px 1px rgb(54 193 196 / 0.9),
+    0 0 18px 3px rgb(54 193 196 / 0.55);
+  transition: width 160ms var(--ease-out), right 160ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .scan-rail:hover .scan-rail-thumb,
+  .scan-rail.is-dragging .scan-rail-thumb {
+    right: 2.5px;
+    width: 9px;
+  }
+}
+
+/* on a touch screen the rail only shows where you are; the finger scrolls the page, and the edge stays free */
+@media (pointer: coarse) {
+  .scan-rail {
+    pointer-events: none;
+  }
 }
 
 body {
@@ -275,6 +343,96 @@ li {
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
+}
+
+/* A member's circle (js/people.js), on Home and References: their photo as a background (so right-click offers no
+   "Save image"), or their initials on the duck's orange, which sits with the orange ID-photo backgrounds as one set. */
+.avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  background: var(--roof-deep) center / cover no-repeat;
+  color: var(--on-action);
+  font-weight: 700;
+  font-size: 0.9rem;
+  letter-spacing: 0.03em;
+  box-shadow: 0 0 0 4px var(--card), var(--shadow);
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  position: relative;
+  overflow: hidden;
+}
+
+/* The photo's own layer inside the circle, so a card can zoom it within the frame. */
+.avatar-face {
+  position: absolute;
+  inset: 0;
+  background: center / cover no-repeat;
+  transition: transform 300ms var(--ease-out);
+}
+
+/* A member's name, surname leading (js/people.js personName): the surname bold on its own line, the given names
+   lighter under it. Each page sets the sizes; the colours follow the text around it. */
+.person-name {
+  display: block;
+}
+
+.person-name .name-last {
+  display: block;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+}
+
+.person-name .name-given {
+  display: block;
+  margin-top: 0.15rem;
+  font-weight: 500;
+  line-height: 1.35;
+  opacity: 0.78;
+}
+
+/* A member's main work (js/people.js workList): each item led by its Lucide icon in a soft green disc. */
+.work {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.work li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink-muted);
+}
+
+.work li::before {
+  content: none;
+}
+
+.work-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.85rem;
+  height: 1.85rem;
+  border-radius: 50%;
+  background: var(--action-soft);
+  color: var(--action);
+  font-size: 0.95rem;
 }
 
 /* ---- Skip link, header, nav ---- */
@@ -894,7 +1052,7 @@ main.home > section {
     grid-column: 1 / -1;
   }
 
-  #members li {
+  #members > li {
     padding: 0.45rem 0;
   }
 
@@ -1026,7 +1184,7 @@ a.button--quiet::after {
   counter-reset: member;
 }
 
-#members li {
+#members > li {
   counter-increment: member;
   display: flex;
   gap: 0.85rem;
@@ -1035,7 +1193,7 @@ a.button--quiet::after {
   overflow-wrap: anywhere;
 }
 
-#members li::before {
+#members > li::before {
   content: counter(member, decimal-leading-zero);
   flex: none;
   font-family: var(--font-mono);

@@ -48,8 +48,8 @@ test('the AI declaration names the logo', () => {
   assert.match(ai, /logo/, 'AI section mentions the logo');
 });
 
-test('the footer signs with the logo', () => {
-  for (const page of PAGES) {
+test('the footer signs with the logo (Home: the header and the members section sign it; its foot is the note only)', () => {
+  for (const page of PAGES.filter((p) => p !== 'index.html')) {
     const s = read(page);
     const footer = s.slice(s.indexOf('<footer class="site-footer'), s.indexOf('</footer>'));
     assert.ok(footer.includes('./img/ducks-logo-180.png'), `${page}: footer logo`);

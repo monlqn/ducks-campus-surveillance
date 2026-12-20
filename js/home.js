@@ -1,18 +1,225 @@
 // Home page: the group's members (js/team.js), the hero's counts, and pieces read off the real model
 // (js/model.js through js/engine.js): the hero's meter at the Balanced setup, and the people affected
 // (model.stakeholders and each decision's reaches).
-import { group, members } from './team.js';
+import { group, members, presentation } from './team.js';
 import { model } from './model.js';
 import { evaluate } from './engine.js';
 import { h, signed } from './dom.js';
+import { avatar, memberId, personName, workList } from './people.js';
 import { icon } from './icons.js';
 import { references } from './references.js';
 
 const IND_ICON = { EQ: 'scale', GV: 'landmark', FO: 'wallet', CE: 'leaf', PR: 'lock', SA: 'eye-off', CS: 'shield', EF: 'target' };
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+// The members, alphabetical as in js/team.js: each becomes a card (circle, name with the surname leading, main work) that opens their own
+// card of full contributions on References.
 const list = document.getElementById('members');
-if (list) list.replaceChildren(...members.map((m) => h('li', { text: m.name })));
+function memberCard(m) {
+  return h(
+    'a',
+    // The accessible name says where the card goes; copying the section copies only what is on screen.
+    { class: 'crew-card', href: `./references.html#${memberId(m)}`, 'aria-label': `${m.name}: ${m.work.map((w) => w.text).join(', ')}. Full contributions on References` },
+    avatar(m),
+    h('div', { class: 'crew-card-text' }, personName(m.name), workList(m)),
+    h('span', { class: 'crew-card-go' }, icon('arrow-right')),
+  );
+}
+if (list) list.replaceChildren(...members.map((m) => h('li', {}, memberCard(m))));
+
+/* ---- The lake film: the lake painting, moving (fifteen seconds, its first and last frame the painting, so it
+   loops without a seam; the ducks stay on the water, the tree, reeds and lake move in a breeze). It plays in two
+   place: the close's backdrop, pinned behind the guiding question, the presentation and the group. The
+   painting itself stays in the page underneath: it is what shows without script and under reduced motion. The film
+   loads as its place nears the screen and plays only while it is on screen. A backdrop, it loops on with no pause
+   button (the owner's call, 20 Dec 2026); `pausable` gives it one where a film is the subject. ---- */
+function lakeFilm(scene, still, pausable) {
+  if (!scene || !still || reduced || !('IntersectionObserver' in window)) return;
+  const phone = matchMedia('(max-width: 900px)').matches;
+  const video = h('video', { class: `${still.className} lake-film`, muted: true, loop: true, playsinline: true, preload: 'none', 'aria-hidden': 'true' });
+  video.muted = true; // the attribute alone does not satisfy every browser's autoplay rule
+  const button = h('button', { class: 'hp-crew-pause', type: 'button', 'aria-label': 'Pause the lake film' }, icon('pause'));
+  let held = false; // the visitor paused it
+  let seen = false;
+  const play = () => { if (!held && seen) video.play().catch(() => {}); };
+  button.addEventListener('click', () => {
+    held = !held;
+    if (held) video.pause(); else play();
+    button.setAttribute('aria-label', held ? 'Play the lake film' : 'Pause the lake film');
+    button.replaceChildren(icon(held ? 'play' : 'pause'));
+  });
+  video.addEventListener('playing', () => scene.classList.add('is-playing'), { once: true });
+  new IntersectionObserver(([e]) => {
+    seen = e.isIntersecting;
+    if (seen && !video.src) {
+      video.src = phone ? './video/lake-water-1280.mp4' : './video/lake-water-1920.mp4';
+      still.after(video);
+      if (pausable) scene.append(button);
+    }
+    if (seen) play(); else video.pause();
+  }, { rootMargin: '200px 0px' }).observe(scene);
+}
+const walkStage = document.querySelector('.hp-cwalk-stage');
+lakeFilm(walkStage, walkStage?.querySelector('.hp-cwalk-media'));
+
+/* ---- The presentation (css/home.css, "Our presentation"): a play button over the cover, and the five parts under
+   the picture from js/team.js. A part opens the video there and plays it. As the video plays, the scan line along
+   the viewfinder's top fills with the whole video, the part playing is marked current, and its own line fills
+   with that part. Nothing plays by itself. ---- */
+function presentationPlayer(video, list) {
+  if (!video || !list) return;
+  const { parts, length } = presentation;
+  const scan = video.parentElement.querySelector('.hp-player-scan');
+  const clock = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+  const byName = new Map(members.map((m) => [m.name, m]));
+
+  // The cover: the browser's controls come in once the video starts, so the first look is the frame itself.
+  const cover = h('button', { type: 'button', class: 'hp-player-play', 'aria-label': `Play the presentation, ${clock(length)}` },
+    h('span', { class: 'hp-player-cta' },
+      h('span', { class: 'hp-player-ring' }, icon('play')),
+      h('span', { class: 'hp-player-label', 'aria-hidden': 'true', text: `Play the presentation · ${clock(length)}` })));
+  video.controls = false;
+  video.after(cover);
+  const start = (at) => {
+    // The file loads nothing until played (preload="none"), and a jump asked for before the video knows its own
+    // length is dropped, so the jump waits for that.
+    if (at !== undefined) {
+      if (video.readyState >= 1) video.currentTime = at;
+      else video.addEventListener('loadedmetadata', () => { video.currentTime = at; }, { once: true });
+    }
+    cover.hidden = true;
+    video.controls = true;
+    video.play();
+  };
+  cover.addEventListener('click', () => start());
+  video.addEventListener('play', () => {
+    cover.hidden = true;
+    video.controls = true;
+  });
+
+  // The five parts as the video's own timeline: each part's column is as wide as the part is long, so the tracks
+  // under them join into one line across the film. Each presenter's face sits in a detection box that locks on (cyan)
+  // while their part plays.
+  const lines = [];
+  const buttons = parts.map((part, i) => {
+    const end = parts[i + 1]?.at ?? length;
+    const member = byName.get(part.by);
+    const line = h('span', { class: 'hp-part-line' });
+    lines.push({ line, from: part.at, to: end });
+    const button = h('button', { type: 'button', class: 'hp-part', 'aria-label': `${part.title}, presented by ${part.by}. Play from ${clock(part.at)}` },
+      h('span', { class: 'hp-part-face', 'aria-hidden': 'true' }, member ? avatar(member) : null),
+      h('span', { class: 'hp-part-at', 'aria-hidden': 'true', text: clock(part.at) }),
+      h('span', { class: 'hp-part-title', 'aria-hidden': 'true', text: part.title }),
+      personName(part.by, 'span', 'hp-part-by'),
+      h('span', { class: 'hp-part-track', 'aria-hidden': 'true' }, line));
+    button.addEventListener('click', () => start(part.at));
+    return button;
+  });
+  list.style.setProperty('--cols', parts.map((part, i) => `${(parts[i + 1]?.at ?? length) - part.at}fr`).join(' '));
+  list.replaceChildren(...buttons.map((b) => h('li', {}, b)));
+
+  let current = -1;
+  const show = () => {
+    const t = video.currentTime;
+    const total = Number.isFinite(video.duration) ? video.duration : length;
+    scan.style.transform = `scaleX(${Math.min(1, t / total)})`;
+    let now = 0;
+    lines.forEach(({ line, from, to }, i) => {
+      if (t >= from) now = i;
+      line.style.setProperty('--p', Math.max(0, Math.min(1, (t - from) / (to - from))));
+    });
+    if (now !== current && (t > 0 || !video.paused)) {
+      buttons[current]?.removeAttribute('aria-current');
+      buttons[now].setAttribute('aria-current', 'true');
+      current = now;
+    }
+  };
+  video.addEventListener('timeupdate', show);
+  video.addEventListener('seeked', show);
+}
+presentationPlayer(document.querySelector('.hp-player-video'), document.getElementById('video-parts'));
+
+/* ---- The page's menu, floating (css/home.css "The page's menu") ----
+   It rises once the first screen is scrolled past, marks the part on screen, and steps aside over the presentation,
+   the member cards and the footer. A part inside the closing walk (js/home-walk.js) has no place of its own on the
+   page while the walk is live: its link lands at the walk's top plus the step's data-start of the walk's length. */
+function pageMenu(nav) {
+  if (!nav) return;
+  const toggle = nav.querySelector('.hp-dock-toggle');
+  const go = nav.querySelector('.hp-dock-go');
+  const links = [...nav.querySelectorAll('.hp-dock-parts a')];
+  const targets = links.map((a) => document.getElementById(a.hash.slice(1)));
+  go.append(h('span', { class: 'hp-float-go', 'aria-hidden': 'true' }, icon('arrow-right')));
+  toggle.append(icon('chevron-down'));
+
+  // a step of the live walk (not the group, which follows the walk in the page)
+  const walkOf = (el) => el.closest('.hp-cwalk-step') && el.closest('[data-cwalk].is-live');
+  const placeOf = (el) => {
+    const walk = walkOf(el);
+    if (!walk) return el.getBoundingClientRect().top + scrollY;
+    const top = walk.getBoundingClientRect().top + scrollY;
+    return top + Number(el.dataset.start || 0) * Number(walk.dataset.range || 0);
+  };
+
+  const close = () => {
+    nav.classList.remove('is-open');
+    toggle.setAttribute('aria-expanded', 'false');
+  };
+  toggle.addEventListener('click', () => {
+    const open = !nav.classList.contains('is-open');
+    nav.classList.toggle('is-open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+  });
+  document.addEventListener('click', (e) => { if (!nav.contains(e.target)) close(); });
+  nav.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && nav.classList.contains('is-open')) { close(); toggle.focus(); }
+  });
+  links.forEach((a, i) => a.addEventListener('click', (e) => {
+    const el = targets[i];
+    if (!el) return;
+    e.preventDefault();
+    close();
+    const gap = walkOf(el) ? 0 : 16; // a section lands a little under the window's top; a walk step at the top
+    scrollTo({ top: Math.max(0, placeOf(el) - gap), behavior: reduced ? 'auto' : 'smooth' });
+    history.replaceState(null, '', a.hash);
+    const heading = el.querySelector('h2');
+    if (heading) { heading.tabIndex = -1; heading.focus({ preventScroll: true }); }
+  }));
+
+  const covers = new Set(); // what it would lie on is on screen
+  const io = 'IntersectionObserver' in window && new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (e.isIntersecting) covers.add(e.target);
+      else covers.delete(e.target);
+    }
+    request();
+  }, { rootMargin: '0px 0px -72px 0px' });
+  const player = document.querySelector('.hp-player');
+  [player, document.getElementById('members'), document.querySelector('site-footer')].filter(Boolean).forEach((el) => io?.observe(el));
+
+  let raf = 0;
+  const frame = () => {
+    raf = 0;
+    // inside the live walk the player is always in the window's box; there the walk says when it shows
+    const lying = [...covers].some((el) => !(el === player && walkOf(el)));
+    // the presentation's part of the live walk, read from where the walk is (not from the walk's own last frame)
+    const walk = document.querySelector('[data-cwalk].is-live');
+    const wr = walk?.getBoundingClientRect();
+    const wp = walk ? -wr.top / Math.max(1, Number(walk.dataset.range)) : 0;
+    const showing = walk && wp >= Number(walk.dataset.split) && wp < 1.2;
+    nav.toggleAttribute('data-off', scrollY < innerHeight * 0.6 || lying || !!showing);
+    if (nav.hasAttribute('data-off')) close();
+    const line = scrollY + innerHeight * 0.45;
+    let on = -1;
+    targets.forEach((el, i) => { if (el && placeOf(el) <= line) on = i; });
+    links.forEach((a, i) => (i === on ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+  };
+  const request = () => { if (!raf) raf = requestAnimationFrame(frame); };
+  addEventListener('scroll', request, { passive: true });
+  addEventListener('resize', request);
+  frame();
+}
+pageMenu(document.getElementById('dock'));
 
 const groupName = document.getElementById('group-name');
 if (groupName) groupName.textContent = group.name;

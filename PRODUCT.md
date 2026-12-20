@@ -93,7 +93,7 @@ The simulator is the design base: Home, How the Model Works and References share
   - Five interactions, each on its own pair of decisions (I1–I5).
   - Five legal and ethical warnings.
   - Five presets: Balanced (the default), Hypothetical PH state-university proposal, Lockport-style, Privacy-first, Security-max.
-- **Data:** no real faces or biometric data anywhere, no AI at run time, no visitor data collected.
+- **Data:** no real faces or biometric data in the simulator or its images, no AI at run time, no visitor data collected. The only real faces are members' own photos in the team section, shared by each member for the site (400 px, no metadata, `noimageindex`), to be removed after grading if the group prefers.
 - **Due December 20, 2026, 11:59:59 PM (GMT+8).**
 
 ## Brand Commitments

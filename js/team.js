@@ -1,9 +1,11 @@
 // The group. One place for names: the Home page and the contributions table read this file.
-// Replace each placeholder with the member's FULL name (the brief requires full names on Home).
-// `parts` lists what each member owns; keep it in step with the `owner` fields in js/model.js.
+// The brief requires full names on Home. `work` is the member's two biggest contributions, each naming the `parts`
+// label it summarises (so it carries that label's icon); it shows under the name on Home and References. `photo` is a 400 px square crop the member sent for the
+// site (img/team/, no metadata, named by surname); without one, the page shows the member's initials.
 
 export const group = {
   name: 'DUCKS',
+  meaning: 'Digital Users Concerned with Keeping Standards',
   course: 'IS 201 Computer Ethics',
   school: 'University of the Philippines Open University',
   term: 'First semester, AY 2026–2027',
@@ -12,6 +14,8 @@ export const group = {
 export const members = [
   {
     name: 'Laquian, Rheimon J.',
+    work: [{ part: 'Project setup', text: 'Project setup' }, { part: 'Website redesign', text: 'Website design' }],
+    photo: './img/team/laquian.webp',
     parts: [
       'Project setup: set up the GitHub repository, GitHub Pages hosting and automated checks, checked the build against the course brief, and kept the README up to date',
       'Research: took part in brainstorming the simulator’s decisions and indicators, compiled the evidence bank, and led a review that corrected claims and scores the sources did not support',
@@ -22,6 +26,8 @@ export const members = [
   },
   {
     name: 'Legaspi, Charmaine Andrea G.',
+    work: [{ part: 'Website development', text: 'Website build' }, { part: 'Scoring matrix', text: 'Eight-indicator matrix' }],
+    photo: './img/team/legaspi.webp',
     parts: [
       'Scoring matrix: helped brainstorm the simulator’s decisions and indicators, rebuilt the scoring matrix into its final eight-indicator version, and wrote the interaction legend',
       'Website development: built the first version of the four-page website, the simulator and the scoring engine, with its automated tests',
@@ -34,6 +40,8 @@ export const members = [
   },
   {
     name: 'Simon, Marizen G.',
+    work: [{ part: 'Video production', text: 'Video production' }, { part: 'Ethical analysis', text: 'Ethical analysis' }],
+    photo: './img/team/simon.webp',
     parts: [
       'Video production: coordinated the group video (each part’s timing, collecting the recordings, keeping to deadlines) and edited all five members’ recordings into one final video, embedded on the Home page',
       'Script review: read the other members’ scripts and helped keep the video consistent before recording',
@@ -44,6 +52,8 @@ export const members = [
   },
   {
     name: 'Urag, Joshua Alexis M.',
+    work: [{ part: 'Project planning', text: 'Project planning' }, { part: 'Scoring matrix', text: 'Scoring' }],
+    photo: './img/team/urag.webp',
     parts: [
       'Project planning: helped brainstorm the simulator’s decisions and indicators, and set up the group’s planning sheet and the first layout of the scoring matrix',
       'Scoring matrix: entered the first full set of scores and interactions for every decision option',
@@ -54,6 +64,8 @@ export const members = [
   },
   {
     name: 'Valencia, Blessed',
+    work: [{ part: 'Model content', text: 'The model’s rules' }, { part: 'Proofreading', text: 'Proofreading' }],
+    photo: './img/team/valencia.webp',
     parts: [
       'Model content: made the rules on opt-out, data retention, human review and storage more precise, and clarified that neither cloud nor on-premises storage is automatically more sustainable',
       'Proofreading: rewrote the Home, Simulator and How the Model Works text to be clearer, more formal and more accurate',
@@ -63,3 +75,19 @@ export const members = [
     ],
   },
 ];
+
+// The group's recorded presentation, played on Home. Its five parts and their presenters are read off the video's
+// own captions; `at` is where each part begins, in seconds. `by` is a member's name exactly as in `members`, so the
+// part carries that member's photo. The file is a re-encode of the group's edited video (1080p, sound untouched)
+// sized under GitHub's 100 MB limit for one file.
+export const presentation = {
+  src: './video/ducks-presentation.mp4',
+  length: 715,
+  parts: [
+    { at: 0, title: 'Introduction', by: 'Urag, Joshua Alexis M.' },
+    { at: 113, title: 'Key stakeholders and ethical concerns', by: 'Valencia, Blessed' },
+    { at: 225, title: 'Model walkthrough', by: 'Laquian, Rheimon J.' },
+    { at: 385, title: 'Website and simulator demonstration', by: 'Legaspi, Charmaine Andrea G.' },
+    { at: 556, title: 'Ethical insights, limitations and conclusion', by: 'Simon, Marizen G.' },
+  ],
+};

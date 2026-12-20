@@ -25,6 +25,11 @@ const NAMES = [
   'film',
   // Header: the phone menu
   'menu',
+  // Team: one icon per kind of work (js/people.js WORK_ICONS)
+  'folder-git-2', 'palette', 'presentation', 'grid-3x3', 'wrench', 'spell-check', 'list-checks', 'file-text',
+  'clapperboard', 'message-square', 'calendar-check', 'sliders-horizontal',
+  // Home's lake film: its pause and play button
+  'pause', 'play',
 ];
 
 const dir = process.env.LUCIDE_DIR ?? new URL('../node_modules/lucide-react/dist/esm/icons/', import.meta.url);

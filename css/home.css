@@ -71,13 +71,6 @@
   border-block: 1px solid var(--line);
 }
 
-/* The sheet every panel and card is cut from: the simulator's meter material. */
-.hp-team {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 20px;
-}
-
 /* ================================================================ Hero */
 
 .hp-hero {
@@ -592,30 +585,255 @@
   }
 }
 
-/* ================================================================ The guiding question */
+/* ================================================================ The close: one backdrop, a second walk
 
-.hp-question {
+   The page's end mirrors its opening: one backdrop, the lake at evening with its loop playing, stays pinned on the
+   screen from the guiding question to the page's last card (.hp-cwalk-stage is sticky through the whole section). It stands still: no zoom or pan.
+   Over it:
+     the walk    two steps laid over each other on one pinned screen, the scroll moving from one to the next, as the
+                 hero does over the gate (js/home-walk.js sets --walk, 0 to 1, and the step that is on):
+                   step 0  the guiding question, bottom left where the hero's lines sit, its words lighting
+                   step 1  the lake dims and our presentation stands on it, its five parts beside it
+                 .hp-cwalk-run is the walk's length of scroll; a thin line along the top fills with it.
+     the group   DUCKS and the five cards scroll up over the same water when the walk is done, and end the page.
+   --dim darkens the lake under the presentation; --shade (the question's soft gradients) and --dim are both gone
+   by the time the group is up, so the members lie on the lake at its full colour (the owner's call, 20 Dec 2026).
+   Without the walk (no script, reduced motion, or a screen too small to hold the presentation) the backdrop still
+   stays pinned and the question, the presentation and the group scroll over it one after the other. */
+.hp-cwalk {
+  position: relative;
   background: var(--lake-deep);
   color: var(--lake-ink);
-  padding-block: clamp(3.75rem, 7vw, 6rem);
 }
 
-.hp-question h2 {
-  color: var(--lake-muted);
-  font-size: clamp(1.1rem, 1.6vw, 1.3rem);
-  font-weight: 600;
-  letter-spacing: 0;
-  margin-bottom: 1.25rem;
+.hp-cwalk-step h2 {
+  margin: 0 0 1.1rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--scan);
 }
 
+.hp-cwalk :focus-visible {
+  outline-color: var(--scan);
+}
+
+.hp-cwalk-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: clip;
+}
+
+/* everything over the backdrop starts at its top */
+.hp-cwalk-steps {
+  position: relative;
+  margin-top: -100svh;
+}
+
+.hp-cwalk-media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 62% 45%;
+}
+
+.hp-cwalk-shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgb(16 41 44 / 0.8) 0%, rgb(16 41 44 / 0.45) 40%, rgb(16 41 44 / 0) 70%),
+    linear-gradient(0deg, var(--lake-deep) 0%, rgb(16 41 44 / 0) 5%),
+    linear-gradient(0deg, rgb(16 41 44 / 0.75) 0%, rgb(16 41 44 / 0) 45%);
+  opacity: var(--shade, 1); /* lifts for the group: the members lie on the lake at its full colour */
+  pointer-events: none;
+}
+
+.hp-cwalk:not(.is-live) .hp-cwalk-shade {
+  transition: opacity 500ms ease;
+}
+
+/* the dimming: a layer of the lake's teal whose opacity is --dim; without the walk it eases between parts */
+.hp-cwalk-shade::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--lake-deep);
+  opacity: var(--dim, 0);
+}
+
+.hp-cwalk:not(.is-live) .hp-cwalk-shade::after {
+  transition: opacity 500ms ease;
+}
+
+.hp-cwalk-progress {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  height: 3px;
+  background: var(--scan);
+  transform-origin: left;
+  transform: scaleX(var(--walk, 0));
+}
+
+.hp-cwalk-step {
+  position: relative;
+}
+
+.hp-cwalk-run {
+  height: 0;
+}
+
+/* the lake's loop over the painting, fading in once it plays (js/home.js lakeFilm); a backdrop, it loops on */
+.hp-cwalk-stage .lake-film {
+  opacity: 0;
+  transition: opacity 400ms ease;
+}
+
+.hp-cwalk-stage.is-playing .lake-film {
+  opacity: 1;
+}
+
+/* ---- live: one pinned screen, the steps laid over each other ---- */
+.hp-cwalk.is-live .hp-cwalk-steps {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  pointer-events: none; /* the steps that are on take the pointer back */
+}
+
+.hp-cwalk.is-live .hp-cwalk-run {
+  height: 230svh;
+}
+
+.hp-cwalk.is-live .hp-cwalk-step {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(1.25rem);
+  transition: opacity 420ms var(--ease-out), transform 620ms var(--ease-out), visibility 0s linear 420ms;
+}
+
+.hp-cwalk.is-live .hp-cwalk-step.is-on {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: none;
+  transition: opacity 420ms var(--ease-out), transform 620ms var(--ease-out), visibility 0s;
+}
+
+/* the question sits where the hero's lines sit: bottom left */
+.hp-cwalk.is-live .hp-cwalk-q {
+  justify-content: flex-end;
+  padding-bottom: clamp(6.5rem, 15vh, 9rem); /* clear of the page's menu at the window's foot */
+}
+
+/* the presentation stands in the middle of the dimmed lake; the picture is as wide as the screen's height lets it
+   be with the parts under it */
+.hp-cwalk.is-live .hp-cwalk-show {
+  justify-content: center;
+  padding-block: clamp(1.5rem, 4vh, 3rem);
+}
+
+.hp-cwalk.is-live .hp-cwalk-show .hp-wrap {
+  /* a screening with its running order beside it: the picture on the left, the five parts down the right */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(17rem, 24vw, 22rem);
+  grid-template-rows: auto auto;
+  column-gap: clamp(1.75rem, 3vw, 3rem);
+  align-items: center;
+}
+
+.hp-cwalk.is-live .hp-cwalk-show h2 {
+  grid-column: 1 / -1;
+  margin-bottom: 0.4rem;
+}
+
+/* the picture never taller than the screen leaves it */
+.hp-cwalk.is-live .hp-player {
+  width: min(100% - 2 * var(--gap), calc((100svh - 9rem) * 16 / 9));
+}
+
+.hp-cwalk.is-live .hp-parts {
+  margin: 0;
+  gap: 0.15rem;
+}
+
+.hp-cwalk.is-live .hp-part {
+  gap: 0.15rem 0.85rem;
+  padding: 0.55rem 0.5rem 0.55rem 1.25rem;
+}
+
+.hp-cwalk.is-live .hp-part .avatar {
+  width: 2.75rem;
+  height: 2.75rem;
+  font-size: 0.85rem;
+}
+
+.hp-cwalk.is-live .hp-part-face {
+  padding: 6px;
+}
+
+.hp-cwalk.is-live .hp-part-face::before {
+  --m: 0.8rem;
+}
+
+.hp-cwalk.is-live .hp-part-title {
+  font-size: 0.97rem;
+  line-height: 1.25;
+}
+
+.hp-cwalk.is-live .hp-part-by {
+  margin-top: 0.1rem;
+}
+
+.hp-cwalk.is-live .hp-part-by .name-last {
+  font-size: 0.92rem;
+}
+
+.hp-cwalk.is-live .hp-part-by .name-given {
+  font-size: 0.85rem;
+}
+
+/* ---- not live: the parts one after the other over the pinned backdrop ---- */
+.hp-cwalk:not(.is-live) .hp-cwalk-progress {
+  display: none;
+}
+
+.hp-cwalk:not(.is-live) .hp-cwalk-q {
+  display: flex;
+  align-items: flex-end;
+  min-height: 100svh;
+  padding-bottom: clamp(6.5rem, 15vh, 9rem); /* clear of the page's menu at the window's foot */
+}
+
+.hp-cwalk:not(.is-live) .hp-cwalk-show {
+  padding-block: var(--sec);
+}
+
+/* a phone's tall screen crops the painting in on the ducks */
+@media (max-width: 40rem) {
+  .hp-cwalk-media {
+    object-position: 72% 50%;
+  }
+}
+
+/* ---- The guiding question: the question itself set large, its words lighting as it scrolls into view ---- */
 .hp-q-text {
   margin: 0;
-  max-width: 24ch;
-  font-size: clamp(2rem, 4.6vw, 3.9rem);
-  font-weight: 500;
-  line-height: 1.12;
+  max-width: 22ch;
+  font-size: clamp(2rem, 4.2vw, 3.7rem);
+  font-weight: 600;
+  line-height: 1.08;
   letter-spacing: -0.03em;
   text-wrap: balance;
+  text-shadow: 0 2px 24px rgb(16 41 44 / 0.45); /* the hero's lines' shade: the words sit on the painting */
 }
 
 .hp-q-text.is-live .w {
@@ -631,188 +849,1141 @@
   color: var(--scan);
 }
 
-.hp-question :focus-visible {
-  outline-color: var(--scan);
-}
-
-/* ================================================================ Our presentation */
-
-.hp-film-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-  gap: 1.25rem;
-  align-items: stretch;
-}
-
-.hp-video {
+/* ---- Our presentation: a screening, framed like a camera's viewfinder (the site's subject): cyan corner marks
+   just outside the picture, and along the top a scan line (the logo's) that fills as the video plays. Under it the
+   five parts, each with its presenter's photo; the part playing is lit and its own line fills. A faint cyan glow
+   behind the screen. ---- */
+/* ---- The player: the picture, its viewfinder marks, its scan line ---- */
+.hp-player {
+  --mark: clamp(1.25rem, 2.4vw, 2rem); /* corner mark length */
+  --gap: clamp(0.6rem, 1vw, 0.9rem); /* marks sit this far outside the picture */
   position: relative;
-  /* 16:9 from the column's width, never from the row's height: a taller members card beside it (a tablet)
-     would otherwise stretch the film wider than its column, over the card. */
-  align-self: start;
+  margin: var(--gap);
+}
+
+.hp-player-video {
+  display: block;
   width: 100%;
+  height: auto;
   aspect-ratio: 16 / 9;
-  background: var(--lake-deep);
-  border-radius: 20px;
+  border-radius: 6px;
+  background: #000;
+  box-shadow: 0 0 0 1px rgb(54 193 196 / 0.22), 0 28px 70px rgb(0 0 0 / 0.45);
+}
+
+.hp-player-frame {
+  position: absolute;
+  inset: calc(-1 * var(--gap));
+  pointer-events: none;
+  --c: linear-gradient(var(--scan), var(--scan));
+  background:
+    var(--c) top left / var(--mark) 2px no-repeat,
+    var(--c) top left / 2px var(--mark) no-repeat,
+    var(--c) top right / var(--mark) 2px no-repeat,
+    var(--c) top right / 2px var(--mark) no-repeat,
+    var(--c) bottom left / var(--mark) 2px no-repeat,
+    var(--c) bottom left / 2px var(--mark) no-repeat,
+    var(--c) bottom right / var(--mark) 2px no-repeat,
+    var(--c) bottom right / 2px var(--mark) no-repeat;
+  filter: drop-shadow(0 0 6px rgb(54 193 196 / 0.6));
+}
+
+/* the scan line runs along the top marks' line in the gap between the two top marks, never touching them (so no
+   mark ever looks stretched), over a faint track, filling as the video plays */
+.hp-player::before,
+.hp-player-scan {
+  position: absolute;
+  top: calc(-1 * var(--gap));
+  left: calc(var(--mark) - var(--gap) + 0.75rem);
+  right: calc(var(--mark) - var(--gap) + 0.75rem);
+  height: 2px;
+}
+
+.hp-player::before {
+  content: "";
+  background: rgb(243 237 226 / 0.1);
+  pointer-events: none;
+}
+
+.hp-player-scan {
+  background: var(--scan);
+  box-shadow: 0 0 8px rgb(54 193 196 / 0.8);
+  transform-origin: left;
+  transform: scaleX(0);
+  pointer-events: none;
+}
+
+/* the cover's play button (js/home.js), gone once the video starts. The whole cover presses; the button itself
+   sits in the title card's empty corner under the names, on the card's own left line (8.9% in), so it covers no
+   word of the card */
+.hp-player-play {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  padding: 0 0 5.5% 8.9%;
+  border: 0;
+  border-radius: 6px;
+  background: radial-gradient(ellipse 45% 40% at 18% 92%, rgb(16 41 44 / 0.55), transparent 100%);
+  color: var(--lake-ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.hp-player-play[hidden] {
+  display: none;
+}
+
+.hp-player-ring {
+  display: grid;
+  place-items: center;
+  width: clamp(3.25rem, 5.5vw, 4.75rem);
+  height: clamp(3.25rem, 5.5vw, 4.75rem);
+  border-radius: 50%;
+  background: rgb(16 41 44 / 0.55);
+  box-shadow: 0 0 0 2px var(--scan), 0 0 26px rgb(54 193 196 / 0.55);
+  color: var(--scan);
+  font-size: clamp(1.25rem, 2.1vw, 1.75rem);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  transition: transform 200ms var(--ease-out), background-color 200ms ease, color 200ms ease;
+}
+
+.hp-player-ring .icon {
+  margin-left: 0.12em; /* the triangle's weight sits left of its box */
+}
+
+.hp-player-cta {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.hp-player-label {
+  font-size: clamp(0.95rem, 1.4vw, 1.15rem);
+  font-weight: 600;
+  text-shadow: 0 1px 2px rgb(16 41 44 / 0.6);
+}
+
+.hp-player-play:focus-visible {
+  outline: 2px solid var(--scan);
+  outline-offset: 4px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hp-player-play:hover .hp-player-ring {
+    transform: scale(1.06);
+    background: var(--scan);
+    color: var(--lake-deep);
+  }
+}
+
+.hp-player-play:active .hp-player-ring {
+  transform: scale(0.97);
+}
+
+/* on a phone the cover is small and its names fill the left, so the button alone takes the open corner at the
+   foot of the path, bottom right; its label stays as the button's name */
+@media (max-width: 40rem) {
+  .hp-player-play {
+    justify-content: flex-end;
+    padding: 0 5% 5% 0;
+  }
+
+  .hp-player-ring {
+    width: 3rem;
+    height: 3rem;
+    font-size: 1.15rem;
+  }
+
+  .hp-player-label {
+    display: none;
+  }
+}
+
+/* ---- The five parts: who presents, on the video's own timeline ----
+   The site is about faces being found by a camera, so each presenter's face sits in a detection box: four corner
+   brackets, faint while waiting, locking on in cyan (tightening once around the face) while that part plays. Under
+   the faces runs the film's timeline: each part's column is as wide as the part is long (js/home.js sets --cols), so
+   the five tracks join into one line that fills as the video plays. No boxes around the parts: the faces and the
+   line carry the structure. On a phone the line runs down the left and the parts stack beside it. */
+.hp-parts {
+  display: grid;
+  gap: 0.25rem;
+  margin: clamp(2rem, 3.5vw, 2.75rem) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hp-parts:empty {
+  display: none;
+}
+
+.hp-parts li {
+  display: flex;
+}
+
+.hp-part {
+  --lock: rgb(243 237 226 / 0.32); /* the brackets' colour */
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-rows: auto auto 1fr;
+  align-items: start;
+  gap: 0.3rem 1rem;
+  width: 100%;
+  padding: 0.9rem 0.75rem 0.9rem 1.5rem;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--lake-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 200ms ease;
+}
+
+/* the face in its detection box */
+.hp-part-face {
+  position: relative;
+  grid-row: 1 / span 2;
+  display: block;
+  padding: 8px;
+}
+
+.hp-part-face::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  --b: linear-gradient(var(--lock), var(--lock));
+  --m: 1rem;
+  background:
+    var(--b) top left / var(--m) 2px no-repeat,
+    var(--b) top left / 2px var(--m) no-repeat,
+    var(--b) top right / var(--m) 2px no-repeat,
+    var(--b) top right / 2px var(--m) no-repeat,
+    var(--b) bottom left / var(--m) 2px no-repeat,
+    var(--b) bottom left / 2px var(--m) no-repeat,
+    var(--b) bottom right / var(--m) 2px no-repeat,
+    var(--b) bottom right / 2px var(--m) no-repeat;
+  transition: filter 200ms ease;
+}
+
+.hp-part .avatar {
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 6px;
+  font-size: 1rem;
+  box-shadow: none;
+  opacity: 0.78;
+  transition: opacity 200ms ease;
+}
+
+.hp-part-at {
+  grid-column: 3;
+  grid-row: 1;
+  color: var(--lake-muted);
+  font-size: 0.9rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  transition: color 200ms ease;
+}
+
+.hp-part-title {
+  grid-column: 2 / -1;
+  grid-row: 1;
+  align-self: center;
+  padding-right: 2.5rem; /* clear of the time on the right */
+  font-size: 1.02rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.hp-part-by {
+  grid-column: 2 / -1;
+  grid-row: 2;
+  margin-top: 0.2rem;
+}
+
+.hp-part-by .name-last {
+  color: var(--lake-ink);
+  font-size: 0.95rem;
+  letter-spacing: 0;
+}
+
+.hp-part-by .name-given {
+  color: var(--lake-muted);
+  font-size: 0.875rem;
+  opacity: 1;
+}
+
+/* the part's stretch of the film's timeline */
+.hp-part-track {
+  position: absolute;
+  left: 0;
+  top: 0.9rem;
+  bottom: 0.9rem;
+  width: 3px;
+  border-radius: 2px;
+  background: rgb(243 237 226 / 0.14);
   overflow: hidden;
 }
 
-.hp-video iframe {
+.hp-part-line {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  border: 0;
+  background: var(--scan);
+  box-shadow: 0 0 8px rgb(54 193 196 / 0.9);
+  transform-origin: top;
+  transform: scaleY(var(--p, 0));
 }
 
-.hp-placeholder {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  padding: 1.5rem;
-  text-align: center;
-  color: var(--lake-ink);
-  background: radial-gradient(circle at 50% 42%, rgb(54 193 196 / 0.18), transparent 58%), var(--lake-deep);
+/* the part playing: the box locks on the presenter */
+.hp-part[aria-current="true"] {
+  --lock: var(--scan);
 }
 
-.hp-placeholder strong {
-  font-size: 1.3rem;
+.hp-part[aria-current="true"] .hp-part-face::before {
+  filter: drop-shadow(0 0 5px rgb(54 193 196 / 0.8));
+  animation: hp-lock 420ms var(--ease-out);
 }
 
-.hp-placeholder p {
-  margin: 0.4rem 0 0;
-  color: var(--lake-muted);
+.hp-part[aria-current="true"] .avatar,
+.hp-part:hover .avatar,
+.hp-part:focus-visible .avatar {
+  opacity: 1;
 }
 
-.hp-team {
+.hp-part[aria-current="true"] .hp-part-at {
+  color: var(--scan);
+}
+
+@keyframes hp-lock {
+  from {
+    inset: -9px;
+    opacity: 0.2;
+  }
+}
+
+.hp-part:focus-visible {
+  outline: 2px solid var(--scan);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hp-part:hover {
+    --lock: rgb(54 193 196 / 0.75);
+    background: rgb(243 237 226 / 0.05);
+  }
+
+  .hp-part:hover .hp-part-at {
+    color: var(--scan);
+  }
+}
+
+.hp-part:active .hp-part-face {
+  transform: scale(0.97);
+}
+
+/* wide, outside the live walk: the parts side by side, each as wide as it is long, the face over its title and the
+   tracks joined along the foot into the film's one timeline. Inside the live walk they run down the picture's right
+   side instead ("The close"), so the whole screening fits one screen. */
+@media (min-width: 64rem) {
+  .hp-cwalk:not(.is-live) .hp-parts {
+    grid-template-columns: var(--cols, repeat(5, 1fr));
+    gap: 0 6px;
+  }
+
+  .hp-cwalk:not(.is-live) .hp-part {
+    grid-template-columns: auto 1fr;
+    grid-template-rows: auto auto auto 1fr;
+    gap: 0 0.85rem;
+    padding: 0.75rem 0.75rem 1.6rem;
+  }
+
+  .hp-cwalk:not(.is-live) .hp-part-face {
+    grid-row: 1;
+    margin-bottom: 0.85rem;
+  }
+
+  .hp-cwalk:not(.is-live) .hp-part .avatar {
+    width: 4.75rem;
+    height: 4.75rem;
+    font-size: 1.3rem;
+  }
+
+  .hp-cwalk:not(.is-live) .hp-part-face::before {
+    --m: 1.2rem;
+  }
+
+  .hp-cwalk:not(.is-live) .hp-part-at {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+    font-size: 1rem;
+  }
+
+  .hp-cwalk:not(.is-live) .hp-part-title {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    padding-right: 0.5rem;
+  }
+
+  .hp-cwalk:not(.is-live) .hp-part-by {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    margin-top: 0.45rem;
+  }
+
+  .hp-cwalk:not(.is-live) .hp-part-track {
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: auto;
+    height: 3px;
+  }
+
+  .hp-cwalk:not(.is-live) .hp-part-line {
+    transform-origin: left;
+    transform: scaleX(var(--p, 0));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hp-part,
+  .hp-part .avatar,
+  .hp-part-face::before,
+  .hp-player-ring {
+    transition: none;
+  }
+
+  .hp-part[aria-current="true"] .hp-part-face::before {
+    animation: none;
+  }
+}
+
+/* ================================================================ The group
+
+   The page closes on the campus lake at evening (the gate opens it at morning): the five ducks resting on the
+   water, one for each member, and the members themselves. On a wide screen the scene runs edge to edge as tall as
+   the film's own 16:9, so the whole lake shows; DUCKS stands on its left and the five member cards lie over the
+   water along its foot in one row, see-through dark glass so the scene keeps showing through them. Narrower, five
+   cards no longer fit one row without covering the ducks, so the scene comes first, still edge to edge, and the
+   name and the cards follow it on the page. Each card opens that member's full contributions on References.
+
+   --bleed is the distance from the wrap's line to the window's edge (.hp-crew is a size container, so 50cqw is
+   half the wrap wherever it is read); the section clips sideways, so the window's scrollbar adds no sideways
+   scroll. Written narrow first; the overlay is the wide-screen layer at the end. */
+
+/* the group lies on the close's backdrop (the pinned lake): no ground of its own. Its last screen holds the name,
+   the cards and, at the foot, Home's note (.site-footer--note), so the lake stays pinned to the very end. */
+.hp-film {
+  position: relative;
   display: flex;
   flex-direction: column;
-  padding: 1.5rem;
+  min-height: 100svh;
+  padding-block: 0;
+  color: var(--lake-ink);
 }
 
-/* The group's name is the card's headline: the logo, then DUCKS set large and spaced like the wordmark in the
-   header, then the course; the members gather at the foot of the card. */
-.hp-team-head {
+.hp-film > .hp-wrap,
+.hp-film .hp-crew {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 1rem;
-  margin-bottom: 1.5rem;
+  flex: 1 0 auto;
 }
 
-.hp-team-head img {
-  width: 3.75rem;
-  height: 3.75rem;
-  border-radius: 50%;
+.hp-film .hp-crew-scene {
+  flex: 1 0 auto;
 }
 
-.hp-team h3 {
-  margin: 0 0 0.35rem;
-  font-size: clamp(2rem, 3.2vw, 2.6rem);
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: 0.14em;
-}
-
-.hp-team-head p {
-  margin: 0;
-  font-size: 0.92rem;
-  color: var(--ink-muted);
-}
-
-.hp-team ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 0.15rem;
-}
-
-/* The group at the top of the card, its members together at the foot, level with the bottom of the video;
-   a hairline and a label anchor them, so the space above reads as the card's layout, not a gap. */
-.hp-team-members {
-  margin-top: auto;
-  padding-top: 1rem;
-  border-top: 1px solid var(--line);
-}
-
-.hp-team-label {
-  margin: 0 0 0.4rem;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--ink-muted);
-}
-
-/* The names as a plain list: no dividers, no numbers (#members in site.css draws both, hence the id here). */
-.hp-team #members li {
-  padding: 0.3rem 0;
-  font-size: 1.08rem;
-  font-weight: 600;
-  border-top: 0;
-}
-
-.hp-team #members li::before {
-  content: none;
-}
-
-/* ================================================================ The close */
-
-/* The close: the last word and the way in, on one line across the section. */
-.hp-end {
-  padding-block: 0 var(--sec);
-}
-
-.hp-close {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.25rem 2rem;
-  padding: clamp(1.75rem, 3.5vw, 2.75rem) clamp(1.5rem, 3.5vw, 3rem);
-  background: var(--lake-deep);
-  border-radius: 20px;
-}
-
-.hp-close h2 {
-  margin: 0;
-  font-size: clamp(1.6rem, 3vw, 2.4rem);
-  font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: -0.03em;
-  color: var(--lake-ink);
-}
-
-.hp-close p {
-  margin: 0.6rem 0 0;
-  font-size: 1.02rem;
-  line-height: 1.55;
-  color: var(--lake-muted);
-}
-
-.hp-close p a {
-  color: var(--lake-ink);
-  font-weight: 600;
-}
-
-.hp-close .button {
-  background: var(--lake-ink);
-  color: var(--lake-deep);
-  box-shadow: none;
-}
-
-.hp-close .button:focus-visible {
+.hp-film :focus-visible {
   outline-color: var(--scan);
 }
 
-/* ================================================================ Hover (pointer devices only) */
+.hp-crew {
+  --bleed: calc(50vw - 50cqw);
+  container-type: inline-size;
+}
+
+.hp-crew-scene {
+  position: relative;
+}
+
+/* The name: the course line, DUCKS with the logo locked up as its seal, and what the letters stand for, their
+   capitals in the action green so DUCKS reads down the line. */
+.hp-crew-name {
+  max-width: 40rem;
+  margin: 1.75rem 0 2rem;
+}
+
+.hp-crew h2 {
+  margin: 0;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.hp-crew-word {
+  display: flex;
+  align-items: center;
+  gap: 0.14em;
+  font-size: clamp(4.5rem, 10vw, 8.5rem);
+  font-weight: 700;
+  line-height: 0.86;
+  letter-spacing: -0.035em;
+}
+
+.hp-crew-logo {
+  flex: none;
+  width: 0.74em;
+  height: 0.74em;
+  border-radius: 50%;
+  box-shadow: 0 0.06em 0.16em rgb(16 41 44 / 0.22), 0 0 0 0.035em var(--card);
+}
+
+.hp-crew-meaning {
+  display: block;
+  margin-top: 1.1rem;
+  font-size: clamp(1.15rem, 1.7vw, 1.5rem);
+  line-height: 1.35;
+  color: color-mix(in srgb, var(--ink) 84%, transparent);
+}
+
+.hp-crew-meaning b {
+  font-weight: 700;
+  color: var(--action);
+}
+
+/* The people: one member to a row, the circle, the name and the work items side by side, the arrow at the right. */
+.hp-crew #members {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: none;
+}
+
+.hp-crew #members > li {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.hp-crew #members > li::before {
+  content: none;
+}
+
+/* A member's card: barely there at rest (the card fill one step off the page, a hairline, no shadow until hover),
+   the photograph leading, the card's text 16px in the ink, never small grey text. */
+.crew-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1rem 1.5rem 1rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--card);
+  color: var(--ink);
+  text-decoration: none;
+  transition: transform 200ms var(--ease-out), box-shadow 200ms ease, border-color 200ms ease,
+    background-color 200ms ease;
+}
+
+.crew-card .avatar {
+  width: 7rem;
+  height: 7rem;
+  font-size: 2rem;
+  box-shadow: none;
+}
+
+.crew-card .name-last {
+  font-size: 1.35rem;
+}
+
+.crew-card .name-given {
+  font-size: 1rem;
+}
+
+.crew-card .work {
+  gap: 0.5rem 1.25rem;
+  margin-top: 0.6rem;
+}
+
+.crew-card .work li {
+  font-size: 1rem;
+  font-weight: 500;
+  color: color-mix(in srgb, var(--ink) 84%, transparent);
+}
+
+/* The way in: a small disc at the card's end. */
+.crew-card-go {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--action-soft);
+  color: var(--action);
+  font-size: 1rem;
+  transition: background-color 200ms ease, color 200ms ease;
+}
+
+.crew-card-go .icon {
+  transition: transform 200ms var(--ease-out);
+}
+
+.crew-card:focus-visible {
+  outline: 3px solid var(--action);
+  outline-offset: 3px;
+}
+
+.crew-card:hover,
+.crew-card:focus-visible {
+  border-color: var(--line-strong);
+  color: var(--ink); /* the site's link hover would turn the whole card green */
+}
+
+.crew-card:hover .crew-card-go,
+.crew-card:focus-visible .crew-card-go {
+  background: var(--action);
+  color: var(--on-action);
+}
+
+/* Movement only for a real pointer, and never under reduced motion (emil-design-eng): the card lifts 2px and gains
+   its soft shadow, the photo zooms inside its circle, the arrow nudges toward where the card goes; a press settles. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .crew-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 2px 4px rgb(16 41 44 / 0.06), 0 12px 28px rgb(16 41 44 / 0.1);
+  }
+
+  .crew-card:hover .avatar-face {
+    transform: scale(1.03);
+  }
+
+  .crew-card:hover .crew-card-go .icon {
+    transform: translateX(2px);
+  }
+
+  .crew-card:active {
+    transform: translateY(0) scale(0.99);
+    transition-duration: 120ms;
+  }
+}
+
+/* A phone: the painting crops in on the ducks over the water; each card tightens and its two work items stack. */
+@media (max-width: 40rem) {
+  .crew-card {
+    gap: 1rem;
+    padding: 1rem 1rem 1rem 0.875rem;
+    border-radius: 18px;
+  }
+
+  /* as large as the text beside it leaves room for: 4.75rem from about 400px wide, smaller on a narrower phone */
+  .crew-card .avatar {
+    width: clamp(3.5rem, 19vw, 4.75rem);
+    height: clamp(3.5rem, 19vw, 4.75rem);
+    font-size: 1.35rem;
+  }
+
+  .crew-card .name-last {
+    font-size: 1.2rem;
+  }
+
+  .crew-card .name-given {
+    font-size: 0.95rem;
+  }
+
+  .crew-card .work {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.4rem;
+  }
+
+  .crew-card-go {
+    width: 2rem;
+    height: 2rem;
+    font-size: 0.95rem;
+  }
+}
+
+/* ---- Phone and tablet: the group over the dimmed lake ----
+   Below the wide layout the five cards cannot lie over the water without covering the ducks, so the backdrop dims
+   DUCKS comes up over the sky with the cards under it as clear glass on the undimmed lake. */
+@media (max-width: 89.9375rem) {
+  .hp-crew-scene {
+    display: grid;
+    align-content: start;
+    gap: 2.25rem;
+    padding: clamp(5rem, 14vh, 8rem) 0 2rem;
+  }
+
+  .hp-crew-name {
+    margin: 0;
+  }
+
+  .hp-crew-meaning b {
+    color: var(--scan);
+  }
+
+  .hp-crew h2 {
+    color: var(--lake-ink);
+    text-shadow: 0 2px 24px rgb(16 41 44 / 0.55);
+  }
+
+  .hp-crew-meaning {
+    color: color-mix(in srgb, var(--lake-ink) 92%, transparent);
+  }
+
+  .hp-crew-logo {
+    box-shadow: 0 0.06em 0.2em rgb(0 0 0 / 0.35), 0 0 0 0.035em var(--lake-ink);
+  }
+
+  /* the cards: clear glass on the dimmed lake, as on a wide screen */
+  .crew-card {
+    border-color: rgb(243 237 226 / 0.2);
+    background: rgb(16 41 44 / 0.35);
+    color: var(--lake-ink);
+  }
+
+  .crew-card .avatar {
+    box-shadow: 0 0 0 3px rgb(243 237 226 / 0.85);
+  }
+
+  .crew-card .work li {
+    color: color-mix(in srgb, var(--lake-ink) 88%, transparent);
+  }
+
+  .crew-card .work-icon,
+  .crew-card-go {
+    background: rgb(243 237 226 / 0.1);
+    color: var(--lake-ink);
+  }
+
+  .crew-card:focus-visible {
+    outline-color: var(--scan);
+  }
+
+  .crew-card:hover,
+  .crew-card:focus-visible {
+    border-color: rgb(243 237 226 / 0.42);
+    background: rgb(16 41 44 / 0.5);
+    color: var(--lake-ink);
+  }
+
+  .crew-card:hover .crew-card-go,
+  .crew-card:focus-visible .crew-card-go {
+    background: var(--card);
+    color: var(--action);
+  }
+}
+
+/* ---- Wide: the members over the water ----
+   The group's last screen over the pinned lake: the name and the row of five cards centred in it, the note at its
+   foot; the photos grow with the screen (--photo). Narrower, the layout above (the name, then the cards) stands. */
+@media (min-width: 90rem) {
+  /* the scene runs edge to edge, the film's own 16:9 tall (the screen's height at most); everything in it stays on
+     the wrap's lines */
+  .hp-crew-scene {
+    display: grid;
+    align-content: center;
+    gap: 2.5rem;
+    /* the group's last screen is a full screen of its own: the name and the cards in its middle, the note at its foot
+       (the owner's call, 20 Dec 2026) */
+    padding: 3rem 0;
+  }
+
+  .hp-crew-name {
+    margin: 0;
+  }
+
+  .hp-crew h2 {
+    color: var(--lake-ink);
+    text-shadow: 0 2px 30px rgb(16 41 44 / 0.5);
+  }
+
+  .hp-crew-meaning {
+    color: color-mix(in srgb, var(--lake-ink) 90%, transparent);
+  }
+
+  .hp-crew-meaning b {
+    color: var(--scan);
+  }
+
+  .hp-crew-logo {
+    box-shadow: 0 0.06em 0.2em rgb(0 0 0 / 0.35), 0 0 0 0.035em var(--lake-ink);
+  }
+
+  /* the five in one row along the water */
+  .hp-crew #members {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  /* A card in clear glass: the scene shows through sharp (no blur), only a faint tint of the lake's teal and a
+     light hairline; the text carries its own soft shadow so it reads on the bright water without dimming it. The
+     photograph leads, large and centred, a third above the card's top edge like a portrait set on it; under it the
+     name (the surname large and bold, the given names under it, so all five cards set alike) and the work, centred;
+     the way in at the top-right corner. */
+  .hp-crew-people {
+    padding-top: 1.5rem;
+  }
+
+  .crew-card {
+    --photo: 6rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    padding: calc(var(--photo) * 0.62 + 0.6rem) 1rem 0.8rem;
+    border-color: rgb(243 237 226 / 0.22);
+    border-radius: 18px;
+    background: rgb(16 41 44 / 0.14);
+    color: var(--lake-ink);
+    text-align: center;
+    text-shadow: 0 1px 2px rgb(16 41 44 / 0.75), 0 0 14px rgb(16 41 44 / 0.55);
+  }
+
+  .crew-card-text {
+    display: contents;
+  }
+
+  .crew-card .avatar {
+    position: absolute;
+    top: calc(var(--photo) * -0.38);
+    left: 50%;
+    width: var(--photo);
+    height: var(--photo);
+    margin-left: calc(var(--photo) / -2);
+    font-size: calc(var(--photo) * 0.3);
+    box-shadow: 0 0 0 3px rgb(243 237 226 / 0.85), 0 6px 18px rgb(16 41 44 / 0.45);
+  }
+
+  .crew-card .name-last {
+    font-size: 1.45rem;
+  }
+
+  .crew-card .name-given {
+    font-size: 0.95rem;
+    opacity: 0.85; /* over the water the lighter line needs a little more ink */
+  }
+
+  .crew-card .work {
+    flex-direction: column;
+    align-items: center;
+    gap: 0.3rem;
+    margin-top: 0.55rem;
+  }
+
+  .crew-card .work li {
+    font-size: 0.95rem;
+    color: color-mix(in srgb, var(--lake-ink) 90%, transparent);
+  }
+
+  .crew-card .work-icon {
+    width: 1.5rem;
+    height: 1.5rem;
+    background: rgb(16 41 44 / 0.45);
+    color: var(--lake-ink);
+    font-size: 0.85rem;
+  }
+
+  .crew-card-go {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    width: 1.9rem;
+    height: 1.9rem;
+    background: rgb(16 41 44 / 0.45);
+    color: var(--lake-ink);
+    font-size: 0.85rem;
+  }
+
+  .crew-card:focus-visible {
+    outline-color: var(--scan);
+  }
+
+  .crew-card:hover,
+  .crew-card:focus-visible {
+    border-color: rgb(243 237 226 / 0.5);
+    background: rgb(16 41 44 / 0.28);
+    color: var(--lake-ink);
+  }
+
+  .crew-card:hover .crew-card-go,
+  .crew-card:focus-visible .crew-card-go {
+    background: var(--card);
+    color: var(--action);
+  }
+}
+
+/* the room under the ducks grows with the scene (its bottom 28%, the scene 56.25vw tall), so the photos grow too */
+@media (min-width: 100rem) {
+  .crew-card {
+    --photo: 7.25rem;
+  }
+}
+
+@media (min-width: 115rem) {
+  .crew-card {
+    --photo: 8.5rem;
+  }
+}
+
+/* a heading the page's menu lands on takes the focus (so the keyboard goes on from there) without a ring */
+.hp h2[tabindex='-1']:focus {
+  outline: none;
+}
+
+/* ================================================================ Home's foot: the note
+
+   Home ends on its members: the full footer (brand, links) would only repeat the header and the page's menu, so
+   only the disclaimer and the course line stay (js/shell.js footer, `note`), at the foot of the members' last
+   screen over the pinned lake, which darkens to the lake's teal under them. */
+.site-footer--note {
+  background: none;
+  border-top: 0;
+  color: var(--lake-muted);
+}
+
+.site-footer--note .inner {
+  padding: 0 0 1.75rem;
+  gap: 0.45rem;
+}
+
+.site-footer--note .foot-note {
+  color: var(--lake-ink);
+}
+
+/* on the clear lake the two lines carry their own soft shadow, as the cards' text does */
+.site-footer--note {
+  color: color-mix(in srgb, var(--lake-ink) 85%, transparent);
+  text-shadow: 0 1px 2px rgb(16 41 44 / 0.8), 0 0 14px rgb(16 41 44 / 0.6);
+}
+
+/* ================================================================ The page's menu, floating
+
+   The way into the simulator grown into the page's menu, kept compact in the window's bottom-right corner (where
+   the simulator button stood, clear of the scan rail): a small pill in the header's dark glass (.site-header--film)
+   holding a Sections button and the simulator in the logo's cyan, still the strongest call on the page. Sections
+   opens the page's parts upward as a panel of the same glass, the part on screen a filled cream pill as the header
+   marks the current page. It rises once the first screen is scrolled past and sinks away over the presentation,
+   the member cards and the footer (js/home.js sets data-off). */
+.hp-dock {
+  --glass: rgb(16 41 44 / 0.72);
+  position: fixed;
+  right: calc(14px + 1.25rem); /* clear of the scan rail */
+  bottom: max(1.25rem, env(safe-area-inset-bottom));
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 6px;
+  border-radius: 999px;
+  background: var(--glass);
+  box-shadow: inset 0 0 0 1px rgb(243 237 226 / 0.14), 0 14px 36px -14px rgb(0 0 0 / 0.55);
+  backdrop-filter: blur(16px) saturate(1.15);
+  -webkit-backdrop-filter: blur(16px) saturate(1.15);
+  color: var(--lake-ink);
+  transition: opacity 220ms ease, transform 260ms var(--ease-out), visibility 0s linear 0s;
+}
+
+.hp-dock[data-off] {
+  opacity: 0;
+  transform: translateY(1rem);
+  visibility: hidden; /* out of the tab order while away */
+  transition: opacity 180ms ease, transform 200ms ease, visibility 0s linear 200ms;
+}
+
+.hp-dock :focus-visible {
+  outline: 2px solid var(--scan);
+  outline-offset: 2px;
+}
+
+.hp-dock-parts {
+  list-style: none;
+  margin: 0;
+}
+
+.hp-dock-parts a {
+  display: block;
+  padding: 0.7rem 0.95rem;
+  border-radius: 999px;
+  color: var(--lake-ink);
+  font-size: 0.93rem;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.hp-dock-parts a[aria-current] {
+  background: var(--lake-ink);
+  color: var(--lake-deep);
+}
+
+/* the way into the simulator: the old floating button, cyan, its arrow in a dark circle */
+.hp-dock-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin-left: 0.35rem;
+  padding: 4px 4px 4px 1.15rem;
+  border-radius: 999px;
+  background: var(--scan);
+  color: var(--lake-deep);
+  font-size: 0.97rem;
+  font-weight: 700;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: 0 0 22px rgb(54 193 196 / 0.35);
+  transition: background-color 200ms ease, transform 160ms var(--ease-out);
+}
+
+.hp-dock-go-short {
+  display: none;
+}
+
+.hp-float-go {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: var(--lake-deep);
+  color: var(--scan);
+  font-size: 0.95rem;
+  transition: transform 200ms var(--ease-out);
+}
+
+.hp-dock-go:active,
+.hp-dock-toggle:active {
+  transform: scale(0.97);
+}
 
 @media (hover: hover) and (pointer: fine) {
+  .hp-dock-parts a:hover {
+    background: rgb(243 237 226 / 0.12);
+    color: var(--lake-ink);
+  }
 
-  .hp-close .button:hover {
+  .hp-dock-parts a[aria-current]:hover {
     background: #ffffff;
     color: var(--lake-deep);
+  }
+
+  .hp-dock-go:hover {
+    background: var(--lake-ink);
+    color: var(--lake-deep);
+  }
+
+  .hp-dock-go:hover .hp-float-go {
+    transform: translateX(2px);
+  }
+}
+
+/* the parts fold behind the Sections button and open upward from the corner */
+.hp-dock-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 1rem 0 1.1rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--lake-ink);
+  font: inherit;
+  font-size: 0.97rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 160ms ease, transform 160ms var(--ease-out);
+}
+
+.hp-dock-toggle svg {
+  transform: rotate(180deg);
+  transition: transform 200ms var(--ease-out);
+}
+
+.hp-dock-toggle[aria-expanded='true'] {
+  background: rgb(243 237 226 / 0.12);
+}
+
+.hp-dock-toggle[aria-expanded='true'] svg {
+  transform: none;
+}
+
+.hp-dock-parts {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 0.5rem);
+  min-width: 13rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: 0.4rem;
+  border-radius: 22px;
+  background: rgb(16 41 44 / 0.96);
+  box-shadow: inset 0 0 0 1px rgb(243 237 226 / 0.14), 0 22px 44px -18px rgb(0 0 0 / 0.6);
+  backdrop-filter: blur(16px) saturate(1.15);
+  -webkit-backdrop-filter: blur(16px) saturate(1.15);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(0.5rem) scale(0.97);
+  transform-origin: bottom right;
+  transition: opacity 160ms ease, transform 200ms var(--ease-out), visibility 0s linear 200ms;
+}
+
+.hp-dock.is-open .hp-dock-parts {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 160ms ease, transform 200ms var(--ease-out), visibility 0s;
+}
+
+.hp-dock-parts a {
+  padding: 0.85rem 1rem;
+  border-radius: 14px;
+  font-size: 1rem;
+}
+
+.hp-dock-go {
+  margin-left: 0;
+  padding-left: 1.1rem;
+}
+
+@media (max-width: 40rem) {
+  .hp-dock {
+    right: 1rem;
+  }
+}
+
+@media (max-width: 22.5rem) {
+  .hp-dock-go-full {
+    display: none;
+  }
+
+  .hp-dock-go-short {
+    display: inline;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hp-dock,
+  .hp-dock[data-off] {
+    transform: none;
+  }
+
+  .hp-dock-parts,
+  .hp-dock.is-open .hp-dock-parts {
+    transform: none;
   }
 }
 
@@ -825,22 +1996,10 @@
 }
 
 @media (max-width: 60rem) {
-  .hp-film-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
   .hp-hero h1 {
     max-width: none;
   }
 
-  .hp-team ul {
-    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
-    column-gap: 1.5rem;
-  }
-
-  .hp-team ul {
-    align-content: start;
-  }
 }
 
 @media (max-width: 40rem) {
@@ -849,11 +2008,6 @@
   }
 
   .hp-actions .button {
-    flex: 1 1 100%;
-    justify-content: center;
-  }
-
-  .hp-close .button {
     flex: 1 1 100%;
     justify-content: center;
   }

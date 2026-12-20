@@ -4,6 +4,7 @@ import { model } from './model.js';
 import { references } from './references.js';
 import { group, members } from './team.js';
 import { h } from './dom.js';
+import { avatar, memberId, personName, workIcon, workList } from './people.js';
 import { icon } from './icons.js';
 
 const $ = (id) => document.getElementById(id);
@@ -130,40 +131,29 @@ function showAll(focus) {
 /** The detail sits on its own line under its heading, so it starts with a capital; js/team.js keeps the member's own text. */
 const capital = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
-/** "Laquian, Rheimon J." → "RL" */
-function initials(name) {
-  const [surname, given = ''] = name.split(',').map((s) => s.trim());
-  return `${given[0] ?? ''}${surname[0] ?? ''}`.toUpperCase();
-}
-
+/** One wide card per member: their circle, name and main work on the left, every contribution line on the right. */
 function renderContributions() {
   $('contributions').replaceChildren(
     h(
       'ul',
       { class: 'rp-members', 'aria-label': `Contributions of each member of group ${group.name}` },
-      members.map((m) => {
-        const filled = m.parts.length > 0;
-        return h(
+      members.map((m) =>
+        h(
           'li',
-          { class: `rp-member${filled ? ' is-filled' : ''}` },
-          h(
-            'div',
-            { class: 'rp-member-head' },
-            h('span', { class: 'rp-avatar', 'aria-hidden': 'true' }, initials(m.name)),
-            h('h3', {}, m.name),
-          ),
-          filled
+          { class: 'rp-member', id: memberId(m) },
+          h('div', { class: 'rp-member-id' }, avatar(m, 'rp-avatar'), personName(m.name, 'h3'), workList(m)),
+          m.parts.length
             ? h(
                 'ul',
                 { class: 'rp-parts' },
                 m.parts.map((p) => {
                   const at = p.indexOf(': ');
-                  return at > 0 ? h('li', {}, h('strong', {}, p.slice(0, at)), h('span', {}, capital(p.slice(at + 2)))) : h('li', {}, h('span', {}, p));
+                  return at > 0 ? h('li', {}, h('strong', {}, workIcon(p.slice(0, at)), p.slice(0, at)), h('span', {}, capital(p.slice(at + 2)))) : h('li', {}, h('span', {}, p));
                 }),
               )
             : h('p', { class: 'rp-pending' }, icon('pencil'), 'To be filled in by the member.'),
-        );
-      }),
+        ),
+      ),
     ),
   );
 }
@@ -191,8 +181,17 @@ function trackChapters() {
 /** A link to one source shows it even if a filter would hide it, and marks it. */
 function openTarget() {
   const id = decodeURIComponent(location.hash.slice(1));
-  if (!id.startsWith('ref-')) return;
+  if (!id.startsWith('ref-') && !id.startsWith('member-')) return;
   const el = document.getElementById(id);
+  // A member's card, opened from Home. The cards are drawn by this script, after the browser's own jump, and the page
+  // above them still changes height while fonts and pictures load, so the jump waits for both.
+  if (id.startsWith('member-')) {
+    if (!el) return;
+    const go = () => document.fonts.ready.then(() => el.scrollIntoView({ block: 'start' }));
+    if (document.readyState === 'complete') go();
+    else addEventListener('load', go, { once: true });
+    return;
+  }
   if (!el) return;
   if (el.hidden) showAll(false);
   el.scrollIntoView({ block: 'center' });
