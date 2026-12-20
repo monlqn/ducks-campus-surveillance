@@ -60,13 +60,14 @@
       'endorsed by a university. The simulator does not collect or process real facial images, live camera feeds, ' +
       'or biometric information from visitors.</p>' +
       // On Home's note the course is a lockup, not a line: the UP Open University seal (Wikimedia Commons, CC BY 4.0;
-      // credited on References) beside three lines, the course first, then the university, then the project and year
+      // credited on References) under three lines: the project and year first, then the course, then the university
       // (the owner's call, 20 Dec 2026). Elsewhere it stays the one quiet line under the disclaimer.
       (note
-        ? '<p class="foot-course foot-course--lockup"><img class="foot-seal" src="./img/upou-seal-64.webp" ' +
-          'srcset="./img/upou-seal-64.webp 1x, ./img/upou-seal-128.webp 2x" alt="" width="48" height="48" loading="lazy">' +
-          '<span class="foot-course-text"><strong>IS 201 Computer Ethics</strong> ' +
-          '<span>University of the Philippines Open University</span> <span>Final project, AY 2026–2027</span></span></p>'
+        ? '<p class="foot-course foot-course--lockup"><span class="foot-course-text">' +
+          '<strong>Final project, AY 2026–2027</strong> <span>IS 201 Computer Ethics</span> ' +
+          '<span>University of the Philippines Open University</span></span>' +
+          '<img class="foot-seal" src="./img/upou-seal-64.webp" srcset="./img/upou-seal-64.webp 1x, ./img/upou-seal-128.webp 2x" ' +
+          'alt="" width="48" height="48" loading="lazy"></p>'
         : '<p class="foot-course"><span>IS 201 Computer Ethics · University of the Philippines Open University · Final project, AY 2026–2027</span></p>') +
       '</div></footer>'
     );
