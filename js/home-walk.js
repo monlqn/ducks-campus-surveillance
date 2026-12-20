@@ -113,6 +113,7 @@ function closingWalk(root) {
     root.style.setProperty('--shade', (1 - g).toFixed(3));
     const at = p < SPLIT ? 0 : -r.top < range + innerHeight * 0.25 ? 1 : 2;
     steps.forEach((s) => s.classList.toggle('is-on', Number(s.dataset.at) === at));
+    if (at !== 1) leaveTheatre(false);
     // the question's words light from when it rises into view until just before the walk turns
     const words = root.querySelectorAll('.hp-q-text .w');
     const lit = Math.min(1, Math.max(0, (innerHeight * 0.5 - r.top) / (innerHeight * 0.5 + range * SPLIT * 0.8)));
@@ -154,6 +155,28 @@ function closingWalk(root) {
     addEventListener('resize', settle);
   };
   addEventListener('fullscreenchange', onFullscreen);
+
+  // Theatre: once the presentation plays, the lake goes almost dark and the picture grows (css/home.css). It stays
+  // through a pause, so a slide can be read, and ends when the video ends, the walk turns away, Escape is pressed or
+  // the dark around the picture is clicked
+  let theatre = false;
+  function leaveTheatre(ask = true) {
+    if (!theatre) return;
+    theatre = false;
+    root.classList.remove('is-theatre');
+    if (ask) request();
+  }
+  if (live && video) {
+    video.addEventListener('play', () => {
+      if (theatre) return;
+      theatre = true;
+      root.classList.add('is-theatre');
+      request();
+    });
+    video.addEventListener('ended', () => leaveTheatre());
+    addEventListener('keydown', (e) => { if (e.key === 'Escape' && !fullscreen()) leaveTheatre(); });
+    show.addEventListener('click', (e) => { if (!e.target.closest('.hp-player, .hp-parts')) leaveTheatre(); });
+  }
   addEventListener('webkitfullscreenchange', onFullscreen);
   root.addEventListener('words-ready', request);
   frame();

@@ -745,6 +745,62 @@
   padding-bottom: 0;
 }
 
+/* ---- theatre: the presentation playing. The lake goes almost dark (the shade's ::before), the walk's line
+   at the top steps aside, and the picture grows into the room the cards kept; a part's card then opens beside its
+   face, on the line, instead of under it ---- */
+.hp-cwalk.is-live .hp-cwalk-show,
+.hp-cwalk.is-live .hp-cwalk-show .hp-wrap {
+  transition-property: padding, width;
+  transition-duration: 560ms;
+  transition-timing-function: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+/* the theatre's own dark, over the walk's dim, so the scroll's dimming stays immediate */
+.hp-cwalk-shade::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: color-mix(in srgb, var(--lake-deep) 50%, #000);
+  opacity: 0;
+  transition: opacity 560ms ease;
+}
+
+.hp-cwalk.is-theatre .hp-cwalk-shade::before {
+  opacity: 0.78;
+}
+
+.hp-cwalk-progress {
+  transition: opacity 300ms ease;
+}
+
+.hp-cwalk.is-theatre .hp-cwalk-progress {
+  opacity: 0;
+}
+
+.hp-cwalk.is-live.is-theatre .hp-cwalk-show {
+  padding-block: 3rem;
+}
+
+.hp-cwalk.is-live.is-theatre .hp-cwalk-show .hp-wrap {
+  width: min(100% - 2 * var(--gut), calc((100svh - 6rem - 4.5rem) * 16 / 9));
+}
+
+.hp-cwalk.is-live.is-theatre .hp-part-body {
+  top: calc(0.6rem + 2.5px); /* the line's middle */
+  left: 3.6rem;
+  translate: 0 -50%;
+}
+
+.hp-cwalk.is-live.is-theatre .hp-parts li + li .hp-part-body {
+  left: calc(3.6rem + 4px);
+}
+
+.hp-cwalk.is-live.is-theatre .hp-parts li:last-child .hp-part-body {
+  left: auto;
+  right: calc(100% - 4px + 0.7rem); /* the last part's card stands to the left of its face */
+}
+
 /* ---- not live: the parts one after the other over the pinned backdrop ---- */
 .hp-cwalk:not(.is-live) .hp-cwalk-progress {
   display: none;
