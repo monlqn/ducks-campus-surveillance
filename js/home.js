@@ -94,8 +94,9 @@ function presentationPlayer(video, list) {
     video.controls = true;
   });
 
-  // The five parts as chapters: the time, the part, and who presents it (their photo and name on one line). The part
-  // playing is marked current, and the thin line under it fills with that part.
+  // The five parts as the video's own timeline: each part's segment as long as the part, so the segments join into
+  // one line that fills as the video plays. Each presenter's photo sits on the line where their part starts, with the
+  // time, the part and their name under it. The part playing is marked current.
   const lines = [];
   const buttons = parts.map((part, i) => {
     const end = parts[i + 1]?.at ?? length;
@@ -103,14 +104,16 @@ function presentationPlayer(video, list) {
     const line = h('span', { class: 'hp-part-line' });
     lines.push({ line, from: part.at, to: end });
     const button = h('button', { type: 'button', class: 'hp-part', 'aria-label': `${part.title}, presented by ${part.by}. Play from ${clock(part.at)}` },
-      h('span', { class: 'hp-part-at', 'aria-hidden': 'true', text: clock(part.at) }),
+      h('span', { class: 'hp-part-track', 'aria-hidden': 'true' }, line),
+      h('span', { class: 'hp-part-node', 'aria-hidden': 'true' }, member ? avatar(member) : null),
       h('span', { class: 'hp-part-body', 'aria-hidden': 'true' },
+        h('span', { class: 'hp-part-at', text: clock(part.at) }),
         h('span', { class: 'hp-part-title', text: part.title }),
-        h('span', { class: 'hp-part-who' }, member ? avatar(member) : null, personName(part.by, 'span', 'hp-part-by'))),
-      h('span', { class: 'hp-part-track', 'aria-hidden': 'true' }, line));
+        personName(part.by, 'span', 'hp-part-by')));
     button.addEventListener('click', () => start(part.at));
     return button;
   });
+  list.style.setProperty('--cols', parts.map((part, i) => `${(parts[i + 1]?.at ?? length) - part.at}fr`).join(' '));
   list.replaceChildren(...buttons.map((b) => h('li', {}, b)));
 
   let current = -1;
