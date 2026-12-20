@@ -143,7 +143,13 @@ function presentationPlayer(video, list) {
     let now = 0;
     lines.forEach(({ line, from, to }, i) => {
       if (t >= from) now = i;
-      line.style.setProperty('--p', Math.max(0, Math.min(1, (t - from) / (to - from))));
+      // the part's face covers the start of its stretch, so the part's time fills the stretch from the face's edge:
+      // the line moves beside the face from the part's first second, and reaches the stretch's end with the part
+      const p = Math.max(0, Math.min(1, (t - from) / (to - from)));
+      const track = line.parentElement;
+      const face = track.parentElement.querySelector('.hp-part-node');
+      const hidden = track.offsetWidth ? Math.min(1, (face.offsetWidth + 4) / track.offsetWidth) : 0;
+      line.style.setProperty('--p', t < from ? 0 : hidden + (1 - hidden) * p);
     });
     if (now !== current && (t > 0 || !video.paused)) {
       buttons[current]?.removeAttribute('aria-current');
