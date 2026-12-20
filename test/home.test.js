@@ -35,7 +35,7 @@ test('the one typeface is self-hosted with its licence', () => {
 });
 
 test('Home sections come in the agreed order', () => {
-  const ids = ['home-h', 'why-h', 'scenario-h', 'setting-h', 'stakeholders-h', 'question-h', 'video-h', 'group-h', 'close-h'];
+  const ids = ['home-h', 'why-h', 'scenario-h', 'setting-h', 'stakeholders-h', 'question-h', 'close-h', 'video-h', 'group-h'];
   const at = ids.map((id) => home.indexOf(`id="${id}"`));
   ids.forEach((id, i) => assert.ok(at[i] > -1, `#${id} missing`));
   for (let i = 1; i < ids.length; i++) assert.ok(at[i] > at[i - 1], `#${ids[i]} should come after #${ids[i - 1]}`);

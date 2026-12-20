@@ -857,9 +857,10 @@
 
 /* ================================================================ The close */
 
-/* The close: the last word and the way in, on one line across the section. */
+/* The way in, straight after the guiding question it answers: try the simulator. The page then ends on the film and
+   the people who made it, like closing credits. */
 .hp-end {
-  padding-block: 0 var(--sec);
+  padding-block: var(--sec) 0;
 }
 
 .hp-close {
