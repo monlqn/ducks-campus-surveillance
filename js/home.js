@@ -136,6 +136,36 @@ function presentationPlayer(video, list) {
 }
 presentationPlayer(document.querySelector('.hp-player-video'), document.getElementById('video-parts'));
 
+/* ---- The way in, floating (css/home.css): out once the first screen (the hero, with its own button) is scrolled past,
+   away again while it would cover something: the member cards and the footer whenever they are on screen, and the
+   presentation while it plays (its controls then sit in that corner). ---- */
+function floatingWayIn(link) {
+  if (!link || !('IntersectionObserver' in window)) return;
+  link.append(h('span', { class: 'hp-float-go', 'aria-hidden': 'true' }, icon('arrow-right')));
+  const video = document.querySelector('.hp-player-video');
+  const covers = new Set(); // what it would cover is on screen
+  let playerSeen = false;
+  const update = () => {
+    const pastHero = window.scrollY > window.innerHeight * 0.6;
+    const playing = playerSeen && video && !video.paused;
+    link.toggleAttribute('data-off', !pastHero || covers.size > 0 || playing);
+  };
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (e.target === video) playerSeen = e.isIntersecting;
+      else if (e.isIntersecting) covers.add(e.target);
+      else covers.delete(e.target);
+    }
+    update();
+  }, { rootMargin: '0px 0px -64px 0px' }); // a little before the button's own corner reaches them
+  [document.getElementById('members'), document.querySelector('site-footer'), video].filter(Boolean).forEach((el) => io.observe(el));
+  video?.addEventListener('play', update);
+  video?.addEventListener('pause', update);
+  window.addEventListener('scroll', update, { passive: true });
+  update();
+}
+floatingWayIn(document.querySelector('.hp-float'));
+
 const groupName = document.getElementById('group-name');
 if (groupName) groupName.textContent = group.name;
 

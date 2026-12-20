@@ -1712,77 +1712,88 @@
   }
 }
 
-/* ================================================================ The close
-
-   The way in, as the second half of the guiding question's band: the question asks how decisions can be modelled to
-   show their consequences, and this answers "try it". Same deep teal, no box of its own; a hairline on the wrap
-   parts the two, and the simulator button takes the logo's cyan, the strongest call on the page. The page then goes
-   on, still in the evening's teal, to the presentation and the people who made it. */
+/* The guiding question's band runs straight on into the presentation's, the same deep teal, a hairline between. */
 .hp-question {
   padding-bottom: 0;
 }
 
-.hp-end {
-  padding-block: clamp(2.75rem, 5vw, 4rem) 0;
-  background: var(--lake-deep);
-  color: var(--lake-ink);
-}
+/* ================================================================ The way in, floating
 
-.hp-close {
-  display: flex;
-  flex-wrap: wrap;
+   One button into the simulator at the window's foot, on the right clear of the scan rail, in the logo's cyan (the
+   strongest call on the page). It rises in once the first screen (the hero, with its own button) is scrolled past
+   and sinks away over the member cards and the footer, and while the presentation plays (js/home.js sets
+   data-off), so it never covers the video's controls, a card or a link. On a phone it runs nearly the screen's width, centred. */
+.hp-float {
+  position: fixed;
+  right: calc(14px + 1.25rem);
+  bottom: max(1.25rem, env(safe-area-inset-bottom));
+  z-index: 30;
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 1.5rem 3rem;
-  padding-top: clamp(2.25rem, 4vw, 3rem);
-  border-top: 1px solid rgb(243 237 226 / 0.14);
-}
-
-.hp-close > div {
-  flex: 1 1 32rem;
-}
-
-.hp-close h2 {
-  margin: 0;
-  font-size: clamp(1.75rem, 3.2vw, 2.6rem);
-  font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: -0.03em;
-  color: var(--lake-ink);
-}
-
-.hp-close p {
-  margin: 0.75rem 0 0;
-  font-size: 1.05rem;
-  line-height: 1.55;
-  color: var(--lake-muted);
-}
-
-.hp-close p a {
-  color: var(--lake-ink);
-  font-weight: 600;
-}
-
-.hp-close .button {
-  padding: 1rem 1.6rem;
-  font-size: 1.05rem;
+  gap: 0.7rem;
+  padding: 0.55rem 0.6rem 0.55rem 1.35rem;
+  border-radius: 999px;
   background: var(--scan);
   color: var(--lake-deep);
-  box-shadow: 0 0 0 1px rgb(54 193 196 / 0.4), 0 0 28px rgb(54 193 196 / 0.35);
+  font-size: 1.05rem;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 0 0 1px rgb(16 41 44 / 0.35), 0 10px 30px rgb(16 41 44 / 0.35), 0 0 26px rgb(54 193 196 / 0.45);
+  transition: opacity 220ms ease, transform 260ms var(--ease-out), visibility 0s linear 0s,
+    background-color 200ms ease;
 }
 
-.hp-close .button:focus-visible {
-  outline-color: var(--scan);
+.hp-float-go {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: var(--lake-deep);
+  color: var(--scan);
+  font-size: 1rem;
+  transition: transform 200ms var(--ease-out);
 }
 
-/* ================================================================ Hover (pointer devices only) */
+.hp-float[data-off] {
+  opacity: 0;
+  transform: translateY(1rem);
+  visibility: hidden; /* out of the tab order while away */
+  transition: opacity 180ms ease, transform 200ms ease, visibility 0s linear 200ms;
+}
+
+.hp-float:focus-visible {
+  outline: 3px solid var(--lake-deep);
+  outline-offset: 3px;
+}
+
+.hp-float:active {
+  transform: scale(0.97);
+}
 
 @media (hover: hover) and (pointer: fine) {
-
-  .hp-close .button:hover {
+  .hp-float:hover {
     background: var(--lake-ink);
     color: var(--lake-deep);
-    box-shadow: 0 0 0 1px rgb(243 237 226 / 0.6), 0 0 34px rgb(54 193 196 / 0.45);
+  }
+
+  .hp-float:hover .hp-float-go {
+    transform: translateX(2px);
+  }
+}
+
+@media (max-width: 40rem) {
+  .hp-float {
+    left: 1rem;
+    right: 1rem;
+    justify-content: space-between;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hp-float,
+  .hp-float[data-off] {
+    transform: none;
   }
 }
 
@@ -1807,11 +1818,6 @@
   }
 
   .hp-actions .button {
-    flex: 1 1 100%;
-    justify-content: center;
-  }
-
-  .hp-close .button {
     flex: 1 1 100%;
     justify-content: center;
   }
