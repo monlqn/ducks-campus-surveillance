@@ -17,7 +17,7 @@ Clarity and credibility outrank spectacle.
 
 Secondary readers:
 
-- viewers of the group's 10–12 minute YouTube walkthrough, embedded on Home (screen recordings must read clearly)
+- viewers of the group's 10–12 minute video walkthrough, embedded on Home (screen recordings must read clearly)
 - the group members themselves, who edit the content
 
 ## Product Purpose
