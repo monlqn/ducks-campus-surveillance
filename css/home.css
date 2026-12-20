@@ -21,7 +21,6 @@
   --lift: 0 1px 2px rgb(16 41 44 / 0.06), 0 10px 28px -12px rgb(16 41 44 / 0.22);
   --sec: clamp(3.5rem, 6.5vw, 5.75rem);
   --edge: min(100% - 2 * var(--gut), var(--wrap));
-  --chap-h: 4.25rem; /* the chapter bar (site.css .chapters), with its gap from the screen's top */
   width: 100%;
   max-width: none;
   margin: 0;
@@ -70,18 +69,6 @@
 .hp-band {
   background: var(--surface);
   border-block: 1px solid var(--line);
-}
-
-/* A chapter link lands its part's heading just under the sticky chapter bar: the section's own top padding (--sec)
-   is taken back so the heading, not the empty padding, sits there. Written .hp section[id] to outrank site.css's
-   section[id] { scroll-margin-top: 1rem }. */
-.hp section[id] {
-  scroll-margin-top: calc(var(--chap-h) + 1.75rem - var(--sec));
-}
-
-/* the bar lies over the hero's foot until it sticks, so it takes no room of its own */
-.hp .chapters {
-  margin-top: calc(-1 * var(--chap-h));
 }
 
 /* ================================================================ Hero */

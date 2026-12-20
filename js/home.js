@@ -159,29 +159,6 @@ function floatingWayIn(link) {
 }
 floatingWayIn(document.querySelector('.hp-float'));
 
-/* ---- The chapter bar (site.css .chapters): the part in the middle band of the screen is marked current, and on a
-   narrow screen the bar scrolls sideways to keep it in view. ---- */
-function chapterBar(nav) {
-  if (!nav || !('IntersectionObserver' in window)) return;
-  const links = [...nav.querySelectorAll('a')];
-  const parts = links.map((a) => document.getElementById(a.hash.slice(1)));
-  const bar = nav.querySelector('ol');
-  const mark = (n) => {
-    links.forEach((a, k) => (k === n ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
-    if (n < 0 || bar.scrollWidth <= bar.clientWidth) return;
-    // moved at once: a smooth scroll here would cancel the page's own smooth jump to a part in Chrome
-    bar.scrollLeft = links[n].parentElement.offsetLeft - 16;
-  };
-  const io = new IntersectionObserver((entries) => {
-    for (const e of entries) if (e.isIntersecting) mark(parts.indexOf(e.target));
-  }, { rootMargin: '-40% 0px -55% 0px' });
-  parts.forEach((p) => p && io.observe(p));
-  // above the first part (the hero), nothing is current
-  new IntersectionObserver(([e]) => { if (e.isIntersecting) mark(-1); }, { rootMargin: '-40% 0px -55% 0px' })
-    .observe(document.querySelector('.hp-hero'));
-}
-chapterBar(document.getElementById('chapters'));
-
 const groupName = document.getElementById('group-name');
 if (groupName) groupName.textContent = group.name;
 
