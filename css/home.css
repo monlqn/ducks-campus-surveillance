@@ -1688,7 +1688,7 @@
 
    Home ends on its members: the full footer (brand, links) would only repeat the header and the page's menu, so
    only the disclaimer and the course line stay (js/shell.js footer, `note`). They close the members' screen like
-   its colophon: centred under the centred cards, a hairline across the wrap above them, the disclaimer at a
+   its colophon: centred under the centred cards, the disclaimer at a
    readable measure and the course line under it, quieter, on the clear lake with their own soft shadow. */
 .site-footer--note {
   background: none;
@@ -1701,7 +1701,6 @@
   justify-items: center;
   gap: 0.6rem;
   padding: 1.4rem 0 2rem;
-  border-top: 1px solid rgb(243 237 226 / 0.28);
   text-align: center;
 }
 
