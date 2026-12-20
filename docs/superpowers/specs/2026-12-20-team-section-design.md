@@ -40,6 +40,9 @@ Mockups A–F were built from the real pages (`spike/`, not committed); the owne
 - **The band redrawn as the type moment** (owner: the band had been left out): the course labels it, DUCKS is set
   large in ink, its meaning runs on one line under it with the green capitals, and the logo closes the band at the
   right edge, level with the last card.
+- **The logo locked up with the word** (owner: a big logo parked on the right was settling): the logo now sits right
+  after DUCKS at the letters' height, and its own scan line (--scan, the cyan line through the duck's eye) runs on
+  out of the eye to the band's right edge, fading as it goes: the camera's line across the page.
 - **Not pushed** until the owner approves the final design.
 
 ## Approaches considered
