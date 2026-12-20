@@ -104,6 +104,7 @@ function closingWalk(root) {
     root.dataset.range = String(range);
     const p = Math.min(1, Math.max(0, -r.top / range));
     lastP = p;
+    lastIn = r.top <= 1 && -r.top <= range + 1; // inside the pinned walk
     // how far the group has come up over the lake, 0 to 1
     const g = Math.min(1, Math.max(0, (-r.top - range) / innerHeight));
     root.style.setProperty('--walk', p.toFixed(4)); // not --p: the parts' and the player's lines use that name
@@ -126,33 +127,41 @@ function closingWalk(root) {
   };
   addEventListener('scroll', request, { passive: true });
   addEventListener('resize', request);
-  // into fullscreen: hold where the walk is. Out of it: once the window has its old size back, return the scroll to
-  // the same point of the walk (every svh length above it changed meanwhile), then read it again
+  // A change of the window's size (F11, maximising, a tablet turned, the video going fullscreen) changes every svh
+  // length above and inside the walk while the scroll stays where it was, so the same scroll would read as another
+  // point of the walk: the question instead of the presentation, which would then pause. So the walk holds still
+  // through the change, and once the window has settled, the scroll returns to the same point of the walk.
   let lastP = 0;
+  let lastIn = false;
   let held = false;
   let heldAt = 0;
+  let heldIn = false;
+  let settleTimer = 0;
   const fullscreen = () => document.fullscreenElement || document.webkitFullscreenElement;
-  const onFullscreen = () => {
-    if (fullscreen()) {
-      if (!held) heldAt = lastP;
-      held = true;
-      return;
+  const hold = () => {
+    if (held) return;
+    held = true;
+    heldAt = lastP;
+    heldIn = lastIn;
+  };
+  const release = () => {
+    if (!held || fullscreen()) return; // the video's own fullscreen holds until it ends
+    if (live && heldIn) {
+      const top = root.getBoundingClientRect().top + scrollY;
+      scrollTo({ top: top + heldAt * Math.max(1, run.offsetHeight), behavior: 'instant' });
     }
-    let done = false;
-    const release = () => {
-      if (done || fullscreen()) return;
-      done = true;
-      removeEventListener('resize', settle);
-      if (live) {
-        const top = root.getBoundingClientRect().top + scrollY;
-        scrollTo({ top: top + heldAt * Math.max(1, run.offsetHeight), behavior: 'instant' });
-      }
-      held = false;
-      request();
-    };
-    let t = setTimeout(release, 600);
-    const settle = () => { clearTimeout(t); t = setTimeout(release, 120); };
-    addEventListener('resize', settle);
+    held = false;
+    request();
+  };
+  const settle = (ms) => {
+    clearTimeout(settleTimer);
+    settleTimer = setTimeout(release, ms);
+  };
+  addEventListener('resize', () => { hold(); settle(150); });
+  const onFullscreen = () => {
+    hold();
+    if (fullscreen()) clearTimeout(settleTimer);
+    else settle(600);
   };
   addEventListener('fullscreenchange', onFullscreen);
 
