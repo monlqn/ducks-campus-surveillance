@@ -931,3 +931,12 @@ section.rp-sec {
     transition-duration: 0ms !important;
   }
 }
+
+/* the one image credit (the UP Open University seal on Home's note), under the list */
+.rp-credit {
+  max-width: 60rem;
+  margin: 2rem 0 0;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--ink-muted);
+}

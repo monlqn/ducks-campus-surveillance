@@ -21,7 +21,7 @@ test('exactly the four pages exist, each with the shared nav and footer', () => 
     for (const target of PAGES) assert.ok(s.includes(`href="./${target}"`), `${page} links to ${target}`);
     assert.match(s, /aria-current="page"/, `${page}: current page marked in the nav`);
     assert.match(s, /hypothetical/, `${page}: says the numbers are hypothetical`);
-    assert.match(s, /<p class="foot-course">IS 201 Computer Ethics/, `${page}: the course in the footer`);
+    assert.match(s, /<p class="foot-course[^"]*">.*?IS 201 Computer Ethics/, `${page}: the course in the footer`);
     assert.match(s, /<html lang="en">/, `${page}: language`);
     assert.match(s, /<meta name="viewport"/, `${page}: viewport`);
   }

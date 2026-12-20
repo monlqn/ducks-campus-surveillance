@@ -85,13 +85,17 @@ function closingWalk(root) {
   let raf = 0;
   const frame = () => {
     raf = 0;
+    // while the video is fullscreen the walk holds still: the window's new height changes every svh length above
+    // it, and reading the scroll then would turn the walk away from the presentation and pause it (and Chrome
+    // leaves fullscreen when its element is hidden)
+    if (held) return;
     const r = root.getBoundingClientRect();
     if (!live) {
       // the lake dims while the presentation fills the screen's middle, and a little for the group
       const sr = show.getBoundingClientRect();
       const gr = group.getBoundingClientRect();
       const mid = innerHeight / 2;
-      const dim = sr.top < mid && sr.bottom > mid ? 0.8 : 0;
+      const dim = sr.top < mid && sr.bottom > mid ? 0.55 : 0;
       root.style.setProperty('--dim', String(dim));
       root.style.setProperty('--shade', gr.top < mid ? '0' : '1'); // the group lies on the clear lake
       return;
@@ -99,15 +103,18 @@ function closingWalk(root) {
     const range = Math.max(1, run.offsetHeight);
     root.dataset.range = String(range);
     const p = Math.min(1, Math.max(0, -r.top / range));
+    lastP = p;
+    lastIn = r.top <= 1 && -r.top <= range + 1; // inside the pinned walk
     // how far the group has come up over the lake, 0 to 1
     const g = Math.min(1, Math.max(0, (-r.top - range) / innerHeight));
     root.style.setProperty('--walk', p.toFixed(4)); // not --p: the parts' and the player's lines use that name
-    const presDim = Math.min(1, Math.max(0, (p - SPLIT + 0.06) / 0.12)) * 0.8;
+    const presDim = Math.min(1, Math.max(0, (p - SPLIT + 0.06) / 0.12)) * 0.55; // a lighter dim: the lake still reads
     // the group lies on the clear lake: the dim and the question's shade both lift as it comes up
     root.style.setProperty('--dim', (presDim * (1 - g)).toFixed(3));
     root.style.setProperty('--shade', (1 - g).toFixed(3));
     const at = p < SPLIT ? 0 : -r.top < range + innerHeight * 0.25 ? 1 : 2;
     steps.forEach((s) => s.classList.toggle('is-on', Number(s.dataset.at) === at));
+    if (at !== 1) leaveTheatre(false);
     // the question's words light from when it rises into view until just before the walk turns
     const words = root.querySelectorAll('.hp-q-text .w');
     const lit = Math.min(1, Math.max(0, (innerHeight * 0.5 - r.top) / (innerHeight * 0.5 + range * SPLIT * 0.8)));
@@ -120,6 +127,66 @@ function closingWalk(root) {
   };
   addEventListener('scroll', request, { passive: true });
   addEventListener('resize', request);
+  // A change of the window's size (F11, maximising, a tablet turned, the video going fullscreen) changes every svh
+  // length above and inside the walk while the scroll stays where it was, so the same scroll would read as another
+  // point of the walk: the question instead of the presentation, which would then pause. So the walk holds still
+  // through the change, and once the window has settled, the scroll returns to the same point of the walk.
+  let lastP = 0;
+  let lastIn = false;
+  let held = false;
+  let heldAt = 0;
+  let heldIn = false;
+  let settleTimer = 0;
+  const fullscreen = () => document.fullscreenElement || document.webkitFullscreenElement;
+  const hold = () => {
+    if (held) return;
+    held = true;
+    heldAt = lastP;
+    heldIn = lastIn;
+  };
+  const release = () => {
+    if (!held || fullscreen()) return; // the video's own fullscreen holds until it ends
+    if (live && heldIn) {
+      const top = root.getBoundingClientRect().top + scrollY;
+      scrollTo({ top: top + heldAt * Math.max(1, run.offsetHeight), behavior: 'instant' });
+    }
+    held = false;
+    request();
+  };
+  const settle = (ms) => {
+    clearTimeout(settleTimer);
+    settleTimer = setTimeout(release, ms);
+  };
+  addEventListener('resize', () => { hold(); settle(150); });
+  const onFullscreen = () => {
+    hold();
+    if (fullscreen()) clearTimeout(settleTimer);
+    else settle(600);
+  };
+  addEventListener('fullscreenchange', onFullscreen);
+
+  // Theatre: once the presentation plays, the lake goes almost dark and the picture grows (css/home.css). It stays
+  // through a pause, so a slide can be read, and ends when the video ends, the walk turns away, Escape is pressed or
+  // the dark around the picture is clicked
+  let theatre = false;
+  function leaveTheatre(ask = true) {
+    if (!theatre) return;
+    theatre = false;
+    root.classList.remove('is-theatre');
+    if (ask) request();
+  }
+  if (live && video) {
+    video.addEventListener('play', () => {
+      if (theatre) return;
+      theatre = true;
+      root.classList.add('is-theatre');
+      request();
+    });
+    video.addEventListener('ended', () => leaveTheatre());
+    addEventListener('keydown', (e) => { if (e.key === 'Escape' && !fullscreen()) leaveTheatre(); });
+    show.addEventListener('click', (e) => { if (!e.target.closest('.hp-player, .hp-parts')) leaveTheatre(); });
+  }
+  addEventListener('webkitfullscreenchange', onFullscreen);
   root.addEventListener('words-ready', request);
   frame();
 }

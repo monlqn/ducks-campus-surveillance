@@ -79,15 +79,16 @@ export const members = [
 // The group's recorded presentation, played on Home. Its five parts and their presenters are read off the video's
 // own captions; `at` is where each part begins, in seconds. `by` is a member's name exactly as in `members`, so the
 // part carries that member's photo. The file is a re-encode of the group's edited video (1080p, sound untouched)
-// sized under GitHub's 100 MB limit for one file.
+// sized under GitHub's 100 MB limit for one file. `card` is when the video shows its own name card for the part (in
+// seconds, read off the frames): bottom left, so the site's captions rise above it then (js/home.js).
 export const presentation = {
   src: './video/ducks-presentation.mp4',
   length: 715,
   parts: [
-    { at: 0, title: 'Introduction', by: 'Urag, Joshua Alexis M.' },
-    { at: 113, title: 'Key stakeholders and ethical concerns', by: 'Valencia, Blessed' },
-    { at: 225, title: 'Model walkthrough', by: 'Laquian, Rheimon J.' },
-    { at: 385, title: 'Website and simulator demonstration', by: 'Legaspi, Charmaine Andrea G.' },
-    { at: 556, title: 'Ethical insights, limitations and conclusion', by: 'Simon, Marizen G.' },
+    { at: 0, title: 'Introduction', by: 'Urag, Joshua Alexis M.', card: [8.5, 14.5] },
+    { at: 113, title: 'Key stakeholders and ethical concerns', by: 'Valencia, Blessed', card: [113, 118.5] },
+    { at: 225, title: 'Model walkthrough', by: 'Laquian, Rheimon J.', card: [225, 230] },
+    { at: 385, title: 'Website and simulator demonstration', by: 'Legaspi, Charmaine Andrea G.', card: [385, 390] },
+    { at: 556, title: 'Ethical insights, limitations and conclusion', by: 'Simon, Marizen G.', card: [556.5, 561] },
   ],
 };

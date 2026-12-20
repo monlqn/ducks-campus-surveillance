@@ -22,7 +22,6 @@ function memberCard(m) {
     { class: 'crew-card', href: `./references.html#${memberId(m)}`, 'aria-label': `${m.name}: ${m.work.map((w) => w.text).join(', ')}. Full contributions on References` },
     avatar(m),
     h('div', { class: 'crew-card-text' }, personName(m.name), workList(m)),
-    h('span', { class: 'crew-card-go' }, icon('arrow-right')),
   );
 }
 if (list) list.replaceChildren(...members.map((m) => h('li', {}, memberCard(m))));
@@ -62,14 +61,12 @@ function lakeFilm(scene, still, pausable) {
 const walkStage = document.querySelector('.hp-cwalk-stage');
 lakeFilm(walkStage, walkStage?.querySelector('.hp-cwalk-media'));
 
-/* ---- The presentation (css/home.css, "Our presentation"): a play button over the cover, and the five parts under
-   the picture from js/team.js. A part opens the video there and plays it. As the video plays, the scan line along
-   the viewfinder's top fills with the whole video, the part playing is marked current, and its own line fills
-   with that part. Nothing plays by itself. ---- */
+/* ---- The presentation (css/home.css, "Our presentation"): a play button over the cover, and the five parts beside
+   the picture from js/team.js. A part opens the video there and plays it. As the video plays, the part playing is
+   marked current and its own line fills with that part. Nothing plays by itself. ---- */
 function presentationPlayer(video, list) {
   if (!video || !list) return;
   const { parts, length } = presentation;
-  const scan = video.parentElement.querySelector('.hp-player-scan');
   const clock = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
   const byName = new Map(members.map((m) => [m.name, m]));
 
@@ -77,9 +74,61 @@ function presentationPlayer(video, list) {
   const cover = h('button', { type: 'button', class: 'hp-player-play', 'aria-label': `Play the presentation, ${clock(length)}` },
     h('span', { class: 'hp-player-cta' },
       h('span', { class: 'hp-player-ring' }, icon('play')),
-      h('span', { class: 'hp-player-label', 'aria-hidden': 'true', text: `Play the presentation · ${clock(length)}` })));
+      h('span', { class: 'hp-player-label', 'aria-hidden': 'true', text: 'Play the presentation' })));
   video.controls = false;
   video.after(cover);
+
+  // The captions, drawn by the site: one rounded box in the site's face over the picture's foot, rising clear of the
+  // browser's controls when they show (paused, or the pointer on the picture) and above the video's own name card
+  // while it shows. The track stays the source (video/ducks-presentation.en.vtt); the browser's captions menu still
+  // turns them on and off. In the video's own fullscreen the browser draws the track itself (css ::cue).
+  const track = video.textTracks[0];
+  const box = h('p', { class: 'hp-captions', 'aria-hidden': 'true', hidden: true });
+  cover.after(box);
+  let wanted = true; // captions on: the track is marked default
+  let fixing = false;
+  const fullscreenHere = () => (document.fullscreenElement || document.webkitFullscreenElement) === video;
+  const setMode = () => {
+    if (!track) return;
+    fixing = true;
+    track.mode = !wanted ? 'disabled' : fullscreenHere() ? 'showing' : 'hidden';
+    fixing = false;
+    draw();
+  };
+  const draw = () => {
+    const cues = wanted && track && !fullscreenHere() ? [...(track.activeCues || [])] : [];
+    const text = cues.map((c) => c.text).join('\n');
+    box.textContent = text;
+    box.hidden = !text;
+    const t = video.currentTime;
+    box.classList.toggle('is-over-card', parts.some((p) => p.card && t >= p.card[0] && t < p.card[1]));
+  };
+  if (track) {
+    // the browser's captions menu sets the mode: 'showing' means on, 'disabled' off; 'hidden' is the site's own
+    video.textTracks.addEventListener('change', () => {
+      if (fixing || track.mode === 'hidden') return;
+      wanted = track.mode === 'showing';
+      setMode();
+    });
+    track.addEventListener('cuechange', draw);
+    // where the browser draws them (fullscreen), a cue spoken over a name card stands above the card too
+    const lift = () => {
+      [...(track.cues || [])].forEach((c) => {
+        if (parts.some((p) => p.card && c.startTime < p.card[1] && c.endTime > p.card[0])) {
+          c.snapToLines = false;
+          c.line = 76;
+        }
+      });
+    };
+    const el = video.querySelector('track');
+    if (track.cues?.length) lift();
+    else el?.addEventListener('load', lift, { once: true });
+    setMode();
+  }
+  video.addEventListener('timeupdate', () => box.classList.toggle('is-over-card', parts.some((p) => p.card && video.currentTime >= p.card[0] && video.currentTime < p.card[1])));
+  const paused = () => video.parentElement.classList.toggle('is-paused', video.paused);
+  ['play', 'pause', 'ended'].forEach((e) => video.addEventListener(e, paused));
+  ['fullscreenchange', 'webkitfullscreenchange'].forEach((e) => document.addEventListener(e, setMode));
   const start = (at) => {
     // The file loads nothing until played (preload="none"), and a jump asked for before the video knows its own
     // length is dropped, so the jump waits for that.
@@ -91,15 +140,35 @@ function presentationPlayer(video, list) {
     video.controls = true;
     video.play();
   };
-  cover.addEventListener('click', () => start());
+  cover.addEventListener('click', () => start()); // the cover hides itself, so its focus goes with it
+
+  // Space plays and pauses the presentation while it holds the screen, as a video site's does. Anywhere else on Home
+  // it does nothing: its page-long jump threw the reader through the scroll scenes (the owner's call, 20 Dec 2026);
+  // the arrow keys, Page Up and Page Down still scroll. Not when a control has the key (a button, a link, a field:
+  // Space is theirs) and not when the video itself has focus (the browser's own controls answer it there).
+  const holdsScreen = () => {
+    const step = video.closest('.hp-cwalk-step');
+    if (step && getComputedStyle(step).visibility === 'hidden') return false;
+    const r = video.getBoundingClientRect();
+    return r.height > 0 && r.top < innerHeight / 2 && r.bottom > innerHeight / 2;
+  };
+  addEventListener('keydown', (e) => {
+    if (e.key !== ' ' || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.target === video || e.target.closest?.('a, button, input, textarea, select, summary, [contenteditable], [role="button"]')) return;
+    e.preventDefault();
+    if (e.repeat || e.shiftKey || !holdsScreen()) return;
+    if (!video.paused) video.pause();
+    else if (!cover.hidden) start();
+    else video.play();
+  });
   video.addEventListener('play', () => {
     cover.hidden = true;
     video.controls = true;
   });
 
-  // The five parts as the video's own timeline: each part's column is as wide as the part is long, so the tracks
-  // under them join into one line across the film. Each presenter's face sits in a detection box that locks on (cyan)
-  // while their part plays.
+  // The five parts as the video's own timeline: each part's segment as long as the part, so the segments join into
+  // one line that fills as the video plays. Each presenter's photo sits on the line where their part starts, with the
+  // time, the part and their name under it. The part playing is marked current.
   const lines = [];
   const buttons = parts.map((part, i) => {
     const end = parts[i + 1]?.at ?? length;
@@ -107,26 +176,55 @@ function presentationPlayer(video, list) {
     const line = h('span', { class: 'hp-part-line' });
     lines.push({ line, from: part.at, to: end });
     const button = h('button', { type: 'button', class: 'hp-part', 'aria-label': `${part.title}, presented by ${part.by}. Play from ${clock(part.at)}` },
-      h('span', { class: 'hp-part-face', 'aria-hidden': 'true' }, member ? avatar(member) : null),
-      h('span', { class: 'hp-part-at', 'aria-hidden': 'true', text: clock(part.at) }),
-      h('span', { class: 'hp-part-title', 'aria-hidden': 'true', text: part.title }),
-      personName(part.by, 'span', 'hp-part-by'),
-      h('span', { class: 'hp-part-track', 'aria-hidden': 'true' }, line));
-    button.addEventListener('click', () => start(part.at));
+      h('span', { class: 'hp-part-track', 'aria-hidden': 'true' }, line),
+      h('span', { class: 'hp-part-node', 'aria-hidden': 'true' }, member ? avatar(member) : null),
+      h('span', { class: 'hp-part-body', 'aria-hidden': 'true' },
+        h('span', { class: 'hp-part-at', text: clock(part.at) }),
+        h('span', { class: 'hp-part-title', text: part.title }),
+        personName(part.by, 'span', 'hp-part-by')));
+    button.addEventListener('click', (e) => {
+      start(part.at);
+      if (e.detail) button.blur(); // a pointer's click lets Space go to the video; a key's keeps its place
+    });
+    button.addEventListener('pointerenter', () => place(button));
+    button.addEventListener('focus', () => place(button));
     return button;
   });
+  // a part's card stands centred over its face, moved only as far as keeps it inside the line's width; its point
+  // stays on the face (on a phone the card spans the line instead, css/home.css)
+  const wide = matchMedia('(min-width: 40.0625rem)');
+  function place(button) {
+    const card = button.querySelector('.hp-part-body');
+    const face = button.querySelector('.hp-part-node');
+    if (!wide.matches || !card || !face) {
+      card?.style.removeProperty('left');
+      return;
+    }
+    const box = list.getBoundingClientRect();
+    const li = button.parentElement.getBoundingClientRect();
+    const f = face.getBoundingClientRect();
+    const middle = f.left + f.width / 2;
+    const w = card.offsetWidth;
+    const left = Math.min(Math.max(middle - w / 2, box.left), box.right - w);
+    card.style.left = `${left - li.left}px`;
+    card.style.setProperty('--tip', `${middle - left}px`);
+  }
   list.style.setProperty('--cols', parts.map((part, i) => `${(parts[i + 1]?.at ?? length) - part.at}fr`).join(' '));
   list.replaceChildren(...buttons.map((b) => h('li', {}, b)));
 
   let current = -1;
   const show = () => {
     const t = video.currentTime;
-    const total = Number.isFinite(video.duration) ? video.duration : length;
-    scan.style.transform = `scaleX(${Math.min(1, t / total)})`;
     let now = 0;
     lines.forEach(({ line, from, to }, i) => {
       if (t >= from) now = i;
-      line.style.setProperty('--p', Math.max(0, Math.min(1, (t - from) / (to - from))));
+      // the part's face covers the start of its stretch, so the part's time fills the stretch from the face's edge:
+      // the line moves beside the face from the part's first second, and reaches the stretch's end with the part
+      const p = Math.max(0, Math.min(1, (t - from) / (to - from)));
+      const track = line.parentElement;
+      const face = track.parentElement.querySelector('.hp-part-node');
+      const hidden = track.offsetWidth ? Math.min(1, (face.offsetWidth + 4) / track.offsetWidth) : 0;
+      line.style.setProperty('--p', t < from ? 0 : hidden + (1 - hidden) * p);
     });
     if (now !== current && (t > 0 || !video.paused)) {
       buttons[current]?.removeAttribute('aria-current');
@@ -136,6 +234,9 @@ function presentationPlayer(video, list) {
   };
   video.addEventListener('timeupdate', show);
   video.addEventListener('seeked', show);
+  // while the video plays no card stands open (the video names its own part); the ringed face says whose part it is
+  const playing = () => list.classList.toggle('is-playing', !video.paused && !video.ended);
+  ['play', 'pause', 'ended'].forEach((e) => video.addEventListener(e, playing));
 }
 presentationPlayer(document.querySelector('.hp-player-video'), document.getElementById('video-parts'));
 
@@ -218,8 +319,15 @@ function pageMenu(nav) {
   addEventListener('scroll', request, { passive: true });
   addEventListener('resize', request);
   frame();
+
+  // a link from elsewhere (index.html#presentation) lands where the menu's own link would, once the walks have
+  // taken their length: the browser's own jump comes before that, and a step of the live walk has no place of its own
+  return () => {
+    const el = targets.find((t) => t && '#' + t.id === location.hash);
+    if (el) scrollTo({ top: Math.max(0, placeOf(el) - (walkOf(el) ? 0 : 16)), behavior: 'auto' });
+  };
 }
-pageMenu(document.getElementById('dock'));
+const landOnHash = pageMenu(document.getElementById('dock'));
 
 const groupName = document.getElementById('group-name');
 if (groupName) groupName.textContent = group.name;
@@ -317,4 +425,7 @@ import('./moments/word-highlight/moment.js').then((m) => {
 
 
 /* ---- The opening: the walk to the gate, the first decision, and the reset that only works once (js/home-walk.js) ---- */
-import('./home-walk.js').then((m) => m.default());
+import('./home-walk.js').then((m) => {
+  m.default();
+  if (location.hash && landOnHash) requestAnimationFrame(landOnHash);
+});

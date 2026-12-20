@@ -181,11 +181,10 @@
              and shows its presenter, and fills as the part plays. It pauses if the walk moves on. -->
         <div class="hp-cwalk-step hp-cwalk-show" id="presentation" data-at="1">
           <div class="hp-wrap">
-            <h2 id="video-h">Our presentation</h2>
+            <!-- named for screen readers and the page's menu only: the picture and its chapters say what this is -->
+            <h2 id="video-h" class="visually-hidden">Our presentation</h2>
             <div class="hp-player">
-              <video class="hp-player-video" src="./video/ducks-presentation.mp4" poster="./img/presentation-cover-1920.webp" controls preload="none" playsinline width="1920" height="1080" aria-label="Faces on Campus: group DUCKS presentation and simulator demonstration"></video>
-              <span class="hp-player-frame" aria-hidden="true"></span>
-              <span class="hp-player-scan" aria-hidden="true"></span>
+              <video class="hp-player-video" src="./video/ducks-presentation.mp4" poster="./img/presentation-cover-1920.webp" controls preload="none" playsinline width="1920" height="1080" aria-label="Faces on Campus: group DUCKS presentation and simulator demonstration"><track kind="captions" src="./video/ducks-presentation.en.vtt" srclang="en" label="English" default></video>
             </div>
             <ol class="hp-parts" id="video-parts" aria-label="Parts of the presentation"></ol>
           </div>
