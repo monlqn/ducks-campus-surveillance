@@ -156,25 +156,29 @@ html.has-rail::-webkit-scrollbar {
   bottom: 0;
   right: 5px;
   width: 2px;
-  background: rgb(54 193 196 / 0.2);
+  background: rgb(54 193 196 / 0.38);
 }
 
 .scan-rail-thumb {
   position: absolute;
   top: 0;
-  right: 4px;
-  width: 4px;
-  border-radius: 4px;
+  right: 3.5px;
+  width: 5px;
+  border-radius: 5px;
   background: var(--scan);
-  box-shadow: 0 0 0 1px rgb(16 41 44 / 0.2), 0 0 12px rgb(54 193 196 / 0.75);
+  /* a thin dark edge holds the cyan on the cream ground; a two-step glow, tight then wide, makes it a lit line */
+  box-shadow:
+    0 0 0 1px rgb(16 41 44 / 0.45),
+    0 0 6px 1px rgb(54 193 196 / 0.9),
+    0 0 18px 3px rgb(54 193 196 / 0.55);
   transition: width 160ms var(--ease-out), right 160ms var(--ease-out);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .scan-rail:hover .scan-rail-thumb,
   .scan-rail.is-dragging .scan-rail-thumb {
-    right: 3px;
-    width: 8px;
+    right: 2.5px;
+    width: 9px;
   }
 }
 
