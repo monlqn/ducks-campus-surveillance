@@ -76,7 +76,7 @@ function presentationPlayer(video, list) {
   const cover = h('button', { type: 'button', class: 'hp-player-play', 'aria-label': `Play the presentation, ${clock(length)}` },
     h('span', { class: 'hp-player-cta' },
       h('span', { class: 'hp-player-ring' }, icon('play')),
-      h('span', { class: 'hp-player-label', 'aria-hidden': 'true', text: `Play the presentation · ${clock(length)}` })));
+      h('span', { class: 'hp-player-label', 'aria-hidden': 'true', text: 'Play the presentation' })));
   video.controls = false;
   video.after(cover);
   const start = (at) => {
@@ -96,9 +96,11 @@ function presentationPlayer(video, list) {
     video.controls = true;
   });
 
-  // The five parts as the video's own timeline: each part's column is as wide as the part is long, so the tracks
-  // under them join into one line across the film. Each presenter's face sits in a detection box that locks on (cyan)
-  // while their part plays.
+  const sub = document.querySelector('[data-show-sub]');
+  if (sub) sub.textContent = `${clock(length)} · Five parts, one by each member.`;
+
+  // The five parts as chapters: the time, the part, and who presents it (their photo and name on one line). The part
+  // playing is marked current, and the thin line under it fills with that part.
   const lines = [];
   const buttons = parts.map((part, i) => {
     const end = parts[i + 1]?.at ?? length;
@@ -106,15 +108,14 @@ function presentationPlayer(video, list) {
     const line = h('span', { class: 'hp-part-line' });
     lines.push({ line, from: part.at, to: end });
     const button = h('button', { type: 'button', class: 'hp-part', 'aria-label': `${part.title}, presented by ${part.by}. Play from ${clock(part.at)}` },
-      h('span', { class: 'hp-part-face', 'aria-hidden': 'true' }, member ? avatar(member) : null),
       h('span', { class: 'hp-part-at', 'aria-hidden': 'true', text: clock(part.at) }),
-      h('span', { class: 'hp-part-title', 'aria-hidden': 'true', text: part.title }),
-      personName(part.by, 'span', 'hp-part-by'),
+      h('span', { class: 'hp-part-body', 'aria-hidden': 'true' },
+        h('span', { class: 'hp-part-title', text: part.title }),
+        h('span', { class: 'hp-part-who' }, member ? avatar(member) : null, personName(part.by, 'span', 'hp-part-by'))),
       h('span', { class: 'hp-part-track', 'aria-hidden': 'true' }, line));
     button.addEventListener('click', () => start(part.at));
     return button;
   });
-  list.style.setProperty('--cols', parts.map((part, i) => `${(parts[i + 1]?.at ?? length) - part.at}fr`).join(' '));
   list.replaceChildren(...buttons.map((b) => h('li', {}, b)));
 
   let current = -1;

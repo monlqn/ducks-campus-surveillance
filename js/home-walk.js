@@ -91,7 +91,7 @@ function closingWalk(root) {
       const sr = show.getBoundingClientRect();
       const gr = group.getBoundingClientRect();
       const mid = innerHeight / 2;
-      const dim = sr.top < mid && sr.bottom > mid ? 0.8 : 0;
+      const dim = sr.top < mid && sr.bottom > mid ? 0.55 : 0;
       root.style.setProperty('--dim', String(dim));
       root.style.setProperty('--shade', gr.top < mid ? '0' : '1'); // the group lies on the clear lake
       return;
@@ -102,7 +102,7 @@ function closingWalk(root) {
     // how far the group has come up over the lake, 0 to 1
     const g = Math.min(1, Math.max(0, (-r.top - range) / innerHeight));
     root.style.setProperty('--walk', p.toFixed(4)); // not --p: the parts' and the player's lines use that name
-    const presDim = Math.min(1, Math.max(0, (p - SPLIT + 0.06) / 0.12)) * 0.8;
+    const presDim = Math.min(1, Math.max(0, (p - SPLIT + 0.06) / 0.12)) * 0.55; // a lighter dim: the lake still reads
     // the group lies on the clear lake: the dim and the question's shade both lift as it comes up
     root.style.setProperty('--dim', (presDim * (1 - g)).toFixed(3));
     root.style.setProperty('--shade', (1 - g).toFixed(3));
