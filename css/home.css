@@ -669,29 +669,37 @@
 
 /* ================================================================ The group
 
-   Under the film, two columns. Left: the logo large, the course, and the name's meaning set as the heading, its
-   capitals in the action green so DUCKS reads down the left edge. Right: the members, alphabetical, each a circle
-   (their photo or their initials), their full name and their main work, ruled like an editorial list. */
+   Under the film, two columns that start and end on the same lines. Left, the identity: the logo and the course at
+   the top, and the name's meaning anchored to the bottom, set large in ink with its capitals in the action green so
+   DUCKS reads down the left edge. Right, the people: a list only as wide as a member's row needs, its five rows
+   sharing the column's height evenly, closed by the way to every member's full contributions. */
 
 .hp-crew {
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: 4rem;
-  align-items: start;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 36rem);
+  gap: clamp(2.5rem, 5vw, 5rem);
+  align-items: stretch;
   margin-top: 3.5rem;
+}
+
+.hp-crew-name {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
 }
 
 .hp-crew-logo {
   display: block;
   width: 12.5rem;
   height: 12.5rem;
-  margin-bottom: 1.75rem;
+  margin-bottom: 1.5rem;
   border-radius: 50%;
   box-shadow: 0 18px 40px rgb(16 41 44 / 0.22), 0 0 0 6px var(--card);
 }
 
 .hp-crew-course {
-  margin: 0;
+  margin: 0 0 2.5rem;
   font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0.14em;
@@ -700,12 +708,13 @@
 }
 
 .hp-crew h3 {
-  margin: 1.1rem 0 0;
-  font-size: clamp(2.2rem, 4vw, 3.4rem);
-  font-weight: 600;
-  line-height: 1.05;
-  letter-spacing: -0.01em;
-  color: var(--line-strong);
+  margin: auto 0 0;
+  /* Sized to its own column (cqi), so its longest line, "Concerned with", spans the column at any width. */
+  font-size: clamp(2.2rem, 13.5cqi, 6rem);
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: var(--display-tracking);
+  color: var(--ink);
 }
 
 .hp-crew h3 > span:not(.visually-hidden) {
@@ -717,7 +726,15 @@
   color: var(--action);
 }
 
+.hp-crew-people {
+  display: flex;
+  flex-direction: column;
+}
+
 .hp-crew #members {
+  flex: 1;
+  display: grid;
+  grid-auto-rows: 1fr;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -729,7 +746,7 @@
   grid-template-columns: auto minmax(0, 1fr);
   gap: 1.5rem;
   align-items: center;
-  padding: 1.15rem 0;
+  padding: 1rem 0;
   border-top: 1px solid var(--line);
   font-size: 1.2rem;
   font-weight: 700;
@@ -737,7 +754,7 @@
 
 .hp-crew #members > li:first-child {
   border-top: 0;
-  padding-top: 0.4rem;
+  padding-top: 0;
 }
 
 .hp-crew #members > li::before {
@@ -760,20 +777,80 @@
   margin-top: 0.55rem;
 }
 
+/* The list's last row: the way to each member's full contributions on References. */
+.hp-crew-more {
+  margin: 0;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--line);
+}
+
+.hp-crew-more a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+  color: var(--action);
+  text-decoration: none;
+}
+
+.hp-crew-more a:hover {
+  color: var(--action-hover);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.hp-crew-more .icon {
+  transition: transform 200ms var(--ease-out);
+}
+
+.hp-crew-more a:hover .icon {
+  transform: translateX(3px);
+}
+
+/* Medium screens: the left column would be too narrow for the name, so the identity becomes a band above the list,
+   the logo beside the course and the name. */
+@media (max-width: 75rem) and (min-width: 40.01rem) {
+  .hp-crew {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+  }
+
+  .hp-crew-name {
+    container-type: normal;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    column-gap: 2.5rem;
+    align-items: end;
+  }
+
+  .hp-crew-logo {
+    grid-row: 1 / 3;
+    align-self: center;
+    margin-bottom: 0;
+  }
+
+  .hp-crew-course {
+    margin-bottom: 1rem;
+  }
+
+  .hp-crew h3 {
+    align-self: start;
+    margin-top: 0;
+    font-size: clamp(2.4rem, 5.5vw, 3.6rem);
+  }
+
+  .hp-crew #members {
+    grid-auto-rows: auto;
+  }
+}
+
 /* On a phone the two items always stack, so no row looks different because its words happen to be short. */
 @media (max-width: 40rem) {
   .hp-crew #members .work {
     flex-direction: column;
     align-items: flex-start;
   }
-}
-
-.hp-crew-note {
-  margin: 1.25rem 0 0;
-  padding-top: 1rem;
-  border-top: 1px solid var(--line);
-  font-size: 0.92rem;
-  color: var(--ink-muted);
 }
 
 /* ================================================================ The close */
@@ -852,6 +929,18 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 2.25rem;
     margin-top: 2.5rem;
+  }
+
+  .hp-crew-course {
+    margin-bottom: 1.25rem;
+  }
+
+  .hp-crew h3 {
+    margin-top: 0;
+  }
+
+  .hp-crew #members {
+    grid-auto-rows: auto;
   }
 
   .hp-crew-logo {

@@ -16,6 +16,8 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const list = document.getElementById('members');
 if (list) list.replaceChildren(...members.map((m) => h('li', {}, avatar(m), h('div', {}, h('strong', { text: m.name }), workList(m)))));
 
+document.querySelector('.hp-crew-more a')?.append(icon('arrow-right'));
+
 const groupName = document.getElementById('group-name');
 if (groupName) groupName.textContent = group.name;
 

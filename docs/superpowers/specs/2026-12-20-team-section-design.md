@@ -22,6 +22,10 @@ Mockups A–F were built from the real pages (`spike/`, not committed); the owne
   icon. **Lucide icons on both pages** (owner): one icon per kind of work (`js/people.js` WORK_ICONS), copied from the
   lucide-react package by `scripts/icons.mjs` into `js/icons.js`, not loaded from a CDN: the site promises no
   dependencies or third-party requests, and `test/site.test.js` refuses external scripts.
+- **Proportions redrawn** (owner asked whether the first pass was patchwork): the list is only as wide as a row needs
+  (36rem), the name block takes the rest; the logo and course sit at the top and the acronym, in ink and sized to its
+  column, is anchored to the bottom, so both columns end on one line. The References link is the list's last row.
+  Below 75rem the name block becomes a band above the list (logo beside course and name); on a phone, one column.
 - **Not pushed** until the owner approves the final design.
 
 ## Approaches considered
