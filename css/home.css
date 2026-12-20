@@ -734,10 +734,15 @@
   padding-bottom: clamp(6.5rem, 15vh, 9rem); /* clear of the page's menu at the window's foot */
 }
 
-/* the presentation stands in the middle of the lake: the heading, then the player with its chapters beside it */
+/* the presentation stands in the middle of the lake: the picture and its line of faces centred on the screen, with
+   equal room above and below; a part's card opens into the room below, so it never pushes the picture up */
 .hp-cwalk.is-live .hp-cwalk-show {
   justify-content: center;
-  padding-block: clamp(1.5rem, 4vh, 3rem);
+  padding-block: 7.25rem;
+}
+
+.hp-cwalk.is-live .hp-parts {
+  padding-bottom: 0;
 }
 
 /* ---- not live: the parts one after the other over the pinned backdrop ---- */
@@ -800,7 +805,7 @@
 }
 
 .hp-cwalk.is-live .hp-cwalk-show .hp-wrap {
-  width: min(100% - 2 * var(--gut), calc((100svh - 17rem) * 16 / 9));
+  width: min(100% - 2 * var(--gut), calc((100svh - 14.5rem - 4.5rem) * 16 / 9));
 }
 
 /* ---- The player ---- */
@@ -1003,8 +1008,8 @@
   display: grid;
   gap: 0.15rem;
   width: max-content;
-  max-width: 17rem;
-  padding: 0.65rem 0.9rem 0.7rem;
+  max-width: 25rem; /* a part's title on one line, so the card stays short under the line */
+  padding: 0.55rem 0.85rem 0.6rem;
   border: 1px solid rgb(243 237 226 / 0.16);
   border-radius: 12px;
   background: rgb(16 41 44 / 0.86);

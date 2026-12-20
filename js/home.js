@@ -214,8 +214,15 @@ function pageMenu(nav) {
   addEventListener('scroll', request, { passive: true });
   addEventListener('resize', request);
   frame();
+
+  // a link from elsewhere (index.html#presentation) lands where the menu's own link would, once the walks have
+  // taken their length: the browser's own jump comes before that, and a step of the live walk has no place of its own
+  return () => {
+    const el = targets.find((t) => t && '#' + t.id === location.hash);
+    if (el) scrollTo({ top: Math.max(0, placeOf(el) - (walkOf(el) ? 0 : 16)), behavior: 'auto' });
+  };
 }
-pageMenu(document.getElementById('dock'));
+const landOnHash = pageMenu(document.getElementById('dock'));
 
 const groupName = document.getElementById('group-name');
 if (groupName) groupName.textContent = group.name;
@@ -313,4 +320,7 @@ import('./moments/word-highlight/moment.js').then((m) => {
 
 
 /* ---- The opening: the walk to the gate, the first decision, and the reset that only works once (js/home-walk.js) ---- */
-import('./home-walk.js').then((m) => m.default());
+import('./home-walk.js').then((m) => {
+  m.default();
+  if (location.hash && landOnHash) requestAnimationFrame(landOnHash);
+});
