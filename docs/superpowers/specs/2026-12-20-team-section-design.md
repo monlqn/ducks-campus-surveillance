@@ -37,6 +37,9 @@ Mockups A–F were built from the real pages (`spike/`, not committed); the owne
   up, work items 16px in the ink, a hairline and no shadow at rest. Below 75rem each card becomes a full-width row
   (a 3 + 2 row would leave a hole); on a phone the band stacks. The link's accessible name replaces hidden text, so
   copying the section copies only what is on screen.
+- **The band redrawn as the type moment** (owner: the band had been left out): the course labels it, DUCKS is set
+  large in ink, its meaning runs on one line under it with the green capitals, and the logo closes the band at the
+  right edge, level with the last card.
 - **Not pushed** until the owner approves the final design.
 
 ## Approaches considered

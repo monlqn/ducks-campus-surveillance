@@ -680,35 +680,20 @@
   margin-top: 3.5rem;
 }
 
+/* The band: the group's name as the page's type moment (taste skill: the name set large). The course labels it,
+   DUCKS is set large in ink, its meaning runs on one line under it with the green capitals spelling the word again,
+   and the logo closes the band at the right edge. */
 .hp-crew-name {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) auto;
   grid-template-rows: auto auto;
-  column-gap: 2.75rem;
-  align-content: center;
-}
-
-.hp-crew-name > * {
-  grid-column: 2;
-}
-
-.hp-crew-name > .hp-crew-logo {
-  grid-column: 1;
-  grid-row: 1 / 3;
-  align-self: center;
-}
-
-.hp-crew-logo {
-  display: block;
-  width: 10rem;
-  height: 10rem;
-  border-radius: 50%;
-  box-shadow: 0 18px 40px rgb(16 41 44 / 0.22), 0 0 0 6px var(--card);
+  column-gap: 3rem;
+  align-items: end;
 }
 
 .hp-crew-course {
-  align-self: end;
-  margin: 0 0 0.9rem;
+  grid-column: 1;
+  margin: 0 0 0.75rem;
   font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0.14em;
@@ -717,22 +702,42 @@
 }
 
 .hp-crew h3 {
-  align-self: start;
+  grid-column: 1;
   margin: 0;
-  font-size: clamp(2.2rem, 3.4vw, 3rem);
   font-weight: 500;
-  line-height: 1.04;
-  letter-spacing: var(--display-tracking);
   color: var(--ink);
 }
 
-.hp-crew h3 > span:not(.visually-hidden) {
+.hp-crew-word {
   display: block;
+  font-size: clamp(4.5rem, 11vw, 9.5rem);
+  font-weight: 700;
+  line-height: 0.86;
+  letter-spacing: -0.035em;
 }
 
-.hp-crew h3 b {
+.hp-crew-meaning {
+  display: block;
+  margin-top: 1.1rem;
+  font-size: clamp(1.15rem, 1.7vw, 1.5rem);
+  line-height: 1.35;
+  color: color-mix(in srgb, var(--ink) 84%, transparent);
+}
+
+.hp-crew-meaning b {
   font-weight: 700;
   color: var(--action);
+}
+
+.hp-crew-logo {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  align-self: center;
+  display: block;
+  width: 10.5rem;
+  height: 10.5rem;
+  border-radius: 50%;
+  box-shadow: 0 18px 40px rgb(16 41 44 / 0.22), 0 0 0 6px var(--card);
 }
 
 .hp-crew #members {
@@ -908,23 +913,13 @@
   }
 
   .hp-crew-name {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: none;
-  }
-
-  .hp-crew-name > *,
-  .hp-crew-name > .hp-crew-logo {
-    grid-column: 1;
-    grid-row: auto;
+    column-gap: 1.25rem;
   }
 
   .hp-crew-logo {
-    margin-bottom: 1.5rem;
-  }
-
-  .hp-crew-logo {
-    width: 7.5rem;
-    height: 7.5rem;
+    width: 5.5rem;
+    height: 5.5rem;
+    box-shadow: 0 10px 24px rgb(16 41 44 / 0.2), 0 0 0 4px var(--card);
   }
 
   .crew-card {
