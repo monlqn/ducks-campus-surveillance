@@ -26,6 +26,11 @@ Mockups A–F were built from the real pages (`spike/`, not committed); the owne
   (36rem), the name block takes the rest; the logo and course sit at the top and the acronym, in ink and sized to its
   column, is anchored to the bottom, so both columns end on one line. The References link is the list's last row.
   Below 75rem the name block becomes a band above the list (logo beside course and name); on a phone, one column.
+- **Member rows are cards** (owner: the rows looked raw; redone with the agreed design skills, taste-skill and
+  emil-design-eng): the site's card surface, the circle, the name and the two work items, and an arrow disc. Each
+  card opens that member's own card on References (`#member-<surname>`, js/people.js memberId). On a real pointer
+  the card lifts 2px, the photo zooms 1.03 inside its circle and the arrow nudges; a press settles it; under reduced
+  motion only the colours change.
 - **Not pushed** until the owner approves the final design.
 
 ## Approaches considered

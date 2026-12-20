@@ -737,6 +737,11 @@ section.rp-sec {
   font-size: 1.7rem;
 }
 
+/* Opened from Home (#member-<surname>): the card lands just under the sticky chapter bar. */
+.rp-members > .rp-member {
+  scroll-margin-top: calc(var(--chap-h) + 1rem);
+}
+
 .rp-member h3 {
   margin: 1rem 0 0.35rem;
   font-size: 1.2rem;

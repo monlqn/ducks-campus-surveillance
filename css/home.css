@@ -736,6 +736,7 @@
   flex: 1;
   display: grid;
   grid-auto-rows: 1fr;
+  gap: 0.75rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -744,46 +745,107 @@
 
 .hp-crew #members > li {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 1.5rem;
-  align-items: center;
-  padding: 1rem 0;
-  border-top: 1px solid var(--line);
-  font-size: 1.2rem;
-  font-weight: 700;
-}
-
-.hp-crew #members > li:first-child {
-  border-top: 0;
-  padding-top: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
 }
 
 .hp-crew #members > li::before {
   content: none;
 }
 
-.hp-crew #members .avatar {
-  width: 5.5rem;
-  height: 5.5rem;
-  font-size: 1.6rem;
+/* A member: one card, the site's card surface, that opens their full contributions on References. */
+.crew-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 1.25rem;
+  align-items: center;
+  padding: 0.9rem 1.25rem 0.9rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+  color: var(--ink);
+  text-decoration: none;
+  transition: transform 200ms var(--ease-out), box-shadow 200ms ease, border-color 200ms ease;
 }
 
-.hp-crew #members strong {
+.crew-card .avatar {
+  width: 4.75rem;
+  height: 4.75rem;
+  font-size: 1.4rem;
+  box-shadow: none;
+}
+
+.crew-card strong {
   display: block;
-  font-size: 1.2rem;
+  font-size: 1.15rem;
+  font-weight: 700;
   line-height: 1.25;
 }
 
-.hp-crew #members .work {
-  margin-top: 0.55rem;
+.crew-card .work {
+  margin-top: 0.5rem;
+}
+
+.crew-card-go {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--action-soft);
+  color: var(--action);
+  font-size: 1.05rem;
+  transition: background-color 200ms ease, color 200ms ease;
+}
+
+.crew-card-go .icon {
+  transition: transform 200ms var(--ease-out);
+}
+
+.crew-card:focus-visible {
+  outline: 3px solid var(--action);
+  outline-offset: 3px;
+}
+
+.crew-card:hover,
+.crew-card:focus-visible {
+  border-color: var(--line-strong);
+}
+
+.crew-card:hover .crew-card-go,
+.crew-card:focus-visible .crew-card-go {
+  background: var(--action);
+  color: var(--on-action);
+}
+
+/* Movement only for a real pointer, and never under reduced motion: the card lifts 2px, the photo zooms inside its
+   circle, the arrow nudges toward where the card goes; a press settles it back. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .crew-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 2px 4px rgb(16 41 44 / 0.06), 0 12px 28px rgb(16 41 44 / 0.1);
+  }
+
+  .crew-card:hover .avatar-face {
+    transform: scale(1.03);
+  }
+
+  .crew-card:hover .crew-card-go .icon {
+    transform: translateX(2px);
+  }
+
+  .crew-card:active {
+    transform: translateY(0) scale(0.99);
+    transition-duration: 120ms;
+  }
 }
 
 /* The list's last row, at its bottom-right corner where reading the list ends: the way to every member's full
    contributions on References. */
 .hp-crew-more {
-  margin: 0;
-  padding-top: 1.1rem;
-  border-top: 1px solid var(--line);
+  margin: 1.1rem 0 0;
   text-align: right;
 }
 
@@ -850,7 +912,28 @@
 
 /* On a phone the two items always stack, so no row looks different because its words happen to be short. */
 @media (max-width: 40rem) {
-  .hp-crew #members .work {
+  .crew-card {
+    gap: 0.85rem;
+    padding: 0.85rem 0.85rem 0.85rem 0.75rem;
+  }
+
+  .crew-card .avatar {
+    width: 3.5rem;
+    height: 3.5rem;
+    font-size: 1.05rem;
+  }
+
+  .crew-card strong {
+    font-size: 1.05rem;
+  }
+
+  .crew-card-go {
+    width: 2rem;
+    height: 2rem;
+    font-size: 0.95rem;
+  }
+
+  .crew-card .work {
     flex-direction: column;
     align-items: flex-start;
   }
@@ -952,11 +1035,11 @@
     height: 8.5rem;
   }
 
-  .hp-crew #members > li {
+  .crew-card {
     gap: 1rem;
   }
 
-  .hp-crew #members .avatar {
+  .crew-card .avatar {
     width: 4rem;
     height: 4rem;
     font-size: 1.2rem;

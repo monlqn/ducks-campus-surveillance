@@ -4,7 +4,7 @@ import { model } from './model.js';
 import { references } from './references.js';
 import { group, members } from './team.js';
 import { h } from './dom.js';
-import { avatar, workIcon, workList } from './people.js';
+import { avatar, memberId, workIcon, workList } from './people.js';
 import { icon } from './icons.js';
 
 const $ = (id) => document.getElementById(id);
@@ -140,7 +140,7 @@ function renderContributions() {
       members.map((m) =>
         h(
           'li',
-          { class: 'rp-member' },
+          { class: 'rp-member', id: memberId(m) },
           h('div', { class: 'rp-member-id' }, avatar(m, 'rp-avatar'), h('h3', {}, m.name), workList(m)),
           m.parts.length
             ? h(
@@ -181,8 +181,17 @@ function trackChapters() {
 /** A link to one source shows it even if a filter would hide it, and marks it. */
 function openTarget() {
   const id = decodeURIComponent(location.hash.slice(1));
-  if (!id.startsWith('ref-')) return;
+  if (!id.startsWith('ref-') && !id.startsWith('member-')) return;
   const el = document.getElementById(id);
+  // A member's card, opened from Home. The cards are drawn by this script, after the browser's own jump, and the page
+  // above them still changes height while fonts and pictures load, so the jump waits for both.
+  if (id.startsWith('member-')) {
+    if (!el) return;
+    const go = () => document.fonts.ready.then(() => el.scrollIntoView({ block: 'start' }));
+    if (document.readyState === 'complete') go();
+    else addEventListener('load', go, { once: true });
+    return;
+  }
   if (!el) return;
   if (el.hidden) showAll(false);
   el.scrollIntoView({ block: 'center' });

@@ -42,10 +42,19 @@ export function initials(name) {
   return (rest.charAt(0) + last.charAt(0)).toUpperCase();
 }
 
-/** The circle is decorative: the member's name always sits beside it. */
+/** The circle is decorative: the member's name always sits beside it. The photo sits in its own layer inside the
+ *  circle, so a card can zoom it within the frame on hover. */
 export function avatar(member, cls = '') {
   const el = h('span', { class: `avatar${member.photo ? ' has-photo' : ''}${cls ? ` ${cls}` : ''}`, 'aria-hidden': 'true' });
-  if (member.photo) el.style.backgroundImage = `url("${member.photo}")`;
-  else el.textContent = initials(member.name);
+  if (member.photo) {
+    const face = h('span', { class: 'avatar-face' });
+    face.style.backgroundImage = `url("${member.photo}")`;
+    el.append(face);
+  } else el.textContent = initials(member.name);
   return el;
+}
+
+/** "Laquian, Rheimon J." → "member-laquian": the id of the member's card on References, linked from Home. */
+export function memberId(member) {
+  return `member-${member.name.split(',')[0].toLowerCase().replace(/[^a-z]+/g, '-')}`;
 }

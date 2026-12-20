@@ -5,16 +5,26 @@ import { group, members } from './team.js';
 import { model } from './model.js';
 import { evaluate } from './engine.js';
 import { h, signed } from './dom.js';
-import { avatar, workList } from './people.js';
+import { avatar, memberId, workList } from './people.js';
 import { icon } from './icons.js';
 import { references } from './references.js';
 
 const IND_ICON = { EQ: 'scale', GV: 'landmark', FO: 'wallet', CE: 'leaf', PR: 'lock', SA: 'eye-off', CS: 'shield', EF: 'target' };
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// The members, alphabetical as in js/team.js: each name gains its circle (photo or initials) and main work.
+// The members, alphabetical as in js/team.js: each becomes a card (circle, full name, main work) that opens their own
+// card of full contributions on References.
 const list = document.getElementById('members');
-if (list) list.replaceChildren(...members.map((m) => h('li', {}, avatar(m), h('div', {}, h('strong', { text: m.name }), workList(m)))));
+function memberCard(m) {
+  return h(
+    'a',
+    { class: 'crew-card', href: `./references.html#${memberId(m)}` },
+    avatar(m),
+    h('div', { class: 'crew-card-text' }, h('strong', { text: m.name }), workList(m), h('span', { class: 'visually-hidden', text: ': full contributions' })),
+    h('span', { class: 'crew-card-go' }, icon('arrow-right')),
+  );
+}
+if (list) list.replaceChildren(...members.map((m) => h('li', {}, memberCard(m))));
 
 document.querySelector('.hp-crew-more a')?.append(icon('arrow-right'));
 

@@ -295,6 +295,16 @@ li {
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
+  position: relative;
+  overflow: hidden;
+}
+
+/* The photo's own layer inside the circle, so a card can zoom it within the frame. */
+.avatar-face {
+  position: absolute;
+  inset: 0;
+  background: center / cover no-repeat;
+  transition: transform 300ms var(--ease-out);
 }
 
 /* A member's main work (js/people.js workList): each item led by its Lucide icon in a soft green disc. */
